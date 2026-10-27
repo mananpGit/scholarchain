@@ -1,0 +1,62 @@
+# ScholarChain .gitignore. Owner: build-engineer.
+
+# ---- Secrets and credentials (never committed) ----
+.env
+.env*
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials
+credentials.*
+.netrc
+.pgpass
+.git-credentials
+.secrets/
+/secrets/
+.aws/
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+
+# ---- Terraform state, plans, and local caches ----
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+tfplan
+tfplan.*
+*.plan
+*.plan.json
+*.secret.tfvars
+secrets.auto.tfvars
+.terraform/
+.terraform.lock.hcl.bak
+crash.log
+crash.*.log
+
+# ---- sbt / Scala build output ----
+target/
+project/target/
+project/project/
+.bsp/
+.bloop/
+.metals/
+metals.sbt
+.scala-build/
+*.class
+*.log
+
+# ---- Local test and hook state ----
+.claude/.last-test-run
+.claude/settings.local.json
+
+# ---- IDE and OS ----
+.idea/
+*.iml
+.vscode/
+.DS_Store
