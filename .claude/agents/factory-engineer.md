@@ -101,7 +101,26 @@ Use `Bash` only for inspection and validation, such as `git diff`, `git status`,
 
 ## Report contract
 
-End every run with a report in this structure:
+End every run with a report that starts with this universal block. Use these exact labels in this exact order, and fill every field. Write `none` or `N/A` instead of leaving a field out.
+
+```text
+STATUS: COMPLETE | BLOCKED-ON | FAILED
+OWNER:
+WORK ORDER:
+FILES CREATED:
+FILES MODIFIED:
+COMMANDS RUN:
+TEST RESULTS:
+VALIDATION RESULTS:
+ASSUMPTIONS:
+RISKS:
+MANUAL ACTION REQUIRED:
+BLOCKED-ON OWNER:
+BLOCKED-ON EVIDENCE:
+NEXT GATE:
+```
+
+Follow the block with these role-specific fields, in this structure. They add detail to the block and do not replace any of it:
 
 1. **Matrix basis.** The authority matrix version and ratification reference, and which entries authorize each change.
 2. **Changes.** Each owned file created, modified, or deleted, with a one-line purpose.

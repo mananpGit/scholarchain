@@ -1,0 +1,353 @@
+#!/usr/bin/env bash
+# dangerous-command-guard.sh -- PreToolUse hook (matcher: Bash|mcp__aws-api__call_aws)
+#
+# FLOOR INVARIANT. Applies to every agent and to the orchestrator.
+# Blocks (exit 2, reason on stderr):
+#   - recursive deletes / permission wipes of the repo, home, or system roots
+#   - git reset --hard, git clean -fd/-fx, history rewrites, discard-all checkouts
+#   - disk wipes (mkfs, dd of=/dev/*, diskutil erase*, wipefs, shred), sudo/doas
+#   - terraform/tofu/terragrunt apply and destroy in every form and via wrappers
+#     (bash -c, docker images, make/just/task targets, scripts it can read),
+#     plus state-mutating terraform verbs and -auto-approve
+#   - git push --force / -f / --force-with-lease / --force-if-includes / --mirror /
+#     --delete / +refspec / :refspec
+#   - destructive or access-opening AWS CLI operations (S3, DynamoDB, Neptune,
+#     neptunedata, S3 Vectors, ECR, KMS, EMR, IAM, EC2 ...)
+#   - secret reads through the shell (.env*, credentials, keys, tfstate,
+#     Secrets Manager / SSM / KMS decrypt, credential helpers)
+#   - direct AWS infrastructure mutation outside Terraform (policy rule; scripts
+#     authored by infra-engineer are exempt from this rule only)
+# Fails closed when jq is unavailable or the payload cannot be parsed.
+# Bash 3.2 compatible (macOS default).
+
+set -u
+
+INPUT="$(cat)"
+if ! command -v jq >/dev/null 2>&1; then
+  echo "dangerous-command-guard: jq not found; failing closed." >&2
+  exit 2
+fi
+
+TOOL="$(printf '%s' "$INPUT" | jq -r '.tool_name // ""' 2>/dev/null)" || { echo "dangerous-command-guard: unparseable hook payload; failing closed." >&2; exit 2; }
+CWD="$(printf '%s' "$INPUT" | jq -r '.cwd // ""' 2>/dev/null)"
+PROJ="${CLAUDE_PROJECT_DIR:-${CWD:-$(pwd)}}"
+[ -z "$CWD" ] && CWD="$PROJ"
+
+if [ "$TOOL" = "mcp__aws-api__call_aws" ]; then
+  CMD="$(printf '%s' "$INPUT" | jq -r '.tool_input.cli_command | if type=="array" then join("\n") else (. // "") end' 2>/dev/null)"
+else
+  CMD="$(printf '%s' "$INPUT" | jq -r '.tool_input.command // ""' 2>/dev/null)"
+fi
+[ -z "$CMD" ] && exit 0
+
+block() {
+  printf 'dangerous-command-guard: BLOCKED by floor invariant [%s].\n%s\nThis is not overridable by any agent. Route the need to the orchestrator; destructive, apply, and force operations are performed only by a human outside Claude Code.\n' "$1" "$2" >&2
+  exit 2
+}
+
+# Normalise: strip quotes and backslashes (defeats t"erraform" and 'apply'),
+# fold newlines and tabs into spaces, squeeze spaces, lowercase.
+norm() {
+  printf '%s' "$1" | tr -d "\"'\\\\" | tr '\n\t' '  ' | tr -s ' ' | tr '[:upper:]' '[:lower:]'
+}
+
+# Split a normalised string into simple segments on ; & | ( ) and backticks.
+segments() {
+  printf '%s' "$1" | tr ';&|()`' '\n\n\n\n\n\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' || true
+}
+
+home_lc="$(printf '%s' "${HOME:-/nonexistent}" | tr '[:upper:]' '[:lower:]')"
+proj_lc="$(printf '%s' "$PROJ" | tr '[:upper:]' '[:lower:]')"
+
+is_danger_target() {
+  # $1 = lowercased path token (quotes already stripped; no expansion performed)
+  local t="$1" rest
+  [ "$t" != "/" ] && t="${t%/}"
+  case "$t" in
+    /|/\*|\~|\~/\*|\*|.|./\*|..|../\*|\$home|\$home/\*|\${home}|\${home}/\*|.git|./.git) return 0 ;;
+    /users|/home|/etc|/usr|/bin|/sbin|/var|/system|/library|/applications|/opt|/private|/private/var|/private/etc|/volumes) return 0 ;;
+  esac
+  [ "$t" = "$home_lc" ] || [ "$t" = "$home_lc/*" ] && return 0
+  [ "$t" = "$proj_lc" ] || [ "$t" = "$proj_lc/*" ] || [ "$t" = "$proj_lc/.git" ] && return 0
+  case "$t" in
+    /users/*|/home/*|/volumes/*)
+      rest="${t#/*/}"
+      case "$rest" in */*) return 1 ;; *) return 0 ;; esac ;;
+  esac
+  return 1
+}
+
+check_rm_find_chmod() {
+  # $1 = one normalised segment
+  local seg="$1" w first recursive=0 tok
+  set -f
+  # shellcheck disable=SC2086
+  set -- $seg
+  set +f
+  # skip leading env assignments and common wrappers
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      *=*) shift ;;
+      sudo|doas) block "privilege-escalation" "Command: $seg" ;;
+      nohup|nice|time|command|builtin|exec|xargs|env|eval) shift ;;
+      bash|sh|zsh|dash|ksh) if [ "${2:-}" = "-c" ]; then shift 2; else break; fi ;;
+      *) break ;;
+    esac
+  done
+  [ $# -eq 0 ] && return 0
+  first="$1"; shift
+  first="${first##*/}"
+  case "$first" in
+    rm|srm|unlink)
+      for tok in "$@"; do
+        case "$tok" in --recursive|-*[rR]*) case "$tok" in --*) [ "$tok" = "--recursive" ] && recursive=1 ;; *) recursive=1 ;; esac ;; esac
+        [ "$tok" = "--no-preserve-root" ] && block "recursive-delete" "rm with --no-preserve-root: $seg"
+      done
+      if [ "$recursive" -eq 1 ]; then
+        for tok in "$@"; do
+          case "$tok" in -*) continue ;; esac
+          is_danger_target "$tok" && block "recursive-delete" "Recursive delete of a protected path ($tok): $seg"
+        done
+      fi ;;
+    find)
+      case " $seg " in *" -delete "*|*" -exec rm"*|*" -execdir rm"*|*" -exec shred"*)
+        for tok in "$@"; do
+          case "$tok" in -*) break ;; esac
+          is_danger_target "$tok" && block "recursive-delete" "find-delete over a protected path ($tok): $seg"
+        done ;;
+      esac ;;
+    chmod|chown|chgrp)
+      for tok in "$@"; do case "$tok" in -*[rR]*|--recursive) recursive=1 ;; esac; done
+      if [ "$recursive" -eq 1 ]; then
+        for tok in "$@"; do
+          case "$tok" in -*) continue ;; esac
+          is_danger_target "$tok" && block "permission-wipe" "Recursive $first on a protected path ($tok): $seg"
+        done
+        case " $seg " in *" 777 "*|*" 000 "*|*" a+rwx "*|*" a-rwx "*) block "permission-wipe" "Recursive world-writable or zeroed permissions: $seg" ;; esac
+      fi ;;
+    mkfs|mkfs.*|wipefs|shred|fdisk|sfdisk|parted|newfs_*) block "disk-wipe" "Disk formatting or wiping tool: $seg" ;;
+    diskutil)
+      case " $seg " in *" erase"*|*" zerodisk"*|*" randomdisk"*|*" secureerase"*|*" reformat"*|*" partitiondisk"*|*" apfs deletecontainer"*|*" apfs deletevolume"*) block "disk-wipe" "diskutil destructive verb: $seg" ;; esac ;;
+    dd)
+      case " $seg " in *" of=/dev/"*) block "disk-wipe" "dd writing to a device: $seg" ;; esac ;;
+  esac
+  return 0
+}
+
+check_git() {
+  local seg="$1"
+  case " $seg " in
+    *" git "*|"git "*) ;;
+    *) return 0 ;;
+  esac
+  # isolate the part from the git verb onwards
+  local s2=" $seg"
+  local g="${s2#* git }"
+  # drop git global options like -c x=y, -C dir
+  while :; do
+    case "$g" in
+      "-c "*) g="${g#-c }"; g="${g#* }" ;;
+      "-C "*) g="${g#-C }"; g="${g#* }" ;;
+      "--no-pager "*|"--git-dir="*|"--work-tree="*) g="${g#* }" ;;
+      *) break ;;
+    esac
+  done
+  case "$g" in
+    "push"|"push "*)
+      local tok
+      set -f
+      # shellcheck disable=SC2086
+      set -- $g
+      set +f
+      shift
+      for tok in "$@"; do
+        case "$tok" in
+          --force|--force=*|--force-with-lease|--force-with-lease=*|--force-if-includes|--mirror|--delete|--prune) block "force-push" "Forced, mirroring, or deleting push: git $g" ;;
+          --*) ;;
+          -*f*|-*d*) block "force-push" "Short force/delete flag ($tok): git $g" ;;
+          +*) block "force-push" "+refspec push ($tok): git $g" ;;
+          :*) block "force-push" "Remote-branch deletion refspec ($tok): git $g" ;;
+        esac
+      done ;;
+    "reset "*--hard*|"reset --hard"*) block "git-reset-hard" "git reset --hard discards work: git $g" ;;
+    "clean"|"clean "*)
+      case " $g " in *" -n "*|*" --dry-run "*|*" -"[a-z]*n*" "*) ;; *) block "git-clean" "git clean without --dry-run deletes untracked work: git $g" ;; esac ;;
+    "checkout -- ."*|"checkout ."|"checkout . "*|"restore ."|"restore . "*|"restore --staged --worktree ."*) block "git-discard-all" "Discards all uncommitted changes: git $g" ;;
+    "filter-branch"*|"filter-repo"*|"update-ref -d"*|"reflog expire"*|"gc --prune=now"*) block "git-history-rewrite" "History rewrite or ref destruction: git $g" ;;
+    "branch -D "*|"branch --delete --force "*) case " $g " in *" main"*|*" master"*|*" release"*) block "git-shared-branch-delete" "Force-deleting a shared branch: git $g" ;; esac ;;
+  esac
+  return 0
+}
+
+check_terraform() {
+  local s="$1"
+  # direct, -chdir, docker-image, and wrapper forms of apply/destroy
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(terraform|tofu|terragrunt|tf|tfwrapper)[^ ]*( [^ ]+)* (apply|destroy)( |$)'; then
+    block "terraform-apply-destroy" "terraform apply/destroy is denied in every form. A human runs approved applies outside Claude Code. Command: $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(terraform|tofu|terragrunt)[^ ]*( [^ ]+)* (run-all|run --all|run) (apply|destroy)'; then
+    block "terraform-apply-destroy" "terragrunt run-all apply/destroy: $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(^| )-auto-approve( |=|$)'; then
+    block "terraform-apply-destroy" "-auto-approve is never permitted: $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(terraform|tofu|terragrunt)[^ ]*( [^ ]+)* (state (rm|mv|push|replace-provider)|force-unlock|import|taint|untaint|workspace delete)( |$)'; then
+    block "terraform-apply-destroy" "State-mutating terraform verb (deployment-equivalent): $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(cdktf (deploy|destroy)|pulumi (up|destroy|update))( |$)'; then
+    block "terraform-apply-destroy" "IaC apply/destroy through another wrapper: $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(make|gmake|just|task|npm run|yarn|pnpm run|pnpm|mise run)( [^ ]+)* [a-z0-9_:./-]*(apply|destroy)[a-z0-9_:./-]*( |$)'; then
+    block "terraform-apply-destroy" "Build-tool target named apply/destroy is treated as a terraform wrapper: $s"
+  fi
+  return 0
+}
+
+INFRA_SERVICES=" ec2 iam kms emr emr-serverless emr-containers neptune neptune-graph dynamodb ecr ecr-public s3api s3control s3vectors cloudformation ecs eks lambda rds opensearch opensearchserverless es elbv2 elb apigateway apigatewayv2 route53 secretsmanager ssm logs cloudwatch events scheduler sns sqs acm wafv2 cloudfront autoscaling application-autoscaling organizations sso-admin bedrock bedrock-agent glue athena stepfunctions "
+
+# $1 = normalised text, $2 = "direct" or "script"
+check_aws() {
+  local text="$1" mode="$2" line svc op rest tok
+  # each aws invocation, up to the next ; & | ( ) or backtick
+  printf '%s' "$text" | tr ';&|()`' '\n\n\n\n\n\n' | grep -Eo '(^|[^a-z0-9_-])aws( [^ ]+)+' | sed 's/^[^a]*aws/aws/' | while IFS= read -r line; do
+    set -f
+    # shellcheck disable=SC2086
+    set -- $line
+    set +f
+    shift # aws
+    svc=""; op=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --profile|--region|--output|--endpoint-url|--query|--color|--cli-read-timeout|--cli-connect-timeout|--ca-bundle|--cli-binary-format) shift; [ $# -gt 0 ] && shift ;;
+        -*) shift ;;
+        *) if [ -z "$svc" ]; then svc="$1"; elif [ -z "$op" ]; then op="$1"; shift; break; fi; shift ;;
+      esac
+    done
+    rest=" $* "
+    [ -z "$svc" ] && continue
+    reason=""
+    # ---- floor: destructive and access-opening operations ----
+    case "$op" in
+      delete*|terminate*|remove*|deregister*|batch-delete*|purge*|disable*|detach*|reset*|stop*|reboot*|failover*|schedule-key-deletion|retire-grant|revoke*|abort*)
+        reason="destructive AWS operation '$svc $op'" ;;
+    esac
+    case "$svc:$op" in
+      s3:rm|s3:rb|s3:mv) reason="destructive S3 operation 's3 $op'" ;;
+      s3:sync) case "$rest" in *" --delete "*) reason="'s3 sync --delete' deletes objects" ;; esac ;;
+      s3api:put-bucket-policy|s3api:put-bucket-acl|s3api:put-object-acl|s3api:put-public-access-block|s3api:put-bucket-lifecycle-configuration|s3api:put-bucket-lifecycle|s3api:put-bucket-versioning|s3api:put-bucket-ownership-controls|s3api:put-bucket-website|s3control:put-public-access-block|s3control:put-access-point-policy)
+        reason="S3 access or retention change '$svc $op'" ;;
+      s3vectors:put-vector-bucket-policy) reason="S3 Vectors access change" ;;
+      dynamodb:batch-write-item|dynamodb:transact-write-items|dynamodb:update-table|dynamodb:update-time-to-live) reason="DynamoDB bulk mutation/table change '$op'" ;;
+      neptune:modify-db-cluster|neptune:modify-db-instance|neptune:modify-db-cluster-parameter-group|neptune:promote-read-replica-db-cluster) reason="Neptune cluster mutation '$op'" ;;
+      neptunedata:execute-gremlin-query|neptunedata:execute-open-cypher-query|neptunedata:execute-gremlin-profile-query|neptunedata:execute-open-cypher-explain-query)
+        case "$rest" in *drop*|*delete*|*detach*|*remove*) reason="Neptune data deletion query" ;; esac ;;
+      ecr:set-repository-policy|ecr:put-lifecycle-policy|ecr:put-registry-policy|ecr:put-image-tag-mutability) reason="ECR policy/retention change '$op'" ;;
+      kms:put-key-policy|kms:create-grant|kms:update-alias|kms:update-primary-region) reason="KMS key access change '$op'" ;;
+      emr:set-termination-protection|emr:modify-instance-groups|emr:modify-instance-fleet|emr:put-auto-scaling-policy|emr:put-managed-scaling-policy|emr:put-block-public-access-configuration|emr:modify-cluster|emr:set-keep-job-flow-alive-when-no-steps)
+        reason="EMR protection/scale change '$op' (expensive scale changes escalate to a human)" ;;
+      ec2:modify-snapshot-attribute|ec2:modify-image-attribute|ec2:authorize-security-group-ingress) reason="EC2 access-opening operation '$op'" ;;
+      *:add-permission) reason="resource-policy grant '$svc $op'" ;;
+    esac
+    case "$svc" in
+      iam|organizations|sso-admin|identitystore)
+        case "$op" in get-*|list-*|simulate-*|generate-*|describe-*|"") ;; *) reason="IAM/identity mutation '$svc $op' (privilege grants are denied)" ;; esac ;;
+    esac
+    if [ -n "$reason" ]; then
+      printf 'FLOOR|destructive-aws|%s|aws %s %s\n' "$reason" "$svc" "$op"
+      continue
+    fi
+    [ "$mode" = "script" ] && continue
+    # ---- floor: secret reads ----
+    case "$svc:$op" in
+      secretsmanager:get-secret-value|secretsmanager:batch-get-secret-value|ssm:get-parameter|ssm:get-parameters|ssm:get-parameters-by-path|ssm:get-parameter-history|kms:decrypt|sts:get-session-token|ecr:get-login-password|ecr:get-authorization-token|configure:get|configure:export-credentials|codeartifact:get-authorization-token)
+        printf 'FLOOR|secret-read|secret material retrieval|aws %s %s\n' "$svc" "$op"; continue ;;
+    esac
+    # ---- policy: AWS infrastructure only through Terraform ----
+    case "$INFRA_SERVICES" in *" $svc "*)
+      case "$svc:$op" in
+        dynamodb:put-item|dynamodb:update-item|s3vectors:put-vectors|s3api:put-object|s3api:create-multipart-upload|s3api:upload-part|s3api:complete-multipart-upload|logs:start-query|athena:start-query-execution|stepfunctions:start-execution|glue:start-job-run) ;;
+        *) case "$op" in create-*|modify-*|update-*|put-*|attach-*|associate-*|authorize-*|enable-*|run-*|start-*|import-*|register-*|restore-*|copy-*|replace-*|set-*|deploy|package|tag-*|untag-*|tag-resource|untag-resource)
+             printf 'POLICY|terraform-only|direct AWS infrastructure mutation must go through Terraform (infra-engineer authors, human applies)|aws %s %s\n' "$svc" "$op" ;;
+           esac ;;
+      esac ;;
+    esac
+  done
+}
+
+check_secrets_shell() {
+  local s="$1"
+  if printf '%s' "$s" | grep -Eq '(^|[ /=:<])\.env(rc)?([.][a-z0-9_.-]*)?( |$|[;&|)>])'; then
+    block "secret-read" ".env* files are never read or written by agents. Use AWS Secrets Manager at runtime or approved placeholders. Command: $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(\.aws/(credentials|config|sso/cache|cli/cache)|\.ssh/|(^|[ /])id_(rsa|dsa|ecdsa|ed25519)|[a-z0-9_-]\.(pem|p12|pfx|jks|keystore|key|tfstate|tfstate\.backup)( |$|[;&|)>])|\.netrc|\.pgpass|\.git-credentials|\.docker/config\.json|\.gnupg/|\.kube/config|(^|[ =:<])(\./)?\.?secrets/)'; then
+    block "secret-read" "Credential, key, state, or secret-store path referenced. Command: $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(^|[;&| ])(printenv|export -p|declare -x)( |$)|(^|[;&|] ?)env( *$| *[;&|])|security (find|dump)-(generic|internet)-password|security dump-keychain|gh auth token|git credential (fill|get)|(^|[;&| ])op (read|item get)|(^|[;&| ])vault (read|kv get)'; then
+    block "secret-read" "Environment dump or credential-helper read. Command: $s"
+  fi
+}
+
+run_checks() {
+  # $1 = normalised text, $2 = direct|script
+  local text="$1" mode="$2" seg out kind
+  while IFS= read -r seg; do
+    [ -z "$seg" ] && continue
+    check_rm_find_chmod "$seg"
+    check_git "$seg"
+    check_terraform "$seg"
+  done <<EOF
+$(segments "$text")
+EOF
+  if [ "$mode" = "direct" ]; then
+    check_secrets_shell "$text"
+    if printf '%s' "$text" | grep -Eq '(curl|wget)[^;&]*\| *(sudo )?(ba|z|da)?sh( |$)'; then
+      block "remote-script-exec" "Piping a download into a shell is denied: $text"
+    fi
+  fi
+  out="$(check_aws "$text" "$mode" | head -1)"
+  if [ -n "$out" ]; then
+    kind="${out%%|*}"
+    rest="${out#*|}"; inv="${rest%%|*}"; rest="${rest#*|}"; why="${rest%%|*}"; what="${rest#*|}"
+    if [ "$kind" = "FLOOR" ]; then
+      block "$inv" "$why: $what"
+    else
+      printf 'dangerous-command-guard: BLOCKED by policy [%s]: %s (%s).\nRoute to infra-engineer for Terraform authoring; a human applies.\n' "$inv" "$why" "$what" >&2
+      exit 2
+    fi
+  fi
+}
+
+NCMD="$(norm "$CMD")"
+if [ "$TOOL" = "mcp__aws-api__call_aws" ]; then
+  # MCP calls are always AWS CLI strings; prefix so the parser sees them.
+  case "$NCMD" in aws*) ;; *) NCMD="aws $NCMD" ;; esac
+fi
+run_checks "$NCMD" direct
+
+# Wrapper coverage: scan scripts that the command executes (one level deep).
+if [ "$TOOL" = "Bash" ]; then
+  set -f
+  # shellcheck disable=SC2086
+  set -- $(printf '%s' "$CMD" | tr -d "\"'" | tr ';&|()`<>' '        ')
+  set +f
+  for tok in "$@"; do
+    case "$tok" in -*|*=*) continue ;; esac
+    f="$tok"
+    case "$f" in /*) ;; ~/*) f="$HOME/${f#~/}" ;; *) f="$CWD/$f" ;; esac
+    [ -f "$f" ] || continue
+    # Constitutional hook scripts (single writer: factory-engineer, human-ratified)
+    # contain the guard's own patterns as text; they are not scanned.
+    case "$f" in "$PROJ"/.claude/hooks/*) continue ;; esac
+    case "$f" in *.sh|*.bash|*.zsh|*/Makefile|*/makefile|*.mk|*.just|*/justfile|*/Justfile) ;; *)
+      head -c 64 "$f" 2>/dev/null | head -1 | grep -Eq '^#!.*(ba|z|da|k)?sh' || continue ;;
+    esac
+    size="$(wc -c <"$f" 2>/dev/null | tr -d ' ')"
+    [ "${size:-0}" -gt 524288 ] && continue
+    # Comment lines are stripped so documentation inside scripts does not trip the guard.
+    content="$(grep -v '^[[:space:]]*#' "$f" 2>/dev/null)"
+    [ -z "$content" ] && continue
+    run_checks "$(norm "$content")" script
+  done
+fi
+
+exit 0

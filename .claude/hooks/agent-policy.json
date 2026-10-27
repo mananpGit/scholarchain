@@ -1,0 +1,122 @@
+{
+  "policy_version": "am-1",
+  "description": "Per-agent write territories and Bash command fences enforced by agent-fence.sh. Patterns are repository-relative shell case patterns in which '*' also matches '/'. Data file, not a hook; read by agent-fence.sh and validate-agents.sh.",
+  "tmp_write_prefixes": ["/tmp/", "/private/tmp/", "/var/folders/", "/private/var/folders/"],
+  "never_write": [".git", ".git/*"],
+  "create_only": ["experiments/results/raw/*"],
+  "common_bash": [
+    "ls", "pwd", "cd", "cat", "head", "tail", "wc", "grep", "egrep", "rg", "find", "tree", "stat", "file",
+    "diff", "cmp", "sort", "uniq", "cut", "tr", "sed", "jq", "echo", "printf", "true", "false", "test", "[",
+    "which", "command -v", "type", "date", "basename", "dirname", "realpath", "readlink", "du", "df",
+    "comm", "column", "nl", "paste", "shasum", "sha256sum",
+    "git status", "git diff", "git log", "git show", "git rev-parse", "git ls-files", "git blame",
+    "git describe", "git shortlog", "git cat-file", "git grep", "git branch --show-current", "git remote -v"
+  ],
+  "path_checked_bash": ["mkdir", "touch", "rm", "chmod", "mv", "cp", "tee"],
+  "agents": {
+    "__orchestrator__": {
+      "write_allow": [],
+      "write_deny": [],
+      "bash_allow": ["sbt", "git fetch", "git switch", "git stash list", "gh pr view", "gh pr diff", "gh pr list", "gh pr checks", "bash -n", "sh -n", ".claude/hooks/validate-agents.sh"]
+    },
+    "__default__": {
+      "write_allow": [],
+      "write_deny": [],
+      "bash_allow": []
+    },
+    "factory-engineer": {
+      "write_allow": ["CLAUDE.md", "docs/agents.md", ".claude/agents/*", ".claude/hooks/*", ".claude/commands/*", ".claude/settings.json", ".mcp.json"],
+      "write_deny": [],
+      "bash_allow": ["python3 -m json.tool", "python3 -I -m json.tool", "ruby -ryaml", "bash -n", "sh -n", "zsh -n", ".claude/hooks/"]
+    },
+    "build-engineer": {
+      "write_allow": ["build.sbt", "project/*", ".scalafmt.conf", "compose.yaml", "compose.yml", "docker-compose*.yml", "docker-compose*.yaml", "compose/*", "packaging/*", ".gitignore"],
+      "write_deny": ["project/Versions.scala"],
+      "bash_allow": ["sbt", "scalafmt", "docker compose"]
+    },
+    "domain-engineer": {
+      "write_allow": ["modules/core/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt"]
+    },
+    "dataset-engineer": {
+      "write_allow": ["datasets/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "datasets/", "python3 datasets/", "python3 -I datasets/", "curl", "wget", "gzip", "gunzip", "zcat", "tar", "unzip", "aws s3 ls", "aws s3 cp s3://"]
+    },
+    "hadoop-engineer": {
+      "write_allow": ["modules/hadoop/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt", "hadoop", "infra/scripts/pipeline/"]
+    },
+    "entity-resolution-engineer": {
+      "write_allow": ["modules/entity-resolution/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt", "infra/scripts/pipeline/"]
+    },
+    "spark-engineer": {
+      "write_allow": ["modules/spark/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt", "spark-submit", "infra/scripts/pipeline/"]
+    },
+    "storage-engineer": {
+      "write_allow": ["modules/storage/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt", "infra/scripts/pipeline/"]
+    },
+    "rag-engineer": {
+      "write_allow": ["modules/rag/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt"]
+    },
+    "service-engineer": {
+      "write_allow": ["modules/services/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt"]
+    },
+    "test-engineer": {
+      "write_allow": ["tests/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "scalafmt"]
+    },
+    "code-reviewer": {
+      "write_allow": [],
+      "write_deny": [],
+      "bash_allow": []
+    },
+    "infra-engineer": {
+      "write_allow": ["infra/terraform/*", "infra/scripts/*", ".github/workflows/*"],
+      "write_deny": [],
+      "bash_allow": ["terraform fmt", "terraform validate", "terraform init", "terraform plan", "terraform providers", "terraform version", "terraform show", "terraform output", "terraform graph", "terraform state list", "terraform state show", "terraform -chdir=", "tflint", "tfsec", "checkov", "trivy config", "shellcheck", "bash -n", "sh -n", "aws sts get-caller-identity"]
+    },
+    "deploy-engineer": {
+      "write_allow": ["records/deployments/*", "records/releases/*"],
+      "write_deny": [],
+      "bash_allow": ["infra/scripts/deploy/", "infra/scripts/smoke/", "infra/scripts/rollback/", "terraform show", "terraform output", "curl"],
+      "env_gated_prefixes": ["infra/scripts/deploy/", "infra/scripts/rollback/"],
+      "approved_envs": ["dev", "staging"]
+    },
+    "experiment-engineer": {
+      "write_allow": ["experiments/*", "load-tests/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "experiments/", "load-tests/", "python3 experiments/", "python3 -I experiments/", "python3 load-tests/", "python3 -I load-tests/", "k6 run", "k6 inspect"]
+    },
+    "documentation-engineer": {
+      "write_allow": ["README.md", "docs/*"],
+      "write_deny": ["docs/agents.md", "docs/agent-runs/*", "docs/incidents/*"],
+      "bash_allow": ["sbt", "lychee", "markdown-link-check", "mmdc"]
+    },
+    "incident-responder": {
+      "write_allow": ["docs/incidents/*"],
+      "write_deny": [],
+      "bash_allow": ["infra/scripts/rollback/", "infra/scripts/smoke/", "infra/scripts/diagnose/", "curl"],
+      "env_gated_prefixes": ["infra/scripts/rollback/"],
+      "approved_envs": ["dev", "staging"]
+    },
+    "dependency-updater": {
+      "write_allow": ["project/Versions.scala", "records/dependency-updates/*"],
+      "write_deny": [],
+      "bash_allow": ["sbt", "osv-scanner", "trivy fs"]
+    }
+  }
+}
