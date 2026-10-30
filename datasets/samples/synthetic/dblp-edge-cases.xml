@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE dblp SYSTEM "dblp-2023-06-28.dtd">
+<!-- SYNTHETIC. Hand-constructed by ScholarChain dataset-engineer. NOT dblp data.
+     Every record key starts with "synthetic/". Format follows dblp.xml (dblp-2026-10-03).
+     Fake DOIs use the reserved example prefix 10.5555. The ORCID 0000-0002-1825-0097 is
+     ORCID's published fictitious test identity (Josiah Carberry).
+     The expected outcome of each record is in its <note type="synthetic-expectation">.
+     Catalogue: datasets/schemas/synthetic-edge-cases.md. -->
+<dblp>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/MissingTitle01">
+<author>Alice Example</author>
+<year>2020</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0001</ee>
+<note type="synthetic-expectation">REJECT: no title element</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/MissingYear01">
+<author>Alice Example</author>
+<title>A Paper Without a Year.</title>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0002</ee>
+<note type="synthetic-expectation">REJECT: no year element</note>
+</inproceedings>
+<inproceedings mdate="2026-10-01" key="synthetic/dblp/DuplicateKey01">
+<author>Bob Example</author>
+<title>Duplicate Key, Older Version.</title>
+<year>2021</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0003</ee>
+<note type="synthetic-expectation">DEDUPLICATE: same key as next record; keep the later mdate</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/DuplicateKey01">
+<author>Bob Example</author>
+<title>Duplicate Key, Newer Version.</title>
+<year>2021</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0003</ee>
+<note type="synthetic-expectation">KEEP: later mdate wins for duplicate key</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/InvalidDoi01">
+<author>Carol Example</author>
+<title>An Electronic Edition Link That Is Not a DOI.</title>
+<year>2019</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/not-a-doi</ee>
+<note type="synthetic-expectation">ACCEPT_WITHOUT_DOI: ee is not a valid DOI; doi must be null, record kept</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/DoiCaseVariant01">
+<author>J&oacute;n Atli Benediktsson</author>
+<title>Wavelet footprints for speckle reduction of SAR images.</title>
+<year>2003</year>
+<booktitle>IGARSS</booktitle>
+<ee>https://dx.doi.org/10.1109/Igarss.2003.1295372</ee>
+<note type="synthetic-expectation">MATCH: DOI normalises (resolver prefix, case) to 10.1109/igarss.2003.1295372 from conf/igarss/UlfarssonSB03</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/UnicodeNfd01">
+<author>Jo&#769;n Atli Benediktsson</author>
+<author>Matthias Pa&#776;tzold 0001</author>
+<title>Combining Characters in Author Names.</title>
+<year>2022</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0004</ee>
+<note type="synthetic-expectation">NORMALISE: NFD names must equal NFC "J&oacute;n Atli Benediktsson" and "Matthias P&auml;tzold 0001" after Unicode NFC</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/OrcidAlias01">
+<author orcid="0000-0002-1825-0097">Josiah Carberry</author>
+<title>Same ORCID, Full Name.</title>
+<year>2018</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0005</ee>
+<note type="synthetic-expectation">MATCH: same researcher as synthetic/dblp/OrcidAlias02 via ORCID</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/OrcidAlias02">
+<author orcid="0000-0002-1825-0097">J. S. Carberry</author>
+<title>Same ORCID, Abbreviated Name.</title>
+<year>2019</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0006</ee>
+<note type="synthetic-expectation">MATCH: same researcher as synthetic/dblp/OrcidAlias01 via ORCID</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/BadOrcidChecksum01">
+<author orcid="0000-0002-1825-0098">Josiah Carberry</author>
+<title>An ORCID With a Bad Check Digit.</title>
+<year>2020</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0007</ee>
+<note type="synthetic-expectation">DROP_IDENTIFIER: ORCID fails ISO 7064 MOD 11-2 check; keep the mention without ORCID</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/YearOutOfRange01">
+<author>Dana Example</author>
+<title>A Paper From the Future.</title>
+<year>2999</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0008</ee>
+<note type="synthetic-expectation">REJECT: year outside the plausible range</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/HomonymNoSuffix01">
+<author>Ning Xie</author>
+<title>Unsuffixed Homonym Mention.</title>
+<year>2016</year>
+<booktitle>SYNTH</booktitle>
+<ee>https://doi.org/10.5555/synthetic.0009</ee>
+<note type="synthetic-expectation">AMBIGUOUS: "Ning Xie" without a dblp disambiguation suffix cannot be resolved to 0003, 0007, or 0008 from the name alone</note>
+</inproceedings>
+<inproceedings mdate="2026-10-27" key="synthetic/dblp/UndefinedEntity01">
+<author>Erin &notanentity; Example</author>
+<title>A Record With an Undefined Entity.</title>
+<year>2020</year>
+<booktitle>SYNTH</booktitle>
+<note type="synthetic-expectation">REJECT_PARSE: undefined named entity; record-level parse failure, rest of file continues</note>
+</inproceedings>
+</dblp>

@@ -1,0 +1,103 @@
+test_cap_rules (__main__.DblpFullDownloadGuardTests.test_cap_rules) ... ok
+test_content_length_parsing (__main__.DblpFullDownloadGuardTests.test_content_length_parsing) ... ok
+test_known_size_body_longer_than_reported_aborts (__main__.DblpFullDownloadGuardTests.test_known_size_body_longer_than_reported_aborts) ... dblp-2026-10-03.xml.gz.md5: written
+download exceeded the byte cap of 10 bytes; aborted; partial download removed, nothing written
+ok
+test_known_size_within_cap_is_written_with_sidecar (__main__.DblpFullDownloadGuardTests.test_known_size_within_cap_is_written_with_sidecar) ... dblp-2026-10-03.xml.gz.md5: written
+ok
+test_non_positive_confirm_bytes_never_downloads (__main__.DblpFullDownloadGuardTests.test_non_positive_confirm_bytes_never_downloads) ... --confirm-bytes must be a positive integer, got -1
+--confirm-bytes must be a positive integer, got -1
+--confirm-bytes must be a positive integer, got 0
+--confirm-bytes must be a positive integer, got 0
+ok
+test_stream_stops_once_cap_exceeded (__main__.DblpFullDownloadGuardTests.test_stream_stops_once_cap_exceeded) ... ok
+test_unknown_size_with_cap_aborts_when_body_exceeds_cap (__main__.DblpFullDownloadGuardTests.test_unknown_size_with_cap_aborts_when_body_exceeds_cap) ... dblp-2026-10-03.xml.gz.md5: written
+download exceeded the byte cap of 10 bytes; aborted; partial download removed, nothing written
+ok
+test_unknown_size_without_cap_refuses (__main__.DblpFullDownloadGuardTests.test_unknown_size_without_cap_refuses) ... dblp-2026-10-03.xml.gz.md5: written
+refusing --full: server reported no Content-Length; refusing an unbounded download. Pass --max-full-bytes M (M > 0) to set an explicit byte cap.
+refusing --full: server reported no Content-Length; refusing an unbounded download. Pass --max-full-bytes M (M > 0) to set an explicit byte cap.
+refusing --full: server reported no Content-Length; refusing an unbounded download. Pass --max-full-bytes M (M > 0) to set an explicit byte cap.
+refusing --full: server reported no Content-Length; refusing an unbounded download. Pass --max-full-bytes M (M > 0) to set an explicit byte cap.
+ok
+test_internal_consistency (__main__.DblpPrefixStatisticsTests.test_internal_consistency) ... ok
+test_matches_recomputation_on_local_prefix (__main__.DblpPrefixStatisticsTests.test_matches_recomputation_on_local_prefix) ... ok
+test_all_real_dois_match_core_pattern (__main__.IdentifierAndLinkageTests.test_all_real_dois_match_core_pattern) ... ok
+test_all_real_orcids_have_valid_check_digit (__main__.IdentifierAndLinkageTests.test_all_real_orcids_have_valid_check_digit) ... ok
+test_all_ror_ids_valid (__main__.IdentifierAndLinkageTests.test_all_ror_ids_valid) ... ok
+test_doi_join_crossref_subset (__main__.IdentifierAndLinkageTests.test_doi_join_crossref_subset) ... ok
+test_doi_join_dblp_openalex (__main__.IdentifierAndLinkageTests.test_doi_join_dblp_openalex) ... ok
+test_er_edge_cases_present (__main__.IdentifierAndLinkageTests.test_er_edge_cases_present) ... ok
+test_nfd_synthetic_normalises_to_real_nfc (__main__.IdentifierAndLinkageTests.test_nfd_synthetic_normalises_to_real_nfc) ... ok
+test_normalisers_follow_core_rules (__main__.IdentifierAndLinkageTests.test_normalisers_follow_core_rules) ... ok
+test_orcid_join_dblp_openalex (__main__.IdentifierAndLinkageTests.test_orcid_join_dblp_openalex) ... ok
+test_ror_join_openalex_ror (__main__.IdentifierAndLinkageTests.test_ror_join_openalex_ror) ... ok
+test_synthetic_bad_orcid_is_the_only_bad_one_and_is_labelled (__main__.IdentifierAndLinkageTests.test_synthetic_bad_orcid_is_the_only_bad_one_and_is_labelled) ... ok
+test_venue_closure (__main__.IdentifierAndLinkageTests.test_venue_closure) ... ok
+test_raw_files_match_sidecars_and_manifest (__main__.LocalRawProvenanceTests.test_raw_files_match_sidecars_and_manifest) ... ok
+test_checksum_format (__main__.ManifestCompletenessTests.test_checksum_format) ... ok
+test_core_source_type_wire_values_match (__main__.ManifestCompletenessTests.test_core_source_type_wire_values_match)
+Read core's SourceType (read-only) and check the manifest uses only its wire names. ... ok
+test_every_acquisition_states_its_script_revision (__main__.ManifestCompletenessTests.test_every_acquisition_states_its_script_revision) ... ok
+test_new_required_fields_are_well_formed (__main__.ManifestCompletenessTests.test_new_required_fields_are_well_formed) ... ok
+test_no_real_bucket_or_account_ids_anywhere (__main__.ManifestCompletenessTests.test_no_real_bucket_or_account_ids_anywhere) ... ok
+test_no_tbd_integrity_values (__main__.ManifestCompletenessTests.test_no_tbd_integrity_values) ... ok
+test_portfolio_consistent (__main__.ManifestCompletenessTests.test_portfolio_consistent) ... ok
+test_primary_is_dblp (__main__.ManifestCompletenessTests.test_primary_is_dblp) ... ok
+test_referenced_files_exist (__main__.ManifestCompletenessTests.test_referenced_files_exist) ... ok
+test_required_fields (__main__.ManifestCompletenessTests.test_required_fields) ... ok
+test_s3_prefixes_are_templated (__main__.ManifestCompletenessTests.test_s3_prefixes_are_templated) ... ok
+test_source_types_are_core_wire_values (__main__.ManifestCompletenessTests.test_source_types_are_core_wire_values) ... ok
+test_top_level (__main__.ManifestCompletenessTests.test_top_level) ... ok
+test_rejects_duplicates_and_ambiguity (__main__.MinYamlTests.test_rejects_duplicates_and_ambiguity) ... ok
+test_subset_roundtrip (__main__.MinYamlTests.test_subset_roundtrip) ... ok
+test_existing_file_with_matching_size_is_skipped_without_network (__main__.OpenAlexSnapshotSafetyTests.test_existing_file_with_matching_size_is_skipped_without_network) ... ok
+test_existing_file_with_other_size_is_not_overwritten (__main__.OpenAlexSnapshotSafetyTests.test_existing_file_with_other_size_is_not_overwritten) ... ok
+test_interrupted_download_removes_partial (__main__.OpenAlexSnapshotSafetyTests.test_interrupted_download_removes_partial) ... ok
+test_manifest_entry_validation (__main__.OpenAlexSnapshotSafetyTests.test_manifest_entry_validation) ... ok
+test_matching_size_accepted_with_verified_sidecar (__main__.OpenAlexSnapshotSafetyTests.test_matching_size_accepted_with_verified_sidecar) ... ok
+test_mismatch_does_not_touch_other_existing_files (__main__.OpenAlexSnapshotSafetyTests.test_mismatch_does_not_touch_other_existing_files) ... ok
+test_path_traversal_and_absolute_paths_rejected (__main__.OpenAlexSnapshotSafetyTests.test_path_traversal_and_absolute_paths_rejected) ... ok
+test_size_mismatch_fails_and_removes_partial (__main__.OpenAlexSnapshotSafetyTests.test_size_mismatch_fails_and_removes_partial) ... ok
+test_snapshot_command_validates_all_paths_before_downloading (__main__.OpenAlexSnapshotSafetyTests.test_snapshot_command_validates_all_paths_before_downloading) ... snapshot FAILED: ValueError: unsafe upstream path: '../evil.gz'
+ok
+test_symlink_escape_rejected (__main__.OpenAlexSnapshotSafetyTests.test_symlink_escape_rejected) ... ok
+test_every_pid_doi_valid_and_citing_in_dblp_sample (__main__.OpenCitationsSampleTests.test_every_pid_doi_valid_and_citing_in_dblp_sample) ... ok
+test_join_statistics_match_manifest (__main__.OpenCitationsSampleTests.test_join_statistics_match_manifest) ... ok
+test_rows_parse_with_exact_field_set (__main__.OpenCitationsSampleTests.test_rows_parse_with_exact_field_set) ... ok
+test_unique_sorted_canonical (__main__.OpenCitationsSampleTests.test_unique_sorted_canonical) ... ok
+test_build_record_has_script_and_git_fields (__main__.ProvenanceStampTests.test_build_record_has_script_and_git_fields) ... ok
+test_every_fetcher_declares_its_script_for_the_stamp (__main__.ProvenanceStampTests.test_every_fetcher_declares_its_script_for_the_stamp) ... ok
+test_git_failure_exit_code_is_null (__main__.ProvenanceStampTests.test_git_failure_exit_code_is_null) ... ok
+test_git_unavailable_is_recorded_as_null_and_never_fails (__main__.ProvenanceStampTests.test_git_unavailable_is_recorded_as_null_and_never_fails) ... ok
+test_sidecar_records_script_version_and_git_state (__main__.ProvenanceStampTests.test_sidecar_records_script_version_and_git_state) ... ok
+test_unreadable_script_gives_null_hash_not_a_guess (__main__.ProvenanceStampTests.test_unreadable_script_gives_null_hash_not_a_guess) ... ok
+test_other_url_shapes (__main__.RorDumpFilenameTests.test_other_url_shapes) ... ok
+test_unsafe_or_missing_names_rejected (__main__.RorDumpFilenameTests.test_unsafe_or_missing_names_rejected) ... ok
+test_zenodo_content_url_gives_zip_name (__main__.RorDumpFilenameTests.test_zenodo_content_url_gives_zip_name) ... ok
+test_missing_content_length_refuses_without_download (__main__.RorFullDownloadGuardTests.test_missing_content_length_refuses_without_download) ... ok
+test_non_numeric_content_length_refuses_without_download (__main__.RorFullDownloadGuardTests.test_non_numeric_content_length_refuses_without_download) ... ok
+test_server_content_length_parsing (__main__.RorFullDownloadGuardTests.test_server_content_length_parsing) ... ok
+test_valid_matching_content_length_reaches_download (__main__.RorFullDownloadGuardTests.test_valid_matching_content_length_reaches_download)
+Positive control: the same harness does reach GET when the size is confirmed. ... ok
+test_checksums_bytes_counts_match_manifest (__main__.SampleIntegrityTests.test_checksums_bytes_counts_match_manifest) ... ok
+test_every_sample_listed_and_every_listed_sample_exists (__main__.SampleIntegrityTests.test_every_sample_listed_and_every_listed_sample_exists) ... ok
+test_sha256sums_file_matches (__main__.SampleIntegrityTests.test_sha256sums_file_matches) ... ok
+test_synthetic_flag_matches_location (__main__.SampleIntegrityTests.test_synthetic_flag_matches_location) ... ok
+test_total_size_bound (__main__.SampleIntegrityTests.test_total_size_bound) ... ok
+test_dblp_sample_is_well_formed_document (__main__.SampleParseTests.test_dblp_sample_is_well_formed_document) ... ok
+test_dblp_sample_parses_fully (__main__.SampleParseTests.test_dblp_sample_parses_fully) ... ok
+test_dblp_synthetic_rejects_exactly_declared (__main__.SampleParseTests.test_dblp_synthetic_rejects_exactly_declared) ... ok
+test_jsonl_samples_parse (__main__.SampleParseTests.test_jsonl_samples_parse) ... ok
+test_openalex_synthetic_rejects_exactly_declared (__main__.SampleParseTests.test_openalex_synthetic_rejects_exactly_declared) ... ok
+test_full_pull_requires_confirmation (__main__.ScriptSafetyTests.test_full_pull_requires_confirmation) ... ok
+test_no_credentials_or_env_files_in_scripts (__main__.ScriptSafetyTests.test_no_credentials_or_env_files_in_scripts) ... ok
+test_non_positive_confirm_bytes_refused_before_network (__main__.ScriptSafetyTests.test_non_positive_confirm_bytes_refused_before_network) ... ok
+test_redaction (__main__.ScriptSafetyTests.test_redaction) ... ok
+test_writes_outside_datasets_refused (__main__.ScriptSafetyTests.test_writes_outside_datasets_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 8.006s
+
+OK
+/Users/mananpatel/CS441/scholarchain/datasets/work/tmpk_p28fw5/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz

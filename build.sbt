@@ -64,6 +64,8 @@ lazy val markTestRun =
   )
 lazy val checkModuleBoundaries =
   taskKey[Unit]("Fail if any inter-module edge or core library violates the CLAUDE.md boundaries.")
+lazy val checkVersionLedgerSelfTest =
+  taskKey[Unit]("Fail if the version-ledger scanner mis-flags timestamps or misses real versions.")
 lazy val checkVersionLedger =
   taskKey[Unit](
     "Fail if version mirrors drift from project/Versions.scala or build files contain version literals."
@@ -198,6 +200,15 @@ lazy val root = Project("scholarchain", file("."))
       )
       streams.value.log.info(s"checkModuleBoundaries: ${ids.size} projects, all edges allowed")
     },
+    checkVersionLedgerSelfTest := {
+      val failures = VersionLedger.selfTest()
+      if (failures.nonEmpty)
+        throw new sbt.internal.util.MessageOnlyException(
+          s"checkVersionLedgerSelfTest: ${failures.size} failure(s):\n" +
+            failures.map("  - " + _).mkString("\n")
+        )
+      streams.value.log.info("checkVersionLedgerSelfTest: scanner expectations hold")
+    },
     checkVersionLedger := {
       val base = (ThisBuild / baseDirectory).value
       val violations = VersionLedger.violations(base)
@@ -242,6 +253,7 @@ Global / onLoad := {
 
 lazy val checkSteps: Seq[String] = Seq(
   "checkModuleBoundaries",
+  "checkVersionLedgerSelfTest",
   "checkVersionLedger",
   "scalafmtSbtCheck",
   "scalafmtCheckAll",

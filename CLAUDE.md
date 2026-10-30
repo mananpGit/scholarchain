@@ -11,7 +11,7 @@ Allowed compile-time edges are listed below. Anything not listed is forbidden, a
 | `modules/core` | nothing (Scala stdlib and approved serialization/config libraries only) | Shared domain records, stable identifiers, serialization and configuration contracts. It must stay a leaf so every module can use it. |
 | `modules/hadoop` | core | MapReduce parsing emits core records. |
 | `modules/entity-resolution` | core | Blocking, features, and match decisions work on core records. |
-| `modules/spark` | core, entity-resolution | Graph construction applies match decisions. The matrix makes entity-resolution the owner of the match-decision schema, so spark reads decisions through entity-resolution's codecs and does not redefine them. |
+| `modules/spark` | core, entity-resolution | Graph construction applies match decisions. The `MatchDecision` record, `MatchOutcome` enum, decision ID, and codec are a shared contract in core (owned by domain-engineer), so spark reads decisions through core's type and codec and does not redefine them. |
 | `modules/storage` | core | Loaders and adapters persist core records and graph outputs. |
 | `modules/rag` | core, storage | Retrieval fusion reads Neptune, S3 Vectors, DynamoDB, and OpenSearch only through storage's adapter interfaces. rag never builds its own AWS clients. |
 | `modules/services` | core, storage, rag | Runtime composition: REST routes, health checks, and wiring of the runtime modules. |

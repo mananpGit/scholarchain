@@ -32,6 +32,9 @@ import scala.util.matching.Regex
   *      The only file exempt from the scan is project/Versions.scala itself. The only
   *      masked line is the build's own artifact version (`ThisBuild / version := ...`),
   *      which is not a dependency version.
+  *      Exemption: a quoted string that is wholly an ISO-8601 date, time or date-time is not an
+  *      ivy string. Dynamic versions (latest.*, "+", ranges) after a % operator are flagged.
+  *      `selfTest` (sbt checkVersionLedgerSelfTest) pins both behaviours.
   *   5. A .scalafmt.conf anywhere other than the root fails, and so does an
   *      `sbt.version` override in .sbtopts or .jvmopts.
   *
@@ -201,14 +204,48 @@ object VersionLedger {
   private val ivyStringLiteral: Regex = "\"[^\"\\s:$]+:[^\"\\s:$]+:[0-9][^\"\\s]*\"".r
   private val bareVersionLiteral: Regex =
     "\"[vV]?[0-9]+\\.[0-9]+(?:\\.[0-9]+)*(?:[-+.][0-9A-Za-z.+-]*)?\"".r
+
+  /** Dynamic (unpinned) versions after a percent operator: latest.release, "+", or a range. */
+  private val dynamicVersionLiteral: Regex =
+    "%{1,3}\\s*(?:s|f|raw)?\"{1,3}(?:latest\\.|\\+\"|[\\[(])".r
+
+  /** A whole quoted string that is an ISO-8601 date, time or date-time (with optional
+    * fraction and zone). It can never be a dependency coordinate, but the ivy pattern reads
+    * "2026-10-27T10:00:00Z" as org:name:version. Only complete matches are exempt.
+    */
+  private val isoDateTime: Regex =
+    ("^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[T ][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]+)?)?" +
+      "(?:Z|[+-][0-9]{2}(?::?[0-9]{2})?)?)?|[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]+)?)?" +
+      "(?:Z|[+-][0-9]{2}(?::?[0-9]{2})?)?)$").r
+
+  private def isIsoDateTime(quoted: String): Boolean =
+    isoDateTime.pattern.matcher(quoted.stripPrefix("\"").stripSuffix("\"")).matches()
+
   private val ownArtifactVersion: Regex =
     "(?m)^\\s*(?:ThisBuild\\s*/\\s*)?version\\s*:=\\s*\"[^\"]*\"".r
 
+  private def lineHasLiteral(line: String, patterns: Seq[Regex]): Boolean =
+    patterns.exists { p =>
+      // An ivy-shaped match that is a whole ISO-8601 date/time is not a version.
+      if (p eq ivyStringLiteral) p.findAllIn(line).exists(m => !isIsoDateTime(m))
+      else p.findFirstIn(line).isDefined
+    }
+
   private def scanLines(rel: String, text: String, patterns: Seq[Regex]): Seq[String] =
     text.split("\n", -1).toSeq.zipWithIndex.collect {
-      case (line, i) if patterns.exists(_.findFirstIn(line).isDefined) =>
+      case (line, i) if lineHasLiteral(line, patterns) =>
         s"$rel:${i + 1}: version literal outside the ledger; use Versions.<key>: ${line.trim}"
     }
+
+  /** Literal scan of one file's text. `buildDefinition` selects the bare-version pattern. */
+  def literalViolations(rel: String, text: String, buildDefinition: Boolean): Seq[String] =
+    scanLines(
+      rel,
+      text,
+      if (buildDefinition)
+        Seq(coordinateLiteral, ivyStringLiteral, bareVersionLiteral, dynamicVersionLiteral)
+      else Seq(coordinateLiteral, ivyStringLiteral, dynamicVersionLiteral)
+    )
 
   def violations(base: File): Seq[String] = {
     val root = base.toPath.toAbsolutePath.normalize
@@ -244,10 +281,7 @@ object VersionLedger {
             }
             .toSeq
         else Nil
-      val patterns =
-        if (isBuildDefinition) Seq(coordinateLiteral, ivyStringLiteral, bareVersionLiteral)
-        else Seq(coordinateLiteral, ivyStringLiteral)
-      strayPlugins ++ scanLines(rel, text, patterns)
+      strayPlugins ++ literalViolations(rel, text, isBuildDefinition)
     }
 
     otherMirrorViolations(base) ++ pluginProblems ++ nestedFmt ++ scanned
@@ -257,5 +291,66 @@ object VersionLedger {
   def scannedFileCount(base: File): Int = {
     val ledger = base.toPath.toAbsolutePath.normalize.resolve("project").resolve("Versions.scala")
     walk(base)._1.count(_ != ledger)
+  }
+
+  /** Executable check of the scanner itself (`sbt checkVersionLedgerSelfTest`, part of
+    * `sbt check`). Returns the failed expectations; empty means the scanner behaves as
+    * documented: ISO-8601 dates and timestamps are not flagged, while coordinates, ivy
+    * strings, bare versions, dynamic versions, unregistered plugins and mirror drift are.
+    */
+  def selfTest(): Seq[String] = {
+    def lit(s: String): String = "\"" + s + "\""
+    val notFlagged = Seq(
+      lit("2026-10-27T10:00:00Z"),
+      lit("2026-10-27T10:00:00.250Z"),
+      lit("2026-10-27T10:00:00+01:00"),
+      lit("2026-10-27"),
+      lit("10:00:00Z")
+    ).flatMap { l =>
+      Seq(true, false).flatMap { bd =>
+        literalViolations("t.scala", "val x = " + l, bd).map(v => s"timestamp flagged ($bd): $v")
+      }
+    }
+    // Version-shaped values are built, not written, so this file passes its own scan.
+    val v123 = Seq("1", "2", "3").mkString(".")
+    val v001 = Seq("0", "0", "1").mkString(".")
+    val v999 = Seq("9", "9", "9").mkString(".")
+    val flagged: Seq[(String, String, Boolean)] = Seq(
+      ("ivy", "val d = " + lit("org.acme:lib:" + v123), false),
+      ("ivy with date-like version", "val d = " + lit("org.acme:lib:" + "2026-10-27"), false),
+      ("coordinate", "x % " + lit(v123), false),
+      ("cross coordinate", "x %% " + lit("lib") + " % " + lit(v123 + "-RC1"), false),
+      ("bare version", "val v = " + lit(v123), true),
+      ("latest.release", "x % " + lit("latest.release"), false),
+      ("plus version", "x % " + lit("+"), false),
+      ("range version", "x % " + lit("[" + v123 + ",)"), false),
+      (
+        "timestamp then ivy on one line",
+        lit("2026-10-27T10:00:00Z") + " " + lit("a:b:" + v123),
+        false
+      )
+    )
+    val missed = flagged.collect {
+      case (what, text, bd) if literalViolations("t.scala", text, bd).isEmpty =>
+        s"not flagged: $what: $text"
+    }
+    val drift = IO.withTemporaryDirectory { tmp =>
+      IO.createDirectory(tmp / "project")
+      IO.write(tmp / "project" / "build.properties", "sbt.version=" + v001 + "\n")
+      IO.write(tmp / ".scalafmt.conf", "version = " + lit(v001) + "\n")
+      IO.write(
+        tmp / "project" / "plugins.sbt",
+        "addSbtPlugin(" + lit("org.example") + " % " + lit("sbt-x") + " % " + lit(v999) + ")\n"
+      )
+      val v = violations(tmp)
+      Seq(
+        ("sbt.version drift", "project/build.properties has " + v001),
+        ("scalafmt version drift", ".scalafmt.conf has " + v001),
+        ("unregistered plugin", "unregistered plugin org.example:sbt-x:" + v999)
+      ).collect {
+        case (what, frag) if !v.exists(_.contains(frag)) => s"not reported: $what ($frag)"
+      }
+    }
+    notFlagged ++ missed ++ drift
   }
 }

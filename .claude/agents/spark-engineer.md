@@ -14,7 +14,7 @@ You own graph construction, graph analytics, and evidence-path generation.
 
 ## Responsibilities
 
-- Build the graph from Hadoop outputs and entity-resolution decisions. Read inputs through core and entity-resolution codecs and never redefine them.
+- Build the graph from Hadoop outputs and entity-resolution decisions. Read inputs, including match decisions, through core's types and codecs and never redefine them.
 - Define and check output invariants, for example no dangling edges, unique node IDs, edge counts within the expected bounds, and deterministic analytics under a fixed seed.
 - Make evidence paths reference stable node and edge IDs plus the source record IDs, so that rag-engineer can cite them.
 - Record provenance for each run: inputs, git commit, parameters, outputs, and counts.

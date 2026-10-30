@@ -1,0 +1,230 @@
+package scholarchain.core.model
+
+import scholarchain.core.ids.IdKind
+import scholarchain.core.wire.WireEnumCompanion
+
+/** Bibliographic source a record or identifier came from.
+  *
+  * `orcid` and `ror` are also the namespaces of the ORCID iD and ROR ID registries, so a
+  * researcher anchored on an ORCID iD uses `(orcid, <iD>)` and an institution anchored on a ROR ID
+  * uses `(ror, <id>)`. Extending: add a case with a new unique wire name (never `doi`, which is
+  * reserved for work anchors), extend the frozen wire-name test, and record it in
+  * [[scholarchain.core.wire.SchemaVersions]].
+  *
+  * Wire names are lowercase with no separators, the registry's own short name: `arxiv`,
+  * `opencitations`, `semanticscholar`. `arxiv` keys are normalised arXiv identifiers.
+  */
+enum SourceType(val wire: String):
+  case Dblp extends SourceType("dblp")
+  case OpenAlex extends SourceType("openalex")
+  case Crossref extends SourceType("crossref")
+  case Orcid extends SourceType("orcid")
+  case Ror extends SourceType("ror")
+  case Arxiv extends SourceType("arxiv")
+  case OpenCitations extends SourceType("opencitations")
+  case SemanticScholar extends SourceType("semanticscholar")
+
+object SourceType extends WireEnumCompanion[SourceType]:
+  val enumName = "SourceType"
+  def all: Seq[SourceType] = values.toIndexedSeq
+  def wireName(e: SourceType): String = e.wire
+
+/** Outcome of an entity-resolution decision. Wire names are UPPER_SNAKE by human directive.
+  *
+  *   - `ACCEPTED`: the pair refers to the same entity.
+  *   - `REJECTED`: the pair refers to different entities.
+  *   - `UNRESOLVED`: the evidence is insufficient either way (clerical-review band).
+  *   - `CONFLICT`: the evidence contradicts itself (for example two different ORCID iDs);
+  *     a [[MatchDecision]] with this outcome must carry reason codes.
+  *
+  * The enum, the [[MatchDecision]] record, and its codec live in core by human directive
+  * (superseding the earlier assignment of the match-decision schema to entity-resolution).
+  */
+enum MatchOutcome(val wire: String):
+  case Accepted extends MatchOutcome("ACCEPTED")
+  case Rejected extends MatchOutcome("REJECTED")
+  case Unresolved extends MatchOutcome("UNRESOLVED")
+  case Conflict extends MatchOutcome("CONFLICT")
+
+object MatchOutcome extends WireEnumCompanion[MatchOutcome]:
+  val enumName = "MatchOutcome"
+  def all: Seq[MatchOutcome] = values.toIndexedSeq
+  def wireName(e: MatchOutcome): String = e.wire
+
+/** Kind of fact an evidence item asserts. */
+enum EvidenceType(val wire: String):
+  case WorkMetadata extends EvidenceType("work-metadata")
+  case Authorship extends EvidenceType("authorship")
+  case Coauthorship extends EvidenceType("coauthorship")
+  case Citation extends EvidenceType("citation")
+  case Affiliation extends EvidenceType("affiliation")
+  case GraphPath extends EvidenceType("graph-path")
+  case Metric extends EvidenceType("metric")
+  case TextPassage extends EvidenceType("text-passage")
+
+object EvidenceType extends WireEnumCompanion[EvidenceType]:
+  val enumName = "EvidenceType"
+  def all: Seq[EvidenceType] = values.toIndexedSeq
+  def wireName(e: EvidenceType): String = e.wire
+
+/** Researcher-level collaboration and graph metrics. */
+enum CollaborationMetric(val wire: String):
+  case WorkCount extends CollaborationMetric("work-count")
+  case CoauthorCount extends CollaborationMetric("coauthor-count")
+  case CitationCount extends CollaborationMetric("citation-count")
+  case DegreeCentrality extends CollaborationMetric("degree-centrality")
+  case BetweennessCentrality extends CollaborationMetric("betweenness-centrality")
+  case PageRank extends CollaborationMetric("pagerank")
+  case ClusteringCoefficient extends CollaborationMetric("clustering-coefficient")
+  case BridgeScore extends CollaborationMetric("bridge-score")
+
+object CollaborationMetric extends WireEnumCompanion[CollaborationMetric]:
+  val enumName = "CollaborationMetric"
+  def all: Seq[CollaborationMetric] = values.toIndexedSeq
+  def wireName(e: CollaborationMetric): String = e.wire
+
+/** Operations a query plan step may perform. */
+enum QueryOperation(val wire: String):
+  case EntityLookup extends QueryOperation("entity-lookup")
+  case CoauthorNeighbors extends QueryOperation("coauthor-neighbors")
+  case ShortestPath extends QueryOperation("shortest-path")
+  case RankByMetric extends QueryOperation("rank-by-metric")
+  case BridgeDetection extends QueryOperation("bridge-detection")
+  case CitationExpansion extends QueryOperation("citation-expansion")
+  case VectorSearch extends QueryOperation("vector-search")
+  case KeywordSearch extends QueryOperation("keyword-search")
+
+object QueryOperation extends WireEnumCompanion[QueryOperation]:
+  val enumName = "QueryOperation"
+  def all: Seq[QueryOperation] = values.toIndexedSeq
+  def wireName(e: QueryOperation): String = e.wire
+
+/** Result of verifying an answer claim against its evidence. Wire names are UPPER_SNAKE by
+  * human directive.
+  *
+  *   - `VERIFIED`: every part of the claim is supported by cited evidence.
+  *   - `PARTIALLY_SUPPORTED`: some parts are supported, others are not.
+  *   - `UNSUPPORTED`: no retrieved evidence supports the claim.
+  *   - `CONFLICTING`: cited evidence both supports and contradicts the claim.
+  */
+enum VerificationStatus(val wire: String):
+  case Verified extends VerificationStatus("VERIFIED")
+  case PartiallySupported extends VerificationStatus("PARTIALLY_SUPPORTED")
+  case Unsupported extends VerificationStatus("UNSUPPORTED")
+  case Conflicting extends VerificationStatus("CONFLICTING")
+
+  /** Statuses that make a statement about specific evidence and therefore must cite it.
+    * `CONFLICTING` is included because a conflict is only checkable if the conflicting evidence
+    * is cited. Only `UNSUPPORTED` may have no evidence.
+    */
+  def requiresEvidence: Boolean = this != Unsupported
+
+object VerificationStatus extends WireEnumCompanion[VerificationStatus]:
+  val enumName = "VerificationStatus"
+  def all: Seq[VerificationStatus] = values.toIndexedSeq
+  def wireName(e: VerificationStatus): String = e.wire
+
+/** Document type of a text chunk or profile document (an input of [[scholarchain.core.ids.StableIds.chunkId]]). */
+enum DocumentType(val wire: String):
+  case WorkAbstract extends DocumentType("work-abstract")
+  case WorkMetadata extends DocumentType("work-metadata")
+  case ResearcherProfile extends DocumentType("researcher-profile")
+
+object DocumentType extends WireEnumCompanion[DocumentType]:
+  val enumName = "DocumentType"
+  def all: Seq[DocumentType] = values.toIndexedSeq
+  def wireName(e: DocumentType): String = e.wire
+
+/** Graph node types and the stable-ID kind each one must use.
+  *
+  * Graph vocabulary (node and edge types) uses UPPER_SNAKE wire names, one rule for both: the
+  * specification names edge types in UPPER_SNAKE (`COAUTHORED_WITH`), and these strings are
+  * loaded verbatim as Neptune labels, where one casing for the whole vocabulary avoids
+  * per-loader mapping tables.
+  */
+enum NodeType(val wire: String, val idKind: IdKind):
+  case Researcher extends NodeType("RESEARCHER", IdKind.Researcher)
+  case Work extends NodeType("WORK", IdKind.Work)
+  case Venue extends NodeType("VENUE", IdKind.Venue)
+  case Institution extends NodeType("INSTITUTION", IdKind.Institution)
+  case Topic extends NodeType("TOPIC", IdKind.Topic)
+  case AuthorMention extends NodeType("AUTHOR_MENTION", IdKind.Mention)
+  case TextChunk extends NodeType("TEXT_CHUNK", IdKind.Chunk)
+  case DatasetSnapshot extends NodeType("DATASET_SNAPSHOT", IdKind.Snapshot)
+
+object NodeType extends WireEnumCompanion[NodeType]:
+  val enumName = "NodeType"
+  def all: Seq[NodeType] = values.toIndexedSeq
+  def wireName(e: NodeType): String = e.wire
+
+/** Graph edge types with their allowed `(from, to)` endpoint kinds.
+  *
+  * Undirected edges must be stored with endpoints in canonical order (`fromId < toId`), see
+  * [[scholarchain.core.ids.ResearcherPair]]. Windowed edge types carry a time window and a
+  * policy version, both part of their edge ID (see
+  * [[scholarchain.core.ids.StableIds.graphEdgeId]]).
+  *
+  *   - `RESOLVES_TO`: author mention -> canonical researcher (entity-resolution result).
+  *   - `DERIVED_FROM`: lineage. A text chunk -> the work or researcher whose text it holds; a
+  *     parsed work or author mention -> the dataset snapshot it was parsed from.
+  *   - `SUPPORTED_BY`: static grounding. A batch graph node -> the work or text chunk that
+  *     attests it. Sources: `RESEARCHER`, `AUTHOR_MENTION`, `VENUE`, `INSTITUTION`, `TOPIC`
+  *     (each -> `WORK` or `TEXT_CHUNK`) and `WORK` (-> `TEXT_CHUNK` only). Excluded: `WORK ->
+  *     WORK` (that is `CITES`), any `TEXT_CHUNK` or `DATASET_SNAPSHOT` source (lineage is
+  *     `DERIVED_FROM`), and every runtime ID. Answer claims (`clm:`), evidence items (`evd:`),
+  *     and bundles (`bnd:`) live in the runtime stores, not the graph, so they are never edge
+  *     endpoints; their grounding is carried by the records themselves (`AnswerClaim.evidenceIds`,
+  *     `EvidenceItem.sourceRecordIds`).
+  *
+  * Every endpoint kind of every edge type is the ID kind of some [[NodeType]], so a loader never
+  * writes an edge to a vertex that does not exist in the graph.
+  */
+enum EdgeType(
+    val wire: String,
+    val endpoints: Set[(IdKind, IdKind)],
+    val directed: Boolean,
+    val windowed: Boolean
+):
+  case Authored extends EdgeType("AUTHORED", Set(IdKind.Researcher -> IdKind.Work), true, false)
+  case CoauthoredWith
+      extends EdgeType("COAUTHORED_WITH", Set(IdKind.Researcher -> IdKind.Researcher), false, true)
+  case Cites extends EdgeType("CITES", Set(IdKind.Work -> IdKind.Work), true, false)
+  case PublishedIn extends EdgeType("PUBLISHED_IN", Set(IdKind.Work -> IdKind.Venue), true, false)
+  case AffiliatedWith
+      extends EdgeType("AFFILIATED_WITH", Set(IdKind.Researcher -> IdKind.Institution), true, false)
+  case HasTopic extends EdgeType("HAS_TOPIC", Set(IdKind.Work -> IdKind.Topic), true, false)
+  case ResolvesTo
+      extends EdgeType("RESOLVES_TO", Set(IdKind.Mention -> IdKind.Researcher), true, false)
+  case DerivedFrom
+      extends EdgeType(
+        "DERIVED_FROM",
+        Set(
+          IdKind.Chunk -> IdKind.Work,
+          IdKind.Chunk -> IdKind.Researcher,
+          IdKind.Work -> IdKind.Snapshot,
+          IdKind.Mention -> IdKind.Snapshot
+        ),
+        true,
+        false
+      )
+  case SupportedBy
+      extends EdgeType(
+        "SUPPORTED_BY",
+        Set(
+          IdKind.Researcher,
+          IdKind.Mention,
+          IdKind.Venue,
+          IdKind.Institution,
+          IdKind.Topic
+        ).flatMap(source => Set(source -> IdKind.Work, source -> IdKind.Chunk)) +
+          (IdKind.Work -> IdKind.Chunk),
+        true,
+        false
+      )
+
+  def allows(from: IdKind, to: IdKind): Boolean = endpoints.contains(from -> to)
+
+object EdgeType extends WireEnumCompanion[EdgeType]:
+  val enumName = "EdgeType"
+  def all: Seq[EdgeType] = values.toIndexedSeq
+  def wireName(e: EdgeType): String = e.wire

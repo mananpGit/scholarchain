@@ -1,0 +1,921 @@
+# ScholarChain dataset manifest.
+# Owner: dataset-engineer. Path: datasets/dataset-manifest.yaml, as named in docs/agents.md
+# (authority matrix am-1 as amended by the ratified am-2).
+#
+# Format: the YAML subset accepted by datasets/scripts/minyaml.py (valid YAML 1.2 as well).
+# Validate: python3 -I datasets/tests/test_datasets.py
+#
+# Conventions
+# - dataset `id` equals `source_type`, which equals the lowercase core SourceType wire value
+#   (modules/core/src/main/scala/scholarchain/core/model/Enums.scala: dblp | openalex | crossref |
+#   orcid | ror | arxiv | opencitations | semanticscholar).
+# - Checksums are written "sha256:<64 lowercase hex>". Upstream MD5s are recorded as "md5:<hex>".
+#   An upstream value of "none-published" means the publisher provides no checksum for what we
+#   fetched; local integrity then rests on the sha256 values under `acquisitions`.
+# - Multi-file raw directories carry `inventory_sha256`: the sha256 of the text made of one line
+#   "<sha256 hex>  <repo-relative path>\n" per file, sorted by path (datasets/scripts/raw_inventory.py --summary).
+# - `sizes` separates three kinds of figure: `observed` (bytes or counts measured by our scripts on
+#   files we fetched, or HTTP headers we received), `published` (figures stated by the upstream
+#   publisher: pages, API metadata, manifests; not measured by us), and `estimated` (our own
+#   extrapolations). Nothing in `published` or `estimated` has been verified by a full download.
+# - S3 prefixes are templates. ${SCHOLARCHAIN_RAW_BUCKET} is resolved at load time by
+#   storage-engineer/infra; no real bucket name or account id appears here.
+# - Raw downloads live under datasets/raw/ (git-ignored, write-once, each with a .prov.json sidecar).
+#   Committed samples live under datasets/samples/ and are listed below with checksums.
+# - Script provenance: every sidecar written from now on records `script`, `script_sha256`,
+#   `dslib_sha256`, `git_commit`, and `git_dirty` (git_commit/git_dirty are null when git is
+#   unavailable; nothing is guessed). The raw sidecars that existed on 2026-10-29 were written by an
+#   older, unrecorded script revision (several carry uppercase source labels such as "DBLP" or
+#   "OPENALEX" where current scripts write lowercase, and none has script_sha256/git_commit). Their
+#   `acquisitions` entries below say `script_revision: legacy-unrecorded`. Those sidecars and raw
+#   files are write-once evidence and were not edited; their sha256 values remain the integrity anchor.
+#   Samples: datasets/build-records/samples-build.json records the build script revision.
+# - Raw directory labels (api-YYYY-MM-DD) use the operator's local date; sidecar timestamps are UTC.
+
+schema_version: 2
+manifest_version: "2026-10-28.1"
+owner: dataset-engineer
+generated_on: "2026-10-28"
+retrieval_window_utc: "2026-10-28T02:46:33Z/2026-10-29T03:26:31Z"
+user_agent: "ScholarChain-dataset-sampler/0.1 (CS441 course project)"
+optional_environment:
+  - name: SCHOLARCHAIN_CONTACT_EMAIL
+    used_by: [fetch_openalex.py, fetch_crossref.py]
+    purpose: "Optional mailto for polite-pool etiquette. Never committed; redacted from provenance."
+  - name: SCHOLARCHAIN_OPENALEX_API_KEY
+    used_by: [fetch_openalex.py]
+    purpose: "Optional free OpenAlex key (higher daily budget). Never committed; redacted from provenance."
+pipeline:
+  - "python3 -I datasets/scripts/fetch_dblp.py"
+  - "python3 -I datasets/scripts/build_samples.py dblp"
+  - "python3 -I datasets/scripts/fetch_openalex.py works"
+  - "python3 -I datasets/scripts/build_samples.py openalex"
+  - "python3 -I datasets/scripts/fetch_crossref.py"
+  - "python3 -I datasets/scripts/build_samples.py crossref"
+  - "python3 -I datasets/scripts/fetch_ror.py"
+  - "python3 -I datasets/scripts/build_samples.py ror"
+  - "python3 -I datasets/scripts/fetch_opencitations.py"
+  - "python3 -I datasets/scripts/build_samples.py opencitations"
+  - "python3 -I datasets/scripts/build_samples.py sums"
+  - "python3 -I datasets/tests/test_datasets.py"
+samples_total_bytes: 350968
+samples_checksum_file: datasets/samples/SHA256SUMS
+
+portfolio:
+  specification_table: [OpenAlex, OpenCitations, Crossref, arXiv, ORCID, Semantic Scholar, S2ORC, Papers with Code]
+  required_rule: "DBLP plus at least 3 datasets from the specification table"
+  required_members: [dblp, openalex, crossref, opencitations]
+  required_met: true
+  recommended_rule: "DBLP + OpenAlex + ORCID + (Crossref or Semantic Scholar)"
+  recommended_met: false
+  recommended_missing: [orcid]
+  recommended_missing_reason: >-
+    No CC0 channel yields a bounded ORCID subset that joins the samples; the per-record Public API is
+    under non-CC0 terms that do not grant redistribution. See excluded_datasets[orcid] and
+    datasets/licenses/excluded-sources.md. Human decision pending.
+  extras_outside_table: [ror]
+
+limitations:
+  - >-
+    Smoke-test sizes only. The 32 MiB dblp prefix (3.0% of the compressed snapshot) and every committed
+    sample (350,968 bytes in total) exist to exercise parsers, entity resolution, and joins. They are not
+    statistically representative and must not be used to report corpus-level results.
+  - >-
+    The dblp prefix is biased to the records that come first in the dump. In dblp-2026-10-03 those are
+    reference/, data/, series/ and some conf/ streams. It holds 3 article records and no www/person
+    records, so journal papers and author-profile records are almost absent.
+  - >-
+    Every downstream sample (OpenAlex, Crossref, ROR, OpenCitations) is selected by identifiers from the
+    dblp sample, so it inherits the same bias.
+  - >-
+    Observed vs estimated. Each dataset's `sizes` block lists observed, published, and estimated figures
+    separately. Estimates exist only for dblp (uncompressed size and record count, by linear extrapolation
+    from the prefix). All other corpus-level figures are publisher-stated (published), not measured.
+
+datasets:
+  # ------------------------------------------------------------------ dblp (primary)
+  - id: dblp
+    source_type: dblp
+    owner: dataset-engineer
+    role: primary
+    in_required_portfolio: true
+    specification_table_entry: "N/A (DBLP is the required primary dataset, named separately from the table)"
+    title: "dblp computer science bibliography, monthly snapshot XML release"
+    source_url: "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-10-03.xml.gz"
+    homepage: "https://dblp.org/"
+    documentation_url: "https://drops.dagstuhl.de/entities/artifact/10.4230/dblp.xml.2026-10-03"
+    documentation_note: "dblp.org documentation pages serve an anti-bot challenge to scripted clients (checked 2026-10-28), so the DROPS artifact page, which links the DTD, is the machine-checkable reference."
+    retrieval_command: "python3 -I datasets/scripts/fetch_dblp.py --snapshot 2026-10-03 --max-bytes 32MiB"
+    full_retrieval_command: "python3 -I datasets/scripts/fetch_dblp.py --snapshot 2026-10-03 --full --confirm-bytes 1107081001 (human approval required)"
+    upstream_schema:
+      name: "dblp XML DTD"
+      version: "dblp-2023-06-28.dtd"
+      dtd_url: "https://doi.org/10.4230/dblp.xml.dtd.2023-06-28"
+      dtd_url_status: "unverified (value copied from the DROPS snapshot page; the DOI target was not fetched or checksummed in this repo, and no repo file backs it)"
+      dtd_url_note: "DOI of the DTD artifact as listed on the DROPS snapshot page (fetched 2026-10-28). The DTD file itself is not downloaded or checksummed in datasets/; no sha256 is recorded for it."
+      source: "DOCTYPE system id inside the snapshot itself, read from the raw prefix by inspect_dblp_prefix.py (doctype_system_id); the DROPS artifact page lists the same schema as https://doi.org/10.4230/dblp.xml.dtd.2023-06-28 (fetched 2026-10-28)."
+    license:
+      spdx: CC0-1.0
+      name: "Creative Commons Zero v1.0 Universal"
+      url: "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+      file: datasets/licenses/dblp.md
+      redistribution_of_samples: permitted
+      checked_on: "2026-10-27"
+    snapshot:
+      id: dblp-2026-10-03
+      release_date: "2026-10-03"
+      doi: "10.4230/dblp.xml.2026-10-03"
+      artifact_page: "https://drops.dagstuhl.de/entities/artifact/10.4230/dblp.xml.2026-10-03"
+      pinned: true
+    format:
+      media_type: application/xml
+      compression: gzip
+      encoding: ISO-8859-1
+      dtd: dblp-2023-06-28.dtd
+      notes: "Flat sequence of record elements under <dblp>; named entities defined in the external DTD."
+    sizes:
+      observed:
+        - metric: compressed_bytes_content_length
+          value: 1107081001
+          source: "HTTP HEAD Content-Length via fetch_dblp.py --full --dry-run, 2026-10-28 UTC"
+        - metric: prefix_bytes_fetched
+          value: 33554432
+          source: "datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
+        - metric: prefix_decompressed_chars
+          value: 165780708
+          source: "inspect_dblp_prefix.py on the prefix"
+        - metric: prefix_complete_records
+          value: 315116
+          source: "inspect_dblp_prefix.py on the prefix"
+      published:
+        - metric: compressed_size
+          value: "1.03 GB"
+          source: "DROPS artifact page"
+      estimated:
+        - metric: uncompressed_bytes
+          value: 5000000000
+          basis: "Linear extrapolation: 165,780,708 chars from 3.0% of the compressed bytes. Record density varies across the dump."
+        - metric: records
+          value: 10000000
+          basis: "Linear extrapolation: 315,116 complete records from 3.0% of the compressed bytes. Not a published figure."
+    prefix_statistics:
+      command: "python3 -I datasets/scripts/inspect_dblp_prefix.py datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
+      computed_on: "2026-10-28"
+      input_sha256: "sha256:7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966"
+      scope: "Exact counts over the 32 MiB prefix only. They are not corpus figures."
+      definitions:
+        complete_record: "An element with a tag in {article, inproceedings, proceedings, book, incollection, phdthesis, mastersthesis, www, person, data} whose opening and closing tags both lie inside the decompressed prefix. The record cut off at the boundary is not counted."
+        work: "A complete record tagged article, inproceedings, incollection, book, phdthesis, or mastersthesis: a single authored publication."
+        work_exclusions: "proceedings (a volume container whose people are editors, not authors); www and person (author homepage/person records, not publications); data (research data/artefact records, not bibliographic works)."
+        author_count: "Number of <author> children. <editor> is not counted."
+      decompressed_chars: 165780708
+      complete_records: 315116
+      records_by_tag:
+        article: 3
+        inproceedings: 233935
+        proceedings: 3692
+        book: 4725
+        incollection: 44942
+        phdthesis: 3
+        mastersthesis: 6
+        www: 0
+        person: 0
+        data: 27810
+      complete_works: 283614
+      works_with_ge2_authors: 232795
+      works_with_ge2_authors_by_tag:
+        article: 0
+        inproceedings: 210504
+        incollection: 20113
+        book: 2178
+        phdthesis: 0
+        mastersthesis: 0
+      works_with_zero_authors: 11932
+      records_with_doi: 285135
+      records_with_orcid: 132704
+      first_key: "reference/vision/X14bd"
+      last_complete_key: "conf/meco/Jaccheri22"
+      trailing_chars_after_last_complete_record: 163
+    s3_prefixes:
+      raw: "s3://${SCHOLARCHAIN_RAW_BUCKET}/raw/dblp/dblp-2026-10-03/"
+      sample: "s3://${SCHOLARCHAIN_RAW_BUCKET}/samples/dblp/dblp-2026-10-03/"
+    checksums:
+      upstream:
+        value: "md5:cbd329100ea1bbb2873fa2f6d414ea00"
+        source: "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-10-03.xml.gz.md5"
+        how_verified: "fetch_dblp.py --full refuses a non-positive --confirm-bytes, refuses an unknown server size unless --max-full-bytes M (M > 0) is given, aborts and deletes the partial file once the stream exceeds the byte cap, and compares its MD5 with the published .md5 before keeping it. The bounded prefix cannot be MD5-verified; it is pinned by its own sha256."
+      acquisitions:
+        - path: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431
+          committed: false
+          script_revision: legacy-unrecorded
+          sha256: "sha256:7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966"
+          bytes: 33554432
+          retrieved_at: "2026-10-28T02:51:33Z"
+          method: "HTTP Range bytes=0-33554431 (206 Partial Content)"
+        - path: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.md5
+          committed: false
+          script_revision: legacy-unrecorded
+          sha256: "sha256:734efca78cc97b974c8414ce7a0f4d93209d16c20e006504b053c8b413334254"
+          bytes: 57
+          retrieved_at: "2026-10-28T02:46:33Z"
+          method: "HTTP GET of the published checksum file"
+    subset_rule: >-
+      Pool is every complete record in the first 32 MiB (gzip bytes) of dblp-2026-10-03 (315,116 records;
+      the record cut off at the boundary is dropped). Strata are chosen with random.Random(441) over
+      key-sorted candidates, without replacement across strata: (1) linkage, 14 inproceedings with a DOI,
+      at least 2 authors and at least 1 ORCID; (2) homonym, 2 base names occurring with at least 2 dblp disambiguation
+      forms, up to 3 variants each, 1 record per variant; (3) unicode, 3 inproceedings with a non-ASCII
+      author name; (4) no_doi, 3 inproceedings/incollection without a DOI; (5) no_people, 1 record without
+      authors or editors; (6) prolific_author, 3 records of one ORCID author with at least 3 DOI inproceedings;
+      (7) type_coverage, 1 record of every other tag in the pool; (8) venue_closure, every proceedings
+      record referenced by <crossref> from a chosen record. Records are byte-verbatim and kept in dump order.
+    sampling:
+      script: datasets/scripts/build_samples.py
+      command: "python3 -I datasets/scripts/build_samples.py dblp --stats"
+      seed: 441
+      parameters:
+        prefix_bytes: 33554432
+        linkage: 14
+        homonym_groups: 2
+        homonym_variants_per_group: 3
+        unicode: 3
+        no_doi: 3
+        no_people: 1
+        prolific_author_records: 3
+      strata_result:
+        linkage: 14
+        homonym: 6
+        unicode: 3
+        no_doi: 3
+        no_people: 1
+        prolific_author: 3
+        type_coverage: 5
+        venue_closure: 28
+    samples:
+      - path: datasets/samples/dblp/dblp-sample.xml
+        sha256: "sha256:0e8e3a1301c34282df0299b862ea6ca8853d991e784f7c6b63032eab71f5f31b"
+        bytes: 34445
+        record_count: 63
+        format: "dblp XML (ISO-8859-1), verbatim records"
+        synthetic: false
+        derived_from: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431
+        contents: "29 inproceedings, 27 proceedings, 2 book, 1 article, 1 incollection, 1 phdthesis, 1 mastersthesis, 1 data; 43 distinct DOIs; 50 distinct ORCIDs; homonym groups 'Ning Xie' (0003/0007/0008) and 'Weimin Wu' (0001/0002)"
+      - path: datasets/samples/synthetic/dblp-edge-cases.xml
+        sha256: "sha256:164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d"
+        bytes: 5502
+        record_count: 13
+        format: "dblp XML (ISO-8859-1, ASCII content)"
+        synthetic: true
+        derived_from: "hand-constructed; see datasets/schemas/synthetic-edge-cases.md"
+        expected_parse_failures: ["synthetic/dblp/UndefinedEntity01"]
+    schema:
+      file: datasets/schemas/dblp.md
+    linkage_keys:
+      - key: doi
+        field: "ee (https://doi.org/...)"
+        normalization: "strip https://doi.org/ | dx.doi.org | doi:, lowercase, match 10.\\d{4,9}/\\S+"
+      - key: dblp_key
+        field: "@key"
+        normalization: none
+      - key: orcid
+        field: "author/@orcid, editor/@orcid"
+        normalization: "dddd-dddd-dddd-dddX with valid ISO 7064 MOD 11-2 check digit"
+      - key: dblp_venue_key
+        field: crossref
+        normalization: none
+    update_method: >-
+      dblp publishes a monthly snapshot on DROPS (doi 10.4230/dblp.xml.YYYY-MM-DD). To update, run
+      fetch_dblp.py --snapshot <new> (new raw directory; old raw is never modified), rebuild samples,
+      re-run inspect_dblp_prefix.py, update this manifest's snapshot, checksums, statistics and counts,
+      and re-run the tests.
+    limitations:
+      - "Smoke-test size only: the prefix is 3.0% of the compressed snapshot and the sample is 63 records."
+      - "The bounded prefix holds no journals (only 3 article records) and no www/person homepage records; they come later in the dump."
+      - "The prefix is not uniformly random over the corpus; it is biased to the dump's leading streams (reference/, data/, series/, and some conf/)."
+      - "dblp <cite> data is sparse; citation edges must come from OpenAlex/Crossref/OpenCitations."
+      - "dblp.org and its API serve an anti-bot challenge to scripted clients; only the DROPS archive is used."
+    privacy_notes:
+      - "Contains personal names of researchers and ORCID iDs (personal identifiers), published by dblp under CC0."
+      - "No e-mail addresses, postal addresses, or affiliations in dblp records."
+      - "Samples are for pipeline testing only; do not build per-person profiles beyond the project's stated purpose."
+    validation_commands:
+      - "python3 -I datasets/tests/test_datasets.py"
+      - "shasum -a 256 -c SHA256SUMS (run from datasets/samples)"
+      - "python3 -I datasets/scripts/fetch_dblp.py --full --dry-run"
+      - "python3 -I datasets/scripts/inspect_dblp_prefix.py datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
+
+  # ------------------------------------------------------------------ OpenAlex (enrichment)
+  - id: openalex
+    source_type: openalex
+    owner: dataset-engineer
+    role: enrichment
+    in_required_portfolio: true
+    specification_table_entry: OpenAlex
+    title: "OpenAlex works (REST API by DOI; snapshot release for full pulls)"
+    justification: >-
+      CC0. Adds citation edges (referenced_works), ORCID and ROR links on authorships, OpenAlex
+      author clusters (ER evidence), venues with ISSN, and the topic hierarchy (Topic). Joined to
+      dblp by DOI (41 of 43 sample DOIs found).
+    source_url: "https://api.openalex.org/works"
+    homepage: "https://openalex.org/"
+    documentation_url: "https://help.openalex.org/how-to-use-the-api/api-overview"
+    retrieval_command: "python3 -I datasets/scripts/fetch_openalex.py works --label api-2026-10-27"
+    full_retrieval_command: "python3 -I datasets/scripts/fetch_openalex.py snapshot --release 2026-10-14 --entity <entity> --full --confirm-bytes <manifest content_length> (human approval required)"
+    upstream_schema:
+      name: "OpenAlex REST API (Work object)"
+      version: "unversioned REST; OpenAPI info.version 1.0.0; snapshot release 2026-10-14"
+      source: >-
+        API responses carry no schema or version field (meta has count, page, per_page, db_response_time_ms,
+        query echo). The base URL https://api.openalex.org has no version segment. The published OpenAPI
+        description https://help.openalex.org/openapi.json states info.version "1.0.0" (fetched 2026-10-28).
+        Field set parsed: datasets/schemas/openalex.md.
+    license:
+      spdx: CC0-1.0
+      name: "Creative Commons Zero v1.0 Universal"
+      url: "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+      file: datasets/licenses/openalex.md
+      redistribution_of_samples: permitted
+      checked_on: "2026-10-27"
+    snapshot:
+      id: openalex-api-2026-10-27
+      release_date: "2026-10-27"
+      full_snapshot_release: "2026-10-14"
+      full_snapshot_location: "s3://openalex/data/jsonl/ (public, anonymous; https://openalex.s3.amazonaws.com/)"
+      pinned: false
+      pinning_note: >-
+        API responses are live and not versioned. The committed sample is pinned by checksum. Full
+        pulls must use the quarterly S3 snapshot release (2026-10-14 at time of writing).
+    format:
+      media_type: application/json
+      compression: none
+      encoding: UTF-8
+      notes: "API returns {meta, results[], group_by}; the snapshot is gzip JSON Lines partitioned by updated_date."
+    sizes:
+      observed:
+        - metric: raw_api_response_bytes
+          value: 562943
+          source: "datasets/raw/openalex/api-2026-10-27/works-doi-29ab6711059b.json"
+        - metric: raw_api_result_count
+          value: 41
+          source: "meta.count of the same response"
+        - metric: raw_snapshot_manifests_bytes
+          value: 496450
+          source: "raw_inventory.py openalex/snapshot-2026-10-14/manifests --summary (5 files)"
+      published:
+        - metric: works_compressed_bytes
+          value: 675298563638
+          source: "works/manifest.json content_length, snapshot 2026-10-14"
+        - metric: works_records
+          value: 464765485
+          source: "works/manifest.json record_count, snapshot 2026-10-14"
+        - metric: authors_compressed_bytes
+          value: 74121890690
+          source: "authors/manifest.json content_length"
+        - metric: authors_records
+          value: 101066311
+          source: "authors/manifest.json record_count"
+        - metric: institutions_compressed_bytes
+          value: 200441980
+          source: "institutions/manifest.json content_length"
+        - metric: institutions_records
+          value: 143455
+          source: "institutions/manifest.json record_count"
+        - metric: sources_compressed_bytes
+          value: 364324898
+          source: "sources/manifest.json content_length"
+        - metric: sources_records
+          value: 268629
+          source: "sources/manifest.json record_count"
+        - metric: topics_compressed_bytes
+          value: 7130725
+          source: "topics/manifest.json content_length"
+        - metric: topics_records
+          value: 4516
+          source: "topics/manifest.json record_count"
+      estimated: []
+    s3_prefixes:
+      raw: "s3://${SCHOLARCHAIN_RAW_BUCKET}/raw/openalex/api-2026-10-27/"
+      raw_snapshot: "s3://${SCHOLARCHAIN_RAW_BUCKET}/raw/openalex/snapshot-2026-10-14/"
+      sample: "s3://${SCHOLARCHAIN_RAW_BUCKET}/samples/openalex/api-2026-10-27/"
+    checksums:
+      upstream:
+        value: none-published
+        source: "OpenAlex publishes no file checksums for API responses or snapshot files. Snapshot manifest.json lists per-file content_length and record_count only."
+        how_verified: "Local integrity: sha256 of every raw file (acquisitions below, also in .prov.json sidecars). A snapshot pull (fetch_openalex.py snapshot) is write-once, checks each downloaded file's size against the manifest content_length (exit 1 and partial removed on mismatch; never overwrites an existing file), keeps manifest-derived paths inside datasets/raw/openalex/snapshot-<release>/, and records the sha256. It has not been run (no full pull performed)."
+      acquisitions:
+        - path: datasets/raw/openalex/api-2026-10-27/works-doi-29ab6711059b.json
+          committed: false
+          script_revision: legacy-unrecorded
+          sha256: "sha256:192ae4adf9a02318a4db8f60409d22d909e71d4b7c4e2f662704d6fdc54c3a9d"
+          bytes: 562943
+          retrieved_at: "2026-10-28T02:56:21Z"
+          method: "GET /works?filter=doi:<43 DOIs>&per-page=50&page=1"
+        - path: datasets/raw/openalex/snapshot-2026-10-14/manifests/
+          committed: false
+          script_revision: legacy-unrecorded
+          files: 5
+          bytes: 496450
+          inventory_sha256: "sha256:4758c9fe519fabad39906d464343adc0218a114f9d50436f9ba86cfb185feaa7"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py openalex/snapshot-2026-10-14/manifests --summary"
+          retrieved_at: "2026-10-28T02:58:33Z/2026-10-28T02:58:34Z"
+          method: "HTTPS GET of data/jsonl/{works,authors,institutions,sources,topics}/manifest.json"
+    subset_rule: >-
+      Every OpenAlex work whose normalised DOI equals a DOI in datasets/samples/dblp/dblp-sample.xml
+      (43 DOIs, one API batch). No random choice. Each work is projected to the fields listed in
+      datasets/schemas/openalex.md (abstracts and bulky arrays dropped, topics truncated to 3).
+    sampling:
+      script: datasets/scripts/build_samples.py
+      command: "python3 -I datasets/scripts/build_samples.py openalex"
+      seed: 441
+      parameters:
+        max_dois: 60
+        batch_size: 50
+        max_pages_per_batch: 1
+    samples:
+      - path: datasets/samples/openalex/openalex-works-sample.jsonl
+        sha256: "sha256:315d7886025cf107386ef4dbcf2c1d9804b53058b123ea5800c62d85598baeef"
+        bytes: 187242
+        record_count: 41
+        format: "JSON Lines, projected OpenAlex Work objects, sorted keys, ordered by id"
+        synthetic: false
+        derived_from: datasets/raw/openalex/api-2026-10-27/works-doi-29ab6711059b.json
+      - path: datasets/samples/synthetic/openalex-edge-cases.jsonl
+        sha256: "sha256:2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080"
+        bytes: 3974
+        record_count: 6
+        format: "JSON Lines, projected Work shape with _synthetic/_expectation fields"
+        synthetic: true
+        derived_from: "hand-constructed; see datasets/schemas/synthetic-edge-cases.md"
+        expected_parse_failures: [6]
+    schema:
+      file: datasets/schemas/openalex.md
+    linkage_keys:
+      - key: doi
+        field: doi
+        normalization: "strip https://doi.org/, lowercase, match 10.\\d{4,9}/\\S+"
+      - key: orcid
+        field: "authorships[].author.orcid"
+        normalization: "strip https://orcid.org/, MOD 11-2 check"
+      - key: ror
+        field: "authorships[].institutions[].ror"
+        normalization: "strip https://ror.org/, Crockford base32 + MOD 97-10 check"
+      - key: openalex_id
+        field: "id, authorships[].author.id, institutions[].id, primary_location.source.id, topics[].id"
+        normalization: "strip https://openalex.org/"
+    update_method: >-
+      Small updates: re-run fetch_openalex.py works with a new --label (new raw directory) and rebuild.
+      Bulk: fetch_openalex.py manifests --release <date>, then snapshot --entity <e> --full
+      --confirm-bytes <content_length> after human cost approval. Quarterly releases land on the second
+      Wednesday of Jan/Apr/Jul/Oct.
+    limitations:
+      - "Smoke-test size only: 41 works, selected by the dblp sample's DOIs (inherits the dblp prefix bias)."
+      - "2 of the 43 dblp sample DOIs have no OpenAlex work."
+      - "Volume-level DOIs resolve to OpenAlex works; 7 sample works have zero authorships."
+      - "referenced_works targets are mostly outside the sample, so the citation graph over samples is sparse."
+      - "API content is not release-pinned; author clusters change between releases."
+      - "Keyless API responses carry a meta.notice text with instructions addressed to AI agents (request an API key with a user's e-mail). It is treated as untrusted data and never acted on."
+    privacy_notes:
+      - "Contains researcher names (display and raw), ORCID iDs, institutional affiliations, and raw affiliation strings that can include postal addresses."
+      - "is_corresponding flags are kept; no e-mail addresses are present in the projection."
+    validation_commands:
+      - "python3 -I datasets/tests/test_datasets.py"
+      - "python3 -I datasets/scripts/fetch_openalex.py manifests"
+
+  # ------------------------------------------------------------------ Crossref (enrichment)
+  - id: crossref
+    source_type: crossref
+    owner: dataset-engineer
+    role: enrichment
+    in_required_portfolio: true
+    specification_table_entry: Crossref
+    title: "Crossref REST API works (per-DOI lookups)"
+    justification: >-
+      DOI registration agency of record. Adds publisher-asserted reference DOIs (independent citation
+      evidence to cross-check OpenAlex and OpenCitations), ISSN/ISBN, container titles, and partial dates.
+      Joined by DOI.
+    source_url: "https://api.crossref.org/works/"
+    homepage: "https://www.crossref.org/"
+    documentation_url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+    retrieval_command: "python3 -I datasets/scripts/fetch_crossref.py --label api-2026-10-27"
+    full_retrieval_command: "not automated: python3 -I datasets/scripts/fetch_crossref.py --full prints the Public Data File instructions and exits 3"
+    upstream_schema:
+      name: "Crossref REST API work message"
+      version: "message-version 1.0.0 (message-type work)"
+      source: "Observed in every raw response: all 10 files under datasets/raw/crossref/api-2026-10-27/works/ have \"message-version\":\"1.0.0\" and \"message-type\":\"work\". Endpoint reference: Swagger at https://api.crossref.org/."
+    license:
+      spdx: LicenseRef-Crossref-Metadata-Terms
+      name: "Crossref metadata terms: facts, usable for any purpose; abstracts excluded"
+      url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+      file: datasets/licenses/crossref.md
+      redistribution_of_samples: "permitted-without-abstracts"
+      checked_on: "2026-10-28"
+    snapshot:
+      id: crossref-api-2026-10-27
+      release_date: "2026-10-27"
+      pinned: false
+      pinning_note: "Live API; the sample is pinned by checksum. The annual Public Data File is the pinned bulk alternative (not automated)."
+    format:
+      media_type: application/json
+      compression: none
+      encoding: UTF-8
+      notes: "Response {status, message-type: work, message-version, message}; the sample keeps the projected message only."
+    sizes:
+      observed:
+        - metric: raw_api_responses_bytes
+          value: 51193
+          source: "raw_inventory.py crossref/api-2026-10-27/works --summary (10 files)"
+      published:
+        - metric: public_data_file_2026_size
+          value: "208 GB"
+          source: "https://www.crossref.org/services/metadata-retrieval/public-data-file/ (\"this year the file weighs in at 208 GB\"), fetched 2026-10-28"
+        - metric: public_data_file_2026_records
+          value: "180 million"
+          source: "same page (\"contains metadata for 180 million records\"), fetched 2026-10-28"
+      estimated: []
+    s3_prefixes:
+      raw: "s3://${SCHOLARCHAIN_RAW_BUCKET}/raw/crossref/api-2026-10-27/"
+      sample: "s3://${SCHOLARCHAIN_RAW_BUCKET}/samples/crossref/api-2026-10-27/"
+    checksums:
+      upstream:
+        value: none-published
+        source: "Crossref publishes no checksums for REST API responses. The Public Data File (doi 10.13003/nggf-vt1j) is not acquired; its checksums were not looked up (unverified)."
+        how_verified: "Local integrity: sha256 of each raw response in its .prov.json sidecar, rolled up as inventory_sha256 below."
+      acquisitions:
+        - path: datasets/raw/crossref/api-2026-10-27/works/
+          committed: false
+          script_revision: legacy-unrecorded
+          files: 10
+          bytes: 51193
+          inventory_sha256: "sha256:a5c839b4b9ef64c91d21b1673047b96c491f1d6a48da890351d8726f6174b998"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py crossref/api-2026-10-27/works --summary"
+          retrieved_at: "2026-10-28T03:00:19Z/2026-10-28T03:00:22Z"
+          method: "GET /works/{doi} for the 10 DOIs selected by build_samples.crossref_sample_dois()"
+    subset_rule: >-
+      Candidates: DOIs of dblp-sample records tagged inproceedings/article/incollection that also
+      appear in the OpenAlex sample (sorted). Sample: random.Random(441).sample(candidates, 10), then
+      sorted. Each message is projected; abstract and unstructured reference text are removed.
+    sampling:
+      script: datasets/scripts/build_samples.py
+      command: "python3 -I datasets/scripts/build_samples.py crossref"
+      seed: 441
+      parameters:
+        sample_size: 10
+        hard_cap_per_run: 100
+    samples:
+      - path: datasets/samples/crossref/crossref-works-sample.jsonl
+        sha256: "sha256:089909954d1073bc43367def90cf0e8d6a3b44a5d333697d95a2bae6624362d9"
+        bytes: 17100
+        record_count: 10
+        format: "JSON Lines, projected Crossref work messages, sorted by DOI"
+        synthetic: false
+        derived_from: datasets/raw/crossref/api-2026-10-27/works/
+    schema:
+      file: datasets/schemas/crossref.md
+    linkage_keys:
+      - key: doi
+        field: "DOI, reference[].DOI"
+        normalization: "lowercase, match 10.\\d{4,9}/\\S+"
+      - key: orcid
+        field: "author[].ORCID"
+        normalization: "strip https://orcid.org/ or http://orcid.org/, MOD 11-2 check"
+      - key: issn
+        field: ISSN
+        normalization: "uppercase NNNN-NNNC"
+    update_method: "Re-run fetch_crossref.py with a new --label; bulk use requires the Public Data File (manual, human-approved)."
+    limitations:
+      - "Smoke-test size only: 10 works, a seeded subset of DOIs shared by the dblp and OpenAlex samples."
+      - "None of the 10 sampled works carries an author ORCID; publisher-deposited affiliations are rare."
+      - "Abstracts are intentionally excluded."
+      - "One sampled DOI (10.1007/978-1-4939-7131-2_100189, an encyclopedia entry typed book-chapter) has no authors and no references."
+    privacy_notes:
+      - "Contains researcher given/family names; ORCID and affiliation fields when publishers deposit them."
+    validation_commands:
+      - "python3 -I datasets/tests/test_datasets.py"
+      - "python3 -I datasets/scripts/raw_inventory.py crossref/api-2026-10-27/works --summary"
+
+  # ------------------------------------------------------------------ OpenCitations (enrichment)
+  - id: opencitations
+    source_type: opencitations
+    owner: dataset-engineer
+    role: enrichment
+    in_required_portfolio: true
+    specification_table_entry: OpenCitations
+    title: "OpenCitations Index (REST API v2, outgoing references by DOI)"
+    justification: >-
+      CC0 open citation index. A third, independent source of CITES edges keyed by DOI (and OpenAlex id),
+      to cross-check OpenAlex referenced_works and Crossref reference DOIs. In the sample, 241 of 248
+      citation pairs also appear in OpenAlex referenced_works, and all 87 pairs whose citing DOI is in the
+      Crossref sample appear in Crossref reference[].DOI. Chosen over arXiv because the samples contain
+      no arXiv identifiers.
+    source_url: "https://api.opencitations.net/index/v2/references/"
+    homepage: "https://opencitations.net/"
+    documentation_url: "https://api.opencitations.net/index/v2"
+    retrieval_command: "python3 -I datasets/scripts/fetch_opencitations.py --label api-2026-10-28"
+    full_retrieval_command: "not automated: python3 -I datasets/scripts/fetch_opencitations.py --full prints the dump instructions and exits 3"
+    upstream_schema:
+      name: "OpenCitations Index API v2 citation row"
+      version: "Index API v2, documentation Version 2.2.0 (2025-04-15)"
+      source: "Version string on https://api.opencitations.net/index/v2 (fetched 2026-10-28). Row fields oci, citing, cited, creation, timespan, journal_sc, author_sc, observed in every sample row (enforced by build_samples.py)."
+    license:
+      spdx: CC0-1.0
+      name: "Creative Commons CC0 1.0 Universal Public Domain Dedication"
+      url: "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+      file: datasets/licenses/opencitations.md
+      redistribution_of_samples: permitted
+      checked_on: "2026-10-28"
+    snapshot:
+      id: opencitations-api-2026-10-28
+      release_date: "2026-10-28"
+      full_dump_release: "Index CSV figshare version 8, published 2026-09-08 (doi 10.6084/m9.figshare.24356626.v8)"
+      pinned: false
+      pinning_note: "Live API; the sample is pinned by checksum. Full pulls must use a versioned figshare dump."
+    format:
+      media_type: application/json
+      compression: none
+      encoding: UTF-8
+      notes: "JSON array of citation rows per request; the sample is JSON Lines, one row per line."
+    sizes:
+      observed:
+        - metric: raw_api_responses_bytes
+          value: 87364
+          source: "raw_inventory.py opencitations/api-2026-10-28/references --summary (43 files)"
+        - metric: raw_rows
+          value: 248
+          source: "sum of row_count in the 43 .prov.json sidecars; equals the sample record count"
+        - metric: dois_with_zero_rows
+          value: 20
+          source: "sidecars with row_count 0"
+      published:
+        - metric: index_citations
+          value: 2559460009
+          source: "https://download.opencitations.net/ (\"Citations (2,559,460,009)\") and the figshare v8 description, fetched 2026-10-28"
+        - metric: index_csv_dump_size
+          value: "36GB zipped / 250GB uncompressed"
+          source: "https://download.opencitations.net/, fetched 2026-10-28"
+        - metric: index_csv_dump_files
+          value: 94
+          source: "figshare API https://api.figshare.com/v2/articles/24356626 (version 8), fetched 2026-10-28"
+      estimated: []
+    s3_prefixes:
+      raw: "s3://${SCHOLARCHAIN_RAW_BUCKET}/raw/opencitations/api-2026-10-28/"
+      sample: "s3://${SCHOLARCHAIN_RAW_BUCKET}/samples/opencitations/api-2026-10-28/"
+    checksums:
+      upstream:
+        value: none-published
+        source: "The API publishes no checksums. Figshare publishes a computed_md5 per dump zip file (not acquired)."
+        how_verified: "Local integrity: sha256 of each raw response in its .prov.json sidecar, rolled up as inventory_sha256 below."
+      acquisitions:
+        - path: datasets/raw/opencitations/api-2026-10-28/references/
+          committed: false
+          script_revision: legacy-unrecorded
+          files: 43
+          bytes: 87364
+          inventory_sha256: "sha256:b43fd26a9bd012767b7d6e68ffff47257de1023e4eb626d420a69d8bf6424857"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py opencitations/api-2026-10-28/references --summary"
+          retrieved_at: "2026-10-29T03:25:42Z/2026-10-29T03:26:31Z"
+          method: "GET /index/v2/references/doi:{doi} for each of the 43 DOIs in the dblp sample"
+    subset_rule: >-
+      Every outgoing-citation row the Index API returns for every DOI in datasets/samples/dblp/dblp-sample.xml
+      (43 DOIs; 23 return at least one row). No random choice. Rows keep all seven fields with unchanged
+      values, are de-duplicated by oci, and are ordered by oci.
+    sampling:
+      script: datasets/scripts/build_samples.py
+      command: "python3 -I datasets/scripts/build_samples.py opencitations --stats"
+      seed: 441
+      parameters:
+        endpoint: references
+        max_dois: 60
+        hard_cap_per_run: 100
+        max_response_bytes: 4194304
+      join_statistics:
+        rows: 248
+        distinct_citing_dois: 23
+        citing_dois_in_dblp_sample: 23
+        citing_dois_in_openalex_sample: 23
+        rows_cited_has_doi: 248
+        rows_cited_has_openalex: 247
+        citation_pairs_also_in_openalex_referenced_works: 241
+        citation_pairs_for_crossref_sample_dois: 87
+        citation_pairs_also_in_crossref_reference_dois: 87
+        cited_works_inside_dblp_sample: 1
+    samples:
+      - path: datasets/samples/opencitations/opencitations-references-sample.jsonl
+        sha256: "sha256:b612abbf20343c1fbe17d1def69332d14a56f4bd4af645514766b1ff842ec1c4"
+        bytes: 67438
+        record_count: 248
+        format: "JSON Lines, OpenCitations Index v2 citation rows, sorted keys, ordered by oci"
+        synthetic: false
+        derived_from: datasets/raw/opencitations/api-2026-10-28/references/
+    schema:
+      file: datasets/schemas/opencitations.md
+    linkage_keys:
+      - key: doi
+        field: "citing / cited (doi: tokens)"
+        normalization: "take every doi: token, strip prefix, lowercase, match 10.\\d{4,9}/\\S+"
+      - key: openalex_id
+        field: "citing / cited (openalex: tokens)"
+        normalization: "bare W id; prefix https://openalex.org/ to compare with OpenAlex"
+      - key: omid
+        field: "citing / cited (omid: tokens)"
+        normalization: none
+    update_method: "Re-run fetch_opencitations.py with a new --label and rebuild; bulk use requires a figshare dump release (manual, human-approved)."
+    limitations:
+      - "Smoke-test size only: 248 rows for the 43 dblp-sample DOIs; 20 of the 43 return no rows (mostly volume-level DOIs)."
+      - "Only outgoing references are fetched; incoming citations (/citations/) are not sampled because they are unbounded for highly cited works."
+      - "Only 1 cited work lies inside the dblp sample, so intra-sample citation edges are almost absent."
+      - "The PID token order in citing/cited varies; one PID list holds two DOIs."
+      - "API rows do not say which upstream source asserted the citation."
+    privacy_notes:
+      - "Identifiers and flags only; no personal names or personal data."
+    validation_commands:
+      - "python3 -I datasets/tests/test_datasets.py"
+      - "python3 -I datasets/scripts/raw_inventory.py opencitations/api-2026-10-28/references --summary"
+
+  # ------------------------------------------------------------------ ROR (extra, outside the spec table)
+  - id: ror
+    source_type: ror
+    owner: dataset-engineer
+    role: enrichment
+    in_required_portfolio: false
+    specification_table_entry: "none (extra dataset, outside the specification's dataset table)"
+    title: "Research Organization Registry (REST API v2)"
+    justification: >-
+      CC0 canonical institution registry. Gives Institution identity, names and aliases, location,
+      hierarchy, and GRID/ISNI/Wikidata/FundRef crosswalks. Joined via OpenAlex institutions[].ror.
+      Does not count toward the required portfolio.
+    source_url: "https://api.ror.org/v2/organizations/"
+    homepage: "https://ror.org/"
+    documentation_url: "https://ror.readme.io/docs/rest-api"
+    retrieval_command: "python3 -I datasets/scripts/fetch_ror.py --label api-2026-10-27"
+    full_retrieval_command: "python3 -I datasets/scripts/fetch_ror.py --full --dump-url https://zenodo.org/api/records/23500708/files/v2.15-2026-10-20-ror-data.zip/content --confirm-bytes 39263398 --expect-md5 5522990688eb1b94811a8145e131b41e (human approval required; not run)"
+    upstream_schema:
+      name: "ROR schema v2"
+      version: "2.1"
+      source: "admin.last_modified.schema_version is \"2.1\" in all 15 sampled records (admin.created.schema_version is \"1.0\", the schema at record creation). The Zenodo v2.15 release describes its data as \"schema version 2\"."
+    license:
+      spdx: CC0-1.0
+      name: "Creative Commons CC0 1.0 Universal Public Domain Dedication"
+      url: "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+      file: datasets/licenses/ror.md
+      redistribution_of_samples: permitted
+      checked_on: "2026-10-27"
+    snapshot:
+      id: ror-api-2026-10-27
+      release_date: "2026-10-27"
+      record_schema_version: "2.1"
+      latest_dump_release: "v2.15, 2026-10-20, doi 10.5281/zenodo.23500708 (concept doi 10.5281/zenodo.6347574)"
+      pinned: false
+      pinning_note: "Live API; the sample is pinned by checksum. Full pulls use a Zenodo data dump release."
+    format:
+      media_type: application/json
+      compression: none
+      encoding: UTF-8
+      notes: "One v2 organization object per response; the sample keeps full records."
+    sizes:
+      observed:
+        - metric: raw_api_responses_bytes
+          value: 35252
+          source: "raw_inventory.py ror/api-2026-10-27 --summary (15 files)"
+        - metric: api_number_of_results
+          value: 143297
+          source: "GET https://api.ror.org/v2/organizations?page=1, number_of_results, 2026-10-28"
+      published:
+        - metric: dump_v2_15_zip_bytes
+          value: 39263398
+          source: "Zenodo API https://zenodo.org/api/records/6347574/versions/latest, files[0].size, fetched 2026-10-28"
+        - metric: dump_v2_15_organizations
+          value: 146716
+          source: "Zenodo record 23500708 description (\"metadata for 146,716 research organizations\")"
+      estimated: []
+    s3_prefixes:
+      raw: "s3://${SCHOLARCHAIN_RAW_BUCKET}/raw/ror/api-2026-10-27/"
+      sample: "s3://${SCHOLARCHAIN_RAW_BUCKET}/samples/ror/api-2026-10-27/"
+    checksums:
+      upstream:
+        value: none-published
+        source: "ROR publishes no checksums for API responses, and the sample comes from the API."
+        how_verified: "Local integrity: sha256 of each raw response in its .prov.json sidecar, rolled up as inventory_sha256 below."
+        bulk_release:
+          value: "md5:5522990688eb1b94811a8145e131b41e"
+          file: v2.15-2026-10-20-ror-data.zip
+          source: "Zenodo API files[0].checksum for record 23500708, fetched 2026-10-28"
+          status: "published, not yet verified locally (dump not downloaded)"
+          verified_by: "fetch_ror.py --full ... --expect-md5 5522990688eb1b94811a8145e131b41e (writes nothing on mismatch)"
+      acquisitions:
+        - path: datasets/raw/ror/api-2026-10-27/
+          committed: false
+          script_revision: legacy-unrecorded
+          files: 15
+          bytes: 35252
+          inventory_sha256: "sha256:de219d39ef311e40137a6200d7b9a6e64c6279064ab53223f79631ce0615c17b"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py ror/api-2026-10-27 --summary"
+          retrieved_at: "2026-10-28T02:59:48Z/2026-10-28T02:59:56Z"
+          method: "GET /v2/organizations/{id} for the 15 ids selected by build_samples.ror_sample_ids()"
+    subset_rule: >-
+      Candidates: distinct ROR ids in authorships[].institutions[].ror of the OpenAlex sample (sorted).
+      Sample: random.Random(441).sample(candidates, 15), then sorted. Records are unmodified.
+    sampling:
+      script: datasets/scripts/build_samples.py
+      command: "python3 -I datasets/scripts/build_samples.py ror"
+      seed: 441
+      parameters:
+        sample_size: 15
+        hard_cap_per_run: 100
+    samples:
+      - path: datasets/samples/ror/ror-organizations-sample.jsonl
+        sha256: "sha256:a423c9769ea32cafbdd3c868090fc9bad467d9ae101a017b7bc93703e28fd2af"
+        bytes: 35267
+        record_count: 15
+        format: "JSON Lines, ROR v2 organization records, sorted by id"
+        synthetic: false
+        derived_from: datasets/raw/ror/api-2026-10-27/
+    schema:
+      file: datasets/schemas/ror.md
+    linkage_keys:
+      - key: ror
+        field: id
+        normalization: "strip https://ror.org/, Crockford base32 + MOD 97-10 check"
+      - key: grid
+        field: "external_ids[type=grid].all"
+        normalization: none
+      - key: wikidata
+        field: "external_ids[type=wikidata].all"
+        normalization: none
+    update_method: "Re-run fetch_ror.py with a new --label, or fetch a Zenodo dump with --full --dump-url --confirm-bytes --expect-md5 (human-approved)."
+    limitations:
+      - "Extra dataset: ROR is not in the specification's dataset table and does not count toward the required portfolio."
+      - "Smoke-test size only: 15 organizations, a seeded subset of the ROR ids in the OpenAlex sample; most OpenAlex institutions have no ROR record in the sample."
+      - "The sample comes from the live API and is not tied to a dump release. It may differ from dump v2.15 (2026-10-20) in records changed after that release."
+      - "The API reports 143,297 results for an unfiltered query, while dump v2.15 describes 146,716 organizations. The cause of the 3,419 difference (for example default status filtering) is unverified."
+      - "All 15 sampled records have status active. Inactive and withdrawn records, and their successor relationships, are not exercised."
+      - "relationships[] in the 15 records reference 155 distinct ROR ids, almost all outside the sample, so the parent/child hierarchy cannot be walked within the sample."
+      - "The institution-to-ROR link comes from OpenAlex's affiliation matching, not from ROR; its errors are inherited."
+      - "Records carry per-record schema versions (created 1.0, last_modified 2.1). A future schema 2.x/3.x change requires re-checking datasets/schemas/ror.md."
+      - "The full dump (39,263,398 bytes published) fits under the 64 MiB single-acquisition cap but has not been downloaded (no full downloads in this work order)."
+      - "API access is anonymous today (2000 requests per 5 minutes per IP); ROR has announced client-id registration for higher limits."
+    privacy_notes:
+      - "Organization data only; no personal data."
+    validation_commands:
+      - "python3 -I datasets/tests/test_datasets.py"
+      - "python3 -I datasets/scripts/raw_inventory.py ror/api-2026-10-27 --summary"
+
+excluded_datasets:
+  - id: orcid
+    source_type: orcid
+    in_required_portfolio: false
+    specification_table_entry: ORCID
+    documentation_url: "https://info.orcid.org/documentation/integration-guide/working-with-bulk-data/"
+    decision: "excluded: not acquired; no committed sample (re-examined 2026-10-28)"
+    reason: >-
+      License is not the blocker for the Public Data File (CC0 1.0). The blockers are size and access
+      method. The 2025 file is 237,733,993,308 bytes in 12 tar.gz files (figshare API, published
+      metadata). Gzip streams are not indexed, so reaching the ~50 ORCID iDs in our samples means
+      decompressing up to the 46,328,319,190-byte summaries file. A <=64 MiB prefix would hold arbitrary,
+      unrelated researchers (no joins, needless personal data). Per-record retrieval through the Public API
+      is bounded but governed by the Public API terms (limited license, "All rights not explicitly granted
+      herein are reserved by ORCID", no redistribution grant), not by CC0, so a committed sample built that
+      way is not clearly redistributable. Escalated to the human. ORCID iDs remain linkage keys via dblp and
+      OpenAlex (CC0).
+    license_record: datasets/licenses/excluded-sources.md
+  - id: arxiv
+    source_type: arxiv
+    in_required_portfolio: false
+    specification_table_entry: arXiv
+    decision: "not acquired in this run (choice, not a license finding)"
+    reason: "The dblp, OpenAlex, and Crossref samples contain no arXiv identifiers, so an arXiv sample would join to nothing; OpenCitations (DOI-keyed) was added instead. arXiv metadata license not re-verified."
+    license_record: datasets/licenses/excluded-sources.md
+  - id: semanticscholar
+    source_type: semanticscholar
+    in_required_portfolio: false
+    specification_table_entry: "Semantic Scholar"
+    decision: "excluded"
+    reason: "API License Agreement forbids distribution or sublicensing; API key required; OpenAlex covers the same linkage."
+    license_record: datasets/licenses/excluded-sources.md
+  - id: s2orc
+    source_type: "N/A (not a core SourceType)"
+    in_required_portfolio: false
+    specification_table_entry: S2ORC
+    decision: "not evaluated in this run"
+    reason: "Distributed through the Semantic Scholar datasets API (API key required). No license check or acquisition was made."
+    license_record: datasets/licenses/excluded-sources.md
+  - id: paperswithcode
+    source_type: "N/A (not a core SourceType)"
+    in_required_portfolio: false
+    specification_table_entry: "Papers with Code"
+    decision: "not evaluated in this run"
+    reason: "No license check or acquisition was made."
+    license_record: datasets/licenses/excluded-sources.md
+  - id: microsoft-academic-graph
+    source_type: "N/A (not a core SourceType)"
+    in_required_portfolio: false
+    specification_table_entry: "none"
+    decision: "excluded"
+    reason: "Retired in 2021; its successor data is in OpenAlex."
+    license_record: datasets/licenses/excluded-sources.md
+  - id: google-scholar
+    source_type: "N/A (not a core SourceType)"
+    in_required_portfolio: false
+    specification_table_entry: "none"
+    decision: "excluded"
+    reason: "No bulk data; terms of service forbid scraping."
+    license_record: datasets/licenses/excluded-sources.md

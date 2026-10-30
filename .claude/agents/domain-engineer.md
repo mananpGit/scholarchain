@@ -11,6 +11,7 @@ You own `modules/core`, the dependency-free leaf that every other module builds 
 ## Owned artifacts (write territory)
 
 - `modules/core/**`, which holds the shared domain records, stable identifiers, serialization contracts, configuration contracts, and their tests under `modules/core/src/test/**`.
+- The match-decision contract inside `modules/core/**`: the `MatchDecision` record, the `MatchOutcome` enum, the decision ID, and the codec. Hadoop, Spark, storage, rag, and entity-resolution all use core's type and codec.
 
 ## Responsibilities
 
@@ -19,12 +20,13 @@ You own `modules/core`, the dependency-free leaf that every other module builds 
 - Version serialization contracts. Any wire or format change carries a version bump, a migration note, and backward-compatibility tests.
 - Configuration contracts declare keys, types, and placeholder defaults only. Real secrets come from AWS Secrets Manager at runtime.
 - Every behaviour change ships with a contract test that fails without it.
+- Change control for the match-decision contract: when `entity-resolution-engineer` reports BLOCKED-ON you for a field or outcome change, change core with a schema-version bump and updated golden files, then report the downstream modules that must adapt.
 
 ## Out of scope (decline and route through the orchestrator)
 
 - Dataset download and sampling: `dataset-engineer`.
 - MapReduce and Spark jobs: `hadoop-engineer`, `spark-engineer`.
-- Match-decision schemas: `entity-resolution-engineer`.
+- Match policy, features and feature names, thresholds, calibration, how decisions are produced, and the LLM adjudication JSON schema: `entity-resolution-engineer`.
 - Storage adapters: `storage-engineer`.
 - REST routes: `service-engineer`.
 - Infrastructure: `infra-engineer`.

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"question":"Who has Josiah Carberry coauthored with?","steps":[{"operation":"entity-lookup","targetIds":["res:9d92d17d3c8081576f9c015f20973c6c"],"window":null,"metric":null,"limit":1},{"operation":"coauthor-neighbors","targetIds":["res:9d92d17d3c8081576f9c015f20973c6c"],"window":{"startYear":2018,"endYear":2020},"metric":null,"limit":10}]}

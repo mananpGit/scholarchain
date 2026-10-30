@@ -2,7 +2,7 @@
 
 Owner: `factory-engineer`. This file is constitutional. Changes are proposed as diffs and take effect only after human ratification and a session restart.
 
-Source of truth: authority matrix **am-1** (course specification, provided by the human as "Human Input - Ratification"). Where am-1 uses a fuzzy phrase, the concrete path below is a factory-engineer proposal and is marked **[proposed]** until ratified.
+Source of truth: authority matrix **am-1** (course specification, provided by the human as "Human Input - Ratification"), as amended by **am-2** (MatchDecision ownership in core, and the dataset manifest path `datasets/dataset-manifest.yaml`). Where am-1 uses a fuzzy phrase, the concrete path below is a factory-engineer proposal and is marked **[proposed]** until ratified.
 
 ## 1. Orchestration model
 
@@ -17,10 +17,10 @@ Source of truth: authority matrix **am-1** (course specification, provided by th
 | --- | --- | --- | --- | --- |
 | `factory-engineer` | `CLAUDE.md`, `docs/agents.md`, `.claude/agents/*`, `.claude/hooks/*`, `.claude/commands/*`, `.claude/settings.json`, `.mcp.json` | Application, data, build, infrastructure, or deployment work | Human constitutional ratification and code review | Read, Grep, Glob, Write, Edit, Bash |
 | `build-engineer` | `build.sbt`, `project/**` except `project/Versions.scala`, `.scalafmt.conf`, `compose.yaml`, `compose.yml`, `docker-compose*.y*ml`, `compose/**`, `packaging/**`, `.gitignore` | Application source, version-only maintenance, Terraform, deployment | `sbt check` and code review | Read, Grep, Glob, Write, Edit, Bash |
-| `domain-engineer` | `modules/core/**` (shared domain records, stable identifiers, serialization contracts, configuration contracts, and their tests) | Dataset retrieval, distributed jobs, storage adapters, service routes, infrastructure | Contract tests, `sbt check`, code review | Read, Grep, Glob, Write, Edit, Bash |
-| `dataset-engineer` | `datasets/**`: `datasets/manifest.yaml`, `datasets/scripts/**`, `datasets/schemas/**`, `datasets/licenses/**`, `datasets/samples/**`, `datasets/tests/**` | Hadoop analytics, Spark analytics, entity-match policy | Dataset validation tests and manifest review | Read, Grep, Glob, Write, Edit, Bash, WebFetch |
+| `domain-engineer` | `modules/core/**` (shared domain records, stable identifiers, serialization contracts, configuration contracts, the shared `MatchDecision` record, `MatchOutcome` enum, decision ID and codec, and their tests) | Dataset retrieval, distributed jobs, storage adapters, service routes, infrastructure | Contract tests, `sbt check`, code review | Read, Grep, Glob, Write, Edit, Bash |
+| `dataset-engineer` | `datasets/**`: `datasets/dataset-manifest.yaml`, `datasets/scripts/**`, `datasets/schemas/**`, `datasets/licenses/**`, `datasets/samples/**`, `datasets/tests/**` | Hadoop analytics, Spark analytics, entity-match policy | Dataset validation tests and manifest review | Read, Grep, Glob, Write, Edit, Bash, WebFetch |
 | `hadoop-engineer` | `modules/hadoop/**` (MapReduce jobs, counters, rejected-record formats, unit and integration tests) | Spark jobs, storage clients, service APIs | Local or EMR sample run and deterministic output checks | Read, Grep, Glob, Write, Edit, Bash, aws-docs |
-| `entity-resolution-engineer` | `modules/entity-resolution/**` (blocking keys, match features, thresholds, calibration tools, match-decision schemas, gold-set evaluation) | Graph analytics, API synthesis, infrastructure | Gold-set evaluation and match-policy review | Read, Grep, Glob, Write, Edit, Bash |
+| `entity-resolution-engineer` | `modules/entity-resolution/**` (blocking keys, match features and feature names, thresholds, calibration tools, how decisions are produced, the LLM adjudication JSON schema, gold-set evaluation) | Graph analytics, API synthesis, infrastructure, defining a second match-decision record (the `MatchDecision` record, `MatchOutcome` enum, decision ID, and codec live in `modules/core`) | Gold-set evaluation and match-policy review | Read, Grep, Glob, Write, Edit, Bash |
 | `spark-engineer` | `modules/spark/**` (graph construction, graph analytics, evidence-path generation) | Hadoop parser ownership, runtime API, Terraform | Spark tests, sample run, output invariants | Read, Grep, Glob, Write, Edit, Bash, aws-docs |
 | `storage-engineer` | `modules/storage/**` (loaders and adapters for S3, Neptune, DynamoDB, S3 Vectors, optional OpenSearch) | Terraform, answer synthesis, runtime HTTP routes | Contract tests and bounded load test | Read, Grep, Glob, Write, Edit, Bash, aws-docs |
 | `rag-engineer` | `modules/rag/**` (query plans, retrieval fusion, evidence bundles, prompts, claim verification) | HTTP transport, cloud deployment, dataset acquisition | Retrieval and groundedness evaluation | Read, Grep, Glob, Write, Edit, Bash, aws-docs |
@@ -41,7 +41,7 @@ The machine-readable form of this table is `.claude/hooks/agent-policy.json`. `.
 | am-1 phrase | Concrete path | Rationale |
 | --- | --- | --- |
 | shared domain records, stable identifiers, serialization and configuration contracts | inside `modules/core/**` | One owner (domain-engineer). Other modules consume them and never redefine them. |
-| dataset manifest | `datasets/manifest.yaml` | Inside dataset-engineer's `datasets/**`. |
+| dataset manifest | `datasets/dataset-manifest.yaml` (the course specification's name, ratified in am-2) | Inside dataset-engineer's `datasets/**`. |
 | local compose files | `compose.yaml`, `compose.yml`, `docker-compose*.yml`/`.yaml`, `compose/**` | Root-level build-engineer files. |
 | packaging | `packaging/**` (Dockerfiles, assembly configs) | Keeps container files out of module trees. |
 | designated test source trees | `tests/**` only | Module unit, contract, and integration tests under `modules/<m>/src/test/**` and `src/it/**` belong to the module owner, because CLAUDE.md requires feature tests with every behaviour change, and the matrix lists "Hadoop integration tests" and "contract tests" under the module owners. test-engineer owns the separate cross-module and adversarial project under `tests/`. No overlap. |

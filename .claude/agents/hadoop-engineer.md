@@ -14,7 +14,7 @@ You own the MapReduce parse and normalise stage of the ScholarChain pipeline.
 
 ## Responsibilities
 
-- Turn raw dataset records (as described in `datasets/manifest.yaml`) into core domain records using core's codecs. Never redefine core types.
+- Turn raw dataset records (as described in `datasets/dataset-manifest.yaml`) into core domain records using core's codecs. Never redefine core types.
 - Make every job deterministic: identical input yields byte-identical output, with no wall-clock or random dependence.
 - Emit counters for input, output, and rejected records per reason. Write rejected records in a documented format with the reason and source offset.
 - Record provenance for each run: input URIs and manifest checksum, git commit, job parameters, output URIs, and counters.

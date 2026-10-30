@@ -1,0 +1,770 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE dblp SYSTEM "dblp-2023-06-28.dtd">
+<!-- ScholarChain derived sample of dblp-2026-10-03 (CC0 1.0, dblp team). Records are verbatim byte copies from the snapshot; see datasets/dataset-manifest.yaml. -->
+<dblp>
+<incollection mdate="2019-02-17" key="reference/snam/X18ez" publtype="encyclopedia">
+<title>Computer Literacy.</title>
+<year>2018</year>
+<booktitle>Encyclopedia of Social Network Analysis and Mining. 2nd Ed.</booktitle>
+<ee>https://doi.org/10.1007/978-1-4939-7131-2_100189</ee>
+<crossref>reference/snam/2018</crossref>
+<url>db/reference/snam/snam2018.html#X18ez</url>
+</incollection>
+<book mdate="2022-05-04" key="reference/snam/2018">
+<editor>Reda Alhajj</editor>
+<editor>Jon G. Rokne</editor>
+<title>Encyclopedia of Social Network Analysis and Mining, 2nd Edition</title>
+<publisher>Springer</publisher>
+<year>2018</year>
+<ee>https://www.springer.com/de/book/9781493971305</ee>
+<ee>https://doi.org/10.1007/978-1-4614-6170-8</ee>
+<url>db/reference/snam/snam2018.html</url>
+</book>
+<mastersthesis mdate="2018-06-13" key="ms/Yurek97">
+<author>Tolga Yurek</author>
+<title>Efficient View Maintenance at Data Warehouses.</title>
+<year>1997</year>
+<school>University of California at Santa Barbara, Department of Computer Science, CA, USA</school>
+</mastersthesis>
+<data mdate="2024-08-29" key="data/10/MirandaCVB18">
+<author orcid="0000-0001-9608-9393">Breno Miranda</author>
+<author orcid="0000-0002-4744-5635">Emilio Cruciani</author>
+<author orcid="0000-0001-9206-6637">Roberto Verdecchia</author>
+<author orcid="0000-0001-8749-1356">Antonia Bertolino</author>
+<title>Supplementary material (source code and results) for &quot;FAST Approaches to Scalable Similarity-based Test Case Prioritization&quot;.</title>
+<year>2018</year>
+<month>March</month>
+<ee type="oa">https://doi.org/10.5281/zenodo.1208196</ee>
+<publisher>Zenodo</publisher>
+<stream>streams/repo/zenodo</stream>
+<rel type="versionOf" uri="https://doi.org/10.5281/zenodo.1208195" label="Version v1.0.0" sort="0"></rel>
+</data>
+<article mdate="2017-06-08" key="dblpnote/ellipsis" publtype="informal">
+<title>&#8230;</title>
+</article>
+<phdthesis mdate="2021-07-17" key="series/faia/2005-148">
+<author>Kristian Kersting</author>
+<title>An Inductive Logic Programming Approach to Statistical Relational Learning</title>
+<year>2005</year>
+<pages>1-228</pages>
+<publisher>IOS Press</publisher>
+<series href="db/series/faia/index.html">Frontiers in Artificial Intelligence and Applications</series>
+<volume>148</volume>
+<school>University of Freiburg, Germany</school>
+<isbn>978-1-58603-674-4</isbn>
+<ee>http://www.booksonline.iospress.nl/Content/View.aspx?piid=96</ee>
+<ee>https://d-nb.info/983957975</ee>
+</phdthesis>
+<book mdate="2018-02-22" key="series/sbcs/ZhangC16">
+<author>Yin Zhang 0002</author>
+<author>Min Chen 0003</author>
+<title>Cloud Based 5G Wireless Networks</title>
+<year>2016</year>
+<pages>1-87</pages>
+<series href="db/series/sbcs/index.html">Springer Briefs in Computer Science</series>
+<publisher>Springer</publisher>
+<isbn>978-3-319-47342-0</isbn>
+<isbn>978-3-319-47343-7</isbn>
+<ee>https://doi.org/10.1007/978-3-319-47343-7</ee>
+</book>
+<proceedings mdate="2011-11-30" key="conf/dac/2010">
+<editor>Sachin S. Sapatnekar</editor>
+<title>Proceedings of the 47th Design Automation Conference, DAC 2010, Anaheim, California, USA, July 13-18, 2010</title>
+<booktitle>DAC</booktitle>
+<publisher>ACM</publisher>
+<isbn>978-1-4503-0002-5</isbn>
+<year>2010</year>
+<ee>http://dl.acm.org/citation.cfm?id=1837274</ee>
+<url>db/conf/dac/dac2010.html</url>
+</proceedings>
+<inproceedings mdate="2022-03-25" key="conf/dac/YuVH10">
+<author orcid="0000-0002-0305-2135">Heng Yu 0001</author>
+<author>Bharadwaj Veeravalli</author>
+<author>Yajun Ha</author>
+<title>Leakage-aware dynamic scheduling for real-time adaptive applications on multiprocessor systems.</title>
+<pages>493-498</pages>
+<year>2010</year>
+<booktitle>DAC</booktitle>
+<ee>https://doi.org/10.1145/1837274.1837396</ee>
+<crossref>conf/dac/2010</crossref>
+<url>db/conf/dac/dac2010.html#YuVH10</url>
+</inproceedings>
+<proceedings mdate="2011-11-30" key="conf/dac/2007">
+<title>Proceedings of the 44th Design Automation Conference, DAC 2007, San Diego, CA, USA, June 4-8, 2007</title>
+<booktitle>DAC</booktitle>
+<publisher>IEEE</publisher>
+<year>2007</year>
+<ee>http://dl.acm.org/citation.cfm?id=1278480</ee>
+<url>db/conf/dac/dac2007.html</url>
+</proceedings>
+<inproceedings mdate="2018-11-06" key="conf/dac/DengBWYZ07">
+<author>Shujun Deng</author>
+<author>Jinian Bian</author>
+<author>Weimin Wu</author>
+<author>Xiaoqing Yang</author>
+<author>Yanni Zhao</author>
+<title>EHSAT: An Efficient RTL Satisfiability Solver Using an Extended DPLL Procedure.</title>
+<pages>588-593</pages>
+<year>2007</year>
+<crossref>conf/dac/2007</crossref>
+<booktitle>DAC</booktitle>
+<ee>https://doi.org/10.1145/1278480.1278629</ee>
+<url>db/conf/dac/dac2007.html#DengBWYZ07</url>
+</inproceedings>
+<inproceedings mdate="2023-09-30" key="conf/igarss/YurovskayaKCRC18">
+<author>Maria Yurovskaya</author>
+<author>Vladimir N. Kudryavtsev</author>
+<author orcid="0000-0001-6088-8775">Bertrand Chapron</author>
+<author orcid="0000-0001-9959-1119">Nicolas Rascle</author>
+<author>Fabrice Collard</author>
+<title>Wave Spectrum and Surface Current Retrieval from Airborne and Satellite Sunglitter Imagery.</title>
+<pages>3192-3195</pages>
+<year>2018</year>
+<booktitle>IGARSS</booktitle>
+<ee>https://doi.org/10.1109/IGARSS.2018.8518459</ee>
+<crossref>conf/igarss/2018</crossref>
+<url>db/conf/igarss/igarss2018.html#YurovskayaKCRC18</url>
+</inproceedings>
+<inproceedings mdate="2026-06-21" key="conf/igarss/LiQ0LMTL20">
+<author>Wan Li</author>
+<author orcid="0009-0003-3117-4062">Yonggang Qian</author>
+<author>Ning Wang 0011</author>
+<author orcid="0000-0002-2232-1521">Kun Li 0019</author>
+<author>Lingling Ma 0001</author>
+<author>Lingli Tang</author>
+<author>Chuanrong Li</author>
+<title>Retrieval of Total Ozone Column Using Differential Optical Absorption Spectroscopy (DOAS) Algorithm from Ultraviolet Solar Radiation Data.</title>
+<pages>5543-5546</pages>
+<year>2020</year>
+<booktitle>IGARSS</booktitle>
+<ee>https://doi.org/10.1109/IGARSS39084.2020.9324167</ee>
+<crossref>conf/igarss/2020</crossref>
+<url>db/conf/igarss/igarss2020.html#LiQ0LMTL20</url>
+</inproceedings>
+<inproceedings mdate="2021-05-07" key="conf/igarss/UlfarssonSB03">
+<author>Magnus O. Ulfarsson</author>
+<author>Johannes R. Sveinsson</author>
+<author>J&oacute;n Atli Benediktsson</author>
+<title>Wavelet footprints for speckle reduction of SAR images.</title>
+<pages>4092-4094</pages>
+<year>2003</year>
+<booktitle>IGARSS</booktitle>
+<ee>https://doi.org/10.1109/IGARSS.2003.1295372</ee>
+<crossref>conf/igarss/2003</crossref>
+<url>db/conf/igarss/igarss2003.html#UlfarssonSB03</url>
+</inproceedings>
+<inproceedings mdate="2025-05-01" key="conf/igarss/KochGDBGH19">
+<author>Magaly Koch</author>
+<author orcid="0000-0002-2487-0815">Ahmed Gaber</author>
+<author>Noura Darwish</author>
+<author>Juliette Bateman</author>
+<author orcid="0000-0001-5595-3472">Sucharita Gopal</author>
+<author>Muhammad Helmi</author>
+<title>Estimating Land Subsidence in Relation to Urban Expansion in Semarang City, Indonesia, Using InSAR and Optical Change Detection Methods.</title>
+<pages>9686-9689</pages>
+<year>2019</year>
+<booktitle>IGARSS</booktitle>
+<ee>https://doi.org/10.1109/IGARSS.2019.8897970</ee>
+<crossref>conf/igarss/2019</crossref>
+<url>db/conf/igarss/igarss2019.html#KochGDBGH19</url>
+</inproceedings>
+<inproceedings mdate="2024-08-04" key="conf/igarss/SzigarskiJBTUPW18">
+<author>Christoph Szigarski</author>
+<author>Thomas Jagdhuber</author>
+<author>Martin J. Baur</author>
+<author>Christian Thiel 0001</author>
+<author>Mikhail Urbazaev</author>
+<author>Marie Parrens</author>
+<author orcid="0000-0001-5345-3618">Jean-Pierre Wigneron</author>
+<author orcid="0000-0002-1169-3098">Mar&iacute;a Piles</author>
+<author>Kaighin McColl</author>
+<author>Dara Entekhabi</author>
+<title>Analysis of the Radar Vegetation Index and Assessment of Potential for Improvement.</title>
+<pages>8143-8146</pages>
+<year>2018</year>
+<booktitle>IGARSS</booktitle>
+<ee>https://doi.org/10.1109/IGARSS.2018.8518832</ee>
+<crossref>conf/igarss/2018</crossref>
+<url>db/conf/igarss/igarss2018.html#SzigarskiJBTUPW18</url>
+</inproceedings>
+<proceedings mdate="2021-02-22" key="conf/igarss/2020">
+<title>IEEE International Geoscience and Remote Sensing Symposium, IGARSS 2020, Waikoloa, HI, USA, September 26 - October 2, 2020</title>
+<booktitle>IGARSS</booktitle>
+<publisher>IEEE</publisher>
+<year>2020</year>
+<isbn>978-1-7281-6374-1</isbn>
+<ee>https://doi.org/10.1109/IGARSS39084.2020</ee>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/9323073/proceeding</ee>
+<url>db/conf/igarss/igarss2020.html</url>
+</proceedings>
+<proceedings mdate="2019-10-16" key="conf/igarss/2018">
+<title>2018 IEEE International Geoscience and Remote Sensing Symposium, IGARSS 2018, Valencia, Spain, July 22-27, 2018</title>
+<booktitle>IGARSS</booktitle>
+<publisher>IEEE</publisher>
+<year>2018</year>
+<isbn>978-1-5386-7150-4</isbn>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/8496405/proceeding</ee>
+<url>db/conf/igarss/igarss2018.html</url>
+</proceedings>
+<proceedings mdate="2019-11-20" key="conf/igarss/2019">
+<title>2019 IEEE International Geoscience and Remote Sensing Symposium, IGARSS 2019, Yokohama, Japan, July 28 - August 2, 2019</title>
+<booktitle>IGARSS</booktitle>
+<publisher>IEEE</publisher>
+<year>2019</year>
+<isbn>978-1-5386-9154-0</isbn>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/8891871/proceeding</ee>
+<url>db/conf/igarss/igarss2019.html</url>
+</proceedings>
+<proceedings mdate="2021-05-07" key="conf/igarss/2003">
+<title>2003 IEEE International Geoscience and Remote Sensing Symposium, IGARSS 2003, Toulouse, France, July 21-15, 2003</title>
+<publisher>IEEE</publisher>
+<year>2003</year>
+<isbn>0-7803-7929-2</isbn>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/9010/proceeding</ee>
+<booktitle>IGARSS</booktitle>
+<url>db/conf/igarss/igarss2003.html</url>
+</proceedings>
+<proceedings mdate="2019-10-16" key="conf/wcnc/2017">
+<title>2017 IEEE Wireless Communications and Networking Conference, WCNC 2017, San Francisco, CA, USA, March 19-22, 2017</title>
+<booktitle>WCNC</booktitle>
+<publisher>IEEE</publisher>
+<year>2017</year>
+<isbn>978-1-5090-4183-1</isbn>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/7924448/proceeding</ee>
+<url>db/conf/wcnc/wcnc2017.html</url>
+</proceedings>
+<inproceedings mdate="2026-04-20" key="conf/wcnc/PatzoldLY17">
+<author orcid="0000-0002-6859-5413">Matthias P&auml;tzold 0001</author>
+<author orcid="0000-0002-7032-5586">Carlos Adri&aacute;n Guti&eacute;rrez D&iacute;az de Le&oacute;n</author>
+<author>Neji Youssef</author>
+<title>On the Consistency of Non-Stationary Multipath Fading Channels with Respect to the Average Doppler Shift and the Doppler Spread.</title>
+<pages>1-6</pages>
+<year>2017</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC.2017.7925517</ee>
+<crossref>conf/wcnc/2017</crossref>
+<url>db/conf/wcnc/wcnc2017.html#PatzoldLY17</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/sigir/SyedISV19">
+<author>Bakhtiyar Syed</author>
+<author>Vijayasaradhi Indurthi</author>
+<author>Balaji Vasan Srinivasan</author>
+<author>Vasudeva Varma</author>
+<title>Helium @ CL-SciSumm-19 : Transfer learning for effective scientific research comprehension.</title>
+<pages>214-223</pages>
+<year>2019</year>
+<booktitle>BIRNDL@SIGIR</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2414/paper22.pdf</ee>
+<crossref>conf/sigir/2019birndl</crossref>
+<url>db/conf/sigir/birndl2019.html#SyedISV19</url>
+</inproceedings>
+<proceedings mdate="2026-02-25" key="conf/sigir/2023">
+<editor>Hsin-Hsi Chen</editor>
+<editor orcid="0009-0007-3166-1847">Wei-Jou (Edward) Duh</editor>
+<editor>Hen-Hsen Huang</editor>
+<editor>Makoto P. Kato</editor>
+<editor>Josiane Mothe</editor>
+<editor>Barbara Poblete</editor>
+<title>Proceedings of the 46th International ACM SIGIR Conference on Research and Development in Information Retrieval, SIGIR 2023, Taipei, Taiwan, July 23-27, 2023</title>
+<booktitle>SIGIR</booktitle>
+<publisher>ACM</publisher>
+<year>2023</year>
+<isbn>978-1-4503-9408-6</isbn>
+<ee>https://doi.org/10.1145/3539618</ee>
+<ee>https://www.wikidata.org/entity/Q131389583</ee>
+<url>db/conf/sigir/sigir2023.html</url>
+</proceedings>
+<inproceedings mdate="2024-12-19" key="conf/sigir/KallumadiKKMRT23">
+<author orcid="0000-0002-5638-0482">Surya Kallumadi</author>
+<author orcid="0000-0001-5033-2677">Yubin Kim 0001</author>
+<author orcid="0000-0002-7956-505X">Tracy Holloway King</author>
+<author orcid="0000-0001-6250-5571">Shervin Malmasi</author>
+<author orcid="0000-0002-1086-0202">Maarten de Rijke</author>
+<author orcid="0000-0001-8634-6122">Jacopo Tagliabue</author>
+<title>eCom'23: The SIGIR 2023 Workshop on eCommerce.</title>
+<pages>3476-3478</pages>
+<year>2023</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3539618.3591927</ee>
+<crossref>conf/sigir/2023</crossref>
+<url>db/conf/sigir/sigir2023.html#KallumadiKKMRT23</url>
+</inproceedings>
+<inproceedings mdate="2025-01-23" key="conf/sigir/NguyenMY23">
+<author orcid="0000-0003-0607-0723">Thong Nguyen 0004</author>
+<author orcid="0000-0002-8914-2659">Sean MacAvaney</author>
+<author orcid="0000-0002-5970-880X">Andrew Yates</author>
+<title>Adapting Learned Sparse Retrieval for Long Documents.</title>
+<pages>1781-1785</pages>
+<year>2023</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3539618.3591943</ee>
+<crossref>conf/sigir/2023</crossref>
+<url>db/conf/sigir/sigir2023.html#NguyenMY23</url>
+</inproceedings>
+<proceedings mdate="2023-03-10" key="conf/sigir/2019birndl">
+<editor>Muthu Kumar Chandrasekaran</editor>
+<editor>Philipp Mayr 0001</editor>
+<title>Proceedings of the 4th Joint Workshop on Bibliometric-enhanced Information Retrieval and Natural Language Processing for Digital Libraries (BIRNDL 2019) co-located with the 42nd International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR 2019), Paris, France, July 25, 2019.</title>
+<booktitle>BIRNDL@SIGIR</booktitle>
+<publisher>CEUR-WS.org</publisher>
+<series href="db/series/ceurws/index.html">CEUR Workshop Proceedings</series>
+<volume>2414</volume>
+<year>2019</year>
+<ee type="oa">https://ceur-ws.org/Vol-2414</ee>
+<ee>https://nbn-resolving.org/urn:nbn:de:0074-2414-3</ee>
+<url>db/conf/sigir/birndl2019.html</url>
+</proceedings>
+<proceedings mdate="2021-11-22" key="conf/acllaw/2018">
+<editor>Agata Savary</editor>
+<editor>Carlos Ramisch</editor>
+<editor>Jena D. Hwang</editor>
+<editor>Nathan Schneider 0001</editor>
+<editor>Melanie Andresen</editor>
+<editor>Sameer Pradhan</editor>
+<editor>Miriam R. L. Petruck</editor>
+<title>Proceedings of the Joint Workshop on Linguistic Annotation, Multiword Expressions and Constructions, LAW-MWE-CxG@COLING 2018, Santa Fe, New Mexico, USA, August 25-26, 2018</title>
+<booktitle>LAW-MWE-CxG@COLING</booktitle>
+<publisher>Association for Computational Linguistics</publisher>
+<year>2018</year>
+<isbn>978-1-948087-51-3</isbn>
+<ee type="oa">https://aclanthology.org/volumes/W18-49/</ee>
+<ee type="oa">https://aclanthology.org/W18-4900/</ee>
+<url>db/conf/acllaw/law2018.html</url>
+</proceedings>
+<inproceedings mdate="2021-08-06" key="conf/acllaw/ZampieriSRF18">
+<author>Nicolas Zampieri</author>
+<author>Manon Scholivet</author>
+<author>Carlos Ramisch</author>
+<author>Beno&icirc;t Favre</author>
+<title>Veyn at PARSEME Shared Task 2018: Recurrent Neural Networks for VMWE Identification.</title>
+<pages>290-296</pages>
+<year>2018</year>
+<booktitle>LAW-MWE-CxG@COLING</booktitle>
+<ee type="oa">https://aclanthology.org/W18-4933/</ee>
+<crossref>conf/acllaw/2018</crossref>
+<url>db/conf/acllaw/law2018.html#ZampieriSRF18</url>
+</inproceedings>
+<proceedings mdate="2017-05-19" key="conf/cn/2010">
+<editor>Andrzej Kwiecien</editor>
+<editor>Piotr Gaj</editor>
+<editor>Piotr Stera</editor>
+<title>Computer Networks - 17th Conference, CN 2010, Ustro&#324;, Poland, June 15-19, 2010. Proceedings</title>
+<volume>79</volume>
+<year>2010</year>
+<ee>https://doi.org/10.1007/978-3-642-13861-4</ee>
+<isbn>978-3-642-13860-7</isbn>
+<publisher>Springer</publisher>
+<series href="db/series/ccis/index.html">Communications in Computer and Information Science</series>
+<booktitle>CN</booktitle>
+<url>db/conf/cn/cn2010.html</url>
+</proceedings>
+<inproceedings mdate="2021-10-14" key="conf/cn/NifeK18">
+<author orcid="0000-0003-3860-1154">Fahad Nife</author>
+<author orcid="0000-0002-1149-7863">Zbigniew Kotulski</author>
+<title>New SDN-Oriented Authentication and Access Control Mechanism.</title>
+<pages>74-88</pages>
+<year>2018</year>
+<booktitle>CN</booktitle>
+<ee>https://doi.org/10.1007/978-3-319-92459-5_7</ee>
+<crossref>conf/cn/2018</crossref>
+<url>db/conf/cn/cn2018.html#NifeK18</url>
+</inproceedings>
+<proceedings mdate="2021-10-14" key="conf/cn/2018">
+<editor>Piotr Gaj</editor>
+<editor>Michal Sawicki</editor>
+<editor orcid="0000-0001-7456-1204">Grazyna Suchacka</editor>
+<editor>Andrzej Kwiecien</editor>
+<title>Computer Networks - 25th International Conference, CN 2018, Gliwice, Poland, June 19-22, 2018, Proceedings</title>
+<booktitle>CN</booktitle>
+<publisher>Springer</publisher>
+<year>2018</year>
+<series href="db/series/ccis/index.html">Communications in Computer and Information Science</series>
+<volume>860</volume>
+<isbn>978-3-319-92458-8</isbn>
+<isbn>978-3-319-92459-5</isbn>
+<ee>https://doi.org/10.1007/978-3-319-92459-5</ee>
+<url>db/conf/cn/cn2018.html</url>
+</proceedings>
+<proceedings mdate="2017-05-19" key="conf/cn/2009">
+<editor>Andrzej Kwiecien</editor>
+<editor>Piotr Gaj</editor>
+<editor>Piotr Stera</editor>
+<title>Computer Networks - 16th Conference, CN 2009, Wis&#322;a, Poland, June 16-20, 2009. Proceedings</title>
+<volume>39</volume>
+<year>2009</year>
+<ee>https://doi.org/10.1007/978-3-642-02671-3</ee>
+<isbn>978-3-642-02670-6</isbn>
+<publisher>Springer</publisher>
+<series href="db/series/ccis/index.html">Communications in Computer and Information Science</series>
+<booktitle>CN</booktitle>
+<url>db/conf/cn/cn2009.html</url>
+</proceedings>
+<inproceedings mdate="2017-06-15" key="conf/cn/KsiezopolskiKS09">
+<author orcid="0000-0003-1904-3222">Bogdan Ksiezopolski</author>
+<author orcid="0000-0002-1149-7863">Zbigniew Kotulski</author>
+<author>Pawel Szalachowski</author>
+<title>Adaptive Approach to Network Security.</title>
+<pages>233-241</pages>
+<year>2009</year>
+<booktitle>CN</booktitle>
+<ee>https://doi.org/10.1007/978-3-642-02671-3_28</ee>
+<crossref>conf/cn/2009</crossref>
+<url>db/conf/cn/cn2009.html#KsiezopolskiKS09</url>
+</inproceedings>
+<inproceedings mdate="2017-06-15" key="conf/cn/SzalachowskiKK10">
+<author>Pawel Szalachowski</author>
+<author orcid="0000-0003-1904-3222">Bogdan Ksiezopolski</author>
+<author orcid="0000-0002-1149-7863">Zbigniew Kotulski</author>
+<title>On Authentication Method Impact upon Data Sampling Delay in Wireless Sensor Networks.</title>
+<pages>280-289</pages>
+<year>2010</year>
+<booktitle>CN</booktitle>
+<ee>https://doi.org/10.1007/978-3-642-13861-4_29</ee>
+<crossref>conf/cn/2010</crossref>
+<url>db/conf/cn/cn2010.html#SzalachowskiKK10</url>
+</inproceedings>
+<proceedings mdate="2024-01-11" key="conf/clihc/2023">
+<title>Proceedings of the XI Latin American Conference on Human Computer Interaction, CLIHC 2023, Puebla, Mexico, 30 October 2023- 1 November 2023</title>
+<booktitle>CLIHC</booktitle>
+<publisher>ACM</publisher>
+<year>2023</year>
+<ee>https://doi.org/10.1145/3630970</ee>
+<url>db/conf/clihc/clihc2023.html</url>
+</proceedings>
+<inproceedings mdate="2024-01-13" key="conf/clihc/MoxoDBO23">
+<author orcid="0000-0002-8577-494X">Beatriz Adriana Sabino Moxo</author>
+<author orcid="0000-0003-2552-2289">Jos&eacute; Alberto M&aacute;rquez Dom&iacute;nguez</author>
+<author orcid="0009-0008-7057-2377">Ana Cristina Hernandez Bravo</author>
+<author orcid="0009-0006-1427-5621">Dario Joaquin Castillo Ocana</author>
+<title>A Serious Game prototype aimed at rescuing the Ixcatecan language using the Design Thinking methodology.</title>
+<pages>7:1-7:4</pages>
+<year>2023</year>
+<booktitle>CLIHC</booktitle>
+<ee>https://doi.org/10.1145/3630970.3631047</ee>
+<crossref>conf/clihc/2023</crossref>
+<url>db/conf/clihc/clihc2023.html#MoxoDBO23</url>
+</inproceedings>
+<inproceedings mdate="2026-05-07" key="conf/mmm/WenXJ16">
+<author orcid="0009-0001-5527-7221">Laixiang Wen</author>
+<author>Ning Xie 0003</author>
+<author>Jinyuan Jia 0002</author>
+<title>Client-Driven Strategy of Large-Scale Scene Streaming.</title>
+<pages>93-103</pages>
+<year>2016</year>
+<booktitle>MMM (2)</booktitle>
+<ee>https://doi.org/10.1007/978-3-319-27674-8_9</ee>
+<crossref>conf/mmm/2016-2</crossref>
+<url>db/conf/mmm/mmm2016-2.html#WenXJ16</url>
+</inproceedings>
+<proceedings mdate="2021-04-09" key="conf/mmm/2016-2">
+<editor>Qi Tian 0001</editor>
+<editor orcid="0000-0002-6597-7248">Nicu Sebe</editor>
+<editor orcid="0000-0003-3508-1851">Guo-Jun Qi</editor>
+<editor orcid="0000-0002-0608-6939">Benoit Huet</editor>
+<editor>Richang Hong</editor>
+<editor>Xueliang Liu</editor>
+<title>MultiMedia Modeling - 22nd International Conference, MMM 2016, Miami, FL, USA, January 4-6, 2016, Proceedings, Part II</title>
+<booktitle>MMM (2)</booktitle>
+<publisher>Springer</publisher>
+<year>2016</year>
+<series href="db/series/lncs/index.html">Lecture Notes in Computer Science</series>
+<volume>9517</volume>
+<isbn>978-3-319-27673-1</isbn>
+<ee>https://doi.org/10.1007/978-3-319-27674-8</ee>
+<url>db/conf/mmm/mmm2016-2.html</url>
+</proceedings>
+<proceedings mdate="2022-03-08" key="conf/cdc/2002">
+<title>41st IEEE Conference on Decision and Control, CDC 2002, Las Vegas, NV, USA, December 10-13, 2002</title>
+<booktitle>CDC</booktitle>
+<publisher>IEEE</publisher>
+<year>2002</year>
+<isbn>0-7803-7516-5</isbn>
+<ee>https://doi.org/10.1109/CDC.2002</ee>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/8437/proceeding</ee>
+<url>db/conf/cdc/cdc2002.html</url>
+</proceedings>
+<proceedings mdate="2021-02-24" key="conf/cdc/2011">
+<title>50th IEEE Conference on Decision and Control and European Control Conference, 11th European Control Conference, CDC/ECC 2011, Orlando, FL, USA, December 12-15, 2011</title>
+<booktitle>CDC/ECC</booktitle>
+<publisher>IEEE</publisher>
+<year>2011</year>
+<isbn>978-1-61284-800-6</isbn>
+<ee>https://doi.org/10.1109/CDC-ECC15803.2011</ee>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/6149620/proceeding</ee>
+<url>db/conf/cdc/cdc2011.html</url>
+</proceedings>
+<inproceedings mdate="2024-08-20" key="conf/cdc/DongWSMCW02">
+<author>Lida Dong</author>
+<author>Weimin Wu 0002</author>
+<author>Hongye Su</author>
+<author>Weijie Mao</author>
+<author>Jian Chu</author>
+<author>Xiao Wang</author>
+<title>An extension of the linear integer program approach for controller synthesis of DES modeled by Petri nets.</title>
+<pages>3579-3584</pages>
+<year>2002</year>
+<booktitle>CDC</booktitle>
+<ee>https://doi.org/10.1109/CDC.2002.1184432</ee>
+<crossref>conf/cdc/2002</crossref>
+<url>db/conf/cdc/cdc2002.html#DongWSMCW02</url>
+</inproceedings>
+<inproceedings mdate="2021-02-11" key="conf/cdc/WangC11">
+<author>Tao Wang</author>
+<author orcid="0000-0002-1625-7658">Christos G. Cassandras</author>
+<title>Optimal control of multi-battery energy-aware systems.</title>
+<pages>1497-1502</pages>
+<year>2011</year>
+<booktitle>CDC/ECC</booktitle>
+<ee>https://doi.org/10.1109/CDC.2011.6160467</ee>
+<crossref>conf/cdc/2011</crossref>
+<url>db/conf/cdc/cdc2011.html#WangC11</url>
+</inproceedings>
+<inproceedings mdate="2018-11-02" key="conf/cdc/HayakawaM08">
+<author orcid="0000-0002-8221-2757">Tomohisa Hayakawa</author>
+<author>Gajamohan Mohanarajah</author>
+<title>Attitude consensus with fixed rotational axis via energy dissipation.</title>
+<pages>2932-2937</pages>
+<year>2008</year>
+<booktitle>CDC</booktitle>
+<ee>https://doi.org/10.1109/CDC.2008.4739478</ee>
+<crossref>conf/cdc/2008</crossref>
+<url>db/conf/cdc/cdc2008.html#HayakawaM08</url>
+</inproceedings>
+<proceedings mdate="2022-03-04" key="conf/cdc/2008">
+<title>Proceedings of the 47th IEEE Conference on Decision and Control, CDC 2008, December 9-11, 2008, Canc&uacute;n, Mexico</title>
+<booktitle>CDC</booktitle>
+<publisher>IEEE</publisher>
+<year>2008</year>
+<isbn>978-1-4244-3123-6</isbn>
+<ee>https://doi.org/10.1109/cdc13648.2008</ee>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/4721212/proceeding</ee>
+<url>db/conf/cdc/cdc2008.html</url>
+</proceedings>
+<inproceedings mdate="2019-11-04" key="conf/ias/UrinoIH16">
+<author>Takuya Urino</author>
+<author>Shuhei Ikemoto</author>
+<author orcid="0000-0001-8392-1021">Koh Hosoda</author>
+<title>Development of a Master-Slave Finger Exoskeleton Driven by Pneumatic Artificial Muscles.</title>
+<pages>77-89</pages>
+<year>2016</year>
+<booktitle>IAS</booktitle>
+<ee>https://doi.org/10.1007/978-3-319-48036-7_7</ee>
+<crossref>conf/ias/2016</crossref>
+<url>db/conf/ias/ias2016.html#UrinoIH16</url>
+</inproceedings>
+<proceedings mdate="2022-10-06" key="conf/ias/2016">
+<editor>Weidong Chen 0001</editor>
+<editor>Koh Hosoda</editor>
+<editor>Emanuele Menegatti</editor>
+<editor>Masahiro Shimizu</editor>
+<editor>Hesheng Wang 0001</editor>
+<title>Intelligent Autonomous Systems 14 - Proceedings of the 14th International Conference IAS-14, Shanghai Jiao Tong University, Shanghai, China, July 3-7, 2016</title>
+<booktitle>IAS</booktitle>
+<year>2017</year>
+<series href="db/series/asc/index.html">Advances in Intelligent Systems and Computing</series>
+<volume>531</volume>
+<isbn>978-3-319-48035-0</isbn>
+<ee>https://doi.org/10.1007/978-3-319-48036-7</ee>
+<url>db/conf/ias/ias2016.html</url>
+</proceedings>
+<proceedings mdate="2018-07-04" key="conf/lisa/1999">
+<editor>David W. Parter</editor>
+<title>Proceedings of the 13th Conference on Systems Administration (LISA-99), Seattle, WA, USA, November 7-12, 1999</title>
+<booktitle>LISA</booktitle>
+<publisher>USENIX</publisher>
+<year>1999</year>
+<isbn>1-880446-25-1</isbn>
+<url>db/conf/lisa/lisa1999.html</url>
+</proceedings>
+<inproceedings mdate="2021-02-02" key="conf/lisa/Goldenhar99">
+<author>Josh Goldenhar</author>
+<title>NetMapper: Hostname Resolution Based on Client Network Location.</title>
+<pages>155-164</pages>
+<year>1999</year>
+<crossref>conf/lisa/1999</crossref>
+<booktitle>LISA</booktitle>
+<ee type="oa">http://www.usenix.org/publications/library/proceedings/lisa99/goldenhar.html</ee>
+<url>db/conf/lisa/lisa1999.html#Goldenhar99</url>
+</inproceedings>
+<inproceedings mdate="2023-03-24" key="conf/icsai/XuXWDS16">
+<author>Kelu Xu</author>
+<author>Ning Xie 0008</author>
+<author>Chengmin Wang</author>
+<author>Jiawei Deng</author>
+<author>Xudong Shi 0002</author>
+<title>Static modeling and power flow of the more electric aircraft power system.</title>
+<pages>193-198</pages>
+<year>2016</year>
+<booktitle>ICSAI</booktitle>
+<ee>https://doi.org/10.1109/ICSAI.2016.7810953</ee>
+<crossref>conf/icsai/2016</crossref>
+<url>db/conf/icsai/icsai2016.html#XuXWDS16</url>
+</inproceedings>
+<proceedings mdate="2025-10-06" key="conf/icsai/2016">
+<editor>Xiang Fei</editor>
+<editor>Lipo Wang 0001</editor>
+<editor>Chunlei Ji</editor>
+<editor>Qiang Sun 0005</editor>
+<editor>Niansheng Chen</editor>
+<editor>Xiaoyong Song</editor>
+<editor>Xin Wang 0034</editor>
+<title>3rd International Conference on Systems and Informatics, ICSAI 2016, Shanghai, China, November 19-21, 2016</title>
+<booktitle>ICSAI</booktitle>
+<publisher>IEEE</publisher>
+<year>2016</year>
+<isbn>978-1-5090-5521-0</isbn>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/7794486/proceeding</ee>
+<url>db/conf/icsai/icsai2016.html</url>
+</proceedings>
+<inproceedings mdate="2019-10-19" key="conf/icchp/GomezROMMC16">
+<author orcid="0000-0002-6041-1480">Isabel M. G&oacute;mez</author>
+<author>Rub&eacute;n Rodr&iacute;guez</author>
+<author>Juan Jes&uacute;s Otero</author>
+<author orcid="0000-0003-0204-4544">Manuel Merino Monge</author>
+<author orcid="0000-0002-2256-0127">Alberto J. Molina</author>
+<author>Rafael Cabrera</author>
+<title>The Role of Small Robots in Designed Play Workshops in Centers of Adults with Cerebral Palsy.</title>
+<pages>515-522</pages>
+<year>2016</year>
+<booktitle>ICCHP (1)</booktitle>
+<ee>https://doi.org/10.1007/978-3-319-41264-1_70</ee>
+<crossref>conf/icchp/2016-1</crossref>
+<url>db/conf/icchp/icchp2016-1.html#GomezROMMC16</url>
+</inproceedings>
+<proceedings mdate="2020-12-29" key="conf/icchp/2016-1">
+<editor orcid="0000-0003-0072-7157">Klaus Miesenberger</editor>
+<editor>Christian B&uuml;hler</editor>
+<editor>Petr Pen&aacute;z</editor>
+<title>Computers Helping People with Special Needs - 15th International Conference, ICCHP 2016, Linz, Austria, July 13-15, 2016, Proceedings, Part I</title>
+<booktitle>ICCHP (1)</booktitle>
+<publisher>Springer</publisher>
+<year>2016</year>
+<series href="db/series/lncs/index.html">Lecture Notes in Computer Science</series>
+<volume>9758</volume>
+<isbn>978-3-319-41263-4</isbn>
+<ee>https://doi.org/10.1007/978-3-319-41264-1</ee>
+<url>db/conf/icchp/icchp2016-1.html</url>
+</proceedings>
+<inproceedings mdate="2025-01-19" key="conf/vrml/KramerG15">
+<author orcid="0000-0003-2775-5844">Michel Kr&auml;mer</author>
+<author>Ralf Gutbell</author>
+<title>A case study on 3D geospatial applications in the web using state-of-the-art WebGL frameworks.</title>
+<pages>189-197</pages>
+<year>2015</year>
+<booktitle>Web3D</booktitle>
+<ee>https://doi.org/10.1145/2775292.2775303</ee>
+<ee>https://www.wikidata.org/entity/Q124813982</ee>
+<crossref>conf/vrml/2015</crossref>
+<url>db/conf/vrml/web3d2015.html#KramerG15</url>
+</inproceedings>
+<proceedings mdate="2018-11-06" key="conf/vrml/2015">
+<editor>Jinyuan Jia</editor>
+<editor>Felix G. Hamza-Lup</editor>
+<editor>Tobias Schreck</editor>
+<title>Proceedings of the 20th International Conference on 3D Web Technology, Web3D 2015, Heraklion, Greece, June 18-21, 2015</title>
+<publisher>ACM</publisher>
+<booktitle>Web3D</booktitle>
+<year>2015</year>
+<isbn>978-1-4503-3647-5</isbn>
+<ee>https://doi.org/10.1145/2775292</ee>
+<url>db/conf/vrml/web3d2015.html</url>
+</proceedings>
+<inproceedings mdate="2022-04-09" key="conf/icuwb/ZhangXW15">
+<author>Li Zhang 0066</author>
+<author orcid="0000-0002-6443-8111">Ning Xie 0007</author>
+<author>Hui Wang 0022</author>
+<title>Distributed DOA Estimation in Wireless Sensor Networks Using Randomized Gossip Method.</title>
+<pages>1-5</pages>
+<year>2015</year>
+<booktitle>ICUWB</booktitle>
+<ee>https://doi.org/10.1109/ICUWB.2015.7324438</ee>
+<crossref>conf/icuwb/2015</crossref>
+<url>db/conf/icuwb/icuwb2015.html#ZhangXW15</url>
+</inproceedings>
+<proceedings mdate="2019-10-16" key="conf/icuwb/2015">
+<title>IEEE International Conference on Ubiquitous Wireless Broadband, ICUWB 2015, Montreal, QC, Canada, October 4-7, 2015</title>
+<booktitle>ICUWB</booktitle>
+<publisher>IEEE</publisher>
+<year>2015</year>
+<isbn>978-1-4673-6555-0</isbn>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/7321106/proceeding</ee>
+<url>db/conf/icuwb/icuwb2015.html</url>
+</proceedings>
+<inproceedings mdate="2024-08-01" key="conf/vecos/ZhangLLHW20">
+<author>Hongbin Zhang</author>
+<author>Jiliang Luo</author>
+<author>Jinjun Long</author>
+<author>Yisheng Huang</author>
+<author orcid="0000-0002-1567-7917">Weimin Wu 0001</author>
+<title>Multi-robot Path Planning Using Petri Nets.</title>
+<pages>15-26</pages>
+<year>2020</year>
+<booktitle>VECoS</booktitle>
+<ee>https://doi.org/10.1007/978-3-030-65955-4_2</ee>
+<crossref>conf/vecos/2020</crossref>
+<url>db/conf/vecos/vecos2020.html#ZhangLLHW20</url>
+</inproceedings>
+<proceedings mdate="2021-12-23" key="conf/vecos/2020">
+<editor orcid="0000-0003-1367-8542">Belgacem Ben Hedia</editor>
+<editor orcid="0000-0003-2872-0336">Yu-Fang Chen 0001</editor>
+<editor>Gaiyun Liu</editor>
+<editor>Zhenhua Yu</editor>
+<title>Verification and Evaluation of Computer and Communication Systems - 14th International Conference, VECoS 2020, Xi'an, China, October 26-27, 2020, Proceedings</title>
+<booktitle>VECoS</booktitle>
+<publisher>Springer</publisher>
+<year>2020</year>
+<series href="db/series/lncs/index.html">Lecture Notes in Computer Science</series>
+<volume>12519</volume>
+<isbn>978-3-030-65954-7</isbn>
+<isbn>978-3-030-65955-4</isbn>
+<ee>https://doi.org/10.1007/978-3-030-65955-4</ee>
+<url>db/conf/vecos/vecos2020.html</url>
+</proceedings>
+<inproceedings mdate="2023-05-19" key="conf/3dim/KlaudinyH12">
+<author>Martin Klaudiny</author>
+<author orcid="0000-0003-4223-238X">Adrian Hilton 0001</author>
+<title>High-Detail 3D Capture and Non-sequential Alignment of Facial Performance.</title>
+<pages>17-24</pages>
+<year>2012</year>
+<booktitle>3DIMPVT</booktitle>
+<ee>https://doi.org/10.1109/3DIMPVT.2012.67</ee>
+<ee>https://doi.ieeecomputersociety.org/10.1109/3DIMPVT.2012.67</ee>
+<crossref>conf/3dim/2012</crossref>
+<url>db/conf/3dim/3dimpvt2012.html#KlaudinyH12</url>
+</inproceedings>
+<proceedings mdate="2019-10-16" key="conf/3dim/2012">
+<title>2012 Second International Conference on 3D Imaging, Modeling, Processing, Visualization &amp; Transmission, Zurich, Switzerland, October 13-15, 2012</title>
+<publisher>IEEE Computer Society</publisher>
+<year>2012</year>
+<isbn>978-1-4673-4470-8</isbn>
+<ee>https://ieeexplore.ieee.org/xpl/conhome/6374375/proceeding</ee>
+<ee>http://www.computer.org/csdl/proceedings/3dimpvt/2012/4873/00/index.html</ee>
+<booktitle>3DIMPVT</booktitle>
+<url>db/conf/3dim/3dimpvt2012.html</url>
+</proceedings>
+<proceedings mdate="2023-03-10" key="conf/clic-it/2018">
+<editor>Elena Cabrio</editor>
+<editor>Alessandro Mazzei</editor>
+<editor>Fabio Tamburini</editor>
+<title>Proceedings of the Fifth Italian Conference on Computational Linguistics (CLiC-it 2018), Torino, Italy, December 10-12, 2018.</title>
+<booktitle>CLiC-it</booktitle>
+<publisher>CEUR-WS.org</publisher>
+<series href="db/series/ceurws/index.html">CEUR Workshop Proceedings</series>
+<volume>2253</volume>
+<year>2018</year>
+<ee type="oa">https://ceur-ws.org/Vol-2253</ee>
+<ee>https://nbn-resolving.org/urn:nbn:de:0074-2253-7</ee>
+<url>db/conf/clic-it/clic-it2018.html</url>
+</proceedings>
+<inproceedings mdate="2023-03-10" key="conf/clic-it/GhezziBM18">
+<author>Ilaria Ghezzi</author>
+<author>Cristina Bosco</author>
+<author>Alessandro Mazzei</author>
+<title>Auxiliary Selection in Italian Intransitive Verbs: A Computational Investigation based on Annotated Corpora.</title>
+<year>2018</year>
+<booktitle>CLiC-it</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2253/paper35.pdf</ee>
+<crossref>conf/clic-it/2018</crossref>
+<url>db/conf/clic-it/clic-it2018.html#GhezziBM18</url>
+</inproceedings>
+</dblp>

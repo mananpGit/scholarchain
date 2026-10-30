@@ -1,0 +1,9 @@
+# Owner: dataset-engineer. Nested ignore file inside datasets/** (the root
+# .gitignore is owned by build-engineer).
+#
+# Raw upstream downloads and scratch work areas are never committed. Only the
+# small, checksummed, legally redistributable samples under samples/ are.
+raw/
+work/
+__pycache__/
+*.pyc

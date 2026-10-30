@@ -55,6 +55,10 @@ metals.sbt
 .claude/.last-test-run
 .claude/settings.local.json
 
+# ---- Dataset raw downloads and Python caches ----
+datasets/raw/
+__pycache__/
+
 # ---- IDE and OS ----
 .idea/
 *.iml

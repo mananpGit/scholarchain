@@ -1,0 +1,58 @@
+[info] welcome to sbt 1.12.15 (Eclipse Adoptium Java 17.0.20)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/mananpatel/CS441/scholarchain/project
+[info] loading settings for project scholarchain from build.sbt...
+[info] resolving key references (12010 settings) ...
+[info] set current project to scholarchain (in build file:/Users/mananpatel/CS441/scholarchain/)
+[info] checkModuleBoundaries: 9 projects, all edges allowed
+[success] Total time: 0 s, completed Oct 29, 2026, 1:43:13 PM
+[info] checkVersionLedgerSelfTest: scanner expectations hold
+[success] Total time: 0 s, completed Oct 29, 2026, 1:43:13 PM
+[info] checkVersionLedger: mirrors match project/Versions.scala; 41 build/source files free of version literals
+[success] Total time: 0 s, completed Oct 29, 2026, 1:43:14 PM
+[info] scalafmt: Checking 6 Scala sources (/Users/mananpatel/CS441/scholarchain)...
+[info] scalafmt: Checking 2 Scala sources (/Users/mananpatel/CS441/scholarchain)...
+[success] Total time: 1 s, completed Oct 29, 2026, 1:43:15 PM
+[success] Total time: 0 s, completed Oct 29, 2026, 1:43:15 PM
+[success] Total time: 0 s, completed Oct 29, 2026, 1:43:15 PM
+[success] Total time: 1 s, completed Oct 29, 2026, 1:43:16 PM
+[success] Total time: 0 s, completed Oct 29, 2026, 1:43:16 PM
+Test run [36mscholarchain.core.MatchDecisionSuite[0m started
+[32mscholarchain.core.MatchDecisionSuite[0m: finished [90m0.065s[0m
+Test run [36mscholarchain.core.MatchDecisionSuite[0m finished: 0 failed, 0 ignored, 17 total [90m0.07s[0m
+Test run [36mscholarchain.core.CoauthorEdgeSuite[0m started
+[32mscholarchain.core.CoauthorEdgeSuite[0m: finished [90m0.036s[0m
+Test run [36mscholarchain.core.CoauthorEdgeSuite[0m finished: 0 failed, 0 ignored, 22 total [90m0.036s[0m
+Test run [36mscholarchain.core.ResearcherMetricsSuite[0m started
+[32mscholarchain.core.ResearcherMetricsSuite[0m: finished [90m0.032s[0m
+Test run [36mscholarchain.core.ResearcherMetricsSuite[0m finished: 0 failed, 0 ignored, 16 total [90m0.032s[0m
+Test run [36mscholarchain.core.WireContractSuite[0m started
+[32mscholarchain.core.WireContractSuite[0m: finished [90m0.047s[0m
+Test run [36mscholarchain.core.WireContractSuite[0m finished: 0 failed, 0 ignored, 81 total [90m0.047s[0m
+Test run [36mscholarchain.core.ValidationSuite[0m started
+[32mscholarchain.core.ValidationSuite[0m: finished [90m0.028s[0m
+Test run [36mscholarchain.core.ValidationSuite[0m finished: 0 failed, 0 ignored, 46 total [90m0.028s[0m
+Test run [36mscholarchain.core.StableIdSuite[0m started
+[32mscholarchain.core.StableIdSuite[0m: finished [90m0.023s[0m
+Test run [36mscholarchain.core.StableIdSuite[0m finished: 0 failed, 0 ignored, 52 total [90m0.023s[0m
+Test run [36mscholarchain.core.ConfigContractSuite[0m started
+[32mscholarchain.core.ConfigContractSuite[0m: finished [90m0.087s[0m
+Test run [36mscholarchain.core.ConfigContractSuite[0m finished: 0 failed, 0 ignored, 24 total [90m0.088s[0m
+Test run [36mscholarchain.core.GraphModelSuite[0m started
+[32mscholarchain.core.GraphModelSuite[0m: finished [90m0.017s[0m
+Test run [36mscholarchain.core.GraphModelSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.018s[0m
+Test run [36mscholarchain.core.BuildSmokeSuite[0m started
+[32mscholarchain.core.BuildSmokeSuite[0m: finished [90m0.002s[0m
+Test run [36mscholarchain.core.BuildSmokeSuite[0m finished: 0 failed, 0 ignored, 1 total [90m0.002s[0m
+Test run [36mscholarchain.core.SchemaVersionSuite[0m started
+[32mscholarchain.core.SchemaVersionSuite[0m: finished [90m0.018s[0m
+Test run [36mscholarchain.core.SchemaVersionSuite[0m finished: 0 failed, 0 ignored, 12 total [90m0.018s[0m
+Test run [36mscholarchain.core.PairCanonicalizationSuite[0m started
+[32mscholarchain.core.PairCanonicalizationSuite[0m: finished [90m0.004s[0m
+Test run [36mscholarchain.core.PairCanonicalizationSuite[0m finished: 0 failed, 0 ignored, 11 total [90m0.004s[0m
+Test run [36mscholarchain.core.EnumWireSuite[0m started
+[32mscholarchain.core.EnumWireSuite[0m: finished [90m0.007s[0m
+Test run [36mscholarchain.core.EnumWireSuite[0m finished: 0 failed, 0 ignored, 24 total [90m0.007s[0m
+[info] Passed: Total 319, Failed 0, Errors 0, Passed 319
+[info] markTestRun: all tests passed; wrote .last-test-run
+[success] Total time: 1 s, completed Oct 29, 2026, 1:43:17 PM
