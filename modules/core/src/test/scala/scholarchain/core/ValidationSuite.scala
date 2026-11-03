@@ -2,6 +2,7 @@ package scholarchain.core
 
 import scholarchain.core.ids.*
 import scholarchain.core.model.*
+import scholarchain.core.validation.Checks
 import scholarchain.core.wire.Wire
 
 /** One rejection test per validation rule. Each test starts from a valid fixture and breaks
@@ -77,7 +78,18 @@ class ValidationSuite extends munit.FunSuite:
         "Topic",
         "GraphNode",
         "GraphEdge",
-        "EvidenceItem"
+        "EvidenceItem",
+        "MatchCandidate",
+        "BlockingKeyRecord",
+        "OversizeBlock",
+        "ExactIdentifierEntry",
+        "ExactIdentifierMatch",
+        "MentionTeamRecord",
+        "AuthorPaperRecord",
+        "MentionPairCandidate",
+        "SourceAttributeRecord",
+        "MentionInstitutionRecord",
+        "AbstractTextRecord"
       )
     )
   }
@@ -98,7 +110,7 @@ class ValidationSuite extends munit.FunSuite:
     assertRejects(Wire.validate(provenance.copy(inputRecordCount = -1))) {
       case CoreError.InvalidField("inputRecordCount", _) => true
     }
-    assertRejects(Wire.validate(provenance.copy(rejectedRecordUris = Nil))) {
+    assertRejects(Wire.validate(sidecarProvenance.copy(rejectedRecordUris = Nil))) {
       case CoreError.InvalidField("rejectedRecordUris", _) => true
     }
     assertRejects(Wire.validate(provenance.copy(inputUris = Nil))) {
@@ -181,6 +193,22 @@ class ValidationSuite extends munit.FunSuite:
     assertRejects(Wire.validate(work.copy(doi = Some("10.5555/SCHOLARCHAIN.0001")))) {
       case CoreError.InvalidField("doi", _) => true
     }
+  }
+
+  // ---- URIs ------------------------------------------------------------------------------
+
+  test("Checks.uri accepts an encoded space and refuses a raw one, as RFC 3986 does") {
+    assertEquals(Checks.uri("f", "file:///data/has%20space.xml"), Nil)
+    assertEquals(Checks.uri("f", "s3://bucket/has%20space.xml"), Nil)
+    assert(Checks.uri("f", "file:///data/has space.xml").nonEmpty)
+    assert(Checks.uri("f", "file:///data/has\tspace.xml").nonEmpty)
+  }
+
+  test("Checks.uri refuses control characters") {
+    Seq("\u0000", "\u0001", "\u007F", "\u0085").foreach { c =>
+      assert(Checks.uri("f", s"s3://bucket/a${c}b").nonEmpty, f"U+${c.charAt(0).toInt}%04X")
+    }
+    assert(Wire.validate(provenance.copy(outputUris = Seq("s3://b/a\u0000b"))).isLeft)
   }
 
   // ---- time windows ----------------------------------------------------------------------

@@ -24,5 +24,16 @@ object RecordContracts:
     EvidenceBundle.contract,
     QueryPlan.contract,
     AnswerClaim.contract,
-    AnswerResponse.contract
+    AnswerResponse.contract,
+    MatchCandidate.contract,
+    BlockingKeyRecord.contract,
+    OversizeBlock.contract,
+    ExactIdentifierEntry.contract,
+    ExactIdentifierMatch.contract,
+    MentionTeamRecord.contract,
+    AuthorPaperRecord.contract,
+    MentionPairCandidate.contract,
+    SourceAttributeRecord.contract,
+    MentionInstitutionRecord.contract,
+    AbstractTextRecord.contract
   )

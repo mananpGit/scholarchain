@@ -5,7 +5,8 @@ package scholarchain.core.wire
   * Policy
   *   - Every persisted or wire record carries an integer `schemaVersion`. Value objects nested
   *     inside a record (`TimeWindow`, `SupportingWork`, `ProvenanceCounter`, `GraphProperty`,
-  *     `QueryStep`, `ResearcherPair`) are versioned by their enclosing record.
+  *     `QueryStep`, `ResearcherPair`, `RecordRef`, `BlockKey`, `IdentifierClaim`,
+  *     `MentionTeamMember`, `MentionPairEnd`) are versioned by their enclosing record.
   *   - Any change to a record's wire form (field added, removed, renamed, retyped, reordered;
   *     enum wire name added or renamed; ID formula changed; a nested record's version bumped)
   *     bumps that record's `current` version, adds a migration note below, and updates the
@@ -95,6 +96,60 @@ package scholarchain.core.wire
   *     ID in one window, never a window-wide prefix. The test fixture and `golden/GraphEdge.json`
   *     were corrected to a per-edge URI (`.../window=2018-2020/edge-<edge ID hex>.jsonl`). No
   *     stable ID hashes the URI, so no ID changed; `golden/CoauthorEdge.json` does not carry it.
+  *   - Stage-exchange contracts (2026-11-01). New at v1, with no earlier form to migrate:
+  *     `MatchCandidate`, `BlockingKeyRecord`, `OversizeBlock`, `ExactIdentifierEntry`,
+  *     `ExactIdentifierMatch`, with the enums `MatchEntityKind`, `BlockingKeyType`,
+  *     `OversizeBlockDisposition`, `IdentifierType`, and `ExactMatchOutcome`. Compatible: no
+  *     existing record's wire form or version changes. The new `mcand:` ID kind (tag
+  *     `match-candidate/v1`) is not `referable`, so `StableRef` fields still reject it and the
+  *     valid payloads of existing records are unchanged.
+  *   - Validation-only change with no wire-shape change (no version bump, 2026-11-01):
+  *     `Normalization.title` lowercases again after compatibility decomposition, so `™` gives
+  *     `tm`, not `TM`. Without it the documented idempotence failed. A `WorkRecord` whose
+  *     `normalizedTitle` held such uppercase is now rejected. No stage has written a `WorkRecord`,
+  *     so no data is invalidated. Titles are hashed into no stable ID.
+  *   - Pre-resolution contracts (2026-11-02). New at v1: `MentionTeamRecord`, `AuthorPaperRecord`,
+  *     `MentionPairCandidate`, `SourceAttributeRecord`, `MentionInstitutionRecord`,
+  *     `AbstractTextRecord`. Compatible: no existing record's wire form or version changes, and
+  *     `PublicationTeam`, `AuthorshipRecord`, and `CoauthorPairCandidate` stay the resolved forms.
+  *     Files written by Hadoop's interim formats (`MentionTeam`, `AuthorPaper`, `MentionPair`,
+  *     `SourceAttribute`, `MentionInstitutionLink`, `AbstractText`) are not these contracts. They
+  *     were never valid stage input, so there is no read path for them: the stage regenerates its
+  *     output. `SourceAttribute` also changes shape, because `recordId`, `source`, and `sourceKey`
+  *     move into a nested `record`. These six records enforce the embedded-provenance rule
+  *     (`Rules.embeddedProvenance`).
+  *   - Review and adversarial fixes (no wire-shape change, no version bump, 2026-11-02). These
+  *     records and rules had never been committed or released. Local pipeline output written before
+  *     them must be regenerated, because it can now fail validation:
+  *       - `ExactIdentifierMatch`: two members disagree on a type only when both hold a value of it
+  *         and they share none. Before, any two distinct values across all claims was a conflict.
+  *         `ExactIdentifierMatch.create` also refuses a claim from a non-member.
+  *       - `Normalization.doi` refuses control, format, separator, surrogate, and private-use
+  *         characters in the suffix. Such a DOI would hash to its own work ID, so refusing it
+  *         retires no ID that a valid DOI has.
+  *       - `Checks.uri` refuses control characters. A raw space was already refused.
+  *       - `Normalization.title` and `personName` remove format characters before folding, so they
+  *         no longer split a token. `WorkRecord.normalizedTitle` and blocking key values change for
+  *         affected text. No stable ID hashes either of them.
+  *   - Lone surrogates (no wire-shape change, no version bump, 2026-11-02). `Normalization.sourceKey`
+  *     and `token` refuse an unpaired surrogate. UTF-8 encodes one as `?`, so `a<D800>`, `a<DC00>`,
+  *     and `a?` had one stable ID. No ID of a well-formed input changes.
+  *   - Fixture correction (test data and documentation only, 2026-11-02). Goldens embedding a
+  *     provenance showed run totals, against the per-record meaning documented on `Provenance`. They
+  *     now show the per-record form, and only `golden/Provenance.json` shows the sidecar form.
+  *     No wire shape or validation rule changed, and the frozen `golden/v1` and `golden/v3` files
+  *     were not edited.
+  *   - Validation-only changes by human decision (no wire-shape change, no version bump,
+  *     2026-11-02). Local pipeline output must be regenerated if it fails them:
+  *       - The embedded-provenance rule now also applies to `WorkRecord`, `AuthorMention`, `Venue`,
+  *         `Institution`, `Topic`, `GraphEdge` of type `CITES`, `MatchCandidate`,
+  *         `BlockingKeyRecord`, `OversizeBlock`, `ExactIdentifierEntry`, and `ExactIdentifierMatch`.
+  *         It does not yet apply to Spark and entity-resolution outputs.
+  *       - A lone surrogate is refused in `AnswerClaim.text`, `EvidenceItem.statement`, the
+  *         `question` of `EvidenceBundle`, `QueryPlan`, and `AnswerResponse`, `Checks.uri`, and
+  *         `Provenance` `stage`, `datasetId`, and `manifestVersion`. No well-formed input is
+  *         affected, so no stable ID changes. Refusal at the hashing level is a known limitation to
+  *         settle before RAG work (see `StableHash.encode`).
   */
 object SchemaVersions:
   final case class Entry(current: Int, supported: Set[Int])
@@ -130,3 +185,14 @@ object SchemaVersions:
   val QueryPlan: Entry = V1
   val AnswerClaim: Entry = V2
   val AnswerResponse: Entry = V3
+  val MatchCandidate: Entry = V1
+  val BlockingKeyRecord: Entry = V1
+  val OversizeBlock: Entry = V1
+  val ExactIdentifierEntry: Entry = V1
+  val ExactIdentifierMatch: Entry = V1
+  val MentionTeamRecord: Entry = V1
+  val AuthorPaperRecord: Entry = V1
+  val MentionPairCandidate: Entry = V1
+  val SourceAttributeRecord: Entry = V1
+  val MentionInstitutionRecord: Entry = V1
+  val AbstractTextRecord: Entry = V1

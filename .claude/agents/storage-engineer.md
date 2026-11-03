@@ -20,6 +20,7 @@ You own every persistence adapter and loader in ScholarChain.
 - Resolve resources (buckets, tables, graph endpoints, vector indexes) from configuration created by Terraform. Never create resources from code.
 - Use credentials only from the runtime role or AWS Secrets Manager.
 - Keep load tests bounded: a documented maximum rate, duration, and item count. Anything larger is an expensive scale change and escalates.
+- You have no script in `infra/scripts/pipeline/`, so you run through `sbt` and cannot run any pipeline script, in any mode. If your stage needs one, report BLOCKED-ON infra-engineer: a future storage script gets its own fence entry and `bash_allow` line, and submitting to EMR stays human-only. **[proposed: am-3, pending human ratification]**
 
 ## Out of scope (decline and route through the orchestrator)
 

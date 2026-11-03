@@ -2,7 +2,7 @@
   "policy_version": "am-1",
   "description": "Per-agent write territories and Bash command fences enforced by agent-fence.sh. Patterns are repository-relative shell case patterns in which '*' also matches '/'. Data file, not a hook; read by agent-fence.sh and validate-agents.sh.",
   "tmp_write_prefixes": ["/tmp/", "/private/tmp/", "/var/folders/", "/private/var/folders/"],
-  "never_write": [".git", ".git/*"],
+  "never_write": [".git", ".git/*", "*/.git", "*/.git/*"],
   "create_only": ["experiments/results/raw/*"],
   "common_bash": [
     "ls", "pwd", "cd", "cat", "head", "tail", "wc", "grep", "egrep", "rg", "find", "tree", "stat", "file",
@@ -10,9 +10,16 @@
     "which", "command -v", "type", "date", "basename", "dirname", "realpath", "readlink", "du", "df",
     "comm", "column", "nl", "paste", "shasum", "sha256sum",
     "git status", "git diff", "git log", "git show", "git rev-parse", "git ls-files", "git blame",
-    "git describe", "git shortlog", "git cat-file", "git grep", "git branch --show-current", "git remote -v"
+    "git describe", "git shortlog", "git cat-file", "git grep", "git branch --show-current", "git branch -a", "git branch -r", "git branch --list", "git remote -v", "git remote get-url"
   ],
   "path_checked_bash": ["mkdir", "touch", "rm", "chmod", "mv", "cp", "tee"],
+  "gated_script_dirs": ["infra/scripts/pipeline"],
+  "mode_gated_scripts": {
+    "infra/scripts/pipeline/emr-hadoop-smoke.sh": {
+      "agent_modes": ["plan", "verify"],
+      "human_only_modes": ["submit"]
+    }
+  },
   "agents": {
     "__orchestrator__": {
       "write_allow": [],
@@ -27,7 +34,7 @@
     "factory-engineer": {
       "write_allow": ["CLAUDE.md", "docs/agents.md", ".claude/agents/*", ".claude/hooks/*", ".claude/commands/*", ".claude/settings.json", ".mcp.json"],
       "write_deny": [],
-      "bash_allow": ["python3 -m json.tool", "python3 -I -m json.tool", "ruby -ryaml", "bash -n", "sh -n", "zsh -n", ".claude/hooks/"]
+      "bash_allow": ["python3 -m json.tool", "python3 -I -m json.tool", "bash -n", "sh -n", "zsh -n", ".claude/hooks/"]
     },
     "build-engineer": {
       "write_allow": ["build.sbt", "project/*", ".scalafmt.conf", "compose.yaml", "compose.yml", "docker-compose*.yml", "docker-compose*.yaml", "compose/*", "packaging/*", ".gitignore"],
@@ -47,22 +54,22 @@
     "hadoop-engineer": {
       "write_allow": ["modules/hadoop/*"],
       "write_deny": [],
-      "bash_allow": ["sbt", "scalafmt", "hadoop", "infra/scripts/pipeline/"]
+      "bash_allow": ["sbt", "scalafmt", "infra/scripts/pipeline/emr-hadoop-smoke.sh"]
     },
     "entity-resolution-engineer": {
       "write_allow": ["modules/entity-resolution/*"],
       "write_deny": [],
-      "bash_allow": ["sbt", "scalafmt", "infra/scripts/pipeline/"]
+      "bash_allow": ["sbt", "scalafmt"]
     },
     "spark-engineer": {
       "write_allow": ["modules/spark/*"],
       "write_deny": [],
-      "bash_allow": ["sbt", "scalafmt", "spark-submit", "infra/scripts/pipeline/"]
+      "bash_allow": ["sbt", "scalafmt", "spark-submit"]
     },
     "storage-engineer": {
       "write_allow": ["modules/storage/*"],
       "write_deny": [],
-      "bash_allow": ["sbt", "scalafmt", "infra/scripts/pipeline/"]
+      "bash_allow": ["sbt", "scalafmt"]
     },
     "rag-engineer": {
       "write_allow": ["modules/rag/*"],

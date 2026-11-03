@@ -37,7 +37,18 @@ class SchemaVersionSuite extends munit.FunSuite:
     "EvidenceBundle" -> (3, Set(3)),
     "QueryPlan" -> (1, Set(1)),
     "AnswerClaim" -> (2, Set(2)),
-    "AnswerResponse" -> (3, Set(3))
+    "AnswerResponse" -> (3, Set(3)),
+    "MatchCandidate" -> (1, Set(1)),
+    "BlockingKeyRecord" -> (1, Set(1)),
+    "OversizeBlock" -> (1, Set(1)),
+    "ExactIdentifierEntry" -> (1, Set(1)),
+    "ExactIdentifierMatch" -> (1, Set(1)),
+    "MentionTeamRecord" -> (1, Set(1)),
+    "AuthorPaperRecord" -> (1, Set(1)),
+    "MentionPairCandidate" -> (1, Set(1)),
+    "SourceAttributeRecord" -> (1, Set(1)),
+    "MentionInstitutionRecord" -> (1, Set(1)),
+    "AbstractTextRecord" -> (1, Set(1))
   )
 
   test("the schema-version registry matches the documented table") {
@@ -196,7 +207,38 @@ class SchemaVersionSuite extends munit.FunSuite:
     // the only cause of the failure above is the missing v4 fields.
     relabelled("maximumTeamWorkCount") = 2
     relabelled("maximumTeamWorksUri") = MaximumTeamWorksUri
-    assertEquals(Wire.decode[ResearcherMetrics](relabelled.render()), Right(metrics))
+    // The frozen payload predates the per-record fixtures, so it embeds the sidecar form.
+    assertEquals(
+      Wire.decode[ResearcherMetrics](relabelled.render()),
+      Right(metrics.copy(provenance = sidecarProvenance))
+    )
+  }
+
+  // ---- stage-exchange records start at v1 ----------------------------------------------------
+
+  test("the stage-exchange records accept only v1") {
+    Seq(
+      Retired(matchCandidate),
+      Retired(blockingKeyRecord),
+      Retired(oversizeBlock),
+      Retired(exactEntry),
+      Retired(exactConflict),
+      Retired(mentionTeam),
+      Retired(authorPaper),
+      Retired(mentionPair),
+      Retired(sourceAttribute),
+      Retired(mentionInstitution),
+      Retired(abstractTextRecord)
+    ).foreach { r =>
+      assert(r.decodeAs(1).isRight, r.c.recordType)
+      Seq(0, 2, 99).foreach { v =>
+        assertEquals(
+          r.decodeAs(v),
+          Left(List(CoreError.UnsupportedSchemaVersion(r.c.recordType, Some(v), List(1)))),
+          s"${r.c.recordType} v$v"
+        )
+      }
+    }
   }
 
   // ---- version envelope ------------------------------------------------------------------

@@ -1,7 +1,14 @@
 package scholarchain.core.ids
 
 import scholarchain.core.CoreError
-import scholarchain.core.model.{DocumentType, EdgeType, EvidenceType, TimeWindow}
+import scholarchain.core.model.{
+  DocumentType,
+  EdgeType,
+  EvidenceType,
+  MatchEntityKind,
+  RecordRef,
+  TimeWindow
+}
 
 /** Stable, deterministic identifier formulas.
   *
@@ -210,7 +217,13 @@ object StableIds:
 
   /** `snap:` = H("scholarchain/dataset-snapshot/v1", datasetId, snapshotKey), both normalised
     * with [[Normalization.sourceKey]]. `datasetId` and `snapshotKey` are the dataset manifest's
-    * `datasets[].id` and `datasets[].snapshot.id` (for example `dblp`, `dblp-2026-10-03`).
+    * `datasets[].id` and `datasets[].snapshot.id` (for example `dblp`, `dblp-2026-10-03`): the
+    * upstream snapshot.
+    *
+    * That is not the manifest's per-input `snapshot_label` (for example
+    * `dblp-2026-10-03-prefix-33554431` or `dblp-2026-10-03-sample-63`), which names a bounded prefix
+    * or sample of a snapshot and is what Hadoop uses in output paths and sidecars. Hadoop does not
+    * call this function, so a label appears in no `snap:` ID today.
     */
   def snapshotId(datasetId: String, snapshotKey: String): Either[CoreError, SnapshotId] =
     for
@@ -241,6 +254,46 @@ object StableIds:
     Normalization
       .token("policyVersion", policyVersion)
       .map(pv => DecisionId.fromParts(Seq(sourceId.value, targetId.value, pv, runId.value)))
+
+  /** `mcand:` = H("scholarchain/match-candidate/v1", entityKind.wire, L.recordId, L.source.wire,
+    * L.sourceKey, R.recordId, R.source.wire, R.sourceKey, featureSetVersion) where `(L, R)` are the
+    * two references in canonical order (ascending `recordId`).
+    *
+    * Identifies one pair of source records under one feature-set version, so either argument order
+    * gives the same ID. The source and source key are hashed because one DOI-anchored work ID can
+    * cover several source records, whose features can differ; two such records paired with the
+    * same other work are two candidates. The run, blocking keys, and feature values are
+    * deliberately not hashed: a candidate keeps its ID across reruns and code changes, so labels
+    * and adjudication caches keyed on it survive them, and the pair is the same however many keys
+    * found it. Rejects two references with the same `recordId` (records that already share a stable
+    * ID are not a matching problem; see [[scholarchain.core.model.ExactIdentifierMatch]]).
+    */
+  def candidateId(
+      entityKind: MatchEntityKind,
+      a: RecordRef,
+      b: RecordRef,
+      featureSetVersion: String
+  ): Either[CoreError, CandidateId] =
+    val c = a.recordId.value.compareTo(b.recordId.value)
+    if c == 0 then Left(CoreError.SelfPair(a.recordId.value))
+    else
+      val (l, r) = if c < 0 then (a, b) else (b, a)
+      for
+        fsv <- Normalization.token("featureSetVersion", featureSetVersion)
+        leftKey <- Normalization.keyFor(l.source, l.sourceKey)
+        rightKey <- Normalization.keyFor(r.source, r.sourceKey)
+      yield CandidateId.fromParts(
+        Seq(
+          entityKind.wire,
+          l.recordId.value,
+          l.source.wire,
+          leftKey,
+          r.recordId.value,
+          r.source.wire,
+          rightKey,
+          fsv
+        )
+      )
 
   /** `evd:` = H("scholarchain/evidence/v1", evidenceType.wire, n, s1..sn, statement) where
     * `s1..sn` are the source record IDs sorted and de-duplicated and `statement` is the exact

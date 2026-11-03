@@ -17,8 +17,14 @@ import java.security.MessageDigest
   *     [[StableIds.graphEdgeId]]). Every v1 edge ID is retired.
   *   - `run` v1 -> v2: the run configuration hash ([[StableIds.runConfigHash]]) became an input
   *     of the run ID. Every v1 run ID is retired.
+  *
+  * `referable` says whether IDs of this kind may appear as a generic [[StableRef]]. The candidate
+  * kind may not: candidates are a batch-stage exchange format, never a graph node, an evidence
+  * source, or a query target, so adding the kind leaves the set of valid payloads of every existing
+  * record unchanged. A [[CandidateId]] therefore has no `asRef`, and [[StableHash.validateAny]]
+  * rejects its prefix.
   */
-enum IdKind(val prefix: String, val tag: String):
+enum IdKind(val prefix: String, val tag: String, val referable: Boolean = true):
   case Researcher extends IdKind("res", "scholarchain/researcher/v1")
   case Work extends IdKind("work", "scholarchain/work/v1")
   case Mention extends IdKind("mnt", "scholarchain/mention/v1")
@@ -33,6 +39,7 @@ enum IdKind(val prefix: String, val tag: String):
   case Snapshot extends IdKind("snap", "scholarchain/dataset-snapshot/v1")
   case Claim extends IdKind("clm", "scholarchain/claim/v1")
   case Decision extends IdKind("mdec", "scholarchain/match-decision/v1")
+  case Candidate extends IdKind("mcand", "scholarchain/match-candidate/v1", referable = false)
 
 object IdKind:
   def fromPrefix(prefix: String): Option[IdKind] = values.find(_.prefix == prefix)
@@ -55,6 +62,14 @@ object StableHash:
 
   private val HexDigest = "^[0-9a-f]{32}$".r
 
+  /** Known limitation, to be settled before RAG work starts: this encoding is not injective on
+    * ill-formed text, because UTF-8 writes a lone surrogate as `?`. The human deferred refusing it at
+    * this level. Today it is stopped earlier, by [[Normalization.sourceKey]], [[Normalization.token]],
+    * and record validation of claim text, evidence statements, questions, URIs, and `Provenance`
+    * stage, dataset ID, and manifest version. An ID or hash function called directly with free text
+    * (`claimId`, `evidenceId`, `bundleId`, `chunkId`, `textSha256`, `runId`) and `runConfigHash` still
+    * collide. `IllFormedTextSuite` pins this.
+    */
   def encode(parts: Seq[String]): Array[Byte] =
     val out = new java.io.ByteArrayOutputStream()
     parts.foreach { p =>
@@ -95,7 +110,7 @@ object StableHash:
           CoreError.MalformedId(kind.prefix, s, s"expected $HexLength lowercase hex characters")
         )
 
-  /** Accepts a stable ID of any kind and returns its kind. */
+  /** Accepts a stable ID of any [[IdKind.referable]] kind and returns its kind. */
   def validateAny(s: String): Either[CoreError, IdKind] =
     if s == null then Left(CoreError.MalformedId("any", "null", "identifier is null"))
     else
@@ -104,6 +119,8 @@ object StableHash:
         case i =>
           IdKind.fromPrefix(s.substring(0, i)) match
             case None => Left(CoreError.MalformedId("any", s, "unknown identifier prefix"))
+            case Some(kind) if !kind.referable =>
+              Left(CoreError.MalformedId("any", s, "not usable as a generic record reference"))
             case Some(kind) => validate(kind, s).map(_ => kind)
 
 /** The plain String codec, resolved outside any opaque-type scope so that it can never resolve

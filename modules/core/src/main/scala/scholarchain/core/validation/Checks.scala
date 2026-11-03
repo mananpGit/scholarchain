@@ -52,8 +52,21 @@ object Checks:
   /** Lifts an Either into an error list. */
   def from[A](e: Either[CoreError, A]): List[CoreError] = e.left.toSeq.toList
 
-  private val UriShape = "^[a-z][a-z0-9+.-]*://\\S+$".r
+  private val UriShape = "^[a-z][a-z0-9+.-]*://[^\\s\\p{Cc}\\p{Cs}]+$".r
 
+  /** Text that feeds a stable ID or hash must not hold a lone surrogate, because UTF-8 encodes one
+    * as `?` and two different texts would then hash alike. A valid surrogate pair is accepted. See
+    * the known limitation on [[scholarchain.core.ids.StableHash.encode]].
+    */
+  def wellFormed(field: String, s: String): List[CoreError] =
+    if s != null && Normalization.hasLoneSurrogate(s) then
+      List(CoreError.InvalidField(field, "must not contain a lone surrogate"))
+    else Nil
+
+  /** An absolute URI: `<lowercase scheme>://<rest>`, where the rest holds no whitespace, control
+    * character, or lone surrogate. A space must be percent-encoded (`has%20space.xml`), as RFC 3986
+    * requires. This checks shape only and does not decode, so a producer must pass the encoded form.
+    */
   def uri(field: String, s: String): List[CoreError] =
     if s != null && UriShape.matches(s) then Nil
     else List(CoreError.InvalidField(field, s"not an absolute URI: $s"))

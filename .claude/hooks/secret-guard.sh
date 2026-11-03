@@ -10,6 +10,8 @@
 # file; .env* must also be gitignored (build-engineer owns .gitignore).
 
 set -u
+# Claude Code treats any exit other than 2 as non-blocking, so a crash must become a block.
+trap 'rc=$?; [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || { echo "secret-guard: internal error $rc; failing closed." >&2; exit 2; }' EXIT
 INPUT="$(cat)"
 if ! command -v jq >/dev/null 2>&1; then
   echo "secret-guard: jq not found; failing closed." >&2

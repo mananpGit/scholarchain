@@ -67,7 +67,10 @@ object Fixtures:
   )
   val RunConfigHash: String = StableIds.runConfigHash(RunConfig)
 
-  val provenance: Provenance = Provenance
+  /** The run-level form: a stage's totals, as written to its `_provenance.json` sidecar. Embedded in
+    * no record; a record embeds the per-record form below.
+    */
+  val sidecarProvenance: Provenance = Provenance
     .create(
       datasetId = "dblp-sample",
       manifestVersion = Some("2026-10-01"),
@@ -85,6 +88,18 @@ object Fixtures:
     )
     .orFail
 
+  /** The form a record embeds: the same run, describing that one record's own transformation (see
+    * `Provenance`). Counts are not inputs of the run ID, so the run ID equals the sidecar's.
+    */
+  val provenance: Provenance = sidecarProvenance.copy(
+    inputRecordCount = 1L,
+    outputRecordCount = 1L,
+    rejectedRecordCount = 0L,
+    rejectedRecordUris = Nil,
+    counters = Nil
+  )
+
+  /** Per-record form: one mention consumed for one decision. */
   val erProvenance: Provenance = Provenance
     .create(
       datasetId = "dblp-sample",
@@ -95,8 +110,8 @@ object Fixtures:
       gitCommit = GitCommit,
       inputUris = Seq("s3://scholarchain-curated-example/mentions/"),
       outputUris = Seq("s3://scholarchain-curated-example/match-decisions/"),
-      inputRecordCount = 990L,
-      outputRecordCount = 990L,
+      inputRecordCount = 1L,
+      outputRecordCount = 1L,
       rejectedRecordCount = 0L,
       rejectedRecordUris = Nil,
       counters = Nil
@@ -116,8 +131,8 @@ object Fixtures:
       gitCommit = GitCommit,
       inputUris = Seq("s3://scholarchain-curated-example/works/"),
       outputUris = Seq("s3://scholarchain-curated-example/graph/edges/"),
-      inputRecordCount = 990L,
-      outputRecordCount = 990L,
+      inputRecordCount = 1L,
+      outputRecordCount = 1L,
       rejectedRecordCount = 0L,
       rejectedRecordUris = Nil,
       counters = Nil
@@ -434,3 +449,177 @@ object Fixtures:
     bundle,
     Seq(claim)
   )
+
+  // ---- stage-exchange records --------------------------------------------------------------
+
+  val FeatureSet = "hadoop-features-2026.1"
+  val OpenAlexWorkKey = "W2741809807"
+
+  /** Per-record form of a stage over several datasets: `datasetId` is the sorted participating IDs
+    * joined with `+`, and two keyed pairs were consumed for this one candidate.
+    */
+  val candidateProvenance: Provenance = Provenance
+    .create(
+      datasetId = "crossref+dblp+openalex",
+      manifestVersion = Some("2026-10-01"),
+      manifestChecksum = Some(ManifestChecksum),
+      configHash = RunConfigHash,
+      stage = "hadoop-candidate-join",
+      gitCommit = GitCommit,
+      inputUris = Seq("s3://scholarchain-curated-example/blocks/"),
+      outputUris = Seq("s3://scholarchain-curated-example/match-candidates/"),
+      inputRecordCount = 2L,
+      outputRecordCount = 1L,
+      rejectedRecordCount = 0L,
+      rejectedRecordUris = Nil,
+      counters = Nil
+    )
+    .orFail
+
+  val m1: MentionId =
+    StableIds.mentionId(SourceKey.of(SourceType.OpenAlex, OpenAlexWorkKey).orFail, 0).orFail
+
+  val dblpMentionRef: RecordRef = RecordRef.ofMention(mention)
+  val openAlexMentionRef: RecordRef = RecordRef(m1.asRef, SourceType.OpenAlex, OpenAlexWorkKey)
+
+  val nameKey: BlockKey = BlockKey(BlockingKeyType.NormalizedName, "josiah carberry")
+  val initialsKey: BlockKey = BlockKey(BlockingKeyType.Initials, "j c")
+
+  /** The feature names are test data. Core defines no feature names. */
+  val matchCandidate: MatchCandidate = MatchCandidate
+    .create(
+      MatchEntityKind.Researcher,
+      // Passed out of order on purpose: the constructor must canonicalise the pair and the keys.
+      openAlexMentionRef,
+      dblpMentionRef,
+      Seq(nameKey, initialsKey),
+      FeatureSet,
+      Map("name.token-overlap" -> 0.75, "coauthor.shared-count" -> 2.0),
+      Map("orcid.relation" -> "absent", "initials.relation" -> "same"),
+      candidateProvenance
+    )
+    .orFail
+
+  val blockingKeyRecord: BlockingKeyRecord = BlockingKeyRecord(
+    SchemaVersions.BlockingKeyRecord.current,
+    MatchEntityKind.Researcher,
+    nameKey,
+    dblpMentionRef,
+    candidateProvenance
+  )
+
+  val OversizeMembersUri =
+    "s3://scholarchain-curated-example/blocks/researcher/oversize-members/part-00000"
+
+  val oversizeBlock: OversizeBlock = OversizeBlock(
+    SchemaVersions.OversizeBlock.current,
+    MatchEntityKind.Researcher,
+    BlockKey(BlockingKeyType.NormalizedName, "wei wang"),
+    12000L,
+    1000L,
+    OversizeBlockDisposition.FallbackKeys,
+    OversizeMembersUri,
+    candidateProvenance
+  )
+
+  val dblpWorkRef: RecordRef = RecordRef.ofWork(work)
+
+  /** The Crossref record of the fixture work: same DOI, so the same `work:` ID. */
+  val crossrefWorkRef: RecordRef = RecordRef(w1.asRef, SourceType.Crossref, Doi)
+
+  val exactEntry: ExactIdentifierEntry = ExactIdentifierEntry
+    .create(
+      MatchEntityKind.Work,
+      IdentifierType.Doi,
+      "https://doi.org/10.5555/SCHOLARCHAIN.0001",
+      dblpWorkRef,
+      candidateProvenance
+    )
+    .orFail
+
+  // ---- pre-resolution records ----------------------------------------------------------------
+
+  /** Follows the embedded rule: three source records consumed for this one output record. */
+  val embeddedProvenance: Provenance = Provenance
+    .create(
+      datasetId = "dblp-sample",
+      manifestVersion = Some("2026-10-01"),
+      manifestChecksum = Some(ManifestChecksum),
+      configHash = RunConfigHash,
+      stage = "hadoop-publication-team",
+      gitCommit = GitCommit,
+      inputUris = Seq("s3://scholarchain-curated-example/normalized/dblp/"),
+      outputUris = Seq("s3://scholarchain-curated-example/teams/"),
+      inputRecordCount = 3L,
+      outputRecordCount = 1L,
+      rejectedRecordCount = 0L,
+      rejectedRecordUris = Nil,
+      counters = Nil
+    )
+    .orFail
+
+  val m2: MentionId = StableIds.mentionId(workKey, 2).orFail
+
+  val firstMember: MentionTeamMember = MentionTeamMember.of(mention)
+
+  /** The same ORCID iD as `firstMember`, in slot 2. Slot 1 produced no mention. */
+  val repeatedMember: MentionTeamMember =
+    MentionTeamMember(m2, 2, "J. Carberry", Some(Orcid), None)
+
+  val mentionTeam: MentionTeamRecord = MentionTeamRecord
+    .create(
+      w1,
+      SourceType.Dblp,
+      DblpWorkKey,
+      Some(2020),
+      // Passed out of order on purpose: the constructor must sort by position.
+      Seq(repeatedMember, firstMember),
+      embeddedProvenance
+    )
+    .orFail
+
+  val authorPaper: AuthorPaperRecord =
+    AuthorPaperRecord.create(mention, Some(2020), embeddedProvenance).orFail
+
+  val mentionPair: MentionPairCandidate = MentionPairCandidate
+    .create(mentionTeam, repeatedMember, firstMember, false, embeddedProvenance)
+    .orFail
+
+  val sourceAttribute: SourceAttributeRecord = SourceAttributeRecord(
+    SchemaVersions.SourceAttributeRecord.current,
+    dblpWorkRef,
+    SourceAttributeRecord.Schemes.DblpPublType,
+    "informal",
+    embeddedProvenance
+  )
+
+  val mentionInstitution: MentionInstitutionRecord = MentionInstitutionRecord(
+    SchemaVersions.MentionInstitutionRecord.current,
+    m0,
+    institution.institutionId,
+    embeddedProvenance
+  )
+
+  val abstractTextRecord: AbstractTextRecord = AbstractTextRecord(
+    SchemaVersions.AbstractTextRecord.current,
+    w1,
+    SourceType.OpenAlex,
+    OpenAlexWorkKey,
+    AbstractText,
+    embeddedProvenance
+  )
+
+  /** Two records share a DOI but hold different arXiv IDs. */
+  val exactConflict: ExactIdentifierMatch = ExactIdentifierMatch
+    .create(
+      MatchEntityKind.Work,
+      IdentifierType.Doi,
+      Doi,
+      Seq(dblpWorkRef, crossrefWorkRef),
+      Seq(
+        IdentifierClaim(IdentifierType.Arxiv, "2101.00002", dblpWorkRef),
+        IdentifierClaim(IdentifierType.Arxiv, "2101.00001", crossrefWorkRef)
+      ),
+      candidateProvenance
+    )
+    .orFail

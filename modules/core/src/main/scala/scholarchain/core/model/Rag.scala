@@ -53,7 +53,8 @@ object EvidenceItem:
       Checks.distinct("sourceRecordIds", r.sourceRecordIds.map(_.value)) ++
       listed("workId", r.workId.map(_.value)) ++ listed("chunkId", r.chunkId.map(_.value)) ++
       chunkRule ++ r.sourceUri.toList.flatMap(Checks.uri("sourceUri", _)) ++
-      Checks.nonBlank("statement", r.statement) ++ pathRule ++
+      Checks.nonBlank("statement", r.statement) ++ Checks.wellFormed("statement", r.statement) ++
+      pathRule ++
       Checks.confidence("score", r.score) ++
       Checks.sameId(
         "evidenceId",
@@ -79,7 +80,7 @@ final case class EvidenceBundle(
 
 object EvidenceBundle:
   private def rules(r: EvidenceBundle): List[CoreError] =
-    Checks.nonBlank("question", r.question) ++
+    Checks.nonBlank("question", r.question) ++ Checks.wellFormed("question", r.question) ++
       Checks.distinct("items.evidenceId", r.items.map(_.evidenceId.value)) ++
       r.items.toList.flatMap(EvidenceItem.contract.validate) ++
       Checks.sameId(
@@ -119,7 +120,8 @@ object QueryPlan:
        else Nil)
 
   private def rules(r: QueryPlan): List[CoreError] =
-    Checks.nonBlank("question", r.question) ++ Checks.nonEmpty("steps", r.steps) ++
+    Checks.nonBlank("question", r.question) ++ Checks.wellFormed("question", r.question) ++
+      Checks.nonEmpty("steps", r.steps) ++
       r.steps.toList.flatMap(stepRules)
 
   given contract: RecordContract[QueryPlan] =
@@ -166,7 +168,8 @@ object AnswerClaim:
       case errors => Left(errors)
 
   private def rules(r: AnswerClaim): List[CoreError] =
-    Checks.nonBlank("text", r.text) ++ Checks.confidence("confidence", r.confidence) ++
+    Checks.nonBlank("text", r.text) ++ Checks.wellFormed("text", r.text) ++
+      Checks.confidence("confidence", r.confidence) ++
       Checks.distinct("evidenceIds", r.evidenceIds.map(_.value)) ++
       (if r.verificationStatus.requiresEvidence && r.evidenceIds.isEmpty then
          List(
@@ -203,7 +206,8 @@ object AnswerResponse:
   private def rules(r: AnswerResponse): List[CoreError] =
     val bundleIds = r.bundle.items.map(_.evidenceId.value).toSet
     val dangling = r.claims.flatMap(_.evidenceIds.map(_.value)).filterNot(bundleIds).distinct
-    Checks.nonBlank("question", r.question) ++ Checks.nonBlank("answer", r.answer) ++
+    Checks.nonBlank("question", r.question) ++ Checks.wellFormed("question", r.question) ++
+      Checks.nonBlank("answer", r.answer) ++
       Checks.nonBlank("modelId", r.modelId) ++
       Checks.distinct("claims.claimId", r.claims.map(_.claimId.value)) ++
       (if r.plan.question != r.question then

@@ -118,20 +118,50 @@ class EnumWireSuite extends munit.FunSuite:
     )
   )
 
+  frozen(MatchEntityKind, Seq("researcher", "work", "institution"))
+  frozen(
+    BlockingKeyType,
+    Seq(
+      "normalized-name",
+      "initials",
+      "coauthor-context",
+      "title",
+      "year",
+      "venue",
+      "affiliation",
+      "source",
+      "composite"
+    )
+  )
+  frozen(OversizeBlockDisposition, Seq("fallback-keys", "not-expanded"))
+  frozen(IdentifierType, Seq("doi", "arxiv", "orcid", "openalex", "semanticscholar", "ror"))
+  frozen(ExactMatchOutcome, Seq("exact-match", "conflict"))
+
   // Casing rules. Every enum is in exactly one group. The kebab-case group is unchanged except
   // that MatchOutcome and VerificationStatus left it by explicit human directive, and NodeType
   // and EdgeType left it because the specification names edge types in UPPER_SNAKE
   // (COAUTHORED_WITH) and the graph vocabulary uses one casing. Those four are held to an
   // equally strict UPPER_SNAKE rule below.
   private val kebabCase: Seq[WireEnumCompanion[?]] =
-    Seq(SourceType, EvidenceType, CollaborationMetric, QueryOperation, DocumentType)
+    Seq(
+      SourceType,
+      EvidenceType,
+      CollaborationMetric,
+      QueryOperation,
+      DocumentType,
+      MatchEntityKind,
+      BlockingKeyType,
+      OversizeBlockDisposition,
+      IdentifierType,
+      ExactMatchOutcome
+    )
   private val upperSnake: Seq[WireEnumCompanion[?]] =
     Seq(MatchOutcome, VerificationStatus, NodeType, EdgeType)
 
   test("every enum is pinned to exactly one casing group") {
     val names = (kebabCase ++ upperSnake).map(_.enumName)
     assertEquals(names.distinct.size, names.size)
-    assertEquals(names.size, 9)
+    assertEquals(names.size, 14)
   }
 
   test("wire names are lowercase kebab-case") {

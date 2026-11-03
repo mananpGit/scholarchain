@@ -51,6 +51,102 @@ object MatchOutcome extends WireEnumCompanion[MatchOutcome]:
   def all: Seq[MatchOutcome] = values.toIndexedSeq
   def wireName(e: MatchOutcome): String = e.wire
 
+/** The kind of entity a pre-resolution record stands for, with the stable-ID kind of that record.
+  * Researcher matching works on [[AuthorMention]]s (`mnt:`), because canonical researchers do not
+  * exist until entity resolution has run.
+  *
+  * `blockable` kinds can form blocks and [[MatchCandidate]]s. Institutions take part only in
+  * exact-identifier joins (ROR, OpenAlex).
+  */
+enum MatchEntityKind(val wire: String, val idKind: IdKind, val blockable: Boolean):
+  case Researcher extends MatchEntityKind("researcher", IdKind.Mention, true)
+  case Work extends MatchEntityKind("work", IdKind.Work, true)
+  case Institution extends MatchEntityKind("institution", IdKind.Institution, false)
+
+object MatchEntityKind extends WireEnumCompanion[MatchEntityKind]:
+  val enumName = "MatchEntityKind"
+  def all: Seq[MatchEntityKind] = values.toIndexedSeq
+  def wireName(e: MatchEntityKind): String = e.wire
+
+/** What a blocking key was built from. This names key families for the wire; how a key value is
+  * computed, and which families are used, belongs to the stage that builds blocks, not to core.
+  * `composite` is a key built from two or more of the others, for example a fallback key that
+  * narrows an oversize block.
+  */
+enum BlockingKeyType(val wire: String):
+  case NormalizedName extends BlockingKeyType("normalized-name")
+  case Initials extends BlockingKeyType("initials")
+  case CoauthorContext extends BlockingKeyType("coauthor-context")
+  case Title extends BlockingKeyType("title")
+  case Year extends BlockingKeyType("year")
+  case Venue extends BlockingKeyType("venue")
+  case Affiliation extends BlockingKeyType("affiliation")
+  case Source extends BlockingKeyType("source")
+  case Composite extends BlockingKeyType("composite")
+
+object BlockingKeyType extends WireEnumCompanion[BlockingKeyType]:
+  val enumName = "BlockingKeyType"
+  def all: Seq[BlockingKeyType] = values.toIndexedSeq
+  def wireName(e: BlockingKeyType): String = e.wire
+
+/** What happened to a block larger than the configured maximum.
+  *
+  *   - `fallback-keys`: its members were re-keyed under narrower fallback keys.
+  *   - `not-expanded`: no candidate pairs were generated from it under this key.
+  */
+enum OversizeBlockDisposition(val wire: String):
+  case FallbackKeys extends OversizeBlockDisposition("fallback-keys")
+  case NotExpanded extends OversizeBlockDisposition("not-expanded")
+
+object OversizeBlockDisposition extends WireEnumCompanion[OversizeBlockDisposition]:
+  val enumName = "OversizeBlockDisposition"
+  def all: Seq[OversizeBlockDisposition] = values.toIndexedSeq
+  def wireName(e: OversizeBlockDisposition): String = e.wire
+
+/** An external identifier that exact joins key on, with the entity kinds that can hold it. The
+  * normalisation rule of each is [[scholarchain.core.ids.Normalization.identifier]].
+  *
+  * This is a linkage vocabulary, independent of which datasets are acquired: ORCID, arXiv, and
+  * Semantic Scholar are excluded as datasets by the manifest, but their identifiers can appear in
+  * the records of selected datasets.
+  */
+enum IdentifierType(val wire: String, val entityKinds: Set[MatchEntityKind]):
+  case Doi extends IdentifierType("doi", Set(MatchEntityKind.Work))
+  case Arxiv extends IdentifierType("arxiv", Set(MatchEntityKind.Work))
+  case Orcid extends IdentifierType("orcid", Set(MatchEntityKind.Researcher))
+  case OpenAlex
+      extends IdentifierType(
+        "openalex",
+        Set(MatchEntityKind.Work, MatchEntityKind.Researcher, MatchEntityKind.Institution)
+      )
+  case SemanticScholar
+      extends IdentifierType(
+        "semanticscholar",
+        Set(MatchEntityKind.Work, MatchEntityKind.Researcher)
+      )
+  case Ror extends IdentifierType("ror", Set(MatchEntityKind.Institution))
+
+object IdentifierType extends WireEnumCompanion[IdentifierType]:
+  val enumName = "IdentifierType"
+  def all: Seq[IdentifierType] = values.toIndexedSeq
+  def wireName(e: IdentifierType): String = e.wire
+
+/** What an exact-identifier join observed. This is a fact about identifiers, not a decision: only
+  * entity resolution turns it into a [[MatchOutcome]].
+  *
+  *   - `exact-match`: the records share the identifier and no two of them disagree on another type.
+  *   - `conflict`: the records share the identifier, but two of them hold values of another type
+  *     with no value in common (see [[ExactIdentifierMatch]]).
+  */
+enum ExactMatchOutcome(val wire: String):
+  case ExactMatch extends ExactMatchOutcome("exact-match")
+  case Conflict extends ExactMatchOutcome("conflict")
+
+object ExactMatchOutcome extends WireEnumCompanion[ExactMatchOutcome]:
+  val enumName = "ExactMatchOutcome"
+  def all: Seq[ExactMatchOutcome] = values.toIndexedSeq
+  def wireName(e: ExactMatchOutcome): String = e.wire
+
 /** Kind of fact an evidence item asserts. */
 enum EvidenceType(val wire: String):
   case WorkMetadata extends EvidenceType("work-metadata")

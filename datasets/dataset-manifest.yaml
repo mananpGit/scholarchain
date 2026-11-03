@@ -30,12 +30,26 @@
 #   `acquisitions` entries below say `script_revision: legacy-unrecorded`. Those sidecars and raw
 #   files are write-once evidence and were not edited; their sha256 values remain the integrity anchor.
 #   Samples: datasets/build-records/samples-build.json records the build script revision.
+# - Bounded prefixes: a byte-range cut of an upstream file is not the snapshot and must not carry the
+#   snapshot id. Its `checksums.acquisitions` entry also has `snapshot_label`, written
+#   "<parent_snapshot>-prefix-<last byte offset>" (inclusive offset, the same number as the file name
+#   suffix `.bytes-<first>-<last>`), plus `parent_snapshot`, `byte_range` (inclusive), `bounded_prefix`,
+#   `corpus_complete`, `synthetic`, and `verification`. The dataset's `snapshot.id` stays the upstream snapshot.
+# - Sample labels: a sample is not its parent snapshot either. Every `samples[]` entry has `snapshot_label`,
+#   `parent_snapshot`, and `corpus_complete: false`. A real sample is labelled
+#   "<parent_snapshot>-sample-<record_count>"; `derived_from` gives the file it was cut from. A synthetic
+#   sample (`synthetic: true`) is hand-constructed and comes from no snapshot, so it is labelled
+#   "<dataset id>-synthetic-<record_count>" with `parent_snapshot: null`.
+# - `manifest_version` is "<generated_on>.<n>", with n counting from 1 per date. Any content change gets a new value.
+# - Input checksums for consumers: every file a pipeline may read has one flat `path` and `sha256` pair,
+#   in `datasets[].samples[]` (committed samples) or `datasets[].checksums.acquisitions[]` (single raw
+#   files). Paths are repo-relative. Raw directories (path ending "/") have `inventory_sha256` only.
 # - Raw directory labels (api-YYYY-MM-DD) use the operator's local date; sidecar timestamps are UTC.
 
 schema_version: 2
-manifest_version: "2026-10-28.1"
+manifest_version: "2026-11-02.1"
 owner: dataset-engineer
-generated_on: "2026-10-28"
+generated_on: "2026-11-02"
 retrieval_window_utc: "2026-10-28T02:46:33Z/2026-10-29T03:26:31Z"
 user_agent: "ScholarChain-dataset-sampler/0.1 (CS441 course project)"
 optional_environment:
@@ -212,6 +226,22 @@ datasets:
           bytes: 33554432
           retrieved_at: "2026-10-28T02:51:33Z"
           method: "HTTP Range bytes=0-33554431 (206 Partial Content)"
+          snapshot_label: dblp-2026-10-03-prefix-33554431
+          parent_snapshot: dblp-2026-10-03
+          byte_range: [0, 33554431]
+          content_range: "bytes 0-33554431/1107081001"
+          bounded_prefix: true
+          corpus_complete: false
+          synthetic: false
+          scope_note: "The first 33,554,432 compressed bytes of the parent snapshot's 1,107,081,001, cut mid gzip stream and mid record. Results from it describe this prefix only, never the dblp-2026-10-03 corpus. See prefix_statistics and limitations."
+          verification:
+            verified_on: "2026-11-02"
+            command: "shasum -a 256 datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
+            method: "sha256 and byte size recomputed from the local file and compared with this entry and the write-once .prov.json sidecar. datasets/tests/test_datasets.py repeats the comparison wherever the raw file exists."
+            result: match
+            upstream_md5_verified: false
+            upstream_md5_note: "The published md5 covers the whole file, so the prefix cannot be compared with it. Integrity here means the bytes are unchanged since retrieval; it is not proof they equal the upstream bytes."
+            sidecar_note: "The sidecar predates the label: its `snapshot` field names the parent snapshot, and it stays unedited as write-once evidence."
         - path: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.md5
           committed: false
           script_revision: legacy-unrecorded
@@ -258,6 +288,9 @@ datasets:
         record_count: 63
         format: "dblp XML (ISO-8859-1), verbatim records"
         synthetic: false
+        snapshot_label: dblp-2026-10-03-sample-63
+        parent_snapshot: dblp-2026-10-03
+        corpus_complete: false
         derived_from: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431
         contents: "29 inproceedings, 27 proceedings, 2 book, 1 article, 1 incollection, 1 phdthesis, 1 mastersthesis, 1 data; 43 distinct DOIs; 50 distinct ORCIDs; homonym groups 'Ning Xie' (0003/0007/0008) and 'Weimin Wu' (0001/0002)"
       - path: datasets/samples/synthetic/dblp-edge-cases.xml
@@ -266,6 +299,9 @@ datasets:
         record_count: 13
         format: "dblp XML (ISO-8859-1, ASCII content)"
         synthetic: true
+        snapshot_label: dblp-synthetic-13
+        parent_snapshot: null
+        corpus_complete: false
         derived_from: "hand-constructed; see datasets/schemas/synthetic-edge-cases.md"
         expected_parse_failures: ["synthetic/dblp/UndefinedEntity01"]
     schema:
@@ -287,7 +323,7 @@ datasets:
       dblp publishes a monthly snapshot on DROPS (doi 10.4230/dblp.xml.YYYY-MM-DD). To update, run
       fetch_dblp.py --snapshot <new> (new raw directory; old raw is never modified), rebuild samples,
       re-run inspect_dblp_prefix.py, update this manifest's snapshot, checksums, statistics and counts,
-      and re-run the tests.
+      and re-run the tests. Every new byte-range cut gets its own acquisitions entry with a snapshot_label.
     limitations:
       - "Smoke-test size only: the prefix is 3.0% of the compressed snapshot and the sample is 63 records."
       - "The bounded prefix holds no journals (only 3 article records) and no www/person homepage records; they come later in the dump."
@@ -438,6 +474,9 @@ datasets:
         record_count: 41
         format: "JSON Lines, projected OpenAlex Work objects, sorted keys, ordered by id"
         synthetic: false
+        snapshot_label: openalex-api-2026-10-27-sample-41
+        parent_snapshot: openalex-api-2026-10-27
+        corpus_complete: false
         derived_from: datasets/raw/openalex/api-2026-10-27/works-doi-29ab6711059b.json
       - path: datasets/samples/synthetic/openalex-edge-cases.jsonl
         sha256: "sha256:2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080"
@@ -445,6 +484,9 @@ datasets:
         record_count: 6
         format: "JSON Lines, projected Work shape with _synthetic/_expectation fields"
         synthetic: true
+        snapshot_label: openalex-synthetic-6
+        parent_snapshot: null
+        corpus_complete: false
         derived_from: "hand-constructed; see datasets/schemas/synthetic-edge-cases.md"
         expected_parse_failures: [6]
     schema:
@@ -568,6 +610,9 @@ datasets:
         record_count: 10
         format: "JSON Lines, projected Crossref work messages, sorted by DOI"
         synthetic: false
+        snapshot_label: crossref-api-2026-10-27-sample-10
+        parent_snapshot: crossref-api-2026-10-27
+        corpus_complete: false
         derived_from: datasets/raw/crossref/api-2026-10-27/works/
     schema:
       file: datasets/schemas/crossref.md
@@ -705,6 +750,9 @@ datasets:
         record_count: 248
         format: "JSON Lines, OpenCitations Index v2 citation rows, sorted keys, ordered by oci"
         synthetic: false
+        snapshot_label: opencitations-api-2026-10-28-sample-248
+        parent_snapshot: opencitations-api-2026-10-28
+        corpus_complete: false
         derived_from: datasets/raw/opencitations/api-2026-10-28/references/
     schema:
       file: datasets/schemas/opencitations.md
@@ -828,6 +876,9 @@ datasets:
         record_count: 15
         format: "JSON Lines, ROR v2 organization records, sorted by id"
         synthetic: false
+        snapshot_label: ror-api-2026-10-27-sample-15
+        parent_snapshot: ror-api-2026-10-27
+        corpus_complete: false
         derived_from: datasets/raw/ror/api-2026-10-27/
     schema:
       file: datasets/schemas/ror.md

@@ -1,0 +1,13 @@
+<!-- Hadoop's DEBUG output is large enough to slow the adversarial jobs and bury their results. -->
+<configuration>
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+  <!-- A failed task's cause is logged here at WARN, and the driver's exception does not carry it. -->
+  <logger name="org.apache.hadoop.mapred.LocalJobRunner" level="WARN"/>
+  <root level="ERROR">
+    <appender-ref ref="STDOUT"/>
+  </root>
+</configuration>

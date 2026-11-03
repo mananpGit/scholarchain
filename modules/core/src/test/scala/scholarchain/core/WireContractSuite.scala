@@ -20,7 +20,8 @@ class WireContractSuite extends munit.FunSuite:
     def validate: Either[List[CoreError], A] = Wire.validate(value)
 
   val samples: Seq[Sample[?]] = Seq(
-    Sample("Provenance", provenance),
+    // The run-level sidecar form. Every other sample embeds the per-record form.
+    Sample("Provenance", sidecarProvenance),
     Sample("WorkRecord", work),
     Sample("AuthorMention", mention),
     Sample("CanonicalResearcher", researcher),
@@ -41,7 +42,20 @@ class WireContractSuite extends munit.FunSuite:
     Sample("EvidenceBundle", bundle),
     Sample("QueryPlan", plan),
     Sample("AnswerClaim", claim),
-    Sample("AnswerResponse", answer)
+    Sample("AnswerResponse", answer),
+    Sample("MatchCandidate", matchCandidate),
+    Sample("BlockingKeyRecord", blockingKeyRecord),
+    Sample("OversizeBlock", oversizeBlock),
+    Sample("ExactIdentifierEntry", exactEntry),
+    // The conflict form: exercises conflictingClaims and two members with one record ID.
+    Sample("ExactIdentifierMatch", exactConflict),
+    // One person listed twice, in slots with a gap between them.
+    Sample("MentionTeamRecord", mentionTeam),
+    Sample("AuthorPaperRecord", authorPaper),
+    Sample("MentionPairCandidate", mentionPair),
+    Sample("SourceAttributeRecord", sourceAttribute),
+    Sample("MentionInstitutionRecord", mentionInstitution),
+    Sample("AbstractTextRecord", abstractTextRecord)
   )
 
   private def golden(name: String): Option[String] =
@@ -53,6 +67,42 @@ class WireContractSuite extends munit.FunSuite:
   test("every record contract has exactly one sample, under its own record type name") {
     assertEquals(samples.map(_.name).sorted, RecordContracts.all.map(_.recordType).sorted)
     samples.foreach(s => assertEquals(s.contract.recordType, s.name))
+  }
+
+  test("every golden except Provenance embeds per-record counts, never run totals") {
+    val output = "\"outputRecordCount\":(\\d+)".r
+    val rejected = "\"rejectedRecordCount\":(\\d+)".r
+    val noCounters = "\"counters\":[]"
+    samples.map(_.name).filterNot(_ == "Provenance").foreach { name =>
+      val text = golden(name).getOrElse(fail(s"missing golden/$name.json"))
+      assertEquals(
+        output.findAllMatchIn(text).map(_.group(1)).toSet -- Set("1"),
+        Set.empty[String],
+        name
+      )
+      assertEquals(
+        rejected.findAllMatchIn(text).map(_.group(1)).toSet -- Set("0"),
+        Set.empty[String],
+        name
+      )
+      assertEquals(
+        "\"counters\":".r.findAllIn(text).size,
+        java.util.regex.Pattern
+          .compile(noCounters, java.util.regex.Pattern.LITERAL)
+          .matcher(text)
+          .results()
+          .count()
+          .toInt,
+        name
+      )
+    }
+    assert(golden("Provenance").exists(_.contains("\"outputRecordCount\":990")), "the sidecar form")
+  }
+
+  test("a stage over several datasets states the sorted IDs joined with +") {
+    assertEquals(candidateProvenance.datasetId, "crossref+dblp+openalex")
+    val ids = candidateProvenance.datasetId.split('+').toSeq
+    assertEquals(ids, ids.sorted.distinct)
   }
 
   samples.foreach { s =>

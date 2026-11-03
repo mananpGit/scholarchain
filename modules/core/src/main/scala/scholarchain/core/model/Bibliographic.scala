@@ -15,6 +15,46 @@ private[model] object Rules:
     if p == null then List(CoreError.MissingProvenance(owner.productPrefix))
     else Provenance.contract.validate(p)
 
+  /** The per-record provenance rule: an embedded provenance describes that one record's own
+    * transformation, and run totals live in the run-level provenance sidecar, because a running task
+    * cannot know them. So `inputRecordCount` is the source records consumed for this record (at
+    * least 1), `outputRecordCount` is 1, `rejectedRecordCount` is 0, and `rejectedRecordUris` and
+    * `counters` are empty.
+    *
+    * Validation enforces this on the records Hadoop writes today (listed on [[Provenance]]). Spark
+    * and entity-resolution outputs accept any valid provenance for now, so a reader must not treat
+    * their counts as checked.
+    */
+  def embeddedProvenance(p: Provenance, owner: Product): List[CoreError] =
+    if p == null then provenance(p, owner)
+    else
+      provenance(p, owner) ++
+        Checks.atLeast("provenance.inputRecordCount", p.inputRecordCount, 1L) ++
+        (if p.outputRecordCount != 1L then
+           List(
+             CoreError.InvalidField(
+               "provenance.outputRecordCount",
+               s"an embedded provenance describes one record, was ${p.outputRecordCount}"
+             )
+           )
+         else Nil) ++
+        (if p.rejectedRecordCount != 0L || p.rejectedRecordUris.nonEmpty then
+           List(
+             CoreError.InvalidField(
+               "provenance.rejectedRecordCount",
+               "rejections are run totals and belong in the run-level sidecar"
+             )
+           )
+         else Nil) ++
+        (if p.counters.nonEmpty then
+           List(
+             CoreError.InvalidField(
+               "provenance.counters",
+               "counters are run totals and belong in the run-level sidecar"
+             )
+           )
+         else Nil)
+
   /** The stored key must already be in normalised form for its source. */
   def normalisedKey(field: String, source: SourceType, key: String): List[CoreError] =
     Normalization.keyFor(source, key) match
@@ -154,7 +194,7 @@ object WorkRecord:
       (if r.citedWorkIds.contains(r.workId) then
          List(CoreError.InvalidField("citedWorkIds", "a work cannot cite itself"))
        else Nil) ++
-      Rules.provenance(r.provenance, r)
+      Rules.embeddedProvenance(r.provenance, r)
 
   given contract: RecordContract[WorkRecord] =
     RecordContract.of[WorkRecord]("WorkRecord", SchemaVersions.WorkRecord, provenance = true)(
@@ -190,7 +230,7 @@ object AuthorMention:
       Checks.nonBlank("rawName", r.rawName) ++
       Rules.normalisedOptional("orcid", r.orcid, Normalization.orcid) ++
       Rules.normalisedOptional("sourceAuthorKey", r.sourceAuthorKey, Normalization.sourceKey) ++
-      Rules.provenance(r.provenance, r)
+      Rules.embeddedProvenance(r.provenance, r)
 
   given contract: RecordContract[AuthorMention] =
     RecordContract.of[AuthorMention](
@@ -317,6 +357,10 @@ object CoauthorPairCandidate:
   * [[CoauthorEdge.selectRepresentativeWorks]], and [[ResearcherMetrics.selectMaximumTeamWorks]];
   * also the proposed element of the full lists stored outside the records (a coauthor edge's
   * supporting works, a researcher's maximum-team works).
+  *
+  * Known limitation: `year` is required, but an enrichment work can have `year = None`, so a work
+  * with no year cannot become a `SupportingWork`. The human deferred this; it must be settled before
+  * Spark or RAG uses this type.
   */
 final case class SupportingWork(workId: WorkId, year: Int) derives ReadWriter
 
@@ -792,7 +836,7 @@ object Venue:
           k => Checks.sameId("venueId", StableIds.venueId(k).value, r.venueId.value)
         ) ++
       Checks.nonBlank("name", r.name) ++ r.acronym.toList.flatMap(Checks.nonBlank("acronym", _)) ++
-      Rules.provenance(r.provenance, r)
+      Rules.embeddedProvenance(r.provenance, r)
 
   given contract: RecordContract[Venue] =
     RecordContract.of[Venue]("Venue", SchemaVersions.Venue, provenance = true)(_.schemaVersion)(
@@ -832,7 +876,7 @@ object Institution:
         if Country.matches(c) then Nil
         else List(CoreError.InvalidField("countryCode", "expected ISO 3166-1 alpha-2"))
       } ++
-      Rules.provenance(r.provenance, r)
+      Rules.embeddedProvenance(r.provenance, r)
 
   given contract: RecordContract[Institution] =
     RecordContract.of[Institution]("Institution", SchemaVersions.Institution, provenance = true)(
@@ -863,7 +907,7 @@ object Topic:
       (if r.parentTopicId.contains(r.topicId) then
          List(CoreError.InvalidField("parentTopicId", "a topic cannot be its own parent"))
        else Nil) ++
-      Rules.provenance(r.provenance, r)
+      Rules.embeddedProvenance(r.provenance, r)
 
   given contract: RecordContract[Topic] =
     RecordContract.of[Topic]("Topic", SchemaVersions.Topic, provenance = true)(_.schemaVersion)(

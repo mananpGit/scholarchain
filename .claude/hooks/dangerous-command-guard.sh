@@ -13,6 +13,8 @@
 #     --delete / +refspec / :refspec
 #   - destructive or access-opening AWS CLI operations (S3, DynamoDB, Neptune,
 #     neptunedata, S3 Vectors, ECR, KMS, EMR, IAM, EC2 ...)
+#   - direct EMR step submission and cluster creation (add-steps, run-job-flow,
+#     create-cluster; human-only)
 #   - secret reads through the shell (.env*, credentials, keys, tfstate,
 #     Secrets Manager / SSM / KMS decrypt, credential helpers)
 #   - direct AWS infrastructure mutation outside Terraform (policy rule; scripts
@@ -21,6 +23,11 @@
 # Bash 3.2 compatible (macOS default).
 
 set -u
+# Claude Code treats any exit other than 2 as non-blocking, and lets the tool run after a hook
+# times out (both observed). So a crash must become a block, and the checks stop themselves
+# before the 30-second hook timeout.
+trap 'rc=$?; [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || { echo "dangerous-command-guard: internal error $rc; failing closed." >&2; exit 2; }' EXIT
+HOOK_DEADLINE=25
 
 INPUT="$(cat)"
 if ! command -v jq >/dev/null 2>&1; then
@@ -35,6 +42,8 @@ PROJ="${CLAUDE_PROJECT_DIR:-${CWD:-$(pwd)}}"
 
 if [ "$TOOL" = "mcp__aws-api__call_aws" ]; then
   CMD="$(printf '%s' "$INPUT" | jq -r '.tool_input.cli_command | if type=="array" then join("\n") else (. // "") end' 2>/dev/null)"
+  # If this field is ever renamed the guard must not pass everything through.
+  [ -n "$CMD" ] || { echo "dangerous-command-guard: no cli_command in the call_aws payload; failing closed." >&2; exit 2; }
 else
   CMD="$(printf '%s' "$INPUT" | jq -r '.tool_input.command // ""' 2>/dev/null)"
 fi
@@ -44,6 +53,8 @@ block() {
   printf 'dangerous-command-guard: BLOCKED by floor invariant [%s].\n%s\nThis is not overridable by any agent. Route the need to the orchestrator; destructive, apply, and force operations are performed only by a human outside Claude Code.\n' "$1" "$2" >&2
   exit 2
 }
+
+[ "${#CMD}" -le 65536 ] || block "too-long-to-check" "A command over 65536 characters cannot be checked within the hook timeout."
 
 # Normalise: strip quotes and backslashes (defeats t"erraform" and 'apply'),
 # fold newlines and tabs into spaces, squeeze spaces, lowercase.
@@ -274,12 +285,108 @@ check_aws() {
   done
 }
 
+# EMR step submission and cluster creation are human-only. Checked on the whole command text
+# rather than through check_aws, so any global flags and a second command folded onto one line
+# (multi-command call_aws) are still seen. Direct commands only: approved scripts contain these
+# verbs for the human to run, and the agent fence gates their modes.
+check_emr_human_only() {
+  local s="$1" end='( |$|[;&|)>])'
+  if printf '%s' "$s" | grep -Eq "(^|[^a-z0-9_-])aws( [^ ]+)* (add-steps|run-job-flow)$end" ||
+     printf '%s' "$s" | grep -Eq "(^|[^a-z0-9_-])aws( [^ ]+)* emr( [^ ]+)* create-cluster$end"; then
+    block "emr-human-only" "EMR step submission and cluster creation are run by a human outside Claude Code. Command: $s"
+  fi
+}
+
+# A glob that would pick up a secret file by name, such as cat .en? or curl -d @.e*. A pattern
+# that matches everything (*, *.*) is not refused, because ordinary commands use those.
+check_secret_globs() {
+  local s="$1" tok base sample words
+  # Only a glob character the shell would see counts. Read the raw command so that a quoted or
+  # escaped character becomes \002, which matches no file name, while the word stays joined:
+  # '.en'* reads as .en*. A substitution or a nested shell re-reads quoted text as code, and a
+  # comment, newline, or heredoc can make this reading disagree with the shell about where a
+  # quote ends. All of those keep the plain reading, where every glob character counts.
+  local nl='
+'
+  words="$s"
+  case "$CMD" in
+    *'$('*|*'`'*|*"$nl"*|*'#'*|*'<<'*) ;;
+    *)
+      if ! printf '%s' "$CMD" | tr '[:upper:]' '[:lower:]' | grep -Eq '(^|[^a-z0-9_.-])((bash|sh|zsh|dash|ksh)( [^ ]+)* -[a-z]*c( |$)|(bash|sh|zsh|dash|ksh) *($|[;&|<])|(eval|source|xargs|ssh)( |$))'; then
+        words="$(printf '%s\n' "$CMD" | LC_ALL=C awk '
+          function lit(c) { if (c ~ /[][*?{} \t;&|()<>`]/) printf "\002"; else printf "%s", c }
+          {
+            n = length($0)
+            for (i = 1; i <= n; i++) {
+              c = substr($0, i, 1)
+              if (q == "s") { if (c == "\047") q = ""; else lit(c); continue }
+              if (q == "a") { if (c == "\\") { i++; lit(substr($0, i, 1)) } else if (c == "\047") q = ""; else lit(c); continue }
+              if (q == "d") { if (c == "\"") q = ""; else if (c == "\\") { i++; lit(substr($0, i, 1)) } else lit(c); continue }
+              if (c == "\\") { i++; lit(substr($0, i, 1)); continue }
+              if (c == "\047") { q = "s"; continue }
+              if (c == "\"") { q = "d"; continue }
+              if (c == "$" && substr($0, i + 1, 1) == "\047") { q = "a"; i++; continue }
+              printf "%s", c
+            }
+            if (q == "") printf " "; else printf "\002"
+          }' | tr '[:upper:]' '[:lower:]')"
+      fi ;;
+  esac
+  # This pipeline's status is tr's, so a failed awk shows only as no output.
+  [ -n "$words" ] || words="$s"
+  set -f
+  # shellcheck disable=SC2086
+  set -- $(printf '%s' "$words" | tr ';&|()`<>' '        ')
+  set +f
+  for tok in "$@"; do
+    [ "$SECONDS" -lt "$HOOK_DEADLINE" ] || block "too-slow-to-check" "The secret-name checks did not finish before the hook deadline, so the command is refused rather than passed unchecked."
+    case "$tok" in *'*'*|*'?'*|*'['*|*'{'*) ;; *) continue ;; esac
+    tok="${tok##*=}"; tok="${tok#@}"
+    # A brace group could produce anything, so it counts as a glob here: .en{v,} reads as .en*.
+    case "$tok" in *'{'*) tok="$(printf '%s' "$tok" | sed 's/{[^}]*}/*/g')" ;; esac
+    # A dot-directory named by a pattern, such as ~/.s?h/*.
+    rest="$tok"
+    while :; do
+      case "$rest" in */*) ;; *) break ;; esac
+      comp="${rest%%/*}"; rest="${rest#*/}"
+      case "$comp" in
+        .*'*'*|.*'?'*|.*'['*)
+          for sample in .ssh .aws .gnupg .kube .docker .secrets; do
+            # shellcheck disable=SC2254
+            case "$sample" in $comp) block "secret-read" "The pattern $tok would match a secret directory. Command: $s" ;; esac
+          done ;;
+      esac
+    done
+    base="${tok##*/}"
+    case "$base" in
+      '*'|'*.*'|'?*'|'**') continue ;;
+      .*) set -- .env .envrc .env.local .env.production .netrc .pgpass .git-credentials .ssh .aws .gnupg .kube .docker .secrets ;;
+      *) set -- credentials credentials.json id_rsa id_dsa id_ecdsa id_ed25519 server.pem server.key server.p12 server.pfx server.jks server.keystore terraform.tfstate terraform.tfstate.backup ;;
+    esac
+    for sample in "$@"; do
+      # shellcheck disable=SC2254
+      case "$sample" in $base) block "secret-read" "The pattern $tok would match a secret file name. Command: $s" ;; esac
+    done
+  done
+}
+
+check_hadoop_destructive() {
+  local s="$1"
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(hadoop|hdfs)( [^ ]+)* (fs|dfs|org\.apache\.hadoop\.fs\.fsshell)( [^ ]+)* -(rm|rmr|rmdir|expunge|truncate|mv|put|copyfromlocal|movefromlocal|movetolocal|appendtofile|setrep|chmod|chown|chgrp|setfacl|setfattr|deletesnapshot|renamesnapshot|createsnapshot|touch|touchz|mkdir|cp)( |$)'; then
+    block "destructive-hadoop" "Hadoop filesystem mutation. It reaches S3 through s3a:// and is performed only by a human. Command: $s"
+  fi
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(hadoop|hdfs)( [^ ]+)* (distcp|dfsadmin|s3guard|namenode)( |$)'; then
+    block "destructive-hadoop" "Hadoop bulk or admin tool, performed only by a human. Command: $s"
+  fi
+}
+
 check_secrets_shell() {
   local s="$1"
-  if printf '%s' "$s" | grep -Eq '(^|[ /=:<])\.env(rc)?([.][a-z0-9_.-]*)?( |$|[;&|)>])'; then
+  check_secret_globs "$s"
+  if printf '%s' "$s" | grep -Eq '(^|[ /=:<@])\.env(rc)?([.][a-z0-9_.-]*)?( |$|[;&|)>])'; then
     block "secret-read" ".env* files are never read or written by agents. Use AWS Secrets Manager at runtime or approved placeholders. Command: $s"
   fi
-  if printf '%s' "$s" | grep -Eq '(\.aws/(credentials|config|sso/cache|cli/cache)|\.ssh/|(^|[ /])id_(rsa|dsa|ecdsa|ed25519)|[a-z0-9_-]\.(pem|p12|pfx|jks|keystore|key|tfstate|tfstate\.backup)( |$|[;&|)>])|\.netrc|\.pgpass|\.git-credentials|\.docker/config\.json|\.gnupg/|\.kube/config|(^|[ =:<])(\./)?\.?secrets/)'; then
+  if printf '%s' "$s" | grep -Eq '(\.aws/(credentials|config|sso/cache|cli/cache)|\.ssh/|(^|[ /=:<@])id_(rsa|dsa|ecdsa|ed25519)|[a-z0-9_-]\.(pem|p12|pfx|jks|keystore|key|tfstate|tfstate\.backup)( |$|[;&|)>])|\.netrc|\.pgpass|\.git-credentials|\.docker/config\.json|\.gnupg/|\.kube/config|(^|[ =:<])(\./)?\.?secrets/)'; then
     block "secret-read" "Credential, key, state, or secret-store path referenced. Command: $s"
   fi
   if printf '%s' "$s" | grep -Eq '(^|[;&| ])(printenv|export -p|declare -x)( |$)|(^|[;&|] ?)env( *$| *[;&|])|security (find|dump)-(generic|internet)-password|security dump-keychain|gh auth token|git credential (fill|get)|(^|[;&| ])op (read|item get)|(^|[;&| ])vault (read|kv get)'; then
@@ -292,14 +399,17 @@ run_checks() {
   local text="$1" mode="$2" seg out kind
   while IFS= read -r seg; do
     [ -z "$seg" ] && continue
+    [ "$SECONDS" -lt "$HOOK_DEADLINE" ] || block "too-slow-to-check" "The checks did not finish before the hook deadline, so the command is refused rather than passed unchecked."
     check_rm_find_chmod "$seg"
     check_git "$seg"
     check_terraform "$seg"
+    check_hadoop_destructive "$seg"
   done <<EOF
 $(segments "$text")
 EOF
   if [ "$mode" = "direct" ]; then
     check_secrets_shell "$text"
+    check_emr_human_only "$text"
     if printf '%s' "$text" | grep -Eq '(curl|wget)[^;&]*\| *(sudo )?(ba|z|da)?sh( |$)'; then
       block "remote-script-exec" "Piping a download into a shell is denied: $text"
     fi
@@ -346,6 +456,18 @@ if [ "$TOOL" = "Bash" ]; then
     # Comment lines are stripped so documentation inside scripts does not trip the guard.
     content="$(grep -v '^[[:space:]]*#' "$f" 2>/dev/null)"
     [ -z "$content" ] && continue
+    [ "$SECONDS" -lt "$HOOK_DEADLINE" ] || block "too-slow-to-check" "The script scans did not finish before the hook deadline, so the command is refused rather than passed unchecked."
+    # A copy or wrapper of a human-only EMR path, one level deep. Listed scripts and the
+    # fence-gated directory are exempt: the fence decides those, and infra-engineer must still
+    # be able to syntax-check a new script there.
+    rel="${f#"$PROJ"/}"
+    case "$rel" in infra/scripts/pipeline/*) ;; *)
+      if ! jq -e --arg f "$rel" '.mode_gated_scripts // {} | has($f)' "$PROJ/.claude/hooks/agent-policy.json" >/dev/null 2>&1; then
+        if printf '%s' "$(norm "$content")" | grep -Eq '(^|[^a-z0-9_-])(add-steps|run-job-flow)( |$)|emr( [^ ]+)* create-cluster( |$)|emr-hadoop-smoke'; then
+          block "emr-human-only" "$rel is not a listed script but can submit to EMR or calls one that can."
+        fi
+      fi ;;
+    esac
     run_checks "$(norm "$content")" script
   done
 fi

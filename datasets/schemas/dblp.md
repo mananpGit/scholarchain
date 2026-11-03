@@ -56,6 +56,10 @@ domain-engineer's contract in `modules/core`. The "maps to" column is guidance o
 
 1. **Truncation at the prefix boundary.** A bounded byte-range prefix ends in the middle of a record.
    Readers must drop the final, unclosed record. Partial gzip decoding raises no error.
+   A prefix is not the snapshot: the 32 MiB cut is labelled `dblp-2026-10-03-prefix-33554431`, with
+   parent snapshot `dblp-2026-10-03`, in its `checksums.acquisitions` entry in the manifest. Samples have
+   their own labels too: `dblp-sample.xml` is `dblp-2026-10-03-sample-63`, and the hand-constructed
+   `synthetic/dblp-edge-cases.xml` is `dblp-synthetic-13`, with `synthetic: true` and no parent snapshot.
 2. **Dump order is not chronological or alphabetical.** The 32 MiB prefix of dblp-2026-10-03
    holds `reference/`, `data/`, `series/`, and a band of `conf/` streams (igarss, cdc, wcnc, dac,
    sigir, ...), with only 3 `article` records. Journals and `www` homepages lie beyond the prefix.

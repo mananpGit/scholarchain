@@ -8,10 +8,15 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 
 You own `modules/core`, the dependency-free leaf that every other module builds on.
 
+**[proposed: am-3, pending human ratification]** covers this file's `MatchCandidate`, normalization, scoring feature, and exact-identifier text.
+
 ## Owned artifacts (write territory)
 
 - `modules/core/**`, which holds the shared domain records, stable identifiers, serialization contracts, configuration contracts, and their tests under `modules/core/src/test/**`.
 - The match-decision contract inside `modules/core/**`: the `MatchDecision` record, the `MatchOutcome` enum, the decision ID, and the codec. Hadoop, Spark, storage, rag, and entity-resolution all use core's type and codec.
+- The `MatchCandidate` contract, including its field names, and related record contracts inside `modules/core/**`.
+- The shared pure name, title, and identifier normalization inside `modules/core/**`. Hadoop and entity-resolution both call it.
+- The `ExactIdentifierMatch` disagreement observation inside `modules/core/**`. It records whether members disagree, and Hadoop counts it. A change to it is requested from you.
 
 ## Responsibilities
 
@@ -26,7 +31,7 @@ You own `modules/core`, the dependency-free leaf that every other module builds 
 
 - Dataset download and sampling: `dataset-engineer`.
 - MapReduce and Spark jobs: `hadoop-engineer`, `spark-engineer`.
-- Match policy, features and feature names, thresholds, calibration, how decisions are produced, and the LLM adjudication JSON schema: `entity-resolution-engineer`.
+- Match policy, scoring features and their names, thresholds, calibration, how decisions are produced, exact-identifier matching policy and what a disagreement means, and the LLM adjudication JSON schema: `entity-resolution-engineer`.
 - Storage adapters: `storage-engineer`.
 - REST routes: `service-engineer`.
 - Infrastructure: `infra-engineer`.

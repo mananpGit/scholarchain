@@ -20,6 +20,10 @@
 #      Fail => BLOCK (exit 2) with the tail of the output, every time, regardless of
 #      stop_hook_active. Test failures are never waived by this hook; the agent must
 #      route the fix to the owning agent or the human must interrupt.
+#      Exception to running sbt, never to blocking: if every non-ignored file, HEAD, and the
+#      listed Java and sbt settings match the last completed failed run, less than 24 hours
+#      old, BLOCK with that run's summary instead of rerunning. Ignored files and other machine
+#      state are not compared. Only a failure is reused. Anything uncertain runs the full check.
 # The Stop hook timeout in .claude/settings.json bounds a single sbt run.
 
 set -u
@@ -65,11 +69,84 @@ else
   TARGET="test"
 fi
 
+# Prints a hash of everything non-ignored in the tree: HEAD, the tools and options sbt would
+# use, and each path with its type, executable bit, and content. Prints nothing and returns
+# non-zero if any of it cannot be read, so the caller runs the full check.
+tree_fingerprint() {
+  (
+    set -o pipefail
+    nl='
+'
+    head_sha="$(git rev-parse HEAD)" || exit 1
+    printf 'head %s\n' "$head_sha"
+    printf 'env %s|%s|%s|%s|%s|%s\n' "${JAVA_HOME:-}" "${SBT_OPTS:-}" "${JAVA_OPTS:-}" "${JAVA_TOOL_OPTIONS:-}" "$(command -v sbt)" "$(command -v java)"
+    regular=""; meta=""; count=0
+    while IFS= read -r -d '' p; do
+      count=$((count+1))
+      case "$p" in *"$nl"*) exit 1 ;; esac
+      if [ -L "$p" ]; then
+        printf 'link %s %s\n' "$p" "$(readlink "$p")"
+      elif [ -f "$p" ]; then
+        regular="$regular$p$nl"
+        if [ -x "$p" ]; then meta="${meta}x$nl"; else meta="${meta}-$nl"; fi
+      elif [ ! -e "$p" ]; then
+        printf 'gone %s\n' "$p"
+      else
+        exit 1
+      fi
+    done < <(git ls-files -co --exclude-standard -z)
+    # Every path git lists must have been read, or this hash would not cover the whole tree.
+    listed="$(git ls-files -co --exclude-standard -z | tr -dc '\000' | wc -c | tr -d ' ')" || exit 1
+    [ "$count" -gt 0 ] && [ "$count" -eq "$listed" ] || exit 1
+    if [ -n "$regular" ]; then
+      hashes="$(printf '%s' "$regular" | git hash-object --no-filters --stdin-paths)" || exit 1
+      [ "$(printf '%s\n' "$hashes" | wc -l)" -eq "$(printf '%s' "$regular" | wc -l)" ] || exit 1
+      printf '%s' "$regular" | paste - /dev/fd/3 /dev/fd/4 3<<EOF3 4<<EOF4
+$meta
+EOF3
+$hashes
+EOF4
+    fi
+  ) | shasum -a 256 | cut -d' ' -f1
+  [ "${PIPESTATUS[0]}" -eq 0 ]
+}
+
+FAIL_STATE="$CACHE_DIR/last-failure"
+TREE_FP="$(tree_fingerprint)" || TREE_FP=""
+case "$TREE_FP" in *[!0-9a-f]*) TREE_FP="" ;; esac
+[ "${#TREE_FP}" -eq 64 ] || TREE_FP=""
+
+# State file: "v1 <tree fingerprint> <target> <epoch> <sha256 of the rest>", then when it ran,
+# then the summary. Any mismatch or damage means the file is ignored. A result is reused for at
+# most 24 hours, so a flake does not outlive its day.
+if [ -n "$TREE_FP" ] && [ -f "$FAIL_STATE" ]; then
+  STATE_HEAD="$(head -1 "$FAIL_STATE" 2>/dev/null)"
+  STATE_BODY="$(tail -n +2 "$FAIL_STATE" 2>/dev/null)"
+  STATE_EPOCH="$(printf '%s' "$STATE_HEAD" | cut -d' ' -f4)"
+  case "$STATE_EPOCH" in ""|*[!0-9]*) STATE_AGE=-1 ;; *) STATE_AGE=$(( $(date +%s) - STATE_EPOCH )) ;; esac
+  if [ "$STATE_AGE" -ge 0 ] && [ "$STATE_AGE" -lt 86400 ] && [ "$STATE_HEAD" = "v1 $TREE_FP $TARGET $STATE_EPOCH $(printf '%s' "$STATE_BODY" | shasum -a 256 | cut -d' ' -f1)" ] && [ -n "$STATE_BODY" ]; then
+    printf 'test-stop: `sbt %s` was NOT rerun. This is a PREVIOUS RESULT from a run at %s. No non-ignored file, HEAD, or listed Java or sbt setting has changed since that run. Ignored files, other machine state, and flaky or transient causes are not compared, so this result may no longer hold.\nCompletion is blocked until the suite passes. Route the fix to the agent that owns the failing module (docs/agents.md); do not weaken or delete tests. Any change to a non-ignored file runs the full check again, and so does a result older than 24 hours. A human can force a rerun by deleting %s.\nOutput of that run:\n%s\n' "$TARGET" "$(printf '%s\n' "$STATE_BODY" | head -1)" "$FAIL_STATE" "$(printf '%s\n' "$STATE_BODY" | tail -n +2)" >&2
+    exit 2
+  fi
+fi
+
 LOG="$CACHE_DIR/last-run.log"
 mkdir -p "$CACHE_DIR"
-if sbt -batch -no-colors "$TARGET" >"$LOG" 2>&1; then
+SBT_RC=0
+sbt -batch -no-colors "$TARGET" >"$LOG" 2>&1 || SBT_RC=$?
+if [ "$SBT_RC" -eq 0 ]; then
   printf '%s' "$FP" >"$CACHE_DIR/last-pass"
+  rm -f "$FAIL_STATE"
   exit 0
+fi
+
+# Record for reuse only a run that finished and reported failing, on a tree that did not change
+# while it ran. A signal gives another exit code, and a crash or a lost sbt server lock never
+# prints sbt's closing line. If the hook itself is killed, none of this runs.
+if [ "$SBT_RC" -eq 1 ] && [ -n "$TREE_FP" ] && grep -Eq '^\[error\] Total time:' "$LOG" && [ "$(tree_fingerprint)" = "$TREE_FP" ]; then
+  STATE_BODY="$(date '+%Y-%m-%d %H:%M:%S %Z')
+$(tail -40 "$LOG")"
+  printf 'v1 %s %s %s %s\n%s\n' "$TREE_FP" "$TARGET" "$(date +%s)" "$(printf '%s' "$STATE_BODY" | shasum -a 256 | cut -d' ' -f1)" "$STATE_BODY" >"$FAIL_STATE.tmp" && mv "$FAIL_STATE.tmp" "$FAIL_STATE"
 fi
 
 NOTE=""

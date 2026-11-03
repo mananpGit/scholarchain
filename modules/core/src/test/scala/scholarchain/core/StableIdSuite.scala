@@ -193,13 +193,13 @@ class StableIdSuite extends munit.FunSuite:
       configHash = "sha256:nope",
       stage = "hadoop-parse-dblp",
       gitCommit = "0f1e2d3",
-      inputUris = provenance.inputUris,
-      outputUris = provenance.outputUris,
+      inputUris = sidecarProvenance.inputUris,
+      outputUris = sidecarProvenance.outputUris,
       inputRecordCount = 1000L,
       outputRecordCount = 990L,
       rejectedRecordCount = 10L,
-      rejectedRecordUris = provenance.rejectedRecordUris,
-      counters = provenance.counters
+      rejectedRecordUris = sidecarProvenance.rejectedRecordUris,
+      counters = sidecarProvenance.counters
     )
     val fields = result.left.toOption.getOrElse(fail("expected errors")).collect {
       case CoreError.InvalidField(f, _) => f
@@ -219,18 +219,19 @@ class StableIdSuite extends munit.FunSuite:
         configHash = configHash,
         stage = "hadoop-parse-dblp",
         gitCommit = GitCommit,
-        inputUris = provenance.inputUris,
-        outputUris = provenance.outputUris,
+        inputUris = sidecarProvenance.inputUris,
+        outputUris = sidecarProvenance.outputUris,
         inputRecordCount = 1000L,
         outputRecordCount = 990L,
         rejectedRecordCount = 10L,
-        rejectedRecordUris = provenance.rejectedRecordUris,
-        counters = provenance.counters
+        rejectedRecordUris = sidecarProvenance.rejectedRecordUris,
+        counters = sidecarProvenance.counters
       )
       .orFail
     val a = prov(RunConfigHash)
     val b = prov(StableIds.runConfigHash(changed))
-    assertEquals(a, provenance)
+    assertEquals(a, sidecarProvenance)
+    assertEquals(a.runId, provenance.runId, "counts are not inputs of the run ID")
     assertNotEquals(a.runId, b.runId)
     // Adding or removing a parameter also changes the hash, and so the run ID.
     assertNotEquals(StableIds.runConfigHash(RunConfig + ("extra" -> "1")), RunConfigHash)

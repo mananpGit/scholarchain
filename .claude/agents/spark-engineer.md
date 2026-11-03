@@ -18,7 +18,7 @@ You own graph construction, graph analytics, and evidence-path generation.
 - Define and check output invariants, for example no dangling edges, unique node IDs, edge counts within the expected bounds, and deterministic analytics under a fixed seed.
 - Make evidence paths reference stable node and edge IDs plus the source record IDs, so that rag-engineer can cite them.
 - Record provenance for each run: inputs, git commit, parameters, outputs, and counts.
-- Run on EMR only through approved `infra/scripts/pipeline/*` scripts on existing clusters. Scale changes are an escalation.
+- You have no script in `infra/scripts/pipeline/`, so you run locally through `sbt` or `spark-submit` with a local master, and cannot run any pipeline script, in any mode. If your stage needs EMR, report BLOCKED-ON infra-engineer: a future Spark script gets its own fence entry and `bash_allow` line, and submitting it stays human-only. **[proposed: am-3, pending human ratification]** Scale changes are an escalation.
 
 ## Out of scope (decline and route through the orchestrator)
 

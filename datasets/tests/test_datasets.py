@@ -19,7 +19,11 @@ Checks:
   * DOI / ORCID / ROR values satisfy the core normalisation rules, and the linkage keys join across datasets;
   * entity-resolution edge cases are present (homonyms, unicode, missing DOI);
   * the fetch scripts refuse unbounded pulls without explicit confirmation and touch no credentials;
-  * when local raw files exist (not in CI), they match their recorded checksums.
+  * when local raw files exist (not in CI), they match their recorded checksums;
+  * every byte-range cut has its own snapshot label, parent, range, and "not corpus-complete" statement;
+  * every sample has its own snapshot label; synthetic samples are marked and have no parent snapshot;
+  * every input of the local bounded runs has a path and sha256 that a line-based reader can get, and
+    the line-based reader in modules/hadoop (read-only here) still gets each dataset's snapshot id.
 """
 
 from __future__ import annotations
@@ -59,6 +63,8 @@ DOI_CORE_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 MAX_SAMPLES_BYTES = 1_000_000
 OC_SAMPLE = DATASETS / "samples/opencitations/opencitations-references-sample.jsonl"
 DBLP_PREFIX = DATASETS / "raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
+LOCAL_BOUNDED_RUN = REPO / "modules/hadoop/src/test/scala/scholarchain/hadoop/pipeline/LocalBoundedRun.scala"
+BYTE_RANGE_PATH_RE = re.compile(r"\.bytes-(\d+)-(\d+)$")
 
 REQUIRED_DATASET_FIELDS = [
     "id", "source_type", "owner", "role", "in_required_portfolio", "specification_table_entry",
@@ -67,7 +73,8 @@ REQUIRED_DATASET_FIELDS = [
     "schema", "linkage_keys", "update_method", "limitations", "privacy_notes", "validation_commands",
 ]
 REQUIRED_LICENSE_FIELDS = ["spdx", "name", "url", "file", "redistribution_of_samples", "checked_on"]
-REQUIRED_SAMPLE_FIELDS = ["path", "sha256", "bytes", "record_count", "format", "synthetic", "derived_from"]
+REQUIRED_SAMPLE_FIELDS = ["path", "sha256", "bytes", "record_count", "format", "synthetic", "derived_from",
+                          "snapshot_label", "parent_snapshot", "corpus_complete"]
 
 
 def load_manifest() -> dict:
@@ -441,6 +448,374 @@ class DblpPrefixStatisticsTests(unittest.TestCase):
         for k, v in self.st.items():
             if k in got:
                 self.assertEqual(got[k], v, k)
+
+
+def bounded_prefix_problems(acq: dict, snapshot_id: str, parent_bytes: int) -> list[str]:
+    """Why an acquisition of a byte-range cut does not properly describe itself; [] when it does."""
+    m = BYTE_RANGE_PATH_RE.search(acq["path"])
+    if not m:
+        return []
+    first, last = int(m.group(1)), int(m.group(2))
+    problems = []
+    if acq.get("snapshot_label") != f"{snapshot_id}-prefix-{last}":
+        problems.append("snapshot_label")
+    if acq.get("parent_snapshot") != snapshot_id:
+        problems.append("parent_snapshot")
+    if acq.get("byte_range") != [first, last] or first != 0:
+        problems.append("byte_range")
+    if acq.get("content_range") != f"bytes {first}-{last}/{parent_bytes}":
+        problems.append("content_range")
+    if acq.get("bytes") != last - first + 1 or acq.get("bytes", parent_bytes) >= parent_bytes:
+        problems.append("bytes")
+    if acq.get("bounded_prefix") is not True:
+        problems.append("bounded_prefix")
+    if acq.get("corpus_complete") is not False:
+        problems.append("corpus_complete")
+    if not SHA_RE.match(str(acq.get("sha256"))):
+        problems.append("sha256")
+    verification = acq.get("verification") or {}
+    if not all(verification.get(k) for k in ("verified_on", "command", "method", "result")):
+        problems.append("verification")
+    return problems
+
+
+def sample_label_problems(sample: dict, dataset_id: str, snapshot_id: str) -> list[str]:
+    """Why a samples[] entry does not properly state what it is; [] when it does."""
+    problems = []
+    synthetic = sample.get("synthetic")
+    if not isinstance(synthetic, bool):
+        return ["synthetic"]
+    count = sample.get("record_count")
+    if synthetic:
+        label, parent = f"{dataset_id}-synthetic-{count}", None
+    else:
+        label, parent = f"{snapshot_id}-sample-{count}", snapshot_id
+    if sample.get("snapshot_label") != label:
+        problems.append("snapshot_label")
+    if "parent_snapshot" not in sample or sample["parent_snapshot"] != parent:
+        problems.append("parent_snapshot")
+    if sample.get("corpus_complete") is not False:
+        problems.append("corpus_complete")
+    return problems
+
+
+def entry_closed_by(line: str, dash_indent: int) -> bool:
+    """Same rule as closedBy in ManifestInfo.parse: a real line no deeper than the entry's own dash."""
+    stripped = line.strip()
+    return bool(stripped) and not stripped.startswith("#") and line.index(stripped) <= dash_indent
+
+
+def scan_input_entries(text: str) -> dict[str, dict[str, str]]:
+    """Fields per `- path:` entry, by the same line rules as ManifestInfo.parse in PipelineConfig.scala.
+
+    Values are raw text, so `parent_snapshot: null` reads "null". The first value of a field wins, and
+    an entry without a flat sha256 (a raw directory has inventory_sha256) lists no file and is dropped.
+    """
+    field_res = {
+        "sha256": re.compile(r'^\s+sha256:\s*"?(sha256:[0-9a-f]{64})"?\s*$'),
+        "snapshot_label": re.compile(r'^\s+snapshot_label:\s*"?([^"\s]+)"?\s*$'),
+        "parent_snapshot": re.compile(r'^\s+parent_snapshot:\s*"?([^"\s]+)"?\s*$'),
+        "synthetic": re.compile(r"^\s+synthetic:\s*(true|false)\s*$"),
+    }
+    found: dict[str, dict[str, str]] = {}
+    current, path, dash_indent, fields = None, None, 0, {}
+
+    def close() -> None:
+        nonlocal path, fields
+        if path is not None and "sha256" in fields:
+            found[path] = fields
+        path, fields = None, {}
+
+    for line in text.splitlines():
+        if line.startswith("excluded_datasets:"):
+            break
+        if path is not None and entry_closed_by(line, dash_indent):
+            close()
+        dataset = re.match(r"^\s*- id:\s*(\S+)\s*$", line)
+        entry = re.match(r'^(\s*)- path:\s*"?([^"\s]+)"?\s*$', line)
+        if dataset:
+            current = dataset.group(1)
+        elif entry:
+            # As in the Scala, an entry is only opened inside a dataset.
+            path, dash_indent, fields = (entry.group(2), len(entry.group(1)), {}) if current else (None, 0, {})
+        elif path is not None:
+            for name, pattern in field_res.items():
+                m = pattern.match(line)
+                if m:
+                    fields.setdefault(name, m.group(1))
+    close()
+    return found
+
+
+def scan_input_field(text: str, field: str) -> dict[str, str]:
+    """Raw text of `field` for each listed input that has it."""
+    return {p: f[field] for p, f in scan_input_entries(text).items() if field in f}
+
+
+def scan_path_checksums(text: str) -> dict[str, str]:
+    """The manifest's path-to-sha256 pairs, read by line, as a reader without a YAML library would."""
+    return scan_input_field(text, "sha256")
+
+
+def scan_snapshots_like_hadoop(text: str) -> dict[str, str]:
+    """Same rules as ManifestInfo.parse in modules/hadoop PipelineConfig.scala, which reads by line."""
+    snapshots, current, in_snapshot = {}, None, False
+    for line in text.splitlines():
+        if line.startswith("excluded_datasets:"):
+            break
+        dataset = re.match(r"^\s*- id:\s*(\S+)\s*$", line)
+        snapshot_id = re.match(r"^\s+id:\s*(\S+)\s*$", line)
+        if dataset:
+            current, in_snapshot = dataset.group(1), False
+        elif line.strip() == "snapshot:":
+            in_snapshot = True
+        elif snapshot_id and in_snapshot:
+            snapshots[current] = snapshot_id.group(1)
+            in_snapshot = False
+    return snapshots
+
+
+class BoundedPrefixEntryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load_manifest()
+        cls.dblp = next(d for d in cls.m["datasets"] if d["id"] == "dblp")
+        cls.entry = next(a for a in cls.dblp["checksums"]["acquisitions"]
+                         if a["path"] == DBLP_PREFIX.relative_to(REPO).as_posix())
+        cls.parent_bytes = next(e["value"] for e in cls.dblp["sizes"]["observed"]
+                                if e["metric"] == "compressed_bytes_content_length")
+
+    def test_prefix_entry_states_exact_values(self):
+        e = self.entry
+        self.assertEqual(e["snapshot_label"], "dblp-2026-10-03-prefix-33554431")
+        self.assertEqual(e["parent_snapshot"], "dblp-2026-10-03")
+        self.assertEqual(e["byte_range"], [0, 33554431])
+        self.assertIs(e["bounded_prefix"], True)
+        self.assertIs(e["corpus_complete"], False)
+        self.assertIs(e["verification"]["upstream_md5_verified"], False)
+        self.assertEqual(e["sha256"], self.dblp["prefix_statistics"]["input_sha256"])
+
+    def test_every_byte_range_cut_describes_itself(self):
+        for d in self.m["datasets"]:
+            for a in d["checksums"]["acquisitions"]:
+                with self.subTest(path=a["path"]):
+                    self.assertEqual(bounded_prefix_problems(a, d["snapshot"]["id"], self.parent_bytes), [])
+
+    def test_incomplete_entries_are_refused(self):
+        # A rule that accepts everything is no rule: each damaged copy must name what is wrong.
+        damaged = [("snapshot_label", "dblp-2026-10-03"), ("snapshot_label", None),
+                   ("parent_snapshot", "dblp-2026-09-01"), ("byte_range", [0, 33554432]),
+                   ("content_range", "bytes 0-33554431/1"), ("bytes", 33554431), ("bounded_prefix", False),
+                   ("corpus_complete", True), ("corpus_complete", None), ("sha256", "abc"),
+                   ("verification", {})]
+        for field, value in damaged:
+            with self.subTest(field=field, value=value):
+                bad = dict(self.entry)
+                bad[field] = value
+                self.assertIn(field, bounded_prefix_problems(bad, "dblp-2026-10-03", self.parent_bytes))
+        self.assertEqual(bounded_prefix_problems({"path": "datasets/raw/x/whole.xml.gz"}, "x", 1), [])
+
+    def test_label_is_distinct_and_safe_as_a_path_segment(self):
+        label = self.entry["snapshot_label"]
+        self.assertRegex(label, r"^[a-z0-9][a-z0-9.-]*$")  # used in .../snapshot=<label>/...
+        self.assertNotIn(label, {d["snapshot"]["id"] for d in self.m["datasets"]})
+
+    def test_local_file_and_sidecar_match_entry(self):
+        if not DBLP_PREFIX.is_file():
+            self.skipTest("raw dblp prefix not present (expected in CI)")
+        self.assertEqual("sha256:" + dslib.file_digest(DBLP_PREFIX), self.entry["sha256"])
+        self.assertEqual(DBLP_PREFIX.stat().st_size, self.entry["bytes"])
+        side = json.loads(dslib.sidecar_path(DBLP_PREFIX).read_text(encoding="utf-8"))
+        self.assertEqual("sha256:" + side["sha256"], self.entry["sha256"])
+        self.assertEqual(side["byte_range"], self.entry["byte_range"])
+        self.assertEqual(side["content_range"], self.entry["content_range"])
+        self.assertEqual(side["snapshot"], self.entry["parent_snapshot"])
+
+
+class SampleLabelTests(unittest.TestCase):
+    EXPECTED = {
+        "datasets/samples/dblp/dblp-sample.xml": ("dblp-2026-10-03-sample-63", "dblp-2026-10-03", False),
+        "datasets/samples/synthetic/dblp-edge-cases.xml": ("dblp-synthetic-13", None, True),
+        "datasets/samples/openalex/openalex-works-sample.jsonl":
+            ("openalex-api-2026-10-27-sample-41", "openalex-api-2026-10-27", False),
+        "datasets/samples/synthetic/openalex-edge-cases.jsonl": ("openalex-synthetic-6", None, True),
+        "datasets/samples/crossref/crossref-works-sample.jsonl":
+            ("crossref-api-2026-10-27-sample-10", "crossref-api-2026-10-27", False),
+        "datasets/samples/opencitations/opencitations-references-sample.jsonl":
+            ("opencitations-api-2026-10-28-sample-248", "opencitations-api-2026-10-28", False),
+        "datasets/samples/ror/ror-organizations-sample.jsonl":
+            ("ror-api-2026-10-27-sample-15", "ror-api-2026-10-27", False),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load_manifest()
+
+    def samples(self):
+        return [(d, s) for d in self.m["datasets"] for s in d["samples"]]
+
+    def test_exact_values(self):
+        got = {s["path"]: (s["snapshot_label"], s["parent_snapshot"], s["synthetic"]) for _, s in self.samples()}
+        self.assertEqual(got, self.EXPECTED)
+
+    def test_every_sample_follows_the_convention(self):
+        for d, s in self.samples():
+            with self.subTest(sample=s["path"]):
+                self.assertEqual(sample_label_problems(s, d["id"], d["snapshot"]["id"]), [])
+
+    def test_damaged_entries_are_refused(self):
+        real = next(s for d, s in self.samples() if s["path"].endswith("dblp-sample.xml"))
+        synth = next(s for d, s in self.samples() if s["path"].endswith("dblp-edge-cases.xml"))
+        snap = "dblp-2026-10-03"
+        cases = [(real, "snapshot_label", snap), (real, "snapshot_label", None),
+                 (real, "parent_snapshot", None), (real, "corpus_complete", True),
+                 (synth, "snapshot_label", snap), (synth, "parent_snapshot", snap),
+                 (synth, "corpus_complete", None), (real, "synthetic", "false")]
+        for base, field, value in cases:
+            with self.subTest(sample=base["path"], field=field, value=value):
+                bad = dict(base)
+                bad[field] = value
+                self.assertIn(field, sample_label_problems(bad, "dblp", snap))
+        missing = {k: v for k, v in synth.items() if k != "parent_snapshot"}
+        self.assertIn("parent_snapshot", sample_label_problems(missing, "dblp", snap))
+        # A real file flagged synthetic no longer fits its label, so the flag cannot be flipped alone.
+        flipped = dict(real)
+        flipped["synthetic"] = True
+        self.assertIn("snapshot_label", sample_label_problems(flipped, "dblp", snap))
+
+    def test_labels_are_unique_safe_and_never_a_snapshot_id(self):
+        snapshot_ids = {d["snapshot"]["id"] for d in self.m["datasets"]}
+        labels = [e["snapshot_label"] for d in self.m["datasets"]
+                  for e in d["samples"] + d["checksums"]["acquisitions"] if "snapshot_label" in e]
+        self.assertEqual(len(labels), 8)
+        self.assertEqual(len(labels), len(set(labels)))
+        for label in labels:
+            with self.subTest(label=label):
+                self.assertNotIn(label, snapshot_ids)
+                self.assertRegex(label, r"^[a-z0-9][a-z0-9.-]*$")
+
+    def test_manifest_version_follows_generated_on(self):
+        self.assertRegex(self.m["manifest_version"], r"^\d{4}-\d{2}-\d{2}\.[1-9]\d*$")
+        self.assertEqual(self.m["manifest_version"].rsplit(".", 1)[0], self.m["generated_on"])
+        self.assertNotEqual(self.m["manifest_version"], "2026-10-28.1")
+
+
+class DriverChecksumLookupTests(unittest.TestCase):
+    """What a pipeline driver without a YAML library needs from this manifest."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = MANIFEST.read_text(encoding="utf-8")
+        cls.m = minyaml.loads(cls.text)
+        cls.scanned = scan_path_checksums(cls.text)
+
+    def test_line_scan_agrees_with_the_parsed_manifest(self):
+        parsed = {}
+        for d in self.m["datasets"]:
+            for entry in d["samples"] + d["checksums"]["acquisitions"]:
+                if "sha256" in entry:
+                    self.assertNotIn(entry["path"], parsed, "a path has one checksum")
+                    parsed[entry["path"]] = entry["sha256"]
+        self.assertEqual(self.scanned, parsed)
+
+    def test_every_local_bounded_run_input_has_a_checksum(self):
+        if not LOCAL_BOUNDED_RUN.is_file():
+            self.skipTest("LocalBoundedRun.scala not present")
+        source = LOCAL_BOUNDED_RUN.read_text(encoding="utf-8")
+        # Read-only drift check: a new input added there without a manifest checksum fails here.
+        samples = re.findall(r'"([a-z]+/[A-Za-z0-9._-]+\.(?:xml|jsonl))"', source)
+        raw = re.findall(r'"(datasets/raw/[^"]+)"', source)
+        self.assertEqual(len(set(samples)), 7, samples)
+        self.assertEqual(len(raw), 1, raw)
+        for rel in [f"datasets/samples/{s}" for s in samples] + raw:
+            with self.subTest(input=rel):
+                self.assertRegex(self.scanned.get(rel, ""), SHA_RE)
+                self.assertIn(rel, scan_input_field(self.text, "snapshot_label"))
+                self.assertIn(rel, scan_input_field(self.text, "parent_snapshot"))
+                self.assertIn(scan_input_field(self.text, "synthetic").get(rel), ("true", "false"))
+
+    def test_line_scan_of_labels_and_markers_agrees_with_the_parsed_manifest(self):
+        inputs = [e for d in self.m["datasets"] for e in d["samples"] + d["checksums"]["acquisitions"]
+                  if "snapshot_label" in e]
+        labels = scan_input_field(self.text, "snapshot_label")
+        parents = scan_input_field(self.text, "parent_snapshot")
+        synthetic = scan_input_field(self.text, "synthetic")
+        self.assertEqual(len(inputs), 8)
+        self.assertEqual(set(labels), {e["path"] for e in inputs})
+        for e in inputs:
+            with self.subTest(input=e["path"]):
+                self.assertEqual(labels[e["path"]], e["snapshot_label"])
+                self.assertEqual(parents[e["path"]], e["parent_snapshot"] or "null")
+                self.assertEqual(synthetic[e["path"]], str(e["synthetic"]).lower())
+
+    def test_hadoop_line_reader_still_gets_each_snapshot_id(self):
+        expected = {d["id"]: d["snapshot"]["id"] for d in self.m["datasets"]}
+        self.assertEqual(scan_snapshots_like_hadoop(self.text), expected)
+
+    def test_hadoop_line_reader_rules_match_their_source(self):
+        # The copy above is only useful while the original keeps these patterns.
+        source = REPO / "modules/hadoop/src/main/scala/scholarchain/hadoop/pipeline/PipelineConfig.scala"
+        if not source.is_file():
+            self.skipTest("PipelineConfig.scala not present")
+        text = source.read_text(encoding="utf-8")
+        for pattern in (r'"""^\s*- id:\s*(\S+)\s*$"""', r'"""^\s+id:\s*(\S+)\s*$"""', 'l.strip() == "snapshot:"',
+                        r'''"""^(\s*)- path:\s*"?([^"\s]+)"?\s*$"""''',
+                        r'''"""^\s+sha256:\s*"?(sha256:[0-9a-f]{64})"?\s*$"""''',
+                        r'''"""^\s+snapshot_label:\s*"?([^"\s]+)"?\s*$"""''',
+                        r'''"""^\s+parent_snapshot:\s*"?([^"\s]+)"?\s*$"""''',
+                        r'"""^\s+synthetic:\s*(true|false)\s*$"""',
+                        'stripped.nonEmpty && !stripped.startsWith("#") && line.indexOf(stripped) <= e.indent'):
+            self.assertIn(pattern, text)
+
+
+class EntryBoundaryScanTests(unittest.TestCase):
+    """An entry ends at a line no deeper than its own dash. Hand-written text, not the real manifest."""
+
+    A, B, C = ("sha256:" + c * 64 for c in "abc")
+
+    def test_entry_without_sha256_does_not_take_a_later_sections(self):
+        text = ("datasets:\n  - id: x\n    samples:\n      - path: no-checksum.txt\n        bytes: 1\n"
+                f'    checksums:\n      sha256: "{self.A}"\n')
+        self.assertEqual(scan_path_checksums(text), {})
+
+    def test_line_at_the_dash_indent_also_ends_the_entry(self):
+        text = ("datasets:\n  - id: x\n    samples:\n      - path: no-checksum.txt\n        bytes: 1\n"
+                f'      other:\n        sha256: "{self.A}"\n')
+        self.assertEqual(scan_path_checksums(text), {})
+
+    def test_later_section_cannot_fill_labels_or_markers_either(self):
+        text = (f'datasets:\n  - id: x\n    samples:\n      - path: partial.txt\n        sha256: "{self.A}"\n'
+                "    other:\n      snapshot_label: wrong\n      parent_snapshot: wrong\n      synthetic: true\n")
+        self.assertEqual(scan_input_entries(text), {"partial.txt": {"sha256": self.A}})
+
+    def test_directory_entry_followed_by_a_file_entry_stays_empty(self):
+        text = ("datasets:\n  - id: x\n    acquisitions:\n      - path: dir/\n"
+                f'        inventory_sha256: "{self.A}"\n      - path: file.txt\n        sha256: "{self.B}"\n')
+        self.assertEqual(scan_path_checksums(text), {"file.txt": self.B})
+
+    def test_blank_lines_comments_and_deeper_lines_do_not_end_an_entry(self):
+        text = ("datasets:\n  - id: x\n    samples:\n      - path: f.txt\n\n# column-zero comment\n"
+                f'        verification:\n          method: m\n        sha256: "{self.A}"\n')
+        self.assertEqual(scan_path_checksums(text), {"f.txt": self.A})
+
+    def test_first_value_wins_and_excluded_section_is_not_read(self):
+        text = (f'datasets:\n  - id: x\n    samples:\n      - path: f.txt\n        sha256: "{self.A}"\n'
+                f'        sha256: "{self.B}"\n'
+                f'excluded_datasets:\n  - id: y\n    samples:\n      - path: g.txt\n        sha256: "{self.C}"\n')
+        self.assertEqual(scan_path_checksums(text), {"f.txt": self.A})
+
+    def test_path_outside_any_dataset_is_ignored(self):
+        text = f'other:\n  - path: f.txt\n    sha256: "{self.A}"\n'
+        self.assertEqual(scan_path_checksums(text), {})
+
+    def test_closing_rule_directly(self):
+        self.assertTrue(entry_closed_by("    checksums:", 6))
+        self.assertTrue(entry_closed_by("      other:", 6))
+        self.assertTrue(entry_closed_by("      - path: x", 6))
+        self.assertFalse(entry_closed_by("        sha256: x", 6))
+        self.assertFalse(entry_closed_by("", 6))
+        self.assertFalse(entry_closed_by("   ", 6))
+        self.assertFalse(entry_closed_by("# comment", 6))
 
 
 class IdentifierAndLinkageTests(unittest.TestCase):

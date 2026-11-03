@@ -148,7 +148,9 @@ object GraphEdge:
       r.weight.toList.flatMap(Checks.finiteNonNegative("weight", _)) ++
       r.properties.keys.toList.sorted.flatMap(Checks.token("properties.key", _)) ++
       (if r.edgeType == EdgeType.CoauthoredWith then coauthorProperties(r) else Nil) ++
-      Rules.provenance(r.provenance, r)
+      // Scoped by edge type: Hadoop writes only CITES edges. The other types are not written yet.
+      (if r.edgeType == EdgeType.Cites then Rules.embeddedProvenance(r.provenance, r)
+       else Rules.provenance(r.provenance, r))
 
   given contract: RecordContract[GraphEdge] =
     RecordContract.of[GraphEdge]("GraphEdge", SchemaVersions.GraphEdge, provenance = true)(

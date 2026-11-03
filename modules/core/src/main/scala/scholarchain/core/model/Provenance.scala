@@ -13,10 +13,31 @@ final case class ProvenanceCounter(group: String, name: String, value: Long) der
 
 /** Provenance of one data transformation, as required by CLAUDE.md.
   *
+  * The count fields, `rejectedRecordUris`, and `counters` mean different things at two levels:
+  *
+  *   - '''Run-level sidecar''' (`_provenance.json`, a plain `Provenance` decoded on its own): the
+  *     run's totals and counters, written after the stage finishes.
+  *   - '''Embedded in a record''': that one record's own transformation, because a running task
+  *     cannot know run totals. `inputRecordCount` is the source records consumed for it (at least
+  *     1), `outputRecordCount` is 1, `rejectedRecordCount` is 0, and `rejectedRecordUris` and
+  *     `counters` are empty. Never sum or read these as run totals.
+  *
+  * Validation enforces the embedded form on the records Hadoop writes today: `WorkRecord`,
+  * `AuthorMention`, `Venue`, `Institution`, `Topic`, `GraphEdge` of type `CITES`, `MatchCandidate`,
+  * `BlockingKeyRecord`, `OversizeBlock`, `ExactIdentifierEntry`, `ExactIdentifierMatch`,
+  * `MentionTeamRecord`, `AuthorPaperRecord`, `MentionPairCandidate`, `SourceAttributeRecord`,
+  * `MentionInstitutionRecord`, and `AbstractTextRecord`. Spark and entity-resolution outputs
+  * (`MatchDecision`, `CanonicalResearcher`, `AuthorshipRecord`, `PublicationTeam`,
+  * `CoauthorPairCandidate`, `CoauthorEdge`, `ResearcherMetrics`, `GraphNode`, other `GraphEdge`
+  * types, `EvidenceItem`) mean the same by convention and are not checked yet. The counts, output
+  * URIs, and rejected URIs are not inputs of the run ID, so the two levels of one run share a run ID.
+  *
   * @param runId
   *   stable run ID, recomputed and checked on validation ([[StableIds.runId]])
   * @param datasetId
-  *   input dataset identifier from the dataset manifest
+  *   input dataset identifier from the dataset manifest. A stage over several datasets states the
+  *   sorted, distinct participating IDs joined with `+` (`crossref+dblp+openalex`). The join is a
+  *   convention, which validation does not check; it is an input of the run ID
   * @param manifestVersion
   *   dataset manifest version; at least one of this and `manifestChecksum` is required
   * @param manifestChecksum
@@ -32,10 +53,16 @@ final case class ProvenanceCounter(group: String, name: String, value: Long) der
   *   absolute input URIs (at least one)
   * @param outputUris
   *   absolute output URIs (at least one)
+  * @param inputRecordCount
+  *   records consumed: the run's total in a sidecar, this record's own in an embedded provenance
+  * @param outputRecordCount
+  *   records written: the run's total in a sidecar, 1 in an embedded provenance
+  * @param rejectedRecordCount
+  *   records refused: the run's total in a sidecar, 0 in an embedded provenance
   * @param rejectedRecordUris
   *   rejected-record files; required when `rejectedRecordCount > 0`
   * @param counters
-  *   stage counters (for example Hadoop counters), unique by `(group, name)`
+  *   stage counters (for example Hadoop counters), unique by `(group, name)`; run-level only
   */
 final case class Provenance(
     schemaVersion: Int,
@@ -111,7 +138,9 @@ object Provenance:
         case (None, None) =>
           List(CoreError.InvalidField("manifestVersion", "manifest version or checksum required"))
         case (v, c) =>
-          v.toList.flatMap(Checks.nonBlank("manifestVersion", _)) ++
+          v.toList.flatMap(s =>
+            Checks.nonBlank("manifestVersion", s) ++ Checks.wellFormed("manifestVersion", s)
+          ) ++
             c.toList.flatMap { cs =>
               if Sha256Checksum.matches(cs) then Nil
               else List(CoreError.InvalidField("manifestChecksum", "expected sha256:<64 hex>"))
@@ -145,7 +174,8 @@ object Provenance:
         p.inputUris
       )
       .fold(_ => Nil, expected => Checks.sameId("runId", expected.value, p.runId.value))
-    Checks.nonBlank("datasetId", p.datasetId) ++ manifest ++ Checks.nonBlank("stage", p.stage) ++
+    Checks.nonBlank("datasetId", p.datasetId) ++ Checks.wellFormed("datasetId", p.datasetId) ++
+      manifest ++ Checks.nonBlank("stage", p.stage) ++ Checks.wellFormed("stage", p.stage) ++
       commit ++ config ++
       Checks.nonEmpty("inputUris", p.inputUris) ++ p.inputUris.toList.flatMap(
         Checks.uri("inputUris", _)

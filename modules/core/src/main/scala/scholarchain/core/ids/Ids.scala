@@ -128,8 +128,32 @@ object DecisionId extends IdCompanion[DecisionId]:
   protected def wrap(s: String): DecisionId = s
   protected def unwrapId(t: DecisionId): String = t
 
-/** A stable ID of any kind (for example a graph node or an evidence source record). On the wire
-  * it is the plain ID string; decoding validates the prefix and digest.
+/** Match candidate: `mcand:<hex>`. Formula: [[StableIds.candidateId]].
+  *
+  * Deliberately not an [[IdCompanion]]: it has no `asRef`, because a candidate is never a generic
+  * [[StableRef]] (see [[IdKind]]).
+  */
+opaque type CandidateId = String
+object CandidateId:
+  val kind: IdKind = IdKind.Candidate
+
+  /** Validates `mcand:<32 lowercase hex>`. */
+  def parse(s: String): Either[CoreError, CandidateId] = StableHash.validate(kind, s)
+
+  private[ids] def fromParts(parts: Seq[String]): CandidateId = StableHash.format(kind, parts)
+
+  extension (id: CandidateId) def value: String = id
+
+  given candidateIdReadWriter: ReadWriter[CandidateId] =
+    StringCodec.readWriter.bimap[CandidateId](
+      id => id,
+      s => parse(s).fold(e => throw CoreErrorException(e), identity)
+    )
+
+  given candidateIdOrdering: Ordering[CandidateId] = Ordering.String
+
+/** A stable ID of any referable kind (for example a graph node or an evidence source record). On
+  * the wire it is the plain ID string; decoding validates the prefix and digest.
   */
 opaque type StableRef = String
 object StableRef:
