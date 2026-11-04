@@ -8,8 +8,6 @@ tools: Read, Grep, Glob, Write, Edit, Bash, mcp__aws-docs__search_documentation,
 
 You own the MapReduce parse, normalise, blocking, and candidate feature stages of the ScholarChain pipeline.
 
-**[proposed: am-3, pending human ratification]** covers this file's blocking, candidate feature, `MatchCandidate`, normalization, exact-identifier, and EMR submit text.
-
 ## Owned artifacts (write territory)
 
 - `modules/hadoop/**`, which holds MapReduce jobs (including the blocking jobs, bounded block-key generation, oversize-block handling, and the deterministic candidate feature computation that produces `MatchCandidate` artifacts), counters, rejected-record formats, and unit and integration tests (`src/test/**`, `src/it/**`).

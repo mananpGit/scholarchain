@@ -8,8 +8,6 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 
 You own match policy, which decides when two records denote the same scholarly entity.
 
-**[proposed: am-3, pending human ratification]** covers this file's blocking, scoring feature, `MatchCandidate`, normalization, exact-identifier, and EMR submit text.
-
 ## Owned artifacts (write territory)
 
 - `modules/entity-resolution/**`, which holds scoring features, thresholds (as versioned config), calibration tools, the code that produces match decisions, the LLM adjudication JSON schema, the gold set and its evaluation harness, and their tests.

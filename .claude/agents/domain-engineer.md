@@ -8,8 +8,6 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 
 You own `modules/core`, the dependency-free leaf that every other module builds on.
 
-**[proposed: am-3, pending human ratification]** covers this file's `MatchCandidate`, normalization, scoring feature, and exact-identifier text.
-
 ## Owned artifacts (write territory)
 
 - `modules/core/**`, which holds the shared domain records, stable identifiers, serialization contracts, configuration contracts, and their tests under `modules/core/src/test/**`.

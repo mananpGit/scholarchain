@@ -2,25 +2,25 @@ Phase 4 consolidated agent report
 
 Compiled by the orchestrator from agent reports. [V] = I checked the output or file myself. [R] = agent-reported, not verified by me.
 
-STATUS: BLOCKED-ON. Samples gate and code review are done; human commit and the final raw round are outstanding.
+STATUS: COMPLETE. Samples gate, code review and final raw round are done; human gate and am-3 ratification are outstanding.
 OWNER: orchestrator (compiled); each agent owns its own work below
 WORK ORDER: Hadoop MapReduce pipeline per docs/agent-runs/phase-04/prompt.md and the Phase 4 gate
 FILES CREATED: modules/hadoop/** and tests/** additions, EMR smoke script under infra/scripts/pipeline/ [R]
-FILES MODIFIED: modules/core/**, datasets/**, .claude/**, CLAUDE.md, docs/agents.md [R]. git status lists 87 entries against HEAD 0677441 [V]
+FILES MODIFIED: modules/core/**, datasets/**, .claude/**, CLAUDE.md, docs/agents.md [R]. committed as c90d38ba582bdbe0edf08fb825f54cb291d39b28 (139 changed or new files)
 COMMANDS RUN: sbt -batch check; LocalBoundedRun samples; validate-agents.sh --all; candidate stop harness
 TEST RESULTS: sbt check exit 0, 594 s, 10:41:47 PM: core 512, hadoop 348, tests 177; 0 failed, 0 errors [V]
 VALIDATION RESULTS: validate-agents.sh --all exit 0, RESULT: PASS (34 warnings) [V]. Code-reviewer: APPROVE, final as code review [V: I read the verdict]
 ASSUMPTIONS: Determinism means two local runs on one machine. Nothing ran on EMR.
-RISKS: Limits and unexplained items below; raw behaviour on final code is unobserved
-MANUAL ACTION REQUIRED: Human commit; read hooks-full.diff (scratchpad; save a copy if it should outlive the session); am-3 ratification after the gate, then session restart; deletion of old raw-dblp-prefix output
-BLOCKED-ON OWNER: human (commit), then hadoop-engineer (raw round)
-BLOCKED-ON EVIDENCE: HEAD is still 0677441 [V]
-NEXT GATE: Two raw runs on the committed code with a determinism comparison, then the final report
+RISKS: Limits and unexplained items below; raw runs on c90d38b are done (3% prefix, local runner only)
+MANUAL ACTION REQUIRED: read hooks-full.diff (scratchpad; save a copy if it should outlive the session); am-3 ratification after the gate, then session restart;
+BLOCKED-ON OWNER: none
+BLOCKED-ON EVIDENCE: none
+NEXT GATE: Human gate, then am-3 ratification and session restart.
 
 Agents (all [R] unless marked)
 
 - domain-engineer: Added shared normalization, MatchCandidate and the identifier-disagreement observation to core. Weaker: the Crossref issued and venue-reject fixes are evidenced by tests only, since samples never exercise them. Open: SupportingWork.year, hashing-level surrogate refusal.
-- hadoop-engineer: Built the job chain (J01 to J09) and ran the samples gate. Weaker: J05c ran only in tests; reducers were not checked line by line against the README; Part 2 feature tests were not mutation-checked. Open: final raw round.
+- hadoop-engineer: Built the job chain (J01 to J09) and ran the samples gate. Weaker: J05c ran on real data only in the final raw round; reducers were not checked line by line against the README; Part 2 feature tests were not mutation-checked. Open: none.
 - test-engineer: Wrote the adversarial and cross-module suite (177 tests [V]); all 10 revert predictions matched. Weaker: P27 is weaker than P28 and P29; P04, P28 and P29 were not revert-tested. Open: harness suites use --unverified-inputs, except InputVerificationThroughDriverSuite.
 - dataset-engineer: Gave cut prefixes and samples their own snapshot labels; manifest 2026-11-02.1. Weaker: the samples are small and include 13 synthetic dblp records. Open: full dump absent; fetch_dblp.py --dry-run help text is wrong.
 - infra-engineer: Wrote the bounded EMR smoke script. Weaker: --mode submit refuses up front and was never executed; shellcheck is not installed. Open: Terraform gaps; EMR role delete scope may be too wide (unverified, security-relevant).
@@ -75,6 +75,21 @@ Final-tree evidence
 - Installed hook not yet observed on a real stop under Claude Code.
 - Samples gate predates the last hook edits; no Scala changed since, per agent reports. File search found only TeamAndExportTasks.scala newer than 19:04 (19:08:57, before the 19:38 gate) [V].
 
-Raw runs: pending
+Raw runs (commit c90d38ba582bdbe0edf08fb825f54cb291d39b28, dirty=false). [V] = checked by the orchestrator, the rest [R] hadoop-engineer.
 
-Not run on final code. Commit hash, digests, counters, rejects, partition counts, maxima and determinism comparison are all pending. Earlier raw figures predate the migration and must not be quoted.
+- Determinism: run 1 vs run 2, 655 files each, 0 differ, cmp exit 0 on both pairs [V]. Two local runs on one machine.
+- Digests: checksums 99e338a3f099d4340ffab59601b8adc02c413d3dc9683366e51c95404d67e602; counters 78a28f70eecb960c21a3484745eeb9c2aafda579ac0a204952a2d346ee8359e0 [V].
+- Provenance: manifest 2026-11-02.1; inputs-verified 1 and git-dirty 0 on 24 of 24 jobs [V].
+- Input: 32 MiB DBLP prefix (about 3% of the compressed snapshot), plus the same samples and synthetic files.
+- Job graph: 24 jobs (J01, J02 x4, J03 x5, J04a, J04b, J05a, J05b, J05c, J06a, J06b, J07 x3, J08 x3, J09). J05c ran on real data for the first time.
+- Partitions: 8 reducers on every job.
+- Rejects: 27,827 lines (27,822 record, 5 field). J01 27,823 (27,810 unsupported-record-type, all data elements); J02 openalex 3; J02 opencitations 1.
+- Max team size: dblp 62, openalex 10, crossref 6. Oversize teams: 0.
+- Largest pair expansion: dblp 1,891, openalex 45, crossref 15.
+- Largest blocking group: 2,475 (J05b), 1,968 (J05c). Largest expanded block: 50. Largest exact-identifier group: 212.
+- Oversize blocks: J05b 3,370 (sent to fallback), J05c 1,507 (final, not expanded).
+- Match candidates: 8,694,975. Conflicts: 2. WORK_WITHOUT_YEAR: 2, crossref only.
+- Output: modules/hadoop/target/bounded-run/raw-dblp-prefix/{run1,run2}.
+- Human-verified prefix composition: 233,858 inproceedings, 44,942 incollection, 4,725 book, 3,692 proceedings, 27,810 data, 6 mastersthesis, 3 phdthesis, 3 article (dblpnote placeholders). The "3 article records" claim from hadoop-engineer is now verified.
+
+These are prefix and sample figures. They do not predict full-dump or EMR behaviour.

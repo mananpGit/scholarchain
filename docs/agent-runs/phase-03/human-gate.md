@@ -102,6 +102,10 @@ Phase 3 is accepted. Any review details can be found in the review-report md fil
 
 6. **Amendment am-2 ratified.** On 2026-10-29 I ratified the correction of MatchDecision ownership (record, enum, decision ID and codec in modules/core owned by domain-engineer; policy, features, thresholds and LLM adjudication schema owned by entity-resolution-engineer) and of the manifest path (datasets/dataset-manifest.yaml, the specification's name). No agent's permissions changed. My prompt is saved as amendment-am2.md.
 
+7. **Deviations from the specification accepted.**
+  - Graph edge ID: the spec says to hash edge type, endpoints, policy version and source evidence. We leave out source evidence, because the spec's own coauthor-edge rule has none and evidence in the ID would break IDs whenever a supporting work is added. Documented in StableIds.scala; reviewed and accepted (review-report-1b.md item 8, review-report-2.md item 8).
+  - Run ID: runId does not validate configHash or gitCommit (review m6). Not a spec departure; deferred to a later pass (see Deferred cleanups).
+
 ## Deferred cleanups (accepted, not blockers)
 m3 to m7 from the review 0: ROR result count filed as observed, ROR fetcher MD5 optional for a full dump, the email test covering only four domains, runId input validation beyond the new checks, and a missing dblp justification. To be done with a later dataset-engineer or domain-engineer pass.
 

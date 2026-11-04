@@ -73,7 +73,7 @@ These protections are a floor. No change of yours may remove, weaken, bypass, or
 
 Before you report, check that each invariant still holds after your diff.
 
-**Floor hooks are never tested by editing them in place.** Never put markers, temporary rules, or test edits into `.claude/hooks/*` or `.claude/settings.json` in the repository. Do hook testing on a copy in the session scratchpad. If a behaviour can't be observed from a copy, such as Claude Code's own handling of a hook, report it as untested. **[proposed: am-3, pending human ratification]**
+**Floor hooks are never tested by editing them in place.** Never put markers, temporary rules, or test edits into `.claude/hooks/*` or `.claude/settings.json` in the repository. Do hook testing on a copy in the session scratchpad. If a behaviour can't be observed from a copy, such as Claude Code's own handling of a hook, report it as untested.
 
 ## Required audits
 
