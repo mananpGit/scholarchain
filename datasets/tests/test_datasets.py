@@ -768,7 +768,7 @@ class DriverChecksumLookupTests(unittest.TestCase):
         # Read-only drift check: a new input added there without a manifest checksum fails here.
         samples = re.findall(r'"([a-z]+/[A-Za-z0-9._-]+\.(?:xml|jsonl))"', source)
         raw = re.findall(r'"(datasets/raw/[^"]+)"', source)
-        self.assertEqual(len(set(samples)), 7, samples)
+        self.assertEqual(len(set(samples)), 9, samples)
         self.assertEqual(len(raw), 1, raw)
         for rel in [f"datasets/samples/{s}" for s in samples] + raw:
             with self.subTest(input=rel):
@@ -2005,6 +2005,132 @@ class LocalRawProvenanceTests(unittest.TestCase):
                     self.assertEqual("legacy-unrecorded", a["script_revision"], rel)
         if checked == 0:
             self.skipTest("no local raw downloads (expected in CI)")
+
+
+DBLP_DTD = DATASETS / "raw/dblp/dtd/dblp-2023-06-28.dtd"
+
+
+class DblpDtdTests(unittest.TestCase):
+    """Phase 4c: the dblp DTD named by the snapshot's DOCTYPE has an integrity record that matches the file."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load_manifest()
+        cls.dblp = next(d for d in cls.m["datasets"] if d["id"] == "dblp")
+        cls.us = cls.dblp["upstream_schema"]
+        rel = DBLP_DTD.relative_to(REPO).as_posix()
+        cls.entry = next(a for a in cls.dblp["checksums"]["acquisitions"] if a["path"] == rel)
+
+    def test_manifest_records_a_verified_dtd(self):
+        us, e = self.us, self.entry
+        self.assertEqual(us["version"], DBLP_DTD.name)
+        self.assertEqual(self.dblp["format"]["dtd"], DBLP_DTD.name)
+        self.assertEqual(us["dtd_url"], "https://dblp.org/xml/release/" + DBLP_DTD.name)
+        self.assertTrue(us["dtd_url_status"].startswith("verified "), us["dtd_url_status"])
+        self.assertNotIn("unverified", us["dtd_url_status"])
+        self.assertEqual(us["dtd_path"], e["path"])
+        self.assertRegex(us["dtd_sha256"], SHA_RE)
+        self.assertEqual(us["dtd_sha256"], e["sha256"])
+        self.assertIsInstance(us["dtd_bytes"], int)
+        self.assertGreater(us["dtd_bytes"], 0)
+        self.assertEqual(us["dtd_bytes"], e["bytes"])
+        self.assertEqual(us["dtd_retrieved_on"], "2026-11-06")
+        self.assertEqual(e["retrieved_at"][:10], us["dtd_retrieved_on"])
+        self.assertEqual(e["source_url"], us["dtd_url"])
+        self.assertRegex(e["script_revision"], r"^sha256:[0-9a-f]{64}$")
+        self.assertEqual(e["verification"]["result"], "match")
+        self.assertNotIn("snapshot_label", e, "the DTD is not a pipeline record input")
+
+    def test_snapshot_doctype_names_this_dtd(self):
+        head = SPREAD_SLICE.read_bytes()[:200].decode("iso-8859-1")
+        self.assertIn(f'<!DOCTYPE dblp SYSTEM "{DBLP_DTD.name}">', head)
+
+    def test_stored_file_matches_recorded_checksum_and_size(self):
+        if not DBLP_DTD.is_file():
+            self.skipTest("raw dblp DTD not present (git-ignored raw; expected in CI)")
+        data = DBLP_DTD.read_bytes()
+        self.assertEqual("sha256:" + dslib.sha256_bytes(data), self.us["dtd_sha256"])
+        self.assertEqual(len(data), self.us["dtd_bytes"])
+        self.assertEqual("sha256:" + dslib.file_digest(DBLP_DTD), self.entry["sha256"])
+        self.assertEqual(DBLP_DTD.stat().st_size, self.entry["bytes"])
+        side = json.loads(dslib.sidecar_path(DBLP_DTD).read_text(encoding="utf-8"))
+        self.assertEqual("sha256:" + side["sha256"], self.entry["sha256"])
+        self.assertEqual(side["bytes"], self.entry["bytes"])
+        self.assertEqual(side["source_url"], self.us["dtd_url"])
+        self.assertEqual(side["retrieved_at"], self.entry["retrieved_at"])
+        self.assertEqual("sha256:" + side["script_sha256"], self.entry["script_revision"])
+        self.assertIn(b"<!ELEMENT dblp", data)
+
+    def test_reader_entity_table_covers_the_dtd(self):
+        # schemas/dblp.md and dblp_xml.py claim the HTML entity table is a superset of the DTD entities.
+        if not DBLP_DTD.is_file():
+            self.skipTest("raw dblp DTD not present (git-ignored raw; expected in CI)")
+        text = DBLP_DTD.read_text(encoding="iso-8859-1")
+        declared = re.findall(r'<!ENTITY\s+([A-Za-z][A-Za-z0-9]*)\s+"&#(\d+);"', text)
+        self.assertEqual(len(declared), len(re.findall(r"<!ENTITY\s+[A-Za-z]", text)))
+        self.assertGreater(len(declared), 50)
+        for name, cp in declared:
+            with self.subTest(entity=name):
+                self.assertEqual(dblp_xml.resolve_entities(f"&{name};"), f"&#{cp};")
+
+
+class FetchDblpDtdStageTests(_TmpRaw):
+    """fetch_dblp.py --dtd: exactly one GET, write-once, refuses HTML and non-DTD bodies. No network."""
+
+    NAME = "dblp-2023-06-28.dtd"
+    BODY = b'<!-- test -->\n<!ELEMENT dblp (article)*>\n<!ENTITY auml "&#228;">\n'
+
+    def _run(self, argv, response=None):
+        calls = []
+
+        def fake_get(url, **kw):
+            calls.append((url, kw))
+            if response is None:
+                raise AssertionError(f"unexpected GET {url}")
+            if isinstance(response, Exception):
+                raise response
+            return response
+
+        with mock.patch.object(dslib, "http_get", side_effect=fake_get), \
+                mock.patch.object(dslib, "http_head", side_effect=AssertionError("no HEAD")), \
+                mock.patch.object(fetch_dblp.urllib.request, "urlopen", side_effect=AssertionError("no urlopen")):
+            return fetch_dblp.main(argv), calls
+
+    def target(self):
+        return self.raw / "dblp" / "dtd" / self.NAME
+
+    def test_one_get_to_dblp_org_and_write_once(self):
+        ok = (200, {"content-type": "application/xml-dtd"}, self.BODY)
+        rc, calls = self._run(["--dtd", self.NAME], ok)
+        self.assertEqual(rc, 0)
+        self.assertEqual([c[0] for c in calls], ["https://dblp.org/xml/release/" + self.NAME])
+        self.assertLessEqual(calls[0][1]["max_bytes"], 1 << 20)
+        self.assertEqual(self.target().read_bytes(), self.BODY)
+        side = json.loads(dslib.sidecar_path(self.target()).read_text(encoding="utf-8"))
+        self.assertEqual(side["sha256"], dslib.sha256_bytes(self.BODY))
+        self.assertEqual(side["bytes"], len(self.BODY))
+        self.assertEqual(side["source_type"], "dblp")
+        rc, calls = self._run(["--dtd", self.NAME])  # second run: no network at all
+        self.assertEqual((rc, calls), (0, []))
+
+    def test_refuses_bad_names_and_mixed_modes_before_network(self):
+        for argv in (["--dtd", "../x.dtd"], ["--dtd", "dblp.dtd"], ["--dtd", "dblp-2023-06-28.xml"],
+                     ["--dtd", self.NAME, "--full", "--confirm-bytes", "1"]):
+            with self.subTest(argv=argv):
+                self.assertEqual(self._run(argv), (2, []))
+        self.assertFalse((self.raw / "dblp").exists())
+
+    def test_html_error_and_non_dtd_bodies_write_nothing(self):
+        for response in (dslib.FetchError("returned HTML"), (404, {}, b"not found"),
+                         (200, {"content-type": "text/plain"}, b"<html>challenge</html>")):
+            with self.subTest(response=response):
+                rc, calls = self._run(["--dtd", self.NAME], response)
+                self.assertEqual((rc, len(calls)), (1, 1))
+                self.assertFalse(self.target().exists())
+                self.assertFalse(dslib.sidecar_path(self.target()).exists())
+
+    def test_dry_run_touches_no_network(self):
+        self.assertEqual(self._run(["--dtd", self.NAME, "--dry-run"]), (0, []))
 
 
 if __name__ == "__main__":

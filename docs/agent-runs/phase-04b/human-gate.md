@@ -17,7 +17,7 @@ Part 1 checkpoint. Slice accepted; enrichment completed in part 2.
 
 # Part 2
 
-Commit: 
+Commit: e1ed4254b3a8db8811c694ac5dd91df2d3d88792
 
 - Second fetch done: OpenAlex 17,339 works (11,996 with abstract), Crossref 875. Abstract side file stays in git-ignored datasets/work/, backed up outside the repo.
 - Chain can't read raw data, so I used a seeded (441) 4,000-work abstract-free OpenAlex subset (21 MB) under a second named size exemption (25 MB bound). A 91.6 MB version was rejected. Size test and label-parent test edited and reviewed by me.

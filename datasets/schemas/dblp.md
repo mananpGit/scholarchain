@@ -4,9 +4,11 @@ Owner: dataset-engineer. These notes describe the **raw fields** that downstream
 The binding mapping into core records (`WorkRecord`, `AuthorMention`, `Venue`, ...) is
 domain-engineer's contract in `modules/core`. The "maps to" column is guidance only.
 
-- Upstream: `dblp-2026-10-03.xml.gz` (DTD `dblp-2023-06-28.dtd`, https://doi.org/10.4230/dblp.xml.dtd.2023-06-28,
-  recorded as `upstream_schema.dtd_url` in the manifest; **unverified**: copied from the DROPS snapshot page;
-  the DOI target and the DTD file are not fetched or checksummed in this repo), sample `datasets/samples/dblp/dblp-sample.xml`.
+- Upstream: `dblp-2026-10-03.xml.gz` (DTD `dblp-2023-06-28.dtd`, fetched 2026-11-06 from
+  https://dblp.org/xml/release/dblp-2023-06-28.dtd into `datasets/raw/dblp/dtd/` (git-ignored raw, write-once,
+  13,134 bytes, sha256 `03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d`), recorded as
+  `upstream_schema.dtd_url` / `dtd_sha256` in the manifest; the DROPS DOI https://doi.org/10.4230/dblp.xml.dtd.2023-06-28
+  was not fetched or byte-compared), sample `datasets/samples/dblp/dblp-sample.xml`.
 - Encoding: **ISO-8859-1** XML. Non-Latin-1 characters appear as numeric references (`&#8230;`).
   Latin-1 letters use **named entities declared only in the external DTD** (`&uuml;`, `&oacute;`).
   A parser must resolve those entities (load the DTD or use an equivalent table). Otherwise

@@ -47,10 +47,10 @@
 # - Raw directory labels (api-YYYY-MM-DD) use the operator's local date; sidecar timestamps are UTC.
 
 schema_version: 2
-manifest_version: "2026-11-06.1"
+manifest_version: "2026-11-06.2"
 owner: dataset-engineer
 generated_on: "2026-11-06"
-retrieval_window_utc: "2026-10-28T02:46:33Z/2026-11-06T02:09:32Z"
+retrieval_window_utc: "2026-10-28T02:46:33Z/2026-11-06T15:59:24Z"
 orcid_note: >-
   ORCID iDs are taken from DBLP and OpenAlex records; direct ORCID API fetch deferred pending coverage
   counts. Phase 4b counts: the dblp spread slice has 12,358 <author> elements with an orcid attribute
@@ -92,6 +92,9 @@ pipeline_phase_04b:
   - "python3 -I datasets/scripts/build_samples.py openalex-split --label api-2026-11-05b"
   - "python3 -I datasets/scripts/build_samples.py openalex-subset --label api-2026-11-05b --size 4000"
   - "python3 -I datasets/scripts/build_samples.py openalex-subset-sample"
+  - "python3 -I datasets/tests/test_datasets.py"
+pipeline_phase_04c:
+  - "python3 -I datasets/scripts/fetch_dblp.py --dtd dblp-2023-06-28.dtd"
   - "python3 -I datasets/tests/test_datasets.py"
 samples_total_bytes: 29391287
 smoke_samples_total_bytes: 350968
@@ -162,9 +165,17 @@ datasets:
     upstream_schema:
       name: "dblp XML DTD"
       version: "dblp-2023-06-28.dtd"
-      dtd_url: "https://doi.org/10.4230/dblp.xml.dtd.2023-06-28"
-      dtd_url_status: "unverified (value copied from the DROPS snapshot page; the DOI target was not fetched or checksummed in this repo, and no repo file backs it)"
-      dtd_url_note: "DOI of the DTD artifact as listed on the DROPS snapshot page (fetched 2026-10-28). The DTD file itself is not downloaded or checksummed in datasets/; no sha256 is recorded for it."
+      dtd_url: "https://dblp.org/xml/release/dblp-2023-06-28.dtd"
+      dtd_url_status: "verified (fetched 2026-11-06 by fetch_dblp.py --dtd: HTTP 200, content-type application/xml-dtd, Last-Modified Wed, 28 Jun 2023 14:19:09 GMT; the file declares <!ELEMENT dblp and states \"Date of this DTD file: Jun 28, 2023\"; sha256 and size recomputed from the stored file match the sidecar and this entry)"
+      dtd_url_note: "dblp.org persistent-release copy of the DTD named by the snapshot's DOCTYPE system id (dblp-2023-06-28.dtd). The DROPS snapshot page lists the same schema as DOI https://doi.org/10.4230/dblp.xml.dtd.2023-06-28 (dtd_doi below); that DOI target was not fetched (network scope for this fetch was dblp.org only), so the DOI and the dblp.org copy are not byte-compared."
+      dtd_doi: "https://doi.org/10.4230/dblp.xml.dtd.2023-06-28"
+      dtd_path: datasets/raw/dblp/dtd/dblp-2023-06-28.dtd
+      dtd_committed: false
+      dtd_sha256: "sha256:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d"
+      dtd_bytes: 13134
+      dtd_retrieved_on: "2026-11-06"
+      dtd_retrieved_at: "2026-11-06T15:59:24Z"
+      dtd_license_note: "The DTD's own header comment states that dblp metadata and XML export formats are released under CC0 1.0."
       source: "DOCTYPE system id inside the snapshot itself, read from the raw prefix by inspect_dblp_prefix.py (doctype_system_id); the DROPS artifact page lists the same schema as https://doi.org/10.4230/dblp.xml.dtd.2023-06-28 (fetched 2026-10-28)."
     license:
       spdx: CC0-1.0
@@ -335,6 +346,22 @@ datasets:
             method: "MD5 and SHA-256 computed over every byte while streaming; MD5 compared with the published .md5 file (cbd329100ea1bbb2873fa2f6d414ea00) and SHA-256 with the write-once .prov.json sidecar. The run writes nothing on a mismatch. zlib checked the gzip CRC-32 and length trailer. Run twice (second run: slice unchanged)."
             result: match
             upstream_md5_verified: true
+        - path: datasets/raw/dblp/dtd/dblp-2023-06-28.dtd
+          committed: false
+          script_revision: "sha256:6e737d6962291c04e210dd154566d242758f927ab69dcda3ce16b13af7be2d92"
+          sha256: "sha256:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d"
+          bytes: 13134
+          retrieved_at: "2026-11-06T15:59:24Z"
+          source_url: "https://dblp.org/xml/release/dblp-2023-06-28.dtd"
+          method: "fetch_dblp.py --dtd dblp-2023-06-28.dtd: one HTTP GET (200, application/xml-dtd, ETag \"334e-5ff31445d5140\"), capped at 1 MiB, written once with a .prov.json sidecar (git_commit 881090bdca31cffe8e29ed4a7eca4d796a90908e, git_dirty true: the --dtd stage was uncommitted when it ran; script_sha256 pins the revision)"
+          role: "External DTD named by the DOCTYPE system id of dblp-2026-10-03 (declares the element model and the named character entities). Not a pipeline record input."
+          verification:
+            verified_on: "2026-11-06"
+            command: "shasum -a 256 datasets/raw/dblp/dtd/dblp-2023-06-28.dtd"
+            method: "sha256 and byte size recomputed from the local file and compared with this entry, upstream_schema.dtd_sha256/dtd_bytes, and the write-once .prov.json sidecar. datasets/tests/test_datasets.py (DblpDtdTests) repeats the comparison wherever the raw file exists."
+            result: match
+            upstream_checksum_published: false
+            upstream_checksum_note: "dblp.org publishes no checksum for the DTD. Integrity here means the bytes are unchanged since retrieval; it is not proof they equal the DOI-registered artifact."
     subset_rule: >-
       Pool is every complete record in the first 32 MiB (gzip bytes) of dblp-2026-10-03 (315,116 records;
       the record cut off at the boundary is dropped). Strata are chosen with random.Random(441) over
@@ -455,7 +482,7 @@ datasets:
       - "The bounded prefix holds no journals (only 3 article records) and no www/person homepage records; they come later in the dump."
       - "The prefix is not uniformly random over the corpus; it is biased to the dump's leading streams (reference/, data/, series/, and some conf/)."
       - "dblp <cite> data is sparse; citation edges must come from OpenAlex/Crossref/OpenCitations."
-      - "dblp.org and its API serve an anti-bot challenge to scripted clients; only the DROPS archive is used."
+      - "dblp.org and its API serve an anti-bot challenge to scripted clients; only the DROPS archive is used for snapshot data. The one exception is the DTD file, fetched from https://dblp.org/xml/release/ on 2026-11-06 without a challenge (HTTP 200, application/xml-dtd)."
       - "The spread slice is a 0.15% Bernoulli sample of dblp-2026-10-03. Most venues, co-authors, and <crossref> proceedings targets of its records are outside it, so venue and co-author graphs over the slice are sparse."
       - "3 distinct slice DOIs differ from their core-normalised form (normalize_doi percent-decodes them); 0 slice author ORCIDs fail the check digit."
       - "Staleness: the slice reflects the 2026-10-03 snapshot; dblp corrections after that date are not included."

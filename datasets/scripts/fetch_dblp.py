@@ -30,10 +30,17 @@ download.
 Idempotence: when the target file exists and matches its provenance sidecar,
 the script exits 0 without touching the network or rewriting anything.
 
+DTD mode: --dtd dblp-YYYY-MM-DD.dtd fetches exactly one file, the dated dblp DTD
+named by the snapshot's DOCTYPE system id, from https://dblp.org/xml/release/ (one GET,
+at most 1 MiB). Nothing else is requested: no snapshot, no .md5. The body must not be
+HTML (a bot challenge is reported, never circumvented) and must declare <!ELEMENT dblp.
+It is written once to datasets/raw/dblp/dtd/<name> with a .prov.json sidecar.
+
 Examples:
   python3 -I datasets/scripts/fetch_dblp.py                     # 32 MiB prefix
   python3 -I datasets/scripts/fetch_dblp.py --max-bytes 8MiB
   python3 -I datasets/scripts/fetch_dblp.py --full --confirm-bytes 1105000000
+  python3 -I datasets/scripts/fetch_dblp.py --dtd dblp-2023-06-28.dtd
 """
 
 from __future__ import annotations
@@ -41,6 +48,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -54,6 +62,51 @@ BOUNDED_HARD_CAP = 64 * 2**20
 URL_TEMPLATE = "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/{year}/dblp-{snap}.xml.gz"
 ARTIFACT_DOI = "10.4230/dblp.xml.{snap}"
 STREAM_CHUNK = 1 << 20
+DTD_URL_TEMPLATE = "https://dblp.org/xml/release/{name}"
+DTD_NAME_RE = re.compile(r"^dblp-\d{4}-\d{2}-\d{2}\.dtd$")
+DTD_MAX_BYTES = 1 << 20
+
+
+def dtd_target(name: str) -> Path:
+    """Raw path of a dated dblp DTD. Raises ValueError for a name that is not dblp-YYYY-MM-DD.dtd."""
+    if not isinstance(name, str) or not DTD_NAME_RE.match(name):
+        raise ValueError(f"--dtd must look like dblp-YYYY-MM-DD.dtd, got {name!r}")
+    return dslib.RAW_DIR / "dblp" / "dtd" / name
+
+
+def fetch_dtd(name: str, dry_run: bool = False) -> int:
+    """Fetch one dated DTD from dblp.org into datasets/raw/dblp/dtd/ (write-once). Returns an exit code."""
+    try:
+        target = dtd_target(name)
+    except ValueError as e:
+        dslib.log(str(e))
+        return 2
+    url = DTD_URL_TEMPLATE.format(name=name)
+    if dry_run:
+        print(f"source:  {url}\ntarget:  {target}\nmode:    dtd (one GET, at most {DTD_MAX_BYTES} bytes)")
+        return 0
+    if dslib.raw_is_current(target):
+        dslib.log(f"{target.name}: skipped (present, sha256 matches sidecar)")
+        print(target)
+        return 0
+    try:
+        status, hdrs, body = dslib.http_get(url, max_bytes=DTD_MAX_BYTES, expect="xml", timeout=60)
+    except dslib.FetchError as e:
+        dslib.log(f"{e}; nothing written")
+        return 1
+    if status != 200:
+        dslib.log(f"DTD fetch status {status}; nothing written")
+        return 1
+    if b"<!ELEMENT dblp" not in body:
+        dslib.log("body does not declare <!ELEMENT dblp; not a dblp DTD, nothing written")
+        return 1
+    prov = {"dataset_id": "dblp", "source_type": "dblp", "license": "CC0-1.0",
+            "script": "datasets/scripts/fetch_dblp.py", "source_url": url, "http_status": status,
+            "content_type": hdrs.get("content-type"), "last_modified": hdrs.get("last-modified"),
+            "etag": hdrs.get("etag"), "artifact": "dblp XML DTD", "dtd_name": name}
+    dslib.log(f"{target.name}: " + dslib.write_raw_once(target, body, prov))
+    print(target)
+    return 0
 
 
 def parse_content_length(headers: dict[str, str]) -> int | None:
@@ -130,7 +183,16 @@ def main(argv: list[str] | None = None) -> int:
                     help="with --full: explicit positive byte cap; required when the server "
                          "reports no Content-Length")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and exit, no network")
+    ap.add_argument("--dtd", metavar="NAME",
+                    help="fetch only the dated DTD NAME (dblp-YYYY-MM-DD.dtd) from dblp.org; one file")
     args = ap.parse_args(argv)
+
+    if args.dtd is not None:
+        if args.full or args.confirm_bytes is not None or args.max_full_bytes is not None:
+            dslib.log("--dtd fetches one DTD only; it cannot be combined with --full/--confirm-bytes/"
+                      "--max-full-bytes")
+            return 2
+        return fetch_dtd(args.dtd, dry_run=args.dry_run)
 
     # Argument validation happens before any network access.
     if args.full and args.confirm_bytes is None:

@@ -1,0 +1,97 @@
+Phase 4c run B: LocalBoundedRun raw-dblp-prefix-spread vs Phase 4 raw-dblp-prefix
+Commit 881090bdca31cffe8e29ed4a7eca4d796a90908e, tree clean (dirty=false in runner output).
+Command: sbt "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix-spread" (one invocation; runner performs run1+run2 itself)
+Exit code 0. Log: modules/hadoop/target/phase-04c/runB-sbt.log
+
+DETERMINISM (run B)
+  runner: files run1=657 run2=657 differing=0; counters identical=true; deterministic check PASS
+  sha256 checksums-run1.txt 89ee5777607486e521c125326b5351131f74bd2980685e0cf50e0ad754dbb849
+  sha256 checksums-run2.txt 89ee5777607486e521c125326b5351131f74bd2980685e0cf50e0ad754dbb849
+  sha256 counters-run1.tsv  44a38d008fb57a4601c47302e0521ae0e6391a9c1ac81d1a772798b66e60e41c
+  sha256 counters-run2.tsv  44a38d008fb57a4601c47302e0521ae0e6391a9c1ac81d1a772798b66e60e41c
+  cmp run1 vs run2: identical for both pairs
+
+PHASE 4 BASELINE (raw-dblp-prefix) untouched
+  ls -laT before/after: identical (diff empty)  -> runB-baseline-ls-before.txt / runB-baseline-ls-after.txt
+  shasum before/after: identical (diff empty)  -> runB-baseline-sha-before.txt / runB-baseline-sha-after.txt
+  checksums-run1/2 99e338a3f099d4340ffab59601b8adc02c413d3dc9683366e51c95404d67e602 (expected, matches)
+  counters-run1/2  78a28f70eecb960c21a3484745eeb9c2aafda579ac0a204952a2d346ee8359e0 (expected, matches)
+
+DISK (df -h, /System/Volumes/Data): before used 438Gi avail 465Gi; after used 545Gi avail 358Gi
+  du -sh raw-dblp-prefix-spread = 107G (run1, run2, scratch-run1, scratch-run2 retained)
+
+Source files: P4 = modules/hadoop/target/bounded-run/raw-dblp-prefix/counters-run1.tsv
+              B  = modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/counters-run1.tsv
+Columns: metric | Phase 4 | run B | delta | counter (stage / dataset / group / name)
+
+HEADLINE METRICS
+OpenAlex identifier entries (J03)   | 455         | 36,895         | +36,440        | J03-ExactIdentifierIndex / openalex / scholarchain.output / entries
+OpenAlex identifiers emitted (J02)  | 76          | 6,953          | +6,877         | J02-SourceNormalize / openalex / scholarchain.output / identifiers
+J03 DBLP MISSING_KEY                | 714,696     | 748,081        | +33,385        | J03-ExactIdentifierIndex / dblp / scholarchain / MISSING_KEY
+J03 DBLP INPUT                      | 1,170,383   | 1,226,951      | +56,568        | J03-ExactIdentifierIndex / dblp / scholarchain / INPUT
+J03 DBLP entries                    | 455,687     | 478,870        | +23,183        | J03-ExactIdentifierIndex / dblp / scholarchain.output / entries
+match candidates                    | 8,694,975   | 9,396,720      | +701,745       | J06b-CandidateJoin / crossref+dblp+openalex / scholarchain.output / match-candidates
+blocks at limit 50 (J05c)           | 1,507       | 1,732          | +225           | J05c-BlockingKeyFallback / crossref+dblp+openalex / scholarchain / OVERSIZE_BLOCK
+J05b oversize blocks (pre-fallback) | 3,370       | 3,623          | +253           | J05b-BlockingKey / crossref+dblp+openalex / scholarchain / OVERSIZE_BLOCK
+J06 output size (bytes)             | 16,907,491,681 | 19,005,778,403 | +2,098,286,722 | J06b-CandidateJoin / ... / scholarchain.files / match-candidates.bytes
+J06a keyed pairs                    | 11,892,267  | 12,748,195     | +855,928       | J06a-CandidatePairs / ... / scholarchain.output / keyed-pairs
+J06b DUPLICATE                      | 3,197,292   | 3,351,475      | +154,183       | J06b-CandidateJoin / ... / scholarchain / DUPLICATE
+J06a PAIR_WITH_SAME_RECORD_ID       | 95          | 6,654          | +6,559         | J06a-CandidatePairs / ... / scholarchain.detail / PAIR_WITH_SAME_RECORD_ID
+J04b CONFLICT                       | 2           | 7              | +5             | J04b-ExactIdentifierJoin / ... / scholarchain / CONFLICT
+run time, double run (s)            | 4,325       | 4,712          | +387           | Phase 4: as given in work order; run B: sbt "[success] Total time: 4712 s (01:18:32.0)" in runB-sbt.log
+
+J01 DBLP (records in/out)
+INPUT                     | 315,130 | 334,646 | +19,516
+ACCEPTED                  | 287,311 | 300,020 | +12,709
+REJECTED (counter)        | 27,819  | 34,626  | +6,807
+DUPLICATE                 | 1       | 411     | +410
+REJECTED_FIELD            | 4       | 4       | 0
+output works              | 283,619 | 296,247 | +12,628
+output mentions           | 884,523 | 928,422 | +43,899
+output attributes         | 916,952 | 958,642 | +41,690
+output identifiers        | 2,241   | 2,282   | +41
+output venues             | 5,730   | 11,950  | +6,220
+output rejected (records) | 27,823  | 34,630  | +6,807
+
+J01 DBLP rejects by reason (scholarchain.rejected)
+duplicate-superseded      | 1      | 411    | +410
+invalid-identifier        | 4      | 4      | 0
+invalid-title             | 1      | 1      | 0
+missing-title             | 1      | 1      | 0
+missing-year              | 3      | 3      | 0
+truncated-record          | 1      | 1      | 0
+undefined-entity          | 1      | 1      | 0
+unsupported-record-type   | 27,810 | 34,207 | +6,397
+year-out-of-range         | 1      | 1      | 0
+
+Run B J01 rejected-record files (run1 .../J01-DblpExtract/.../rejected/v1/part-r-0000*), by source file, reason, element:
+  dblp-2026-10-03-spread-441.xml           unsupported-record-type www            6,346
+  dblp-2026-10-03-spread-441.xml           unsupported-record-type data              51
+  dblp-2026-10-03-spread-441.xml           duplicate-superseded    inproceedings    326
+  dblp-2026-10-03-spread-441.xml           duplicate-superseded    incollection      69
+  dblp-2026-10-03-spread-441.xml           duplicate-superseded    book              11
+  dblp-2026-10-03-spread-441.xml           duplicate-superseded    proceedings        4
+  dblp-2026-10-03.xml.gz.bytes-0-33554431  unsupported-record-type data          27,810
+  dblp-2026-10-03.xml.gz.bytes-0-33554431  invalid-identifier      inproceedings      2
+  dblp-2026-10-03.xml.gz.bytes-0-33554431  missing-year            article            2
+  dblp-2026-10-03.xml.gz.bytes-0-33554431  invalid-title           article            1
+  dblp-2026-10-03.xml.gz.bytes-0-33554431  truncated-record        inproceedings      1
+  dblp-edge-cases.xml                      (7 records, one each of: duplicate-superseded, missing-title, missing-year, undefined-entity, year-out-of-range; invalid-identifier x2)
+  Total 34,630 = output rejected counter. Spread slice total 6,807; www = 6,346 (matches the ~6,346 expected).
+
+J02 per dataset (records in/out; reasons)
+openalex INPUT        | 47  | 4,006  | +3,959
+openalex ACCEPTED     | 45  | 4,004  | +3,959
+openalex REJECTED     | 2   | 2      | 0
+openalex MISSING_KEY  | 2   | 2      | 0
+openalex REJECTED_FIELD | 1 | 1      | 0
+openalex rejected reasons: malformed-json 1 -> 1; missing-key 2 -> 2; output rejected records 3 -> 3
+openalex output works 45 -> 4,004; mentions 137 -> 13,855; attributes 175 -> 18,230; identifiers 76 -> 6,953;
+  institutions 65 -> 2,761; mention-institutions 137 -> 14,903; topics 139 -> 1,601; venues 14 -> 1,230
+  Per-source attribution of the 3 OpenAlex rejects was NOT read (the command was refused by the guard).
+  The counts equal Phase 4's, where the 4,000-work subset was absent, but whether any come from the subset is not verified.
+crossref      INPUT 10 -> 10, ACCEPTED 10 -> 10, REJECTED 0 -> 0 (no change)
+opencitations INPUT 248 -> 248, ACCEPTED 247 -> 247, REJECTED 1 -> 1 (self-citation 1 -> 1)
+ror           INPUT 15 -> 15, ACCEPTED 15 -> 15, REJECTED 0 -> 0
+
+Rejects in other jobs: no scholarchain.rejected counters and no nonzero REJECTED counter outside J01 and J02, in either run.

@@ -1,0 +1,12 @@
+Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1s1   926Gi    13Gi   465Gi     3%    487k  4.3G    0%   /
+devfs            200Ki   200Ki     0Bi   100%     692     0  100%   /dev
+/dev/disk3s6     926Gi    20Ki   465Gi     1%       0  4.9G    0%   /System/Volumes/VM
+/dev/disk3s2     926Gi   9.0Gi   465Gi     2%    1.1k  4.9G    0%   /System/Volumes/Preboot
+/dev/disk3s4     926Gi    77Mi   465Gi     1%      67  4.9G    0%   /System/Volumes/Update
+/dev/disk1s2     500Mi   6.0Mi   481Mi     2%       1  4.9M    0%   /System/Volumes/xarts
+/dev/disk1s1     500Mi   5.8Mi   481Mi     2%      31  4.9M    0%   /System/Volumes/iSCPreboot
+/dev/disk1s3     500Mi   2.4Mi   481Mi     1%      73  4.9M    0%   /System/Volumes/Hardware
+/dev/disk3s5     926Gi   438Gi   465Gi    49%    5.7M  4.9G    0%   /System/Volumes/Data
+map auto_home      0Bi     0Bi     0Bi   100%       0     0     -   /System/Volumes/Data/home
+/dev/disk3s3     926Gi   1.4Gi   465Gi     1%      69  4.9G    0%   /Volumes/Recovery
