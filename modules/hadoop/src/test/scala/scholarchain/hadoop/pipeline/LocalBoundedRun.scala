@@ -16,10 +16,14 @@ import scala.jdk.CollectionConverters.*
   * {{{
   * sbt "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun samples"
   * sbt "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix"
+  * sbt "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix-spread"
   * }}}
   *
   * `samples` uses everything under `datasets/samples`. `raw-dblp-prefix` reads the 32 MiB dblp prefix, whose
-  * gzip tail is cut on purpose (hence `--allow-truncated-gzip`).
+  * gzip tail is cut on purpose (hence `--allow-truncated-gzip`). `raw-dblp-prefix-spread` adds the dblp spread
+  * slice and swaps the OpenAlex sample for the 4,000-work subset. The prefix and the slice carry different
+  * snapshot labels, so it also passes `--allow-mixed-snapshot-labels`. Each mode writes only under
+  * `modules/hadoop/target/bounded-run/<mode>`.
   */
 object LocalBoundedRun:
   private def git(repo: Path, args: String*): String =
@@ -29,32 +33,67 @@ object LocalBoundedRun:
     if p.waitFor() != 0 then throw IllegalStateException(s"git ${args.mkString(" ")} failed: $out")
     out
 
+  /** Run B: the prefix plus the spread slice, whose labels differ, so it needs the opt-in flag. */
+  val PrefixSpread = "raw-dblp-prefix-spread"
+  val Modes: Seq[String] = Seq("samples", "raw-dblp-prefix", PrefixSpread)
+
+  /** The one directory a mode deletes at start and writes: `target/bounded-run/<mode>`. A mode is
+    * checked first, so no other directory, such as another mode's, is ever named. `deleteTree` walks
+    * exactly the path it is given, so `raw-dblp-prefix-spread` never touches `raw-dblp-prefix`.
+    */
+  def outputDir(repo: Path, mode: String): Path =
+    if !Modes.contains(mode) then throw IllegalArgumentException(s"unknown mode $mode")
+    val runs = repo.resolve("modules/hadoop/target/bounded-run")
+    val base = runs.resolve(mode)
+    require(base.getParent == runs && base.getFileName.toString == mode, s"bad output dir $base")
+    base
+
   def main(args: Array[String]): Unit =
     val mode = args.headOption.getOrElse("samples")
     val repo = Paths.get("../..").toAbsolutePath.normalize
-    val base = repo.resolve("modules/hadoop/target/bounded-run").resolve(mode)
+    val base = outputDir(repo, mode)
     LocalHadoop.deleteTree(base)
     Files.createDirectories(base)
     val root = base.resolve("pipeline")
+    val commit = git(repo, "rev-parse", "HEAD").strip()
+    val dirty = git(repo, "status", "--porcelain").strip().nonEmpty
+    val argv = arguments(mode, repo, root, commit, dirty)
+    val config = PipelineConfig.parse(argv).fold(m => throw IllegalArgumentException(m), identity)
+    run(mode, base, root, commit, dirty, config)
+
+  /** The driver arguments of a mode. Pure, so the modes can be checked without running a job. */
+  def arguments(
+      mode: String,
+      repo: Path,
+      root: Path,
+      commit: String,
+      dirty: Boolean
+  ): Seq[String] =
     val samples = repo.resolve("datasets/samples")
 
     def sampleUris(paths: String*): String =
       paths.map(p => LocalHadoop.uri(samples.resolve(p))).mkString(",")
 
+    val prefix = LocalHadoop.uri(
+      repo.resolve("datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431")
+    )
     val dblp = mode match
       case "samples" => sampleUris("dblp/dblp-sample.xml", "synthetic/dblp-edge-cases.xml")
-      case "raw-dblp-prefix" =>
-        sampleUris("synthetic/dblp-edge-cases.xml") + "," + LocalHadoop.uri(
-          repo.resolve(
-            "datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
-          )
-        )
+      case "raw-dblp-prefix" => sampleUris("synthetic/dblp-edge-cases.xml") + "," + prefix
+      case PrefixSpread =>
+        sampleUris("synthetic/dblp-edge-cases.xml") + "," + prefix + "," +
+          sampleUris("dblp/dblp-2026-10-03-spread-441.xml")
       case other => throw IllegalArgumentException(s"unknown mode $other")
+    val openalex = mode match
+      case PrefixSpread =>
+        sampleUris(
+          "openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl",
+          "synthetic/openalex-edge-cases.jsonl"
+        )
+      case _ =>
+        sampleUris("openalex/openalex-works-sample.jsonl", "synthetic/openalex-edge-cases.jsonl")
 
-    val commit = git(repo, "rev-parse", "HEAD").strip()
-    val dirty = git(repo, "status", "--porcelain").strip().nonEmpty
-
-    val argv = Seq(
+    Seq(
       "--output-root",
       LocalHadoop.uri(root),
       "--manifest",
@@ -66,21 +105,35 @@ object LocalBoundedRun:
       "--input",
       s"dblp=$dblp",
       "--input",
-      "openalex=" + sampleUris(
-        "openalex/openalex-works-sample.jsonl",
-        "synthetic/openalex-edge-cases.jsonl"
-      ),
+      s"openalex=$openalex",
       "--input",
       "crossref=" + sampleUris("crossref/crossref-works-sample.jsonl"),
       "--input",
       "opencitations=" + sampleUris("opencitations/opencitations-references-sample.jsonl"),
       "--input",
       "ror=" + sampleUris("ror/ror-organizations-sample.jsonl")
-    ) ++ (if mode == "raw-dblp-prefix" then
-            Seq("--allow-truncated-gzip", "--max-block-size", "50", "--reducers", "8")
-          else Nil)
-    val config = PipelineConfig.parse(argv).fold(m => throw IllegalArgumentException(m), identity)
+    ) ++ (mode match
+      case "raw-dblp-prefix" =>
+        Seq("--allow-truncated-gzip", "--max-block-size", "50", "--reducers", "8")
+      case PrefixSpread =>
+        Seq(
+          "--allow-truncated-gzip",
+          "--max-block-size",
+          "50",
+          "--reducers",
+          "8",
+          PipelineConfig.AllowMixedSnapshotLabelsFlag
+        )
+      case _ => Nil)
 
+  private def run(
+      mode: String,
+      base: Path,
+      root: Path,
+      commit: String,
+      dirty: Boolean,
+      config: PipelineConfig
+  ): Unit =
     def runOnce(label: String): (Path, Seq[JobResult]) =
       val scratch = base.resolve(s"scratch-$label")
       val conf: Configuration =

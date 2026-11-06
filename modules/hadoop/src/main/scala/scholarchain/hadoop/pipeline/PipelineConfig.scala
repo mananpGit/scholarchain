@@ -20,9 +20,15 @@ final case class PipelineConfig(
     dblpEncoding: String,
     allowTruncatedGzip: Boolean,
     mapOutputCodec: String,
-    verifyInputs: Boolean = true
+    verifyInputs: Boolean = true,
+    allowMixedSnapshotLabels: Boolean = false
 ):
-  /** The values hashed into `configHash` by every job, keyed by parameter name. */
+  /** The values hashed into `configHash` by every job, keyed by parameter name.
+    *
+    * `allowMixedSnapshotLabels` is added only when it is set. It is left out when unset, so a
+    * default run's parameters, configHash, and run IDs are byte-identical to those of a run before
+    * the option existed. When set it changes the label outputs are filed under, so it is hashed.
+    */
   def parameters: Map[String, String] = Map(
     "git.dirty" -> gitDirty.toString,
     "mapreduce.job.reduces" -> reducers.toString,
@@ -36,10 +42,21 @@ final case class PipelineConfig(
     "scholarchain.dblp.encoding" -> dblpEncoding,
     "scholarchain.dblp.allow-truncated-gzip" -> allowTruncatedGzip.toString,
     "scholarchain.inputs.verification" -> (if verifyInputs then "manifest" else "unverified")
-  )
+  ) ++ (if allowMixedSnapshotLabels then
+          Map(
+            PipelineConfig.MixedSnapshotLabelsParameter -> PipelineConfig.MixedSnapshotLabelsValue
+          )
+        else Map.empty)
 
 object PipelineConfig:
   val Selected: Seq[String] = Seq("dblp", "openalex", "crossref", "opencitations", "ror")
+
+  /** Opt-in. See `InputVerification.snapshotLabel`. */
+  val AllowMixedSnapshotLabelsFlag = "--allow-mixed-snapshot-labels"
+
+  /** In `parameters` only when the flag is set. */
+  val MixedSnapshotLabelsParameter = "scholarchain.inputs.snapshot-labels"
+  val MixedSnapshotLabelsValue = "mixed-sorted-joined"
 
   val Usage: String =
     """Usage: PipelineDriver
@@ -53,7 +70,11 @@ object PipelineConfig:
       |  [--year-min 1000] [--year-max 2027] [--dblp-encoding ISO-8859-1]
       |  [--allow-truncated-gzip] [--map-output-codec org.apache.hadoop.io.compress.DefaultCodec]
       |  [--unverified-inputs]   for generated inputs only: skip the manifest checksum check. The run
-      |                          records this, and it changes configHash and every run ID""".stripMargin
+      |                          records this, and it changes configHash and every run ID
+      |  [--allow-mixed-snapshot-labels]  a dataset whose non-synthetic inputs carry differing
+      |                          snapshot labels is filed under those labels sorted and joined
+      |                          with '+', instead of stopping the run. Off by default. When set
+      |                          it changes configHash and every run ID""".stripMargin
 
   private val ValueArguments: Set[String] = Set(
     "--output-root",
@@ -91,7 +112,8 @@ object PipelineConfig:
     ): Either[String, (Map[String, String], Map[String, Seq[String]], Set[String])] =
       rest match
         case Nil => Right((single, inputs, flags))
-        case (flag @ ("--allow-truncated-gzip" | "--unverified-inputs")) :: tail =>
+        case (flag @ ("--allow-truncated-gzip" | "--unverified-inputs" |
+            "--allow-mixed-snapshot-labels")) :: tail =>
           if flags(flag) then Left(s"repeated argument $flag")
           else loop(tail, single, inputs, flags + flag)
         case "--input" :: spec :: tail =>
@@ -152,7 +174,8 @@ object PipelineConfig:
       single.getOrElse("--dblp-encoding", "ISO-8859-1"),
       flags("--allow-truncated-gzip"),
       single.getOrElse("--map-output-codec", "org.apache.hadoop.io.compress.DefaultCodec"),
-      !flags("--unverified-inputs")
+      !flags("--unverified-inputs"),
+      flags(AllowMixedSnapshotLabelsFlag)
     )
 
 /** One file the manifest lists under a dataset, with a checksum. `path` is repo-relative. */

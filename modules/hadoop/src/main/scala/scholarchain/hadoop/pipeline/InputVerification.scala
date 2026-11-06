@@ -85,15 +85,23 @@ object InputVerification:
     * non-synthetic input, which does not depend on input order. A synthetic-only dataset, or several
     * non-synthetic inputs with differing labels, has no right answer, so the run stops. A
     * non-synthetic entry with no label falls back to the dataset's manifest snapshot ID.
+    *
+    * `allowMixed` (`--allow-mixed-snapshot-labels`, off by default) changes one case only: when
+    * every non-synthetic input has a label and the labels differ, the label is the distinct labels
+    * sorted and joined with `+` (`PipelineDriver.joined`), which does not depend on input order. The
+    * synthetic-only and no-snapshot cases, and a mix with a missing label, stop the run as before.
     */
   def snapshotLabel(
       datasetId: String,
       entries: Seq[ManifestInput],
-      upstream: Option[String]
+      upstream: Option[String],
+      allowMixed: Boolean = false
   ): Either[String, String] =
     val real = entries.filterNot(_.synthetic).map(_.snapshotLabel.orElse(upstream))
     real.distinct match
       case Seq(Some(label)) => Right(label)
+      case labels if allowMixed && labels.size > 1 && labels.forall(_.isDefined) =>
+        Right(PipelineDriver.joined(labels.flatten))
       case Seq() =>
         Left(
           s"dataset $datasetId has only synthetic inputs (${entries.map(_.path).sorted.mkString(", ")}), " +
@@ -168,7 +176,12 @@ object InputVerification:
         if problems.nonEmpty then Left(problems)
         else
           val inputs = results.collect { case Right(i) => i }
-          snapshotLabel(id, inputs.flatMap(_.entry), manifest.snapshots.get(id)).left
+          snapshotLabel(
+            id,
+            inputs.flatMap(_.entry),
+            manifest.snapshots.get(id),
+            config.allowMixedSnapshotLabels
+          ).left
             .map(Seq(_))
             .map(label => id -> DatasetInputs(id, label, inputs))
       }

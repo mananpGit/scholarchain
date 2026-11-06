@@ -24,7 +24,7 @@ hadoop jar scholarchain-hadoop-0.1.0.jar \
   [--oversize-team-threshold 100] [--team-expansion-limit 5000] \
   [--year-min 1000] [--year-max 2027] [--dblp-encoding ISO-8859-1] \
   [--allow-truncated-gzip] [--map-output-codec org.apache.hadoop.io.compress.DefaultCodec] \
-  [--unverified-inputs]
+  [--unverified-inputs] [--allow-mixed-snapshot-labels]
 ```
 
 **This does not yet run on EMR with real data.** `s3://` inputs, and a manifest that is not a `file:` URI
@@ -61,7 +61,16 @@ and counter. Results go under `modules/hadoop/target/bounded-run/<mode>/`.
 ```text
 sbt "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun samples"
 sbt "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix"
+sbt "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix-spread"
 ```
+
+`raw-dblp-prefix-spread` reads the dblp edge cases, the 32 MiB prefix, and the spread slice
+`datasets/samples/dblp/dblp-2026-10-03-spread-441.xml`, the OpenAlex subset
+`openalex-works-api-2026-11-05b-subset-441-4000.jsonl` with the OpenAlex edge cases, and the same
+Crossref, OpenCitations, and ROR samples as `raw-dblp-prefix`. It passes the same
+`--allow-truncated-gzip --max-block-size 50 --reducers 8`, plus `--allow-mixed-snapshot-labels`, because
+the prefix and the slice carry different labels. A mode is checked before anything is deleted, and each
+mode deletes and writes only `target/bounded-run/<mode>/`.
 
 Hadoop is `Provided`, so a local driver needs the test classpath, which is why the runner is in
 `src/test`.
@@ -148,6 +157,15 @@ file, the expected value, and the actual value. Every failing file is named at o
   on input order, and a new label on a new entry needs no code change. Synthetic-only inputs, or several
   non-synthetic inputs with differing labels, stop the run. A non-synthetic entry with no label falls
   back to `datasets[].snapshot.id`.
+- **Mixed labels, opt-in.** `--allow-mixed-snapshot-labels` (off by default) changes one case: when
+  every non-synthetic input of a dataset has a label and the labels differ, the outputs are filed under
+  the distinct labels sorted and joined with `+`, the same rule as the cross-dataset `datasetId`, so the
+  result does not depend on input order. For example the dblp prefix plus the spread slice gives
+  `dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516`. Synthetic-only inputs, a dataset with
+  no snapshot, and a mix where one input has no label still stop the run, and the unverified route
+  still uses `datasets[].snapshot.id`. When set, the parameter `scholarchain.inputs.snapshot-labels` is
+  `mixed-sorted-joined`, so `configHash` and every run ID differ. When unset, that parameter is absent,
+  so a default run's parameters and run IDs are exactly those of a run before the flag existed.
 - **What a run records.** Each input is one counter in group `scholarchain.inputs` of the J01 or J02
   sidecar, named `<path>|<sha256>|label=...|parent=...|synthetic=...|listed=...`, whose value is its size
   in bytes. The chain report's `inputs` list holds the same facts. Each input's checksum also goes into
@@ -512,6 +530,8 @@ Private to this module: `RejectedRecord`, which is Hadoop's by assignment, and t
 `src/test` runs under `sbt check`, including the integration tests, which are real jobs through
 LocalJobRunner: `ChainIntegrationSuite` (whole chain, oversize policies, determinism, split
 independence, idempotency, sidecars) and `RobustnessSuite` (hostile and unusual input). `DblpReaderSuite`, `NormalizerSuite`, `PairExpansionSuite`,
-`BlockingSuite`, and `CommonSuite` cover the pure code. `src/it` holds nothing yet: the heavier run over
-raw data is `LocalBoundedRun raw-dblp-prefix`, run by hand, and `PairValidationTiming` measures pair
+`BlockingSuite`, and `CommonSuite` cover the pure code. `MixedSnapshotLabelsSuite` covers
+`--allow-mixed-snapshot-labels`, and `LocalBoundedRunModesSuite` checks each bounded-run mode's
+arguments and output directory without running a job. `src/it` holds nothing yet: the heavier runs over
+raw data are `LocalBoundedRun raw-dblp-prefix` and `raw-dblp-prefix-spread`, run by hand, and `PairValidationTiming` measures pair
 validation cost, also by hand.

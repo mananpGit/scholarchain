@@ -53,7 +53,11 @@ object PipelineDriver:
     val bytes = Using.resource(fs.open(path))(_.readAllBytes())
     ManifestInfo.parse(new String(bytes, UTF_8), InputVerification.sha256Reference(bytes))
 
-  private def joined(ids: Iterable[String]): String = ids.toSeq.distinct.sorted.mkString("+")
+  /** The join rule: distinct, sorted, joined with `+`, so the result does not depend on order. Also
+    * used by `InputVerification.snapshotLabel` for mixed labels.
+    */
+  private[pipeline] def joined(ids: Iterable[String]): String =
+    ids.toSeq.distinct.sorted.mkString("+")
 
   /** Runs every job. Rerunning with the same inputs reuses each finished job, doing no new work. */
   def runChain(conf: Configuration, config: PipelineConfig): Seq[JobResult] =
