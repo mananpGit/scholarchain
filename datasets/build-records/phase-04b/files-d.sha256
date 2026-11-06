@@ -1,0 +1,9 @@
+fc2ea70956b8aef7eb77deea36b821386378eb2b8795152ce4fcb66b1d2f5860  datasets/dataset-manifest.yaml
+6fb5d06f37d00f3a4f62d775e4c618a6b703d604051465140b75e049df382b93  datasets/samples/SHA256SUMS
+5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32  datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl
+aa36d97e213d0c041034e9fa642ab065fbb79d06c61503eca68a29ab02ae1790  datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl.prov.json
+f220407d3d7e0e9f564a0ce81b410d063b40c7281ff42766d1ea83737362e751  datasets/scripts/build_samples.py
+c1d14fe3287b5b012657365d9ec4aaa0b466508df093dc777e7f1ebef7dfd945  datasets/tests/test_datasets.py
+486cac5375b0af1cb2dccdff7c75217fa4e8b5f3fb2b3e4acd4d5da473601b31  datasets/build-records/samples-build.json
+86876591d761b8cab7043d77ecc652e4e7374a855969e572120b07c4396b7a35  datasets/build-records/phase-04b/coauthor-pairs-prefix-slice.tsv
+114d64b96f08b26dcf3ea5a838b20bbc468ed221c85c0efc9c2e8415b07f8b27  datasets/build-records/phase-04b/abstract-lengths-api-2026-11-05b.tsv

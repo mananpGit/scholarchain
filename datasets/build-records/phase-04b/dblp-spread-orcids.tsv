@@ -1,0 +1,7 @@
+metric	value
+records	19516
+www_records	6346
+www_records_with_author_orcid	0
+distinct_author_orcids_all	11891
+distinct_author_orcids_excluding_www	11891
+distinct_author_orcids_only_in_www	0

@@ -1,0 +1,19 @@
+metric	value
+dois_requested	200
+result_rows	189
+works_returned	189
+dois_found	180
+works_without_doi	0
+works_with_unrequested_doi	9
+dois_with_multiple_works	0
+extra_works_from_multi_work_dois	0
+unrequested_doi_work	https://openalex.org/W2083689442	10.1109/lsp.2006.881512	requested_doi_elsewhere=10.48550/arxiv.cs/0611012
+unrequested_doi_work	https://openalex.org/W2114540561	10.1613/jair.735	requested_doi_elsewhere=10.48550/arxiv.1106.0247
+unrequested_doi_work	https://openalex.org/W3134255974	10.1145/3527155	requested_doi_elsewhere=10.48550/arxiv.2103.04505
+unrequested_doi_work	https://openalex.org/W4293704649	10.1109/tvt.2022.3202953	requested_doi_elsewhere=10.48550/arxiv.2209.00297
+unrequested_doi_work	https://openalex.org/W4372259771	10.1109/icassp49357.2023.10095430	requested_doi_elsewhere=10.48550/arxiv.2208.07657
+unrequested_doi_work	https://openalex.org/W4393626011	10.5281/zenodo.8422293	requested_doi_elsewhere=10.5281/zenodo.8422294
+unrequested_doi_work	https://openalex.org/W4404781399	10.18653/v1/2024.findings-emnlp.948	requested_doi_elsewhere=10.48550/arxiv.2402.11770
+unrequested_doi_work	https://openalex.org/W4409365554	10.1609/aaai.v39i11.33229	requested_doi_elsewhere=10.48550/arxiv.2412.09444
+unrequested_doi_work	https://openalex.org/W7106494119	10.5281/zenodo.17698299	requested_doi_elsewhere=10.5281/zenodo.18550978
+unrequested_doi_works_matching_a_requested_doi_elsewhere	9

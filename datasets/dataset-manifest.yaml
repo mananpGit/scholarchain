@@ -47,16 +47,17 @@
 # - Raw directory labels (api-YYYY-MM-DD) use the operator's local date; sidecar timestamps are UTC.
 
 schema_version: 2
-manifest_version: "2026-11-05.1"
+manifest_version: "2026-11-06.1"
 owner: dataset-engineer
-generated_on: "2026-11-05"
-retrieval_window_utc: "2026-10-28T02:46:33Z/2026-11-05T22:43:02Z"
+generated_on: "2026-11-06"
+retrieval_window_utc: "2026-10-28T02:46:33Z/2026-11-06T02:09:32Z"
 orcid_note: >-
   ORCID iDs are taken from DBLP and OpenAlex records; direct ORCID API fetch deferred pending coverage
   counts. Phase 4b counts: the dblp spread slice has 12,358 <author> elements with an orcid attribute
   (11,891 distinct iDs, 0 failing the MOD 11-2 check digit) on 5,900 of its 19,516 records; the 189
   OpenAlex works fetched under api-2026-11-05 carry 494 distinct authorship ORCID iDs (172 works with
-  at least one).
+  at least one). The 17,339 OpenAlex works fetched under api-2026-11-05b carry 38,714 distinct
+  authorship ORCID iDs (15,386 works with at least one).
 user_agent: "ScholarChain-dataset-sampler/0.1 (CS441 course project)"
 optional_environment:
   - name: SCHOLARCHAIN_CONTACT_EMAIL
@@ -85,13 +86,20 @@ pipeline_phase_04b:
   - "python3 -I datasets/scripts/fetch_openalex.py works --label api-2026-11-05 --max-dois 200 --doi-file datasets/build-records/phase-04b/openalex-request-dois.txt"
   - "python3 -I datasets/scripts/fetch_crossref.py --label api-2026-11-05 --max-dois 100 --doi-file datasets/build-records/phase-04b/crossref-request-dois.txt"
   - "python3 -I datasets/scripts/build_samples.py enrichment-stats --openalex-requested 200 --crossref-requested 100"
+  - "python3 -I datasets/scripts/fetch_openalex.py works --label api-2026-11-05b --max-dois N --doi-file datasets/build-records/phase-04b/openalex-request-dois.txt (N = 2000, 4000, ..., 18000; stop rule 11,000 abstracts or 18,000 DOIs)"
+  - "python3 -I datasets/scripts/fetch_crossref.py --label api-2026-11-05b --max-dois 1000 --doi-file datasets/build-records/phase-04b/crossref-request-dois.txt"
+  - "python3 -I datasets/scripts/build_samples.py enrichment-stats --label api-2026-11-05b --openalex-requested 18000 --crossref-requested 1000"
+  - "python3 -I datasets/scripts/build_samples.py openalex-split --label api-2026-11-05b"
+  - "python3 -I datasets/scripts/build_samples.py openalex-subset --label api-2026-11-05b --size 4000"
+  - "python3 -I datasets/scripts/build_samples.py openalex-subset-sample"
   - "python3 -I datasets/tests/test_datasets.py"
-samples_total_bytes: 8374006
+samples_total_bytes: 29391287
 smoke_samples_total_bytes: 350968
 samples_size_note: >-
-  samples_total_bytes includes the 8,023,038-byte dblp spread slice (spread_slice: true). The smoke
-  samples (every other entry) total 350,968 bytes and stay under the 1,000,000-byte smoke bound; the
-  slice is bounded separately to 5 MiB..10 MiB.
+  samples_total_bytes includes two separately bounded, named exemptions: the 8,023,038-byte dblp spread
+  slice (spread_slice: true, bounded to 5 MiB..10 MiB) and the 21,017,281-byte seeded OpenAlex subset
+  (seeded_subset: true, size_bound_bytes 25,000,000; approved by the human on 2026-11-06). The smoke
+  samples (every other entry) total 350,968 bytes and stay under the 1,000,000-byte smoke bound.
 samples_checksum_file: datasets/samples/SHA256SUMS
 
 portfolio:
@@ -119,9 +127,11 @@ limitations:
     the dump (6,666 journals/ articles, 6,346 www records). It is about 0.15% of the records. Venue closure
     is not applied: most <crossref> targets of its inproceedings are not in the slice.
   - >-
-    Phase 4b enrichment is far below the requested volume. The fetchers' per-run hard caps (OpenAlex 200 DOIs,
-    Crossref 100 DOIs) were kept, so 200 of the 20,000 seeded OpenAlex request DOIs and 100 of the 5,000
-    Crossref request DOIs were fetched. Raising the caps is pending a human decision.
+    Phase 4b enrichment. After the human raised the caps (OpenAlex 20,000, Crossref 2,000), the second batch
+    (api-2026-11-05b) fetched 18,000 of the 20,000 seeded OpenAlex request DOIs (stop rule: 11,000 abstracts
+    or 18,000 DOIs; 11,996 works have an abstract) and 1,000 of the 5,000 Crossref request DOIs. Only a
+    seeded 4,000-work abstract-free subset is committed; the 17,339-work projection and the abstract side
+    file stay local under datasets/work/phase-04b/.
   - >-
     The dblp prefix is biased to the records that come first in the dump. In dblp-2026-10-03 those are
     reference/, data/, series/ and some conf/ streams. It holds 3 article records and no www/person
@@ -495,6 +505,11 @@ datasets:
     snapshot:
       id: openalex-api-2026-10-27
       release_date: "2026-10-27"
+      additional_snapshot_ids: [openalex-api-2026-11-05b]
+      additional_snapshot_note: >-
+        openalex-api-2026-11-05b is the phase 4b second-batch API pull (raw/openalex/api-2026-11-05b/,
+        retrieved 2026-11-06 UTC), parent of the seeded 4,000-work subset. `id` above stays the parent of
+        the original 41-work smoke sample and the snapshot ID the Hadoop driver reads.
       full_snapshot_release: "2026-10-14"
       full_snapshot_location: "s3://openalex/data/jsonl/ (public, anonymous; https://openalex.s3.amazonaws.com/)"
       pinned: false
@@ -603,7 +618,31 @@ datasets:
             works_with_topics: 189
             works_type_article: 53
           counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --openalex-requested 200 --crossref-requested 100 (also datasets/build-records/phase-04b/enrichment-counts.tsv)"
-          staleness: "Live API state on 2026-11-05 (not release-pinned); 189 works for 180 distinct requested DOIs, so some DOIs map to more than one OpenAlex work."
+          staleness: "Live API state on 2026-11-05 (not release-pinned). 189 works for 180 found DOIs: no requested DOI maps to more than one work; the 9 extra works carry an unrequested primary doi and hold a requested DOI elsewhere in the record (7 arXiv 10.48550, 2 Zenodo version DOIs). See datasets/build-records/phase-04b/openalex-doi-multiplicity-api-2026-11-05.tsv."
+        - path: datasets/raw/openalex/api-2026-11-05b/
+          committed: false
+          script_revision: "sha256:c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1"
+          files: 360
+          bytes: 280478790
+          inventory_sha256: "sha256:6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py openalex/api-2026-11-05b --summary"
+          retrieved_at: "2026-11-06T02:01:42Z/2026-11-06T02:08:27Z"
+          method: "GET /works?filter=doi:<50 DOIs>&per-page=50&page=1, 360 batches: the first 18,000 DOIs of datasets/build-records/phase-04b/openalex-request-dois.txt in file order, fetched in 9 cumulative runs of --max-dois 2000..18000 (stop rule 11,000 abstracts or 18,000 DOIs, checked after each chunk)"
+          phase: "4b"
+          abstracts: "stored as-is: abstract_inverted_index is kept unmodified in the raw responses (not committed)"
+          counts:
+            dois_requested: 18000
+            works_returned: 17339
+            dois_found: 16276
+            works_with_abstract: 11996
+            works_with_author_orcid: 15386
+            distinct_author_orcids: 38714
+            works_with_institution: 15954
+            works_with_topics: 17247
+            works_type_article: 4818
+          counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --label api-2026-11-05b --openalex-requested 18000 --crossref-requested 1000 (also datasets/build-records/phase-04b/enrichment-counts-api-2026-11-05b.tsv)"
+          doi_multiplicity: "17,354 result rows, 17,339 distinct works. 19 requested DOIs map to 2 works each. 1,044 works carry an unrequested primary doi; 1,043 of them hold a requested DOI elsewhere in the record. See datasets/build-records/phase-04b/openalex-doi-multiplicity-api-2026-11-05b.tsv."
+          staleness: "Live API state on 2026-11-06 UTC (not release-pinned). The first 200 DOIs overlap api-2026-11-05 and were fetched again."
     subset_rule: >-
       Every OpenAlex work whose normalised DOI equals a DOI in datasets/samples/dblp/dblp-sample.xml
       (43 DOIs, one API batch). No random choice. Each work is projected to the fields listed in
@@ -627,6 +666,33 @@ datasets:
         parent_snapshot: openalex-api-2026-10-27
         corpus_complete: false
         derived_from: datasets/raw/openalex/api-2026-10-27/works-doi-29ab6711059b.json
+      - path: datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl
+        sha256: "sha256:5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32"
+        bytes: 21017281
+        record_count: 4000
+        format: "JSON Lines, projected OpenAlex Work objects (same projection as openalex-works-sample.jsonl), sorted keys, ordered by id, no abstract_inverted_index"
+        synthetic: false
+        seeded_subset: true
+        size_bound_bytes: 25000000
+        size_exemption: "Named exemption from the 1,000,000-byte smoke bound, approved by the human on 2026-11-06, bounded to 25,000,000 bytes."
+        snapshot_label: openalex-api-2026-11-05b-sample-4000
+        parent_snapshot: openalex-api-2026-11-05b
+        corpus_complete: false
+        derived_from: datasets/raw/openalex/api-2026-11-05b/
+        provenance_sidecar: datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl.prov.json
+        built_on: "2026-11-06"
+        sampling_rule: >-
+          openalex-split projects all 17,339 distinct works of raw/openalex/api-2026-11-05b/ (sorted by
+          OpenAlex ID, abstracts moved to a local side file) into
+          datasets/work/phase-04b/openalex-works-api-2026-11-05b.jsonl (sha256
+          b214f55c9b4d4c26c16b5561a4d660cfcc3b5aefc4e4068f75d2704488817c88). openalex-subset keeps the
+          lines at random.Random(441).sample(range(17339), 4000), byte-identical and in input order;
+          openalex-subset-sample copies that file here unchanged. Rejected 0.
+        join_yield: >-
+          On the work's doi field against dblp <ee> doi.org links, both through dslib.normalize_doi: 1,596
+          subset works match the 32 MiB prefix (1,595 dblp records), 2,250 match the spread slice (2,248
+          records), 3,775 match either (3,772 distinct dblp records). See
+          datasets/build-records/phase-04b/subset-join-yield-api-2026-11-05b-441-4000.tsv.
       - path: datasets/samples/synthetic/openalex-edge-cases.jsonl
         sha256: "sha256:2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080"
         bytes: 3974
@@ -667,6 +733,22 @@ datasets:
       - "Keyless API responses carry a meta.notice text with instructions addressed to AI agents (request an API key with a user's e-mail). It is treated as untrusted data and never acted on."
       - "Phase 4b (api-2026-11-05): only 200 of the 20,000 seeded request DOIs were fetched because of the 200-DOI per-run hard cap; 124 works have a non-empty abstract_inverted_index against a goal of 10,000. No committed sample was built from these responses."
       - "Abstracts (abstract_inverted_index) are kept as-is in local raw files only. OpenAlex data is CC0, but abstract text may originate from publishers; committing abstracts needs a license review first."
+      - "The seeded 4,000-work subset (openalex-api-2026-11-05b-sample-4000) and the 41-work smoke sample have different snapshot labels. The Hadoop driver stops when one dataset's non-synthetic inputs carry differing labels, so pass only one of them per run (hadoop-engineer)."
+    # Note-only. Deliberately not a `- path:` entry with a flat `sha256:` key, so the Hadoop driver's
+    # manifest reader (and InputVerification) can never list this file as an input.
+    local_side_files:
+      - side_file: datasets/work/phase-04b/openalex-abstracts-api-2026-11-05b.jsonl
+        content_sha256: "f83825cb163c5a3081b01000a532e6bf998ab2135c67fb4f645bfc4a5d2f2916"
+        bytes: 23727489
+        record_count: 11996
+        committed: false
+        key: work_id
+        format: "JSON Lines: work_id (OpenAlex ID), doi, abstract_inverted_index (as stored upstream), source_file, source_sha256; ordered by work_id"
+        derived_from: datasets/raw/openalex/api-2026-11-05b/
+        command: "python3 -I datasets/scripts/build_samples.py openalex-split --label api-2026-11-05b"
+        provenance_sidecar: datasets/work/phase-04b/openalex-abstracts-api-2026-11-05b.jsonl.prov.json
+        chain_use: "No chain stage reads this file. It is never a J01/J02 input, is not listed as a sample or acquisition, and is kept local (datasets/work/ is git-ignored) because abstract text may be publisher-sourced."
+        abstract_lengths: "11,996 non-empty; 11,874 have at least 200 characters after rebuilding the text as OpenAlexNormalizer does (see datasets/build-records/phase-04b/abstract-lengths-api-2026-11-05b.tsv)."
     privacy_notes:
       - "Contains researcher names (display and raw), ORCID iDs, institutional affiliations, and raw affiliation strings that can include postal addresses."
       - "is_corresponding flags are kept; no e-mail addresses are present in the projection."
@@ -765,6 +847,27 @@ datasets:
             works_type_journal_article: 30
           counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --openalex-requested 200 --crossref-requested 100 (also datasets/build-records/phase-04b/enrichment-counts.tsv)"
           staleness: "Live API state on 2026-11-05 (not release-pinned)."
+        - path: datasets/raw/crossref/api-2026-11-05b/works/
+          committed: false
+          script_revision: "sha256:e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5"
+          files: 875
+          bytes: 7144923
+          inventory_sha256: "sha256:dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py crossref/api-2026-11-05b/works --summary"
+          retrieved_at: "2026-11-06T02:02:55Z/2026-11-06T02:09:32Z"
+          method: "GET /works/{doi} for the first 1,000 DOIs of datasets/build-records/phase-04b/crossref-request-dois.txt in file order; 125 returned 404 and were not stored (the run exited 0)"
+          phase: "4b"
+          counts:
+            dois_requested: 1000
+            dois_found: 875
+            works_with_abstract: 88
+            works_with_author_orcid: 143
+            works_with_affiliation: 249
+            works_type_journal_article: 285
+            distinct_author_orcids: 388
+          counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --label api-2026-11-05b --openalex-requested 18000 --crossref-requested 1000 (also datasets/build-records/phase-04b/enrichment-counts-api-2026-11-05b.tsv)"
+          abstracts: "88 responses contain a Crossref abstract; raw only, never read by J02, never committed"
+          staleness: "Live API state on 2026-11-06 UTC (not release-pinned). The first 100 DOIs overlap api-2026-11-05 and were fetched again."
     subset_rule: >-
       Candidates: DOIs of dblp-sample records tagged inproceedings/article/incollection that also
       appear in the OpenAlex sample (sorted). Sample: random.Random(441).sample(candidates, 10), then

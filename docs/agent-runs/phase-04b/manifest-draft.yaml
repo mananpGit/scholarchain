@@ -1,0 +1,93 @@
+# DRAFT ONLY. Not part of datasets/dataset-manifest.yaml, and no driver or test reads it as the manifest.
+# Owner: dataset-engineer. Phase 4b, second fetch batch (label api-2026-11-05b).
+# Proposed entries to merge after human review. Every number below comes from a command named in
+# `counts_source` / `inventory_command` and is also recorded in datasets/build-records/phase-04b/agent-report.md (Part 2/3).
+# Open decisions for the human are marked "DECISION:".
+draft_for_manifest_version: "2026-11-05.1"
+drafted_on: "2026-11-06"
+openalex:
+  acquisitions:
+    - path: datasets/raw/openalex/api-2026-11-05b/
+      committed: false
+      script_revision: "sha256:c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1"
+      files: 360
+      bytes: 280478790
+      inventory_sha256: "sha256:6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36"
+      inventory_command: "python3 -I datasets/scripts/raw_inventory.py openalex/api-2026-11-05b --summary"
+      retrieved_at: "2026-11-06T02:01:42Z/2026-11-06T02:08:27Z"
+      method: "GET /works?filter=doi:<50 DOIs>&per-page=50&page=1, 360 batches: the first 18,000 DOIs of datasets/build-records/phase-04b/openalex-request-dois.txt in file order, fetched in 9 cumulative runs of --max-dois 2000..18000 (stop rule: 11,000 abstracts or 18,000 DOIs, checked after each chunk)"
+      phase: "4b"
+      abstracts: "stored as-is: abstract_inverted_index is kept unmodified in the raw responses (not committed)"
+      counts:
+        dois_requested: 18000
+        works_returned: 17339
+        dois_found: 16276
+        works_with_abstract: 11996
+        works_with_author_orcid: 15386
+        distinct_author_orcids: 38714
+        works_with_institution: 15954
+        works_with_topics: 17247
+        works_type_article: 4818
+      counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --label api-2026-11-05b --openalex-requested 18000 --crossref-requested 1000 (also datasets/build-records/phase-04b/enrichment-counts-api-2026-11-05b.tsv)"
+      doi_multiplicity: "17,354 result rows, 17,339 distinct works. 19 requested DOIs map to 2 works each. 1,044 works carry an unrequested primary doi; 1,043 of them hold a requested DOI elsewhere in the record (arXiv/Zenodo secondary DOIs matched by the doi: filter). See datasets/build-records/phase-04b/openalex-doi-multiplicity-api-2026-11-05b.tsv"
+      staleness: "Live API state on 2026-11-06 UTC (not release-pinned). The first 200 DOIs overlap api-2026-11-05 and were fetched again."
+  derived_local:
+    # DECISION: the subset is 21,017,281 bytes, above the 1,000,000-byte smoke bound and the 5..10 MiB
+    # spread-slice bound. It needs a named exemption, or a smaller --size, before it can move to
+    # datasets/samples/ and become a samples[] entry. The path below is the proposed samples path.
+    - path: datasets/work/phase-04b/openalex-works-api-2026-11-05b-subset-441-4000.jsonl
+      proposed_samples_path: datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl
+      sha256: "sha256:5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32"
+      bytes: 21017281
+      record_count: 4000
+      format: "JSON Lines, projected OpenAlex Work objects (build_samples.project_openalex_work, same projection as openalex-works-sample.jsonl), sorted keys, ordered by id, no abstract_inverted_index"
+      synthetic: false
+      snapshot_label: openalex-api-2026-11-05b-sample-4000
+      parent_snapshot: openalex-api-2026-11-05b
+      corpus_complete: false
+      derived_from: datasets/work/phase-04b/openalex-works-api-2026-11-05b.jsonl
+      derived_from_sha256: "sha256:b214f55c9b4d4c26c16b5561a4d660cfcc3b5aefc4e4068f75d2704488817c88"
+      sampling:
+        script: datasets/scripts/build_samples.py
+        command: "python3 -I datasets/scripts/build_samples.py openalex-subset --label api-2026-11-05b --size 4000"
+        seed: 441
+        method: "random.Random(441).sample(range(17339), 4000); kept lines byte-identical, in input order"
+      join_yield_source: "python3 -I datasets/scripts/build_samples.py subset-join --label api-2026-11-05b --size 4000 (datasets/build-records/phase-04b/subset-join-yield-api-2026-11-05b-441-4000.tsv)"
+      provenance_sidecar: datasets/work/phase-04b/openalex-works-api-2026-11-05b-subset-441-4000.jsonl.prov.json
+    - path: datasets/work/phase-04b/openalex-abstracts-api-2026-11-05b.jsonl
+      committed: false
+      sha256: "sha256:f83825cb163c5a3081b01000a532e6bf998ab2135c67fb4f645bfc4a5d2f2916"
+      bytes: 23727489
+      record_count: 11996
+      format: "JSON Lines, one object per work with an abstract: work_id (OpenAlex ID, the key), doi, abstract_inverted_index (as stored upstream), source_file, source_sha256; ordered by work_id"
+      key: work_id
+      derived_from: datasets/raw/openalex/api-2026-11-05b/
+      derived_from_inventory_sha256: "sha256:6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36"
+      command: "python3 -I datasets/scripts/build_samples.py openalex-split --label api-2026-11-05b"
+      provenance_sidecar: datasets/work/phase-04b/openalex-abstracts-api-2026-11-05b.jsonl.prov.json
+      use_restriction: "Never a J02 --input and never committed: abstract text may be publisher-sourced. Kept local under the git-ignored datasets/work/. Which later stage reads it is not decided (storage-engineer / rag-engineer via the orchestrator)."
+      # DECISION: record it as a manifest limitation/note only (no flat sha256 key, so InputVerification
+      # can never list it as an input), or keep it out of the manifest entirely.
+crossref:
+  acquisitions:
+    - path: datasets/raw/crossref/api-2026-11-05b/works/
+      committed: false
+      script_revision: "sha256:e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5"
+      files: 875
+      bytes: 7144923
+      inventory_sha256: "sha256:dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070"
+      inventory_command: "python3 -I datasets/scripts/raw_inventory.py crossref/api-2026-11-05b/works --summary"
+      retrieved_at: "2026-11-06T02:02:55Z/2026-11-06T02:09:32Z"
+      method: "GET /works/{doi} for the first 1,000 DOIs of datasets/build-records/phase-04b/crossref-request-dois.txt in file order; 125 returned 404 and were not stored (the run exited 0)"
+      phase: "4b"
+      counts:
+        dois_requested: 1000
+        dois_found: 875
+        works_with_abstract: 88
+        works_with_author_orcid: 143
+        works_with_affiliation: 249
+        works_type_journal_article: 285
+        distinct_author_orcids: 388
+      counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --label api-2026-11-05b --openalex-requested 18000 --crossref-requested 1000 (also datasets/build-records/phase-04b/enrichment-counts-api-2026-11-05b.tsv)"
+      abstracts: "88 responses contain a Crossref abstract; raw only, never read by J02, never committed"
+      staleness: "Live API state on 2026-11-06 UTC (not release-pinned). The first 100 DOIs overlap api-2026-11-05 and were fetched again."

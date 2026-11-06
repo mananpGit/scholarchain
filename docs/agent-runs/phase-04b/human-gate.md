@@ -1,7 +1,8 @@
 # Phase 4b Part 1
+Commit: c596451b96cd434ccade606dfe47f1c805004ab2
 
-This phase is ongoing.
-Slice accepted; enrichment incomplete (second batch follows).
+This phase is conditionally almost done, need Hadoop testing.
+Part 1 checkpoint. Slice accepted; enrichment completed in part 2.
 
 - New sample dblp-2026-10-03-spread-441.xml (19,516 records, 6,667 articles). SHA256SUMS gained one line; existing four unchanged.
 - Agent edited existing scripts under datasets/scripts (build_samples, dblp_xml, dslib, fetch_crossref, fetch_openalex). Diffs reviewed: additive, except DOI file order is now kept instead of sorted.
@@ -11,5 +12,14 @@ Slice accepted; enrichment incomplete (second batch follows).
 - First fetch: OpenAlex 200 requested / 180 found / 124 abstracts; Crossref 100 / 84 / 6. Second batch targets about 11,000 OpenAlex abstracts and about 1,000 Crossref DOIs.
 - Agent worked around two fence refusals (read files one at a time; grepped fence rules). Harmless reads, logged here.
 - Raw API responses stay in datasets/raw/, not committed.
-- Open: J02 input path vs sample limit; 189 vs 180 works; 6,666 vs 6,667 articles; www record count in slice.
+- Resolved: In part 2: J02 input path (chain reads only manifest-listed files, so a subset was built); 189 vs 180 works (9 extra were arXiv/Zenodo DOIs); 6,666 vs 6,667 articles (one conf/ key, a definition difference); www records in slice: 6,346 (none carry an ORCID).
 - Dataset tests: 124 run, OK.
+
+# Part 2
+
+Commit: 
+
+- Second fetch done: OpenAlex 17,339 works (11,996 with abstract), Crossref 875. Abstract side file stays in git-ignored datasets/work/, backed up outside the repo.
+- Chain can't read raw data, so I used a seeded (441) 4,000-work abstract-free OpenAlex subset (21 MB) under a second named size exemption (25 MB bound). A 91.6 MB version was rejected. Size test and label-parent test edited and reviewed by me.
+- Minimums measured: 1,594,702 distinct coauthor pairs (Phase 6 gives the official count); 11,874 abstracts of 200+ chars; 94% of the subset joins to DBLP by DOI.
+- Open: J02 is not wired to the subset yet (hadoop-engineer), and chain cost is unmeasured until the staged Hadoop run. Dataset tests: 144 OK.

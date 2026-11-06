@@ -1,0 +1,13 @@
+metric	value
+subset_works	4000
+subset_works_with_doi	4000
+subset_distinct_dois	3998
+subset_works_ids_doi_differs	0
+prefix_matched_dois	1595
+prefix_subset_works_matched	1596
+prefix_distinct_dblp_works_covered	1595
+slice_matched_dois	2249
+slice_subset_works_matched	2250
+slice_distinct_dblp_works_covered	2248
+combined_subset_works_matched	3775
+combined_distinct_dblp_works_covered	3772

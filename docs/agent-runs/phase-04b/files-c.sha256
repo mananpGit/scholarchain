@@ -1,0 +1,7 @@
+c40807acc526efea3a74e74faa5d6ecd4e8f41fe6e79993b5afd025d052466ba  datasets/scripts/build_samples.py
+71da7f93a789703875c8b55f64e7e20bb4141634f3e7b160b954c2b717d37691  datasets/tests/test_datasets.py
+b46b5611972399c07f870e48c0be76cfaf15e2fb82e8687d5a71087b85d00f3d  datasets/build-records/samples-build.json
+7db93e06b4b1a05f1ecb6b929a79bff1df2966a2303b5c07eee6e2b2ba5f410d  datasets/build-records/phase-04b/manifest-draft.yaml
+e2de3b33c44861ad45f4c06bd534dbe871771f655a18a846054d31df8e662b51  datasets/build-records/phase-04b/subset-join-yield-api-2026-11-05b-441-4000.tsv
+5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32  datasets/work/phase-04b/openalex-works-api-2026-11-05b-subset-441-4000.jsonl
+346a24c4283f590f239f6fc5905f03cf5a8d20978d84b045adb225c68e7d0705  datasets/work/phase-04b/openalex-works-api-2026-11-05b-subset-441-4000.jsonl.prov.json

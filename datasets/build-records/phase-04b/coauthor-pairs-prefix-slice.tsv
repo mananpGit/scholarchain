@@ -1,0 +1,10 @@
+metric	value
+prefix_records	315116
+slice_records	19516
+records_shared_by_key	461
+records_after_dedup	334171
+records_with_2plus_authors	263134
+max_distinct_authors_in_a_record	397
+distinct_author_names_in_pairs	427722
+pair_instances	3366244
+distinct_unordered_pairs	1594702

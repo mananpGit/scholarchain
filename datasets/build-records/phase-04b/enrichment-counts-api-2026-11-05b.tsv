@@ -1,0 +1,17 @@
+source	metric	value
+openalex	dois_requested	18000
+openalex	works_returned	17339
+openalex	dois_found	16276
+openalex	works_with_abstract	11996
+openalex	works_with_author_orcid	15386
+openalex	distinct_author_orcids	38714
+openalex	works_with_institution	15954
+openalex	works_with_topics	17247
+openalex	works_type_article	4818
+crossref	dois_requested	1000
+crossref	dois_found	875
+crossref	works_with_abstract	88
+crossref	works_with_author_orcid	143
+crossref	works_with_affiliation	249
+crossref	works_type_journal_article	285
+crossref	distinct_author_orcids	388

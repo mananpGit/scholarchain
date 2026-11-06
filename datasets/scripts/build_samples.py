@@ -457,15 +457,409 @@ def crossref_enrichment_stats(raw_dir: Path, requested: list[str]) -> dict:
     }
 
 
-def build_enrichment_stats(openalex_requested: int, crossref_requested: int) -> int:
-    oa = openalex_enrichment_stats(dslib.RAW_DIR / "openalex" / ENRICH_LABEL)
-    cr_list = CROSSREF_DOI_LIST.read_text(encoding="ascii").split()[:crossref_requested]
-    cr = crossref_enrichment_stats(dslib.RAW_DIR / "crossref" / ENRICH_LABEL / "works", cr_list)
+def enrichment_counts_path(label: str) -> Path:
+    """The first label keeps its original file name; every later label gets its own file."""
+    return PHASE04B / ("enrichment-counts.tsv" if label == ENRICH_LABEL else f"enrichment-counts-{label}.tsv")
+
+
+def build_enrichment_stats(openalex_requested: int, crossref_requested: int, label: str = ENRICH_LABEL,
+                           write: bool = True, openalex_only: bool = False) -> int:
+    """Counts for one raw label. ``write=False`` prints only (used between fetch chunks)."""
+    oa = openalex_enrichment_stats(dslib.RAW_DIR / "openalex" / label)
     if oa["dois_requested"] != openalex_requested:
         dslib.log(f"note: OpenAlex sidecars list {oa['dois_requested']} DOIs, expected {openalex_requested}")
-    lines = ["source\tmetric\tvalue"] + [f"openalex\t{k}\t{v}" for k, v in oa.items()] + \
-            [f"crossref\t{k}\t{v}" for k, v in cr.items()]
-    dslib.write_if_changed(PHASE04B / "enrichment-counts.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
+    lines = ["source\tmetric\tvalue"] + [f"openalex\t{k}\t{v}" for k, v in oa.items()]
+    extra = []
+    if not openalex_only:
+        cr_list = CROSSREF_DOI_LIST.read_text(encoding="ascii").split()[:crossref_requested]
+        cr = crossref_enrichment_stats(dslib.RAW_DIR / "crossref" / label / "works", cr_list)
+        lines += [f"crossref\t{k}\t{v}" for k, v in cr.items()]
+        cr_orcids = crossref_distinct_orcids(dslib.RAW_DIR / "crossref" / label / "works", cr_list)
+        # The first label's file is pinned to its manifest entry, so the new metric is printed only.
+        (extra if label == ENRICH_LABEL else lines).append(f"crossref\tdistinct_author_orcids\t{cr_orcids}")
+    if write:
+        if openalex_only:
+            raise SystemExit("--openalex-only is print-only; drop it to write the counts file")
+        dslib.write_if_changed(enrichment_counts_path(label), ("\n".join(lines) + "\n").encode("utf-8"))
+    print("\n".join(lines + [f"{e}\t(printed only)" for e in extra]))
+    return 0
+
+
+def crossref_distinct_orcids(raw_dir: Path, requested: list[str]) -> int:
+    """Distinct normalised author ORCID iDs over the stored Crossref responses for ``requested``."""
+    orcids = set()
+    for doi in requested:
+        f = raw_dir / (doi.replace("/", "_") + ".json")
+        if f.is_file():
+            if not dslib.raw_is_current(f):
+                raise SystemExit(f"unverified raw file {f}")
+            for a in json.loads(f.read_text(encoding="utf-8"))["message"].get("author", []):
+                orcids.add(dslib.normalize_orcid(a.get("ORCID")))
+    return len(orcids - {None})
+
+
+# --------------------------------------------------------------------------- phase 4b: OpenAlex split
+
+WORK_PHASE04B = dslib.DATASETS_DIR / "work" / "phase-04b"
+
+
+def _openalex_raw_batches(raw_dir: Path) -> list[Path]:
+    files = sorted(p for p in raw_dir.glob("works-doi-*.json") if not p.name.endswith(".prov.json"))
+    if not files:
+        raise SystemExit(f"no raw OpenAlex batches in {raw_dir}")
+    for f in files:
+        if not dslib.raw_is_current(f):
+            raise SystemExit(f"unverified raw file {f}")
+    return files
+
+
+def openalex_doi_multiplicity(raw_dir: Path) -> dict:
+    """Explains works_returned versus dois_found: DOIs that map to several works, and works whose
+    DOI was not requested or is missing. Works are de-duplicated by OpenAlex ID across batches."""
+    requested, works, batch_rows = [], {}, 0
+    for f in _openalex_raw_batches(raw_dir):
+        requested += json.loads(dslib.sidecar_path(f).read_text(encoding="utf-8"))["request_dois"]
+        for w in json.loads(f.read_text(encoding="utf-8")).get("results", []):
+            batch_rows += 1
+            works[w["id"]] = w
+    req = set(requested)
+    by_doi = collections.defaultdict(list)
+    for w in works.values():
+        by_doi[dslib.normalize_doi(w.get("doi"))].append(w["id"])
+    multi = {d: sorted(ids) for d, ids in by_doi.items() if d in req and len(ids) > 1}
+    return {
+        "dois_requested": len(req), "result_rows": batch_rows, "works_returned": len(works),
+        "dois_found": len(set(by_doi) & req),
+        "works_without_doi": len(by_doi.get(None, [])),
+        "works_with_unrequested_doi": sum(len(v) for d, v in by_doi.items() if d is not None and d not in req),
+        "dois_with_multiple_works": len(multi),
+        "extra_works_from_multi_work_dois": sum(len(v) - 1 for v in multi.values()),
+        "multi_work_dois": multi,
+        "unrequested_doi_works": sorted((wid, d, _requested_dois_elsewhere(works[wid], req))
+                                        for d, ids in by_doi.items()
+                                        if d is not None and d not in req for wid in ids),
+    }
+
+
+_DOI_IN_TEXT = re.compile(r"10\.\d{4,9}/[^\s\"<>]+", re.IGNORECASE)
+
+
+def _requested_dois_elsewhere(work: dict, requested: set[str]) -> str:
+    """Requested DOIs that occur anywhere in the work object other than its primary ``doi`` field
+    (for example in ``locations[].landing_page_url``), joined by ','; '-' when there is none."""
+    rest = {k: v for k, v in work.items() if k != "doi"}
+    found = {dslib.normalize_doi(m.group(0).rstrip(".,;)")) for m in _DOI_IN_TEXT.finditer(json.dumps(rest))}
+    hits = sorted(d for d in found if d in requested)
+    return ",".join(hits) if hits else "-"
+
+
+def build_openalex_multiplicity(label: str) -> int:
+    st = openalex_doi_multiplicity(dslib.RAW_DIR / "openalex" / label)
+    lists = ("multi_work_dois", "unrequested_doi_works")
+    lines = ["metric\tvalue"] + [f"{k}\t{v}" for k, v in st.items() if k not in lists]
+    lines += [f"multi_work_doi\t{d}\t{' '.join(ids)}" for d, ids in sorted(st["multi_work_dois"].items())]
+    lines += [f"unrequested_doi_work\t{wid}\t{d}\trequested_doi_elsewhere={hit}"
+              for wid, d, hit in st["unrequested_doi_works"]]
+    lines.append(f"unrequested_doi_works_matching_a_requested_doi_elsewhere\t"
+                 f"{sum(1 for _, _, h in st['unrequested_doi_works'] if h != '-')}")
+    dslib.write_if_changed(PHASE04B / f"openalex-doi-multiplicity-{label}.tsv",
+                           ("\n".join(lines) + "\n").encode("utf-8"))
+    print("\n".join(lines))
+    return 0
+
+
+def split_openalex_works(raw_dir: Path) -> tuple[list[dict], list[dict], dict]:
+    """Projected abstract-free works (J02 input shape, same projection as the committed sample) and
+    abstract side records keyed by OpenAlex work ID. The first batch (by file name) that holds a work
+    supplies it; the raw files are only read."""
+    rel = lambda p: p.relative_to(dslib.DATASETS_DIR.parent).as_posix()  # noqa: E731
+    works, abstracts, rows = {}, {}, 0
+    for f in _openalex_raw_batches(raw_dir):
+        digest = dslib.file_digest(f)
+        for w in json.loads(f.read_text(encoding="utf-8")).get("results", []):
+            rows += 1
+            if w["id"] in works:
+                continue
+            proj = project_openalex_work(w)
+            if "abstract_inverted_index" in proj or "abstract" in proj:
+                raise SystemExit("projection must not carry abstracts")
+            works[w["id"]] = proj
+            if w.get("abstract_inverted_index"):
+                abstracts[w["id"]] = {"work_id": w["id"], "doi": dslib.normalize_doi(w.get("doi")),
+                                      "abstract_inverted_index": w["abstract_inverted_index"],
+                                      "source_file": rel(f), "source_sha256": digest}
+    counts = {"result_rows_in": rows, "works_out": len(works), "abstracts_out": len(abstracts),
+              "duplicate_rows_dropped": rows - len(works)}
+    return [works[k] for k in sorted(works)], [abstracts[k] for k in sorted(abstracts)], counts
+
+
+def build_openalex_split(label: str) -> int:
+    import raw_inventory
+    raw_dir = dslib.RAW_DIR / "openalex" / label
+    works, abstracts, counts = split_openalex_works(raw_dir)
+    inv = raw_inventory.summary(raw_inventory.inventory(f"openalex/{label}"))
+    rel = lambda p: p.relative_to(dslib.DATASETS_DIR.parent).as_posix()  # noqa: E731
+    outputs = (
+        (WORK_PHASE04B / f"openalex-works-{label}.jsonl", works,
+         "abstract-free projection (project_openalex_work), one work per line, sorted by OpenAlex ID; "
+         "J02 input shape. Not a sample and not in the manifest."),
+        (WORK_PHASE04B / f"openalex-abstracts-{label}.jsonl", abstracts,
+         "abstract side file keyed by work_id (OpenAlex ID), abstract_inverted_index as stored upstream. "
+         "Never a J02 input. Not for commit (abstracts may be publisher-sourced)."),
+    )
+    for path, recs, purpose in outputs:
+        data = ("".join(dslib.dumps_canonical(r) + "\n" for r in recs)).encode("utf-8")
+        state = dslib.write_if_changed(path, data)
+        prov = {"stage": f"build_samples.py openalex-split --label {label}", "purpose": purpose,
+                "input_uri": rel(raw_dir) + "/", "input_files": inv["files"], "input_bytes": inv["bytes"],
+                "input_inventory_sha256": inv["inventory_sha256"], "license": "CC0-1.0",
+                "output_uri": rel(path), "sha256": dslib.sha256_bytes(data), "bytes": len(data),
+                "records_out": len(recs), "records_rejected": 0, "counts": counts,
+                **dslib.script_revision("datasets/scripts/build_samples.py")}
+        dslib.write_if_changed(dslib.sidecar_path(path),
+                               (json.dumps(prov, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        print(f"{rel(path)}\t{state}\tbytes={len(data)}\trecords={len(recs)}\tsha256={prov['sha256']}")
+    return 0
+
+
+# --------------------------------------------------------------------------- phase 4b: seeded subset
+
+SUBSET_SIZE = 4000
+
+
+def openalex_works_path(label: str) -> Path:
+    return WORK_PHASE04B / f"openalex-works-{label}.jsonl"
+
+
+def openalex_subset_path(label: str, size: int = SUBSET_SIZE, seed: int = SEED) -> Path:
+    return WORK_PHASE04B / f"openalex-works-{label}-subset-{seed}-{size}.jsonl"
+
+
+def _jsonl_lines(data: bytes) -> list[bytes]:
+    """Split JSON Lines on b"\\n" only (never on U+2028 or other Unicode separators)."""
+    if data and not data.endswith(b"\n"):
+        raise SystemExit("JSON Lines input does not end with a newline")
+    return data.split(b"\n")[:-1] if data else []
+
+
+def select_subset_lines(lines: list[bytes], size: int, seed: int = SEED) -> list[bytes]:
+    """``random.Random(seed).sample`` of line indices; kept lines stay byte-identical, in input order."""
+    if size > len(lines):
+        raise SystemExit(f"subset of {size} requested from {len(lines)} lines")
+    keep = sorted(random.Random(seed).sample(range(len(lines)), size))
+    return [lines[i] for i in keep]
+
+
+def build_openalex_subset(label: str, size: int = SUBSET_SIZE) -> int:
+    src = openalex_works_path(label)
+    prov_in = json.loads(dslib.sidecar_path(src).read_text(encoding="utf-8"))
+    data = src.read_bytes()
+    if dslib.sha256_bytes(data) != prov_in["sha256"]:
+        raise SystemExit(f"{src} does not match its sidecar sha256; rebuild it with openalex-split")
+    lines = _jsonl_lines(data)
+    chosen = select_subset_lines(lines, size)
+    for ln in chosen:
+        if b"abstract_inverted_index" in ln:
+            raise SystemExit("subset line carries an abstract")
+    out = b"".join(ln + b"\n" for ln in chosen)
+    dst = openalex_subset_path(label, size)
+    state = dslib.write_if_changed(dst, out)
+    rel = lambda p: p.relative_to(dslib.DATASETS_DIR.parent).as_posix()  # noqa: E731
+    prov = {"stage": f"build_samples.py openalex-subset --label {label} --size {size}",
+            "method": "random.Random(seed).sample(range(n_lines), size); kept lines byte-identical, "
+                      "in input order (sorted by OpenAlex ID)",
+            "seed": SEED, "size": size, "input_uri": rel(src), "input_sha256": prov_in["sha256"],
+            "input_records": len(lines), "parent_raw_inventory_sha256": prov_in["input_inventory_sha256"],
+            "license": "CC0-1.0", "output_uri": rel(dst), "sha256": dslib.sha256_bytes(out), "bytes": len(out),
+            "records_in": len(lines), "records_out": len(chosen), "records_rejected": 0,
+            **dslib.script_revision("datasets/scripts/build_samples.py")}
+    dslib.write_if_changed(dslib.sidecar_path(dst), (json.dumps(prov, indent=2, sort_keys=True) + "\n").encode())
+    print(f"{rel(dst)}\t{state}\tbytes={len(out)}\trecords={len(chosen)}\tsha256={prov['sha256']}")
+    return 0
+
+
+def subset_join_yield(works: list[dict], dblp_sets: dict[str, list[dblp_xml.DblpRecord]]) -> dict:
+    """Join on DOI. OpenAlex side: the work's ``doi`` field. DBLP side: ``<ee>`` doi.org links
+    (DblpRecord.dois). Both sides pass through dslib.normalize_doi. A DBLP work is a record key."""
+    oa = {}
+    for w in works:
+        d = dslib.normalize_doi(w.get("doi"))
+        if d:
+            oa.setdefault(d, set()).add(w["id"])
+    out = {"subset_works": len(works), "subset_works_with_doi": sum(len(v) for v in oa.values()),
+           "subset_distinct_dois": len(oa),
+           "subset_works_ids_doi_differs": sum(1 for w in works if dslib.normalize_doi((w.get("ids") or {}).get("doi"))
+                                               != dslib.normalize_doi(w.get("doi")))}
+    keys_all, works_all = set(), set()
+    for name, recs in dblp_sets.items():
+        idx = collections.defaultdict(set)
+        for r in recs:
+            for d in r.dois:
+                nd = dslib.normalize_doi(d)
+                if nd:
+                    idx[nd].add(r.key)
+        hit = set(idx) & set(oa)
+        keys = {k for d in hit for k in idx[d]}
+        wids = {wid for d in hit for wid in oa[d]}
+        out[f"{name}_matched_dois"] = len(hit)
+        out[f"{name}_subset_works_matched"] = len(wids)
+        out[f"{name}_distinct_dblp_works_covered"] = len(keys)
+        keys_all |= keys
+        works_all |= wids
+    out["combined_subset_works_matched"] = len(works_all)
+    out["combined_distinct_dblp_works_covered"] = len(keys_all)
+    return out
+
+
+def build_subset_join(label: str, size: int = SUBSET_SIZE) -> int:
+    path = openalex_subset_path(label, size)
+    works = [json.loads(ln) for ln in _jsonl_lines(path.read_bytes())]
+    st = subset_join_yield(works, {"prefix": load_dblp_pool(), "slice": dblp_spread_records()})
+    lines = ["metric\tvalue"] + [f"{k}\t{v}" for k, v in st.items()]
+    dslib.write_if_changed(PHASE04B / f"subset-join-yield-{label}-{SEED}-{size}.tsv",
+                           ("\n".join(lines) + "\n").encode("utf-8"))
+    print("\n".join(lines))
+    return 0
+
+
+SUBSET_LABEL = "api-2026-11-05b"
+SUBSET_MAX_BYTES = 25_000_000  # human-approved named exemption for the seeded OpenAlex subset (25 MB, decimal)
+OPENALEX_SUBSET_SAMPLE = S / "openalex" / f"openalex-works-{SUBSET_LABEL}-subset-{SEED}-{SUBSET_SIZE}.jsonl"
+
+
+def build_openalex_subset_sample() -> int:
+    """Copy the seeded subset from datasets/work/ into samples/ byte for byte, with a sidecar.
+    The work/ original is only read."""
+    src = openalex_subset_path(SUBSET_LABEL)
+    prov_src = json.loads(dslib.sidecar_path(src).read_text(encoding="utf-8"))
+    data = src.read_bytes()
+    if dslib.sha256_bytes(data) != prov_src["sha256"]:
+        raise SystemExit(f"{src} does not match its sidecar; rebuild it with openalex-subset")
+    if len(data) > SUBSET_MAX_BYTES:
+        raise SystemExit(f"subset is {len(data)} bytes, above the {SUBSET_MAX_BYTES}-byte exemption bound")
+    state = dslib.write_if_changed(OPENALEX_SUBSET_SAMPLE, data)
+    rel = lambda p: p.relative_to(dslib.DATASETS_DIR.parent).as_posix()  # noqa: E731
+    prov = {"stage": "build_samples.py openalex-subset-sample", "dataset_id": "openalex",
+            "file": OPENALEX_SUBSET_SAMPLE.name, "license": "CC0-1.0",
+            "method": prov_src["method"], "seed": prov_src["seed"], "size": prov_src["size"],
+            "input_uri": prov_src["input_uri"], "input_sha256": prov_src["input_sha256"],
+            "input_records": prov_src["input_records"],
+            "parent_raw_uri": f"datasets/raw/openalex/{SUBSET_LABEL}/",
+            "parent_raw_inventory_sha256": prov_src["parent_raw_inventory_sha256"],
+            "copied_from_uri": rel(src), "copied_from_sha256": prov_src["sha256"],
+            "output_uri": rel(OPENALEX_SUBSET_SAMPLE), "sha256": dslib.sha256_bytes(data), "bytes": len(data),
+            "records_in": prov_src["records_in"], "records_out": prov_src["records_out"],
+            "records_rejected": prov_src["records_rejected"], "size_bound_bytes": SUBSET_MAX_BYTES,
+            "abstracts": "none: abstract_inverted_index is not in the projection",
+            **dslib.script_revision("datasets/scripts/build_samples.py")}
+    dslib.write_if_changed(dslib.sidecar_path(OPENALEX_SUBSET_SAMPLE),
+                           (json.dumps(prov, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    print(f"{rel(OPENALEX_SUBSET_SAMPLE)}\t{state}\tbytes={len(data)}\tsha256={prov['sha256']}")
+    return 0
+
+
+# --------------------------------------------------------------------------- phase 4b: coauthor pairs
+
+def coauthor_pair_stats(record_sets: dict[str, list[dblp_xml.DblpRecord]]) -> dict:
+    """Distinct unordered coauthor pairs. Authors are dblp <author> name strings as written (dblp's own
+    disambiguated names, e.g. 'Chen Tang 0001'); editors are not authors. Records are de-duplicated by
+    dblp key across the sets (first set wins), and a name repeated within a record counts once."""
+    by_key: dict[str, dblp_xml.DblpRecord] = {}
+    seen_in = collections.Counter()
+    for recs in record_sets.values():
+        keys = set()
+        for r in recs:
+            if r.key in keys:
+                continue
+            keys.add(r.key)
+            seen_in[r.key] += 1
+            by_key.setdefault(r.key, r)
+    ids: dict[str, int] = {}
+    pairs: set[int] = set()
+    instances, records_with_pair, max_authors = 0, 0, 0
+    for r in by_key.values():
+        names = sorted({n for n, _ in r.authors if n})
+        if len(names) < 2:
+            continue
+        records_with_pair += 1
+        max_authors = max(max_authors, len(names))
+        nums = [ids.setdefault(n, len(ids)) for n in names]
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                a, b = (nums[i], nums[j]) if nums[i] < nums[j] else (nums[j], nums[i])
+                pairs.add(a << 32 | b)
+                instances += 1
+    out = {f"{name}_records": len(recs) for name, recs in record_sets.items()}
+    out.update({"records_shared_by_key": sum(1 for v in seen_in.values() if v > 1),
+                "records_after_dedup": len(by_key), "records_with_2plus_authors": records_with_pair,
+                "max_distinct_authors_in_a_record": max_authors, "distinct_author_names_in_pairs": len(ids),
+                "pair_instances": instances, "distinct_unordered_pairs": len(pairs)})
+    return out
+
+
+def build_coauthor_pairs() -> int:
+    st = coauthor_pair_stats({"prefix": load_dblp_pool(), "slice": dblp_spread_records()})
+    lines = ["metric\tvalue"] + [f"{k}\t{v}" for k, v in st.items()]
+    dslib.write_if_changed(PHASE04B / "coauthor-pairs-prefix-slice.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
+    print("\n".join(lines))
+    return 0
+
+
+# --------------------------------------------------------------------------- phase 4b: abstract lengths
+
+def rebuild_abstract(inverted) -> str:
+    """Same rule as OpenAlexNormalizer.abstractText: every (position, word), stable sort by position,
+    join with one space, strip."""
+    if not isinstance(inverted, dict):
+        return ""
+    placed = [(int(p), w) for w, ps in inverted.items() if isinstance(ps, list)
+              for p in ps if isinstance(p, (int, float)) and not isinstance(p, bool)]
+    placed.sort(key=lambda t: t[0])
+    return " ".join(w for _, w in placed).strip()
+
+
+def utf16_units(s: str) -> int:
+    return len(s.encode("utf-16-le")) // 2
+
+
+def abstract_length_stats(side_lines: list[bytes], min_chars: int = 200) -> dict:
+    texts = [rebuild_abstract(json.loads(ln)["abstract_inverted_index"]) for ln in side_lines]
+    return {"side_file_records": len(texts), "non_empty": sum(1 for t in texts if t),
+            f"non_empty_and_at_least_{min_chars}_code_points": sum(1 for t in texts if t and len(t) >= min_chars),
+            f"non_empty_and_at_least_{min_chars}_utf16_units": sum(1 for t in texts if t and utf16_units(t) >= min_chars),
+            f"under_{min_chars}_code_points": sum(1 for t in texts if t and len(t) < min_chars)}
+
+
+def build_abstract_lengths(label: str) -> int:
+    side = WORK_PHASE04B / f"openalex-abstracts-{label}.jsonl"
+    data = side.read_bytes()
+    if dslib.sha256_bytes(data) != json.loads(dslib.sidecar_path(side).read_text(encoding="utf-8"))["sha256"]:
+        raise SystemExit(f"{side} does not match its sidecar")
+    st = abstract_length_stats(_jsonl_lines(data))
+    lines = ["metric\tvalue"] + [f"{k}\t{v}" for k, v in st.items()]
+    dslib.write_if_changed(PHASE04B / f"abstract-lengths-{label}.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
+    print("\n".join(lines))
+    return 0
+
+
+# --------------------------------------------------------------------------- phase 4b: slice ORCIDs
+
+def slice_orcid_stats(recs: list[dblp_xml.DblpRecord]) -> dict:
+    """Distinct <author orcid> values in the spread slice, with and without www (person) records."""
+    def orcids(rs): return {o for r in rs for _, o in r.authors if o}
+    non_www = orcids(r for r in recs if r.tag != "www")
+    www = orcids(r for r in recs if r.tag == "www")
+    return {"records": len(recs), "www_records": sum(1 for r in recs if r.tag == "www"),
+            "www_records_with_author_orcid": sum(1 for r in recs if r.tag == "www" and any(o for _, o in r.authors)),
+            "distinct_author_orcids_all": len(non_www | www),
+            "distinct_author_orcids_excluding_www": len(non_www),
+            "distinct_author_orcids_only_in_www": len(www - non_www)}
+
+
+def build_slice_orcids() -> int:
+    st = slice_orcid_stats(dblp_spread_records())
+    lines = ["metric\tvalue"] + [f"{k}\t{v}" for k, v in st.items()]
+    dslib.write_if_changed(PHASE04B / "dblp-spread-orcids.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
     print("\n".join(lines))
     return 0
 
@@ -702,14 +1096,42 @@ def build_sums() -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stage", choices=["dblp", "openalex", "crossref", "ror", "opencitations", "sums", "all",
-                                      "dblp-spread", "enrichment-dois", "enrichment-stats"])
+                                      "dblp-spread", "enrichment-dois", "enrichment-stats",
+                                      "openalex-multiplicity", "openalex-split", "slice-orcids",
+                                      "openalex-subset", "subset-join", "openalex-subset-sample",
+                                      "coauthor-pairs", "abstract-lengths"])
     ap.add_argument("--stats", action="store_true",
                     help="print dblp strata membership / OpenCitations join statistics")
     ap.add_argument("--rate", type=float, default=SPREAD_RATE, help="dblp-spread inclusion probability")
     ap.add_argument("--openalex-requested", type=int, default=0, help="enrichment-stats: DOIs sent to OpenAlex")
     ap.add_argument("--crossref-requested", type=int, default=0, help="enrichment-stats: DOIs sent to Crossref")
+    ap.add_argument("--label", default=ENRICH_LABEL,
+                    help="enrichment-stats / openalex-multiplicity / openalex-split: raw API label")
+    ap.add_argument("--no-write", action="store_true", help="enrichment-stats: print only")
+    ap.add_argument("--size", type=int, default=SUBSET_SIZE, help="openalex-subset / subset-join: works kept")
+    ap.add_argument("--openalex-only", action="store_true", help="enrichment-stats: OpenAlex rows only (print only)")
     args = ap.parse_args(argv)
     # Phase 4b stages read the full dump or new raw labels; they are not part of `all`.
+    if args.stage == "openalex-multiplicity":
+        return build_openalex_multiplicity(args.label)
+    if args.stage == "openalex-split":
+        return build_openalex_split(args.label)
+    if args.stage == "slice-orcids":
+        return build_slice_orcids()
+    if args.stage == "openalex-subset":
+        return build_openalex_subset(args.label, args.size)
+    if args.stage == "subset-join":
+        return build_subset_join(args.label, args.size)
+    if args.stage == "openalex-subset-sample":
+        rc = build_openalex_subset_sample()
+        if rc == 0:
+            build_sums()
+            write_build_record(args.stage)
+        return rc
+    if args.stage == "coauthor-pairs":
+        return build_coauthor_pairs()
+    if args.stage == "abstract-lengths":
+        return build_abstract_lengths(args.label)
     if args.stage == "dblp-spread":
         rc = build_dblp_spread(args.rate)
         if rc == 0:
@@ -719,7 +1141,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.stage == "enrichment-dois":
         return build_enrichment_dois()
     if args.stage == "enrichment-stats":
-        return build_enrichment_stats(args.openalex_requested, args.crossref_requested)
+        return build_enrichment_stats(args.openalex_requested, args.crossref_requested, args.label,
+                                      write=not args.no_write, openalex_only=args.openalex_only)
     if args.stage in ("dblp", "all"):
         build_dblp(args.stats)
     if args.stage in ("openalex", "all"):

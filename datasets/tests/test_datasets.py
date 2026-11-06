@@ -322,9 +322,10 @@ class SampleIntegrityTests(unittest.TestCase):
         self.assertEqual(sums, expected)
 
     def test_total_size_bound(self):
-        # Smoke samples keep the original 1 MB bound. The phase 4b spread slice is a separately
-        # declared, separately bounded artefact (5..10 MiB) and is the only entry exempt from it.
-        smoke = sum(s["bytes"] for s in self.listed.values() if s.get("spread_slice") is not True)
+        # Smoke samples keep the original 1 MB bound. Two separately declared, separately bounded
+        # artefacts are exempt: the phase 4b spread slice (5..10 MiB) and the phase 4b OpenAlex
+        # seeded subset (at most 25,000,000 bytes). Nothing else is exempt.
+        smoke = sum(s["bytes"] for s in self.listed.values() if s.get("spread_slice") is not True and s.get("seeded_subset") is not True)
         self.assertLess(smoke, MAX_SAMPLES_BYTES)
         self.assertEqual(smoke, self.m["smoke_samples_total_bytes"])
         slices = [p for p, s in self.listed.items() if s.get("spread_slice") is True]
@@ -332,6 +333,10 @@ class SampleIntegrityTests(unittest.TestCase):
         for p in slices:
             self.assertGreaterEqual(self.listed[p]["bytes"], build_samples.SPREAD_MIN_BYTES)
             self.assertLessEqual(self.listed[p]["bytes"], build_samples.SPREAD_MAX_BYTES)
+        subsets = [p for p, s in self.listed.items() if s.get("seeded_subset") is True]
+        self.assertEqual(subsets, ["datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl"])
+        for p in subsets:
+            self.assertLessEqual(self.listed[p]["bytes"], build_samples.SUBSET_MAX_BYTES)
         total = sum(s["bytes"] for s in self.listed.values())
         self.assertEqual(total, self.m["samples_total_bytes"])
 
@@ -496,8 +501,13 @@ def bounded_prefix_problems(acq: dict, snapshot_id: str, parent_bytes: int) -> l
     return problems
 
 
-def sample_label_problems(sample: dict, dataset_id: str, snapshot_id: str) -> list[str]:
-    """Why a samples[] entry does not properly state what it is; [] when it does."""
+def sample_label_problems(sample: dict, dataset_id: str, snapshot_id: str,
+                          additional_snapshot_ids: tuple[str, ...] | list[str] = ()) -> list[str]:
+    """Why a samples[] entry does not properly state what it is; [] when it does.
+
+    A real sample's parent is the dataset's snapshot.id, or one of the snapshot IDs the dataset
+    declares in snapshot.additional_snapshot_ids; its label is always <parent>-sample-<record_count>.
+    """
     problems = []
     synthetic = sample.get("synthetic")
     if not isinstance(synthetic, bool):
@@ -506,7 +516,9 @@ def sample_label_problems(sample: dict, dataset_id: str, snapshot_id: str) -> li
     if synthetic:
         label, parent = f"{dataset_id}-synthetic-{count}", None
     else:
-        label, parent = f"{snapshot_id}-sample-{count}", snapshot_id
+        declared = sample.get("parent_snapshot")
+        parent = declared if declared in additional_snapshot_ids else snapshot_id
+        label = f"{parent}-sample-{count}"
     if sample.get("snapshot_label") != label:
         problems.append("snapshot_label")
     if "parent_snapshot" not in sample or sample["parent_snapshot"] != parent:
@@ -664,6 +676,8 @@ class SampleLabelTests(unittest.TestCase):
             ("ror-api-2026-10-27-sample-15", "ror-api-2026-10-27", False),
         "datasets/samples/dblp/dblp-2026-10-03-spread-441.xml":
             ("dblp-2026-10-03-sample-19516", "dblp-2026-10-03", False),
+        "datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl":
+            ("openalex-api-2026-11-05b-sample-4000", "openalex-api-2026-11-05b", False),
     }
 
     @classmethod
@@ -680,7 +694,17 @@ class SampleLabelTests(unittest.TestCase):
     def test_every_sample_follows_the_convention(self):
         for d, s in self.samples():
             with self.subTest(sample=s["path"]):
-                self.assertEqual(sample_label_problems(s, d["id"], d["snapshot"]["id"]), [])
+                self.assertEqual(sample_label_problems(s, d["id"], d["snapshot"]["id"],
+                                                       d["snapshot"].get("additional_snapshot_ids", [])), [])
+
+    def test_undeclared_parent_snapshot_is_refused(self):
+        sub = next(s for _, s in self.samples() if "subset-441-4000" in s["path"])
+        self.assertEqual(sample_label_problems(sub, "openalex", "openalex-api-2026-10-27",
+                                               ["openalex-api-2026-11-05b"]), [])
+        self.assertIn("parent_snapshot", sample_label_problems(sub, "openalex", "openalex-api-2026-10-27"))
+        relabelled = dict(sub, snapshot_label="openalex-api-2026-10-27-sample-4000")
+        self.assertIn("snapshot_label", sample_label_problems(relabelled, "openalex", "openalex-api-2026-10-27",
+                                                              ["openalex-api-2026-11-05b"]))
 
     def test_damaged_entries_are_refused(self):
         real = next(s for d, s in self.samples() if s["path"].endswith("dblp-sample.xml"))
@@ -706,7 +730,7 @@ class SampleLabelTests(unittest.TestCase):
         snapshot_ids = {d["snapshot"]["id"] for d in self.m["datasets"]}
         labels = [e["snapshot_label"] for d in self.m["datasets"]
                   for e in d["samples"] + d["checksums"]["acquisitions"] if "snapshot_label" in e]
-        self.assertEqual(len(labels), 9)
+        self.assertEqual(len(labels), 10)
         self.assertEqual(len(labels), len(set(labels)))
         for label in labels:
             with self.subTest(label=label):
@@ -759,7 +783,7 @@ class DriverChecksumLookupTests(unittest.TestCase):
         labels = scan_input_field(self.text, "snapshot_label")
         parents = scan_input_field(self.text, "parent_snapshot")
         synthetic = scan_input_field(self.text, "synthetic")
-        self.assertEqual(len(inputs), 9)
+        self.assertEqual(len(inputs), 10)
         self.assertEqual(set(labels), {e["path"] for e in inputs})
         for e in inputs:
             with self.subTest(input=e["path"]):
@@ -1639,6 +1663,311 @@ class SpreadSliceTests(unittest.TestCase):
         self.assertEqual(build_samples.openalex_enrichment_stats(oa_dir), tsv["openalex"])
         cr_list = (PHASE04B / "crossref-request-dois.txt").read_text(encoding="ascii").split()[:100]
         self.assertEqual(build_samples.crossref_enrichment_stats(cr_dir, cr_list), tsv["crossref"])
+
+
+class SecondFetchBatchTests(_TmpRaw):
+    """Phase 4b second batch: abstract-free split, abstract side file, DOI multiplicity, slice ORCIDs."""
+
+    def _batch(self, label, request, results):
+        d = self.raw / "openalex" / label
+        body = json.dumps({"meta": {"count": len(results)}, "results": results}).encode("utf-8")
+        h = dslib.sha256_bytes("\n".join(request).encode())[:12]
+        dslib.write_raw_once(d / f"works-doi-{h}.json", body, {"request_dois": request, "license": "CC0-1.0"})
+        return d
+
+    @staticmethod
+    def _work(wid, doi, abstract=None, landing=None):
+        w = {"id": f"https://openalex.org/{wid}", "doi": f"https://doi.org/{doi}", "title": wid,
+             "authorships": [], "topics": [], "primary_location": {"landing_page_url": landing, "source": None},
+             "locations": [{"landing_page_url": landing}] if landing else []}
+        if abstract is not None:
+            w["abstract_inverted_index"] = abstract
+        return w
+
+    def test_split_drops_abstracts_and_keys_side_file_by_work_id(self):
+        w1, w2, w3 = (self._work("W1", "10.1000/a"), self._work("W2", "10.1000/b", {"hello": [0]}),
+                      self._work("W3", "10.1000/c", {}))
+        self._batch("t", ["10.1000/a", "10.1000/b"], [w2, w1])
+        d = self._batch("t", ["10.1000/b", "10.1000/c"], [self._work("W2", "10.1000/b", {"other": [0]}), w3])
+        works, abstracts, counts = build_samples.split_openalex_works(d)
+        self.assertEqual([w["id"] for w in works], [f"https://openalex.org/W{i}" for i in (1, 2, 3)])
+        self.assertEqual(works[0], build_samples.project_openalex_work(w1), "same projection as the sample")
+        self.assertEqual(works[2], build_samples.project_openalex_work(w3))
+        for w in works:
+            self.assertNotIn("abstract_inverted_index", w)
+        self.assertEqual([a["work_id"] for a in abstracts], ["https://openalex.org/W2"])
+        self.assertEqual(abstracts[0]["doi"], "10.1000/b")
+        self.assertIn(abstracts[0]["abstract_inverted_index"], ({"hello": [0]}, {"other": [0]}))
+        self.assertEqual(abstracts[0]["source_sha256"], dslib.file_digest(REPO / abstracts[0]["source_file"]))
+        self.assertEqual(counts, {"result_rows_in": 4, "works_out": 3, "abstracts_out": 1,
+                                  "duplicate_rows_dropped": 1})
+        self.assertEqual(build_samples.split_openalex_works(d), (works, abstracts, counts), "deterministic")
+
+    def test_split_refuses_a_raw_file_that_differs_from_its_sidecar(self):
+        d = self._batch("t", ["10.1000/a"], [self._work("W1", "10.1000/a")])
+        f = next(p for p in d.glob("works-doi-*.json") if not p.name.endswith(".prov.json"))
+        f.write_bytes(f.read_bytes() + b" ")
+        with self.assertRaises(SystemExit):
+            build_samples.split_openalex_works(d)
+
+    def test_multiplicity_explains_extra_works(self):
+        d = self._batch("t", ["10.1000/a", "10.1000/b", "10.48550/arxiv.1"], [
+            self._work("W1", "10.1000/a"), self._work("W2", "10.1000/a"), self._work("W3", "10.1000/b"),
+            self._work("W4", "10.9000/published", landing="https://doi.org/10.48550/arXiv.1")])
+        st = build_samples.openalex_doi_multiplicity(d)
+        self.assertEqual(st["works_returned"], 4)
+        self.assertEqual(st["dois_found"], 2)
+        self.assertEqual(st["multi_work_dois"], {"10.1000/a": ["https://openalex.org/W1", "https://openalex.org/W2"]})
+        self.assertEqual(st["extra_works_from_multi_work_dois"], 1)
+        self.assertEqual(st["unrequested_doi_works"],
+                         [("https://openalex.org/W4", "10.9000/published", "10.48550/arxiv.1")])
+        self.assertEqual(st["works_returned"], st["dois_found"] + st["extra_works_from_multi_work_dois"]
+                         + st["works_with_unrequested_doi"] + st["works_without_doi"])
+
+    def test_slice_orcid_stats_separates_www_records(self):
+        text = ('<dblp><article key="journals/x/A"><author orcid="0000-0002-1825-0097">A</author>'
+                '<title>T</title></article>'
+                '<www key="homepages/1/B"><author orcid="0000-0001-5109-3700">B</author><title>Home Page</title></www>'
+                '<www key="homepages/1/A"><author orcid="0000-0002-1825-0097">A</author><title>Home Page</title></www>'
+                '</dblp>')
+        st = build_samples.slice_orcid_stats(list(dblp_xml.iter_records(text)))
+        self.assertEqual(st, {"records": 3, "www_records": 2, "www_records_with_author_orcid": 2,
+                              "distinct_author_orcids_all": 2, "distinct_author_orcids_excluding_www": 1,
+                              "distinct_author_orcids_only_in_www": 1})
+
+    def test_counts_file_name_per_label(self):
+        self.assertEqual(build_samples.enrichment_counts_path(build_samples.ENRICH_LABEL).name,
+                         "enrichment-counts.tsv")
+        self.assertEqual(build_samples.enrichment_counts_path("api-2026-11-05b").name,
+                         "enrichment-counts-api-2026-11-05b.tsv")
+
+    def test_crossref_distinct_orcids(self):
+        d = self.raw / "crossref" / "t" / "works"
+        for doi, orcids in (("10.1000/a", ["http://orcid.org/0000-0002-1825-0097", None]),
+                            ("10.1000/b", ["https://orcid.org/0000-0002-1825-0097"])):
+            msg = {"message": {"author": [{"ORCID": o} if o else {} for o in orcids]}}
+            dslib.write_raw_once(d / (doi.replace("/", "_") + ".json"), json.dumps(msg).encode(), {"doi": doi})
+        self.assertEqual(build_samples.crossref_distinct_orcids(d, ["10.1000/a", "10.1000/b", "10.1000/missing"]), 1)
+
+
+class SeededSubsetTests(unittest.TestCase):
+    def test_subset_is_seeded_byte_identical_and_ordered(self):
+        lines = [json.dumps({"id": f"W{i:05d}", "t": "a b"}, ensure_ascii=False).encode() for i in range(500)]
+        data = b"".join(ln + b"\n" for ln in lines)
+        parsed = build_samples._jsonl_lines(data)
+        self.assertEqual(parsed, lines, "split on \\n only, not on U+2028")
+        a = build_samples.select_subset_lines(parsed, 40)
+        self.assertEqual(a, build_samples.select_subset_lines(parsed, 40))
+        self.assertNotEqual(a, build_samples.select_subset_lines(parsed, 40, seed=442))
+        self.assertEqual(len(a), 40)
+        self.assertEqual(a, sorted(a), "input order kept")
+        self.assertTrue(set(a) <= set(lines))
+        with self.assertRaises(SystemExit):
+            build_samples.select_subset_lines(parsed, 501)
+        with self.assertRaises(SystemExit):
+            build_samples._jsonl_lines(b'{"id":1}')
+
+    def test_join_yield_normalises_and_counts_dblp_keys(self):
+        works = [{"id": "W1", "doi": "https://doi.org/10.1000/A%2FB", "ids": {"doi": "https://doi.org/10.1000/a%2fb"}},
+                 {"id": "W2", "doi": "https://doi.org/10.1000/c"},
+                 {"id": "W3", "doi": None}]
+        text = ('<dblp><article key="journals/x/1"><ee>https://doi.org/10.1000/a/b</ee><title>t</title></article>'
+                '<inproceedings key="conf/x/2"><ee>https://doi.org/10.1000/A/B</ee><title>t</title></inproceedings>'
+                '<article key="journals/x/3"><ee>https://doi.org/10.1000/zzzz</ee><title>t</title></article></dblp>')
+        prefix = list(dblp_xml.iter_records(text))
+        slice_ = [r for r in prefix if r.key == "journals/x/1"]
+        st = build_samples.subset_join_yield(works, {"prefix": prefix, "slice": slice_})
+        self.assertEqual(st["subset_works_with_doi"], 2)
+        self.assertEqual(st["subset_works_ids_doi_differs"], 1, "W2 has no ids.doi; W3 has neither -> equal")
+        self.assertEqual((st["prefix_matched_dois"], st["prefix_subset_works_matched"],
+                          st["prefix_distinct_dblp_works_covered"]), (1, 1, 2))
+        self.assertEqual((st["slice_matched_dois"], st["slice_distinct_dblp_works_covered"]), (1, 1))
+        self.assertEqual((st["combined_subset_works_matched"], st["combined_distinct_dblp_works_covered"]), (1, 2))
+
+
+class PairAndAbstractCountTests(unittest.TestCase):
+    def test_coauthor_pairs_unordered_dedup_by_key_and_names(self):
+        a = ('<dblp><article key="k/1"><author>A</author><author>B</author><author>C</author><title>t</title></article>'
+             '<inproceedings key="k/2"><author>B</author><author>A</author><author>A</author><title>t</title></inproceedings>'
+             '<proceedings key="k/3"><editor>X</editor><editor>Y</editor><title>t</title></proceedings></dblp>')
+        b = ('<dblp><article key="k/1"><author>A</author><author>B</author><author>C</author><title>t</title></article>'
+             '<article key="k/4"><author>C</author><author>D</author><title>t</title></article></dblp>')
+        st = build_samples.coauthor_pair_stats({"prefix": list(dblp_xml.iter_records(a)),
+                                                "slice": list(dblp_xml.iter_records(b))})
+        self.assertEqual(st["records_shared_by_key"], 1)
+        self.assertEqual(st["records_after_dedup"], 4)
+        self.assertEqual(st["records_with_2plus_authors"], 3)
+        # {A,B},{A,C},{B,C} from k/1; {A,B} again from k/2; {C,D} from k/4; editors never pair.
+        self.assertEqual(st["pair_instances"], 5)
+        self.assertEqual(st["distinct_unordered_pairs"], 4)
+
+    def test_abstract_rebuild_and_length_rule(self):
+        inv = {"world": [1], "hello": [0, 2], "x": ["bad"]}
+        self.assertEqual(build_samples.rebuild_abstract(inv), "hello world hello")
+        self.assertEqual(build_samples.rebuild_abstract({}), "")
+        self.assertEqual(build_samples.rebuild_abstract(None), "")
+        long_inv = {f"w{i}": [i] for i in range(60)}  # 60 words -> well over 200 characters
+        emoji = {"\U0001F600" * 150: [0]}  # 150 code points, 300 UTF-16 units
+        lines = [json.dumps({"abstract_inverted_index": v}).encode() for v in (inv, {}, long_inv, emoji)]
+        st = build_samples.abstract_length_stats(lines)
+        self.assertEqual(st["non_empty"], 3)
+        self.assertEqual(st["non_empty_and_at_least_200_code_points"], 1)
+        self.assertEqual(st["non_empty_and_at_least_200_utf16_units"], 2)
+
+
+class ManifestDraftTests(unittest.TestCase):
+    """The phase 4b draft parses as the manifest's YAML subset and agrees with its build records."""
+
+    def setUp(self):
+        self.d = minyaml.load_file(PHASE04B / "manifest-draft.yaml")
+
+    def _tsv(self, name):
+        out = collections.defaultdict(dict)
+        for src, k, v in (ln.split("\t") for ln in (PHASE04B / name).read_text().splitlines()[1:]):
+            out[src][k] = int(v)
+        return out
+
+    def test_acquisition_counts_match_tsv(self):
+        tsv = self._tsv("enrichment-counts-api-2026-11-05b.tsv")
+        for src in ("openalex", "crossref"):
+            with self.subTest(source=src):
+                (acq,) = self.d[src]["acquisitions"]
+                self.assertEqual(acq["counts"], tsv[src])
+                self.assertRegex(acq["inventory_sha256"], SHA_RE)
+                self.assertNotIn("sha256", acq, "a raw directory has inventory_sha256 only")
+
+    def test_derived_entries_and_no_flat_sha_for_side_file_input(self):
+        sub, side = self.d["openalex"]["derived_local"]
+        self.assertEqual(sub["record_count"], build_samples.SUBSET_SIZE)
+        self.assertEqual(sub["sampling"]["seed"], 441)
+        self.assertTrue(sub["path"].startswith("datasets/work/"))
+        self.assertTrue(side["path"].startswith("datasets/work/"))
+        self.assertEqual(side["key"], "work_id")
+        p = REPO / sub["path"]
+        if p.is_file():
+            prov = json.loads(dslib.sidecar_path(p).read_text(encoding="utf-8"))
+            self.assertEqual(sub["sha256"], "sha256:" + prov["sha256"])
+            self.assertEqual(sub["bytes"], prov["bytes"])
+
+    def test_merged_manifest_agrees_with_the_draft(self):
+        m = load_manifest()
+        for src in ("openalex", "crossref"):
+            with self.subTest(source=src):
+                (draft,) = self.d[src]["acquisitions"]
+                d = next(x for x in m["datasets"] if x["id"] == src)
+                real = next(a for a in d["checksums"]["acquisitions"] if a["path"] == draft["path"])
+                for k in ("files", "bytes", "inventory_sha256", "counts", "script_revision", "retrieved_at"):
+                    self.assertEqual(real[k], draft[k], k)
+        oa = next(x for x in m["datasets"] if x["id"] == "openalex")
+        sub, side = self.d["openalex"]["derived_local"]
+        real_sub = next(s for s in oa["samples"] if s["path"] == sub["proposed_samples_path"])
+        for k in ("sha256", "bytes", "record_count", "snapshot_label", "parent_snapshot"):
+            self.assertEqual(real_sub[k], sub[k], k)
+        (real_side,) = oa["local_side_files"]
+        self.assertEqual(real_side["side_file"], side["path"])
+        self.assertEqual("sha256:" + real_side["content_sha256"], side["sha256"])
+
+
+class SeededSubsetSampleTests(unittest.TestCase):
+    """Phase 4b seeded OpenAlex subset in samples/ and the note-only abstract side file."""
+    REL = "datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = MANIFEST.read_text(encoding="utf-8")
+        cls.m = minyaml.loads(cls.text)
+        cls.oa = next(d for d in cls.m["datasets"] if d["id"] == "openalex")
+        cls.entry = next(s for s in cls.oa["samples"] if s["path"] == cls.REL)
+        cls.path = REPO / cls.REL
+
+    def test_entry_flags_and_bound(self):
+        self.assertIs(self.entry["seeded_subset"], True)
+        self.assertNotIn("spread_slice", self.entry)
+        self.assertEqual(self.entry["size_bound_bytes"], build_samples.SUBSET_MAX_BYTES)
+        self.assertEqual(build_samples.SUBSET_MAX_BYTES, 25_000_000)
+        self.assertLessEqual(self.entry["bytes"], self.entry["size_bound_bytes"])
+        self.assertIn(self.entry["parent_snapshot"], self.oa["snapshot"]["additional_snapshot_ids"])
+
+    def test_file_sidecar_and_manifest_agree(self):
+        data = self.path.read_bytes()
+        prov = json.loads(dslib.sidecar_path(self.path).read_text(encoding="utf-8"))
+        self.assertEqual("sha256:" + dslib.sha256_bytes(data), self.entry["sha256"])
+        self.assertEqual(prov["sha256"], dslib.sha256_bytes(data))
+        self.assertEqual((prov["bytes"], len(data)), (self.entry["bytes"], self.entry["bytes"]))
+        lines = build_samples._jsonl_lines(data)
+        self.assertEqual(len(lines), self.entry["record_count"])
+        self.assertEqual(prov["records_out"], self.entry["record_count"])
+        self.assertEqual((prov["seed"], prov["size"]), (441, 4000))
+        self.assertNotIn(b"abstract_inverted_index", data)
+        ids = [json.loads(ln)["id"] for ln in lines]
+        self.assertEqual(ids, sorted(set(ids)))
+        raw = next(a for a in self.oa["checksums"]["acquisitions"] if a["path"] == self.entry["derived_from"])
+        self.assertEqual("sha256:" + prov["parent_raw_inventory_sha256"], raw["inventory_sha256"])
+
+    def test_work_copy_is_identical_when_present(self):
+        src = build_samples.openalex_subset_path("api-2026-11-05b")
+        if not src.is_file():
+            self.skipTest("datasets/work/ copy not present (expected in CI)")
+        self.assertEqual(dslib.file_digest(src), dslib.file_digest(self.path))
+
+    def test_side_file_is_note_only_and_never_a_driver_input(self):
+        (side,) = self.oa["local_side_files"]
+        self.assertNotIn("path", side)
+        self.assertNotIn("sha256", side)
+        self.assertRegex(side["content_sha256"], r"^[0-9a-f]{64}$")
+        self.assertIn("No chain stage reads this file", side["chain_use"])
+        self.assertNotIn(side["side_file"], scan_path_checksums(self.text))
+        self.assertNotIn(side["side_file"], scan_input_entries(self.text))
+        p = REPO / side["side_file"]
+        if p.is_file():
+            self.assertEqual(dslib.file_digest(p), side["content_sha256"])
+            self.assertEqual(p.stat().st_size, side["bytes"])
+
+
+class SecondFetchBatchLocalArtefactTests(unittest.TestCase):
+    """Runs only where the git-ignored derived files exist locally."""
+    WORK = DATASETS / "work/phase-04b"
+
+    def test_derived_files_match_sidecars_and_split_rules(self):
+        works = self.WORK / "openalex-works-api-2026-11-05b.jsonl"
+        side = self.WORK / "openalex-abstracts-api-2026-11-05b.jsonl"
+        if not (works.is_file() and side.is_file()):
+            self.skipTest("phase 4b derived OpenAlex files not present (expected in CI)")
+        for p in (works, side):
+            prov = json.loads(dslib.sidecar_path(p).read_text(encoding="utf-8"))
+            self.assertEqual(prov["sha256"], dslib.file_digest(p), p.name)
+            self.assertEqual(prov["bytes"], p.stat().st_size, p.name)
+        # JSON Lines (and Hadoop's LineReader) split on "\n" only. str.splitlines() would also split on
+        # U+2028/U+0085, which ensure_ascii=False leaves inside titles; json.dumps escapes "\r".
+        raw_bytes = works.read_bytes()
+        self.assertNotIn(b"\r", raw_bytes)
+        text = raw_bytes.decode("utf-8")
+        self.assertNotIn("abstract_inverted_index", text)
+        ids = [json.loads(ln)["id"] for ln in text.split("\n")[:-1]]
+        self.assertEqual(ids, sorted(set(ids)))
+        prov = json.loads(dslib.sidecar_path(works).read_text(encoding="utf-8"))
+        self.assertEqual(len(ids), prov["records_out"])
+        side_ids = [json.loads(ln)["work_id"] for ln in side.read_text(encoding="utf-8").split("\n")[:-1]]
+        self.assertEqual(side_ids, sorted(set(side_ids)))
+        self.assertTrue(set(side_ids) <= set(ids))
+        self.assertNotIn("datasets/work/", LOCAL_BOUNDED_RUN.read_text(encoding="utf-8"),
+                         "the side file is never a J02 input")
+
+    def test_seeded_subset_matches_sidecar_and_parent(self):
+        works = self.WORK / "openalex-works-api-2026-11-05b.jsonl"
+        sub = build_samples.openalex_subset_path("api-2026-11-05b")
+        if not (works.is_file() and sub.is_file()):
+            self.skipTest("phase 4b seeded subset not present (expected in CI)")
+        prov = json.loads(dslib.sidecar_path(sub).read_text(encoding="utf-8"))
+        data = sub.read_bytes()
+        self.assertEqual(prov["sha256"], dslib.sha256_bytes(data))
+        self.assertEqual(prov["bytes"], len(data))
+        self.assertEqual(prov["input_sha256"], dslib.file_digest(works))
+        parent = build_samples._jsonl_lines(works.read_bytes())
+        self.assertEqual(build_samples._jsonl_lines(data),
+                         build_samples.select_subset_lines(parent, prov["size"], prov["seed"]))
+        self.assertEqual((prov["seed"], prov["records_out"]), (441, 4000))
+        self.assertNotIn(b"abstract_inverted_index", data)
 
 
 class LocalRawProvenanceTests(unittest.TestCase):

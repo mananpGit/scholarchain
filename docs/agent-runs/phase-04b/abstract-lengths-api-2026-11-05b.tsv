@@ -1,0 +1,6 @@
+metric	value
+side_file_records	11996
+non_empty	11996
+non_empty_and_at_least_200_code_points	11874
+non_empty_and_at_least_200_utf16_units	11874
+under_200_code_points	122

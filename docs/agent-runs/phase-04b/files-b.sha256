@@ -1,0 +1,11 @@
+2c5b79d69cc68c09cd899700bc4568d99b85efdd9edb4c128ed33c286ad78a58  datasets/scripts/build_samples.py
+842e102b2a75a75f3f254a7ed50da218737024a23853fa6f1f6f92fdb8ec7a8f  datasets/tests/test_datasets.py
+89674e2288cb3cce5125c54d0d36fd9b8594c46d9dbabff50062daf451e80789  datasets/build-records/samples-build.json
+3a45cba55cf38d349e745f202b22eac3623022f8cc5276a5a2ed9b956af1a328  datasets/build-records/phase-04b/dblp-spread-orcids.tsv
+36c812408519c78704b333c299bf5487059eb47c65b0a5f616a60ef7308790f5  datasets/build-records/phase-04b/enrichment-counts-api-2026-11-05b.tsv
+8093849dc493aad973596bf9fbc010674dd4ac002bdc0332432bf717f3140721  datasets/build-records/phase-04b/openalex-doi-multiplicity-api-2026-11-05.tsv
+49e83035e11ca6b356b70bb53b0c549c4d8a2ac2f75c96363ebcaef575ef4f99  datasets/build-records/phase-04b/openalex-doi-multiplicity-api-2026-11-05b.tsv
+b214f55c9b4d4c26c16b5561a4d660cfcc3b5aefc4e4068f75d2704488817c88  datasets/work/phase-04b/openalex-works-api-2026-11-05b.jsonl
+12867cc2bfda5b6b703f216e1217bcebfa27fc3cff21d8755412b20b574284f8  datasets/work/phase-04b/openalex-works-api-2026-11-05b.jsonl.prov.json
+f83825cb163c5a3081b01000a532e6bf998ab2135c67fb4f645bfc4a5d2f2916  datasets/work/phase-04b/openalex-abstracts-api-2026-11-05b.jsonl
+1d66dede17060a0fae60901cd5269b9eac2c190fee18527ddf8a1466149f1001  datasets/work/phase-04b/openalex-abstracts-api-2026-11-05b.jsonl.prov.json

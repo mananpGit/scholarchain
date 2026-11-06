@@ -191,3 +191,243 @@ No `aws`, `sbt`, Hadoop, `git add`, `git commit`, or `git push` was run. Network
 Input (unchanged, not committed): datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz, 1,107,081,001 bytes, SHA-256 20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969, MD5 cbd329100ea1bbb2873fa2f6d414ea00 (verified). The new raw API directories (not committed) are pinned by the inventory_sha256 values in section 3. MD5 of the new files was not computed (`md5` was refused).
 
 Note: the provenance records carry git_commit a702c100e06599b603cd21925c91e1ac6e1a86eb with git_dirty true, because the changes are uncommitted. script_sha256 and dslib_sha256 identify the exact code. The fetch sidecars record the same fetch_openalex.py and fetch_crossref.py hashes as the table above.
+
+---
+
+# Part 2: second fetch batch (label api-2026-11-05b), 2026-11-05/06
+
+Base commit c596451 (part 1). The human raised the caps (OpenAlex 20,000, Crossref 2,000) and approved route option (i): an abstract-free OpenAlex JSONL plus an abstract side file. No manifest edits are in this order. No aws, sbt, Hadoop, git add, commit, or push was run. Network went only to api.openalex.org and api.crossref.org, through the fetch scripts.
+
+## Step 1 findings, recorded before fetching
+
+- J02 reads only the files passed as `--input`. In verified mode, each must match a manifest entry that carries a flat `sha256` (InputVerification.checkOne). Raw API directories carry only `inventory_sha256`, so the chain refuses them. Raw batches are also wrapper objects `{meta, results}`, not one Work per line. LocalBoundedRun feeds openalex and crossref from `datasets/samples/` only.
+- Size limit: `test_total_size_bound` (smoke samples < 1,000,000 bytes, exactly one `spread_slice` exemption). J02's per-line cap is 64 MiB.
+- Abstracts: OpenAlexNormalizer turns `abstract_inverted_index` into an `AbstractTextRecord` (J02 `abstracts` output), and J09 exports it as `enrichment-abstract`. J02 reject records keep up to 16,384 characters of the raw line. The committed sample projection drops the field. Any J02/J09 change belongs to hadoop-engineer.
+
+## Fetch (stop rule: 11,000 abstracts or 18,000 DOIs, whichever first; checked after each 2,000-DOI chunk)
+
+| --max-dois | fetch exit | works_with_abstract (cumulative, label b) |
+| ---: | ---: | ---: |
+| 2,000 | 0 | 1,324 |
+| 4,000 | 0 | 2,635 |
+| 6,000 | 0 | 3,997 |
+| 8,000 | 0 | 5,365 |
+| 10,000 | 0 | 6,669 |
+| 12,000 | 0 | 8,008 |
+| 14,000 | 0 | 9,368 |
+| 16,000 | 0 | 10,673 |
+| 18,000 | 0 | 11,996 |
+
+The run stopped at 18,000 DOIs. The 11,000-abstract threshold was crossed inside the last chunk, which is why the final count is 11,996. The counts come from `build_samples.py enrichment-stats --label api-2026-11-05b --openalex-requested N --openalex-only --no-write`, exit 0 each time. Under the new label, the first 200 DOIs were fetched again, because label directories are separate.
+
+Crossref: `fetch_crossref.py --label api-2026-11-05b --max-dois 1000 --doi-file crossref-request-dois.txt` exited 0. It stored 875 responses, and 125 DOIs returned 404 (log line count).
+
+## Counts per label (enrichment-counts.tsv and enrichment-counts-api-2026-11-05b.tsv)
+
+| Source / label | requested | found | with abstract | with author ORCID | distinct author ORCIDs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| OpenAlex api-2026-11-05 | 200 | 180 DOIs (189 works) | 124 | 172 | 494 |
+| OpenAlex api-2026-11-05b | 18,000 | 16,276 DOIs (17,339 works) | 11,996 | 15,386 | 38,714 |
+| Crossref api-2026-11-05 | 100 | 84 | 6 | 14 | 42 (printed only; its TSV is pinned to the manifest) |
+| Crossref api-2026-11-05b | 1,000 | 875 | 88 | 143 | 388 |
+
+Other label-b counts: OpenAlex works_with_institution 15,954, works_with_topics 17,247, works_type_article 4,818. Crossref works_with_affiliation 249, works_type_journal_article 285.
+
+Raw size (raw_inventory.py --summary; du -sk):
+
+| Raw directory | files | bytes | du KiB | inventory_sha256 |
+| --- | ---: | ---: | ---: | --- |
+| raw/openalex/api-2026-11-05 | 4 | 3,086,048 | 3,036 | 6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad |
+| raw/openalex/api-2026-11-05b | 360 | 280,478,790 | 276,072 | 6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36 |
+| raw/crossref/api-2026-11-05/works | 84 | 802,125 | 1,280 (parent dir) | ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377 |
+| raw/crossref/api-2026-11-05b/works | 875 | 7,144,923 | 12,152 (parent dir) | dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070 |
+
+Retrieval window (sidecar retrieved_at): OpenAlex b 2026-11-06T02:01:42Z to 02:08:27Z, Crossref b 2026-11-06T02:02:55Z to 02:09:32Z.
+
+## Derived files (datasets/work/phase-04b/, git-ignored, not in samples/ or the manifest)
+
+| File | bytes | records | sha256 |
+| --- | ---: | ---: | --- |
+| openalex-works-api-2026-11-05b.jsonl (abstract-free, `project_openalex_work`, J02 shape, sorted by ID) | 91,566,383 | 17,339 | b214f55c9b4d4c26c16b5561a4d660cfcc3b5aefc4e4068f75d2704488817c88 |
+| openalex-abstracts-api-2026-11-05b.jsonl (side file keyed by `work_id`; never a J02 input) | 23,727,489 | 11,996 | f83825cb163c5a3081b01000a532e6bf998ab2135c67fb4f645bfc4a5d2f2916 |
+
+Each file has a `.prov.json` sidecar with the input URI, input_inventory_sha256, counts (17,354 result rows in, 15 duplicate rows dropped), script_sha256, git_commit, and git_dirty. `wc -l` gives 17,339 and 11,996. `git status --porcelain --ignored` shows `!! datasets/work/`. `git check-ignore` was refused by the fence.
+
+## Step 5 answers
+
+- (a) 189 works vs 180 found DOIs (openalex-doi-multiplicity-api-2026-11-05.tsv): 0 DOIs map to more than one work. 9 works carry a primary `doi` that was not requested, and each of the 9 holds a requested DOI elsewhere in the record: 7 arXiv `10.48550/...` DOIs and 2 Zenodo version DOIs. OpenAlex's `doi:` filter matched a merged work through a secondary-location DOI and returned the work under its publisher DOI. `dois_found` counts only primary-DOI matches. Part 1 said "some DOIs map to more than one work"; that was wrong for this label. For label b: 19 DOIs map to 2 works each (19 extra works), and 1,044 works have an unrequested primary DOI, 1,043 of them with a requested DOI elsewhere. The one exception is W4393739338, 10.5281/zenodo.833438.
+- (b) Distinct DBLP author ORCIDs in the spread slice excluding www records: 11,891 (dblp-spread-orcids.tsv). www records with an author ORCID: 0. All-record count: 11,891.
+- (c) www records in the slice: 6,346.
+- (d) 6,667 `<article>` vs 6,666 `journals/` articles: one article, `conf/rlc/ChenTTLLTZ24` (line 20453, `<journal>RLJ</journal>`), has a `conf/` key. The `journal_articles` metric counts only `journals/` keys.
+
+## Script and test changes
+
+- build_samples.py: new stages `openalex-split`, `openalex-multiplicity`, and `slice-orcids`. `enrichment-stats` gains `--label`, `--no-write`, and `--openalex-only`, and writes `enrichment-counts-<label>.tsv` for new labels. The first label's TSV is unchanged (git diff empty). `openalex_enrichment_stats` is unchanged.
+- test_datasets.py: SecondFetchBatchTests (6 tests) and SecondFetchBatchLocalArtefactTests (1 local-only test). test_total_size_bound and MAX_SAMPLES_BYTES were not touched.
+- `build_samples.py all` rebuilt every sample as "unchanged" and rewrote samples-build.json with the new script hash.
+
+## Manifest (not edited; recommendation)
+
+- New raw acquisition entries are needed for `datasets/raw/openalex/api-2026-11-05b/` and `datasets/raw/crossref/api-2026-11-05b/works/` (files, bytes, and inventory_sha256 above), with their counts.
+- Once the human sets the size exemption, the projected JSONL needs a `samples[]` entry with its own exemption flag.
+- The side file should get a limitation or note entry stating that it is local only.
+
+## Refusals (skipped, no other route tried)
+
+- `python3 -I <scratchpad>/q5.py`: the fence refused it (not in the allowlist). Replaced by build_samples.py stages as the work order directed.
+- A redirect to `$P/...`: the fence refused it (variable in write path). Rerun with the path written in full.
+- `grep -c $'\r' ...`: the fence refused it (`$'...'` quoting). Skipped. The local-artefact test now asserts that no `\r` byte is present.
+- `sed -i` on the test file: the fence refused it and pointed to the Edit tool, which I then used.
+- `git check-ignore -v ...`: the fence refused it (not in the allowlist). Used `git status --ignored` instead, as the work order allows.
+
+## Tests
+
+`python3 -I datasets/tests/test_datasets.py`: Ran 131 tests, OK, exit 0. The first run after the code change gave FAILED (failures=3, errors=1): stale build record, 2 fixtures using invalid `10.1/` DOIs, and `splitlines()` splitting on U+2028 inside titles. All of these were fixed in tests or by the rebuild, and no data changed.
+
+Checksums of this batch's files: files-b.sha256. Its lines for build_samples.py, test_datasets.py, and samples-build.json are superseded by files-c.sha256 (Part 3).
+
+---
+
+# Part 3: seeded 4,000-work subset, join yield, manifest draft (2026-11-06)
+
+Human decision: no 91.6 MB exemption. Build a seeded subset of 4,000 works instead. No network, aws, Hadoop, commit, or push. dataset-manifest.yaml, datasets/samples/, test_total_size_bound, and MAX_SAMPLES_BYTES are untouched.
+
+## Subset
+
+`python3 -I datasets/scripts/build_samples.py openalex-subset --label api-2026-11-05b --size 4000` exited 0 ("written"). A rerun exited 0 ("unchanged").
+
+- Path: datasets/work/phase-04b/openalex-works-api-2026-11-05b-subset-441-4000.jsonl (git-ignored, like all of datasets/work/)
+- 21,017,281 bytes, 4,000 works (`wc -l` 4000), sha256 5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32
+- Method: `random.Random(441).sample(range(17339), 4000)`. Kept lines are byte-identical to the parent (same `project_openalex_work` projection, no `abstract_inverted_index`) and stay in parent order (sorted by OpenAlex ID).
+- Before sampling, the stage checks the parent against its sidecar sha256.
+- The sidecar (.prov.json) records seed, size, input sha256, parent raw inventory_sha256, records in/out/rejected (17,339 / 4,000 / 0), script_sha256 c40807ac…66ba, git_commit c596451, and git_dirty true.
+- Size note: 21,017,281 bytes is still above the 1,000,000-byte smoke bound and the 5..10 MiB slice bound. Moving it to samples/ needs a named exemption or a smaller --size.
+
+## Join yield
+
+`python3 -I datasets/scripts/build_samples.py subset-join --label api-2026-11-05b --size 4000` exited 0. Output: subset-join-yield-api-2026-11-05b-441-4000.tsv.
+
+DOI fields and normalisation:
+- OpenAlex side: the work's `doi` field only. `ids.doi` differs from `doi` for 0 of 4,000 works.
+- DBLP side: `<ee>` links of the form `https?://(dx.)doi.org/10.…`, via `DblpRecord.dois`.
+- Both sides pass through `dslib.normalize_doi`: strip the resolver or `doi:` prefix, percent-decode, trim, lower-case, then require `^10\.\d{4,9}/\S+$`.
+- A DBLP work is a distinct record key.
+
+| DBLP set | matched DOIs | subset works matched | distinct DBLP works covered |
+| --- | ---: | ---: | ---: |
+| 32 MiB prefix (raw/dblp/…bytes-0-33554431) | 1,595 | 1,596 | 1,595 |
+| spread slice (samples/dblp/dblp-2026-10-03-spread-441.xml) | 2,249 | 2,250 | 2,248 |
+| combined (union) | n/a | 3,775 | 3,772 |
+
+All 4,000 subset works have a DOI, with 3,998 distinct DOIs.
+
+## Unchanged parents (shasum -a 256 before and after, exit 0 both times)
+
+- openalex-works-api-2026-11-05b.jsonl: b214f55c9b4d4c26c16b5561a4d660cfcc3b5aefc4e4068f75d2704488817c88, before and after
+- openalex-abstracts-api-2026-11-05b.jsonl: f83825cb163c5a3081b01000a532e6bf998ab2135c67fb4f645bfc4a5d2f2916, before and after
+- Their .prov.json sidecars are also unchanged (12867cc2…84f8, 1d66dede…1001).
+
+## Manifest draft
+
+datasets/build-records/phase-04b/manifest-draft.yaml has proposed entries for:
+- the OpenAlex and Crossref api-2026-11-05b raw acquisitions
+- the 4,000-work subset, with a proposed samples path and a DECISION note on size
+- the abstract side file, marked local only, never a J02 input
+
+dataset-manifest.yaml was not edited. A test (`ManifestDraftTests`) checks that the draft parses with minyaml, agrees with the TSVs and the subset sidecar, and that none of its paths appear in the real manifest.
+
+## Code and tests
+
+- build_samples.py: new stages `openalex-subset` and `subset-join` (`--size`, default 4000).
+- test_datasets.py: SeededSubsetTests (2), ManifestDraftTests (3), and 1 local-only subset test (parent check, seeded re-derivation, no abstracts).
+- `build_samples.py all` exited 0, with all samples and SHA256SUMS unchanged and samples-build.json rewritten.
+- `python3 -I datasets/tests/test_datasets.py`: Ran 137 tests, OK, exit 0.
+- Checksums: files-c.sha256.
+
+---
+
+# Part 4: subset committed as a sample with a 25 MB exemption (2026-11-06)
+
+The human approved a named size exemption: the 4,000-work subset, bounded to 25 MB. I read 25 MB as 25,000,000 bytes, matching the decimal MAX_SAMPLES_BYTES = 1_000_000. The human edits the size test. No network, aws, Hadoop, commit, or push.
+
+## Copy into samples/
+
+`python3 -I datasets/scripts/build_samples.py openalex-subset-sample` exited 0. The stage checks the work/ file against its sidecar, refuses anything above 25,000,000 bytes, copies the bytes unchanged, writes a sidecar, and then runs the `sums` and build-record steps.
+
+- datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl: 21,017,281 bytes, 4,000 works, sha256 5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32. Its sidecar `.prov.json` has sha256 aa36d97e…1790 and records script_sha256 f220407d…e751, git_commit c596451, and git_dirty true.
+- The work/ original (shasum before, after the copy, and at the end) stayed 5dec5a30…8c32, and its sidecar stayed 346a24c4…0705.
+- The work/ parents are also unchanged: b214f55c…7c88 (17,339 works) and f83825cb…2916 (abstract side file).
+- SHA256SUMS gained one line (sha256 6fb5d06f…2b93).
+- `build_samples.py all` left every sample and SHA256SUMS unchanged.
+
+## Manifest (manifest_version 2026-11-06.1, generated_on 2026-11-06)
+
+Top level:
+- retrieval window now ends 2026-11-06T02:09:32Z
+- `samples_total_bytes` 29,391,287; `smoke_samples_total_bytes` 350,968 (unchanged)
+- updated `samples_size_note`, `orcid_note`, and the phase 4b limitation
+- `pipeline_phase_04b` now lists the new commands
+
+OpenAlex:
+- `snapshot.additional_snapshot_ids: [openalex-api-2026-11-05b]`. `snapshot.id`, which the Hadoop driver reads, is unchanged.
+- New acquisition `datasets/raw/openalex/api-2026-11-05b/`.
+- Corrected the staleness note on api-2026-11-05 (see 5(a) in Part 2).
+- New sample entry with `seeded_subset: true` and `size_bound_bytes: 25000000`, label `openalex-api-2026-11-05b-sample-4000`, parent `openalex-api-2026-11-05b`.
+- A limitation: two OpenAlex samples now carry different labels, so the driver stops if both are passed in one run.
+- A note-only `local_side_files` entry for the abstract side file. It uses `side_file:` and `content_sha256:` keys, not `- path:` and `sha256:`, so the Hadoop manifest reader cannot list the file as an input. It states: "No chain stage reads this file."
+
+Crossref: new acquisition `datasets/raw/crossref/api-2026-11-05b/works/`.
+
+## Counts
+
+(a) Coauthor pairs: `python3 -I datasets/scripts/build_samples.py coauthor-pairs` exited 0; output coauthor-pairs-prefix-slice.tsv.
+- Authors are dblp `<author>` name strings as written. dblp names carry their disambiguation suffix, for example "Chen Tang 0001". ORCID is not used, and editors are not authors.
+- Records are de-duplicated by dblp key across the prefix and the slice. Both come from snapshot 2026-10-03, so a shared key is the same record and the first copy is kept.
+- A name repeated within one record counts once.
+- Pairs are unordered pairs of distinct names that occur in the same record.
+
+| Metric | Value |
+| --- | ---: |
+| prefix records | 315,116 |
+| slice records | 19,516 |
+| records shared by key | 461 |
+| records after de-duplication | 334,171 |
+| records with 2+ authors | 263,134 |
+| max distinct authors in a record | 397 |
+| distinct author names in pairs | 427,722 |
+| pair instances | 3,366,244 |
+| **distinct unordered coauthor pairs** | **1,594,702** |
+
+(b) Abstract lengths: `python3 -I datasets/scripts/build_samples.py abstract-lengths --label api-2026-11-05b` exited 0; output abstract-lengths-api-2026-11-05b.tsv.
+- The text is rebuilt the way OpenAlexNormalizer.abstractText does it: every (position, word) pair, stable-sorted by position, joined with a single space, then stripped.
+- Characters are counted as Unicode code points (Python `len`). UTF-16 units, which is what Scala's `String.length` counts, give the same result here.
+
+| Metric | Value |
+| --- | ---: |
+| side-file records | 11,996 |
+| non-empty | 11,996 |
+| **non-empty and at least 200 characters (code points)** | **11,874** |
+| non-empty and at least 200 UTF-16 units | 11,874 |
+| under 200 code points | 122 |
+
+## Tests
+
+`python3 -I datasets/tests/test_datasets.py`: Ran 144 tests, FAILED (failures=1), exit 1. The only failure is `SampleIntegrityTests.test_total_size_bound` at test_datasets.py:328, `AssertionError: 21368249 not less than 1000000`. That is expected until the human edits the test. All 143 other tests pass.
+
+Non-size test changes, in dataset-engineer's territory and listed here for review:
+- `sample_label_problems` now also accepts a parent that the dataset declares in `snapshot.additional_snapshot_ids`. The label must still be `<parent>-sample-<count>`, and an undeclared parent is refused (new test).
+- The `SampleLabelTests.EXPECTED` dict gets the new entry.
+- The label and input counts go from 9 to 10, at test_datasets.py:728 and :781.
+- `ManifestDraftTests`: the "draft not merged" test was replaced by a "merged manifest agrees with the draft" test.
+- New `SeededSubsetSampleTests` (4 tests) and `PairAndAbstractCountTests` (2 tests).
+
+Size-test edits for the human (none of them made by me):
+- test_datasets.py:327, current: `smoke = sum(s["bytes"] for s in self.listed.values() if s.get("spread_slice") is not True)`. New: also exclude `s.get("seeded_subset") is True`. Then smoke = 350,968, line 328 passes, and line 329 (== `smoke_samples_total_bytes` 350,968) passes.
+- test_datasets.py:328, `self.assertLess(smoke, MAX_SAMPLES_BYTES)`: no change needed once line 327 changes.
+- test_datasets.py:325-326, comment: "is the only entry exempt from it" becomes "the spread slice and the seeded OpenAlex subset are the only entries exempt".
+- test_datasets.py:330-331, the spread_slice list assertion: no change needed. The subset is flagged `seeded_subset`, not `spread_slice`.
+- New assertion to add after line 334: `subsets = [p for p, s in self.listed.items() if s.get("seeded_subset") is True]`, then `self.assertEqual(subsets, ["datasets/samples/openalex/openalex-works-api-2026-11-05b-subset-441-4000.jsonl"])`, then for each subset `self.assertLessEqual(self.listed[p]["bytes"], build_samples.SUBSET_MAX_BYTES)` (25,000,000).
+- test_datasets.py:336, `total == samples_total_bytes`: no change needed (29,391,287 = 8,023,038 + 350,968 + 21,017,281).
+- test_datasets.py:63, `MAX_SAMPLES_BYTES = 1_000_000`: no change.
+
+Checksums: files-d.sha256.
