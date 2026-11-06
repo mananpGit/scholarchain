@@ -1,0 +1,44 @@
+{
+  "counts": {
+    "crossref_list": 5000,
+    "openalex_list": 20000,
+    "openalex_list_from_slice": 11759,
+    "overlap": 425,
+    "prefix_distinct_dois": 287397,
+    "slice_distinct_dois": 11759,
+    "union_distinct_dois": 298731
+  },
+  "crossref_cap": 5000,
+  "dslib_sha256": "a1ff5a1bfc449ba7fce681fcf553404bf22670b3ef7efa0d041e7faa0a17521e",
+  "git_commit": "a702c100e06599b603cd21925c91e1ac6e1a86eb",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "sha256": "7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966",
+      "uri": "datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
+    },
+    {
+      "sha256": "1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33",
+      "uri": "datasets/samples/dblp/dblp-2026-10-03-spread-441.xml"
+    }
+  ],
+  "method": "all slice DOIs, then random.Random(seed).sample of prefix-only DOIs (sorted), then rng.shuffle of the combined list; crossref list = leading 5,000",
+  "outputs": [
+    {
+      "records": 20000,
+      "sha256": "e9fc3121372e2a8af8635f1adb142682bbab0eb7bf2b5d5102889a57690ff965",
+      "uri": "datasets/build-records/phase-04b/openalex-request-dois.txt"
+    },
+    {
+      "records": 5000,
+      "sha256": "0558393e2c2d0a6966f7b782bf2c6aa16074d4573c7d527010933881518e2a19",
+      "uri": "datasets/build-records/phase-04b/crossref-request-dois.txt"
+    }
+  ],
+  "records_rejected": 0,
+  "script": "datasets/scripts/build_samples.py",
+  "script_sha256": "e2198056d0df36c471175be0200cad786a5bba99aed4b72084e032878976e0aa",
+  "seed": 441,
+  "stage": "build_samples.py enrichment-dois",
+  "target": 20000
+}

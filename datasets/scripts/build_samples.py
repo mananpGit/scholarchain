@@ -16,6 +16,15 @@ Stages, run in this order (each later stage reads the committed output of earlie
   opencitations raw API references -> samples/opencitations/opencitations-references-sample.jsonl
   sums     all samples      -> samples/SHA256SUMS
 
+Phase 4b stages (not part of `all`; they need the full dump or new raw labels):
+  dblp-spread       full dblp dump (MD5 + SHA-256 verified while read)
+                    -> samples/dblp/dblp-2026-10-03-spread-441.xml (+ .prov.json sidecar,
+                       build-records/phase-04b/dblp-spread-counts.tsv). Bernoulli selection,
+                       random.Random(441) draw per complete record in dump order, --rate (default 0.0015).
+  enrichment-dois   prefix + spread DOIs -> build-records/phase-04b/{openalex,crossref}-request-dois.txt
+                    (exit 3 and no lists when fewer than 20,000 distinct DOIs)
+  enrichment-stats  raw OpenAlex/Crossref api-2026-11-05 -> build-records/phase-04b/enrichment-counts.tsv
+
   python3 -I datasets/scripts/build_samples.py all
   python3 -I datasets/scripts/build_samples.py dblp --stats
 """
@@ -26,6 +35,7 @@ import argparse
 import collections
 import json
 import random
+import re
 import sys
 import zlib
 from pathlib import Path
@@ -166,6 +176,298 @@ def build_dblp(stats: bool = False) -> None:
     if stats:
         for name, keys in strata.items():
             print(f"{name}: {len(keys)} {keys}")
+
+
+# --------------------------------------------------------------------------- dblp spread slice
+
+DBLP_FULL_FILE = f"{DBLP_SNAPSHOT}.xml.gz"
+DBLP_FULL = dslib.RAW_DIR / "dblp" / DBLP_SNAPSHOT / DBLP_FULL_FILE
+# Bernoulli inclusion probability per complete record, drawn with random.Random(SEED) in dump order.
+SPREAD_RATE = 0.0015
+SPREAD_MIN_BYTES = 5 * 2**20
+SPREAD_MAX_BYTES = 10 * 2**20
+DBLP_SPREAD_SAMPLE = S / "dblp" / f"{DBLP_SNAPSHOT}-spread-{SEED}.xml"
+PHASE04B = dslib.DATASETS_DIR / "build-records" / "phase-04b"
+GZIP_READ_CHUNK = 8 << 20
+
+
+def gzip_chunks(path: Path, hashers=()):
+    """Yield decompressed bytes of a (possibly multi-member) gzip file; feed raw bytes to ``hashers``.
+
+    Raises ValueError if the stream ends inside a gzip member (truncated file). zlib checks each
+    member's CRC-32 and length trailer.
+    """
+    d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    with open(path, "rb") as fh:
+        for raw in iter(lambda: fh.read(GZIP_READ_CHUNK), b""):
+            for h in hashers:
+                h.update(raw)
+            data = raw
+            while data:
+                out = d.decompress(data)
+                if out:
+                    yield out
+                if d.eof and d.unused_data:
+                    data = d.unused_data
+                    d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                else:
+                    data = b""
+    tail = d.flush()
+    if tail:
+        yield tail
+    if not d.eof:
+        raise ValueError(f"{path}: gzip stream ends inside a member (truncated)")
+
+
+def select_spread(records, rate: float, seed: int = SEED):
+    """Bernoulli selection over a record stream, spread over the whole dump.
+
+    ``records`` yields ``(tag, raw, offset)`` in dump order. One ``random.Random(seed).random()``
+    draw is made per record, in order; a record is kept when the draw is below ``rate``. The same
+    input therefore always gives the same selection. Returns ``(chosen, stats)`` where ``chosen`` is
+    a list of ``(tag, raw, offset)`` and ``stats`` counts every scanned record by tag, plus
+    ``article`` records whose key starts with ``journals/``.
+    """
+    if not (0.0 < rate < 1.0):
+        raise ValueError(f"rate must be in (0, 1), got {rate}")
+    rng = random.Random(seed)
+    by_tag: collections.Counter = collections.Counter()
+    journals = 0
+    chosen = []
+    for tag, raw, offset in records:
+        by_tag[tag] += 1
+        if tag == "article" and dblp_xml.record_key(raw).startswith("journals/"):
+            journals += 1
+        if rng.random() < rate:
+            chosen.append((tag, raw, offset))
+    return chosen, {"records_by_tag": {t: by_tag.get(t, 0) for t in dblp_xml.RECORD_TAGS},
+                    "complete_records": sum(by_tag.values()), "journal_articles": journals}
+
+
+def published_md5(path: Path) -> str:
+    md5_file = path.with_name(path.name + ".md5")
+    return md5_file.read_text(encoding="ascii").split()[0].lower()
+
+
+def slice_record_stats(recs: list[dblp_xml.DblpRecord]) -> dict:
+    """Counts over parsed slice records; ORCID counts use <author> elements only, as requested."""
+    by_tag = collections.Counter(r.tag for r in recs)
+    return {
+        "records_by_tag": {t: by_tag.get(t, 0) for t in dblp_xml.RECORD_TAGS},
+        "journal_articles": sum(1 for r in recs if r.tag == "article" and r.key.startswith("journals/")),
+        "records_with_doi": sum(1 for r in recs if r.dois),
+        "distinct_dois": len({d for r in recs for d in r.dois}),
+        "records_with_author_orcid": sum(1 for r in recs if any(o for _, o in r.authors)),
+        "author_elements": sum(len(r.authors) for r in recs),
+        "author_elements_with_orcid": sum(1 for r in recs for _, o in r.authors if o),
+        "distinct_author_orcids": len({o for r in recs for _, o in r.authors if o}),
+        "distinct_dois_failing_core_pattern": len({d for r in recs for d in r.dois if dslib.normalize_doi(d) != d}),
+        "distinct_author_orcids_failing_check_digit": len({o for r in recs for _, o in r.authors
+                                                           if o and not dslib.orcid_checksum_ok(o)}),
+    }
+
+
+def build_dblp_spread(rate: float = SPREAD_RATE) -> int:
+    """Cut the seeded spread slice from the full, checksum-verified dblp dump.
+
+    Reads the full gzip once: the raw bytes are hashed (MD5 against the published .md5 file and
+    SHA-256 against the write-once .prov.json sidecar) while they are decompressed and scanned.
+    Nothing is written unless both checksums match and the slice is 5..10 MiB.
+    """
+    import hashlib
+    if not (DBLP_FULL.is_file() and dslib.sidecar_path(DBLP_FULL).is_file()):
+        raise SystemExit(f"missing raw input {DBLP_FULL} or its sidecar")
+    side = json.loads(dslib.sidecar_path(DBLP_FULL).read_text(encoding="utf-8"))
+    md5, sha = hashlib.md5(), hashlib.sha256()
+    scan = dblp_xml.StreamScan()
+    chosen, full = select_spread(scan.records(gzip_chunks(DBLP_FULL, (md5, sha))), rate)
+    want_md5 = published_md5(DBLP_FULL)
+    if md5.hexdigest() != want_md5 or sha.hexdigest() != side.get("sha256"):
+        dslib.log(f"checksum mismatch: md5 {md5.hexdigest()} (published {want_md5}), sha256 "
+                  f"{sha.hexdigest()} (sidecar {side.get('sha256')}); nothing written")
+        return 1
+    doctype = re.search(r"<!DOCTYPE\s+dblp\s+SYSTEM\s+\"([^\"]+)\"", scan.head)
+    recs, rejected = [], []
+    for tag, raw, offset in chosen:
+        try:
+            recs.append(dblp_xml.parse_record(raw, offset))
+        except Exception:  # unparseable record: counted and left out, never repaired
+            rejected.append(dblp_xml.record_key(raw) or f"@{offset}")
+    header = ('<?xml version="1.0" encoding="ISO-8859-1"?>\n'
+              f'<!DOCTYPE dblp SYSTEM "{doctype.group(1) if doctype else "dblp.dtd"}">\n'
+              f'<!-- ScholarChain spread slice of {DBLP_SNAPSHOT} (CC0 1.0, dblp team): records kept with '
+              f'probability {rate} by random.Random({SEED}) in dump order. Records are verbatim byte copies; '
+              'see datasets/dataset-manifest.yaml. -->\n<dblp>\n')
+    data = (header + "\n".join(r.raw for r in recs) + "\n</dblp>\n").encode("latin-1")
+    if not (SPREAD_MIN_BYTES <= len(data) <= SPREAD_MAX_BYTES):
+        dslib.log(f"slice is {len(data)} bytes, outside {SPREAD_MIN_BYTES}..{SPREAD_MAX_BYTES}; "
+                  "nothing written (adjust --rate)")
+        return 1
+    st = slice_record_stats(recs)
+    deciles = [0] * 10
+    for r in recs:
+        deciles[min(9, r.offset * 10 // scan.total_chars)] += 1
+    status = dslib.write_if_changed(DBLP_SPREAD_SAMPLE, data)
+    rel = lambda p: p.relative_to(dslib.DATASETS_DIR.parent).as_posix()  # noqa: E731
+    prov = {
+        "dataset_id": "dblp", "source_type": "dblp", "license": "CC0-1.0",
+        "stage": "build_samples.py dblp-spread", "script": "datasets/scripts/build_samples.py",
+        "input_dataset_id": "dblp", "input_snapshot": DBLP_SNAPSHOT,
+        "input_uri": rel(DBLP_FULL), "input_sha256": sha.hexdigest(), "input_md5": md5.hexdigest(),
+        "input_md5_verified_against_published": True, "input_bytes": DBLP_FULL.stat().st_size,
+        "input_decompressed_chars": scan.total_chars, "input_trailing_chars": scan.trailing_chars,
+        "output_uri": rel(DBLP_SPREAD_SAMPLE), "file": DBLP_SPREAD_SAMPLE.name,
+        "sha256": dslib.sha256_bytes(data), "bytes": len(data),
+        "seed": SEED, "rate": rate, "method": "Bernoulli per complete record, random.Random(seed).random() < rate, dump order",
+        "records_in": full["complete_records"], "records_selected": len(chosen),
+        "records_out": len(recs), "records_rejected": len(rejected), "rejected_keys": rejected,
+        "input_records_by_tag": full["records_by_tag"], "input_journal_articles": full["journal_articles"],
+        "output": st, "output_offset_deciles": deciles,
+        "built_on": dslib.utc_now_iso()[:10],
+        **dslib.script_revision("datasets/scripts/build_samples.py"),
+    }
+    dslib.write_if_changed(dslib.sidecar_path(DBLP_SPREAD_SAMPLE),
+                           (json.dumps(prov, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    lines = ["tag\tfull_dump_records\tslice_records"]
+    lines += [f"{t}\t{full['records_by_tag'][t]}\t{st['records_by_tag'][t]}" for t in dblp_xml.RECORD_TAGS]
+    lines += [f"total\t{full['complete_records']}\t{len(recs)}",
+              f"article_key_starts_journals/\t{full['journal_articles']}\t{st['journal_articles']}"]
+    dslib.write_if_changed(PHASE04B / "dblp-spread-counts.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
+    dslib.log(f"{rel(DBLP_SPREAD_SAMPLE)}: {status} ({len(recs)} records, {len(rejected)} rejected, "
+              f"{len(data)} bytes, from {full['complete_records']} records)")
+    print(json.dumps({k: prov[k] for k in ("records_in", "records_selected", "records_out", "records_rejected",
+                                           "bytes", "sha256", "input_md5", "input_sha256",
+                                           "input_decompressed_chars", "input_records_by_tag",
+                                           "input_journal_articles", "output", "output_offset_deciles")},
+                     indent=1))
+    return 0
+
+
+def dblp_spread_records() -> list[dblp_xml.DblpRecord]:
+    return list(dblp_xml.iter_records(DBLP_SPREAD_SAMPLE.read_bytes().decode("latin-1")))
+
+
+# --------------------------------------------------------------------------- enrichment DOI list
+
+ENRICH_TARGET_DOIS = 20000
+ENRICH_MIN_POOL = 20000
+CROSSREF_ENRICH_CAP = 5000
+OPENALEX_DOI_LIST = PHASE04B / "openalex-request-dois.txt"
+CROSSREF_DOI_LIST = PHASE04B / "crossref-request-dois.txt"
+
+
+def select_enrichment_dois(slice_dois: set[str], prefix_dois: set[str], target: int = ENRICH_TARGET_DOIS,
+                           seed: int = SEED) -> list[str]:
+    """Seeded request list: every slice DOI (up to ``target``), then a seeded sample of prefix-only DOIs.
+
+    The combined list is shuffled with the same ``random.Random(seed)``, so any leading part of the
+    list (for example a per-run cap) is itself a uniform seeded subsample of the selection.
+    """
+    rng = random.Random(seed)
+    from_slice = sorted(slice_dois)
+    if len(from_slice) > target:
+        from_slice = sorted(rng.sample(from_slice, target))
+    rest = sorted(prefix_dois - slice_dois)
+    chosen = from_slice + rng.sample(rest, min(target - len(from_slice), len(rest)))
+    rng.shuffle(chosen)
+    return chosen
+
+
+def build_enrichment_dois() -> int:
+    prefix = {d for r in load_dblp_pool() for d in r.dois}
+    spread = {d for r in dblp_spread_records() for d in r.dois}
+    union = prefix | spread
+    counts = {"prefix_distinct_dois": len(prefix), "slice_distinct_dois": len(spread),
+              "overlap": len(prefix & spread), "union_distinct_dois": len(union)}
+    print(json.dumps(counts))
+    if len(union) < ENRICH_MIN_POOL:
+        dslib.log(f"only {len(union)} distinct DOIs (< {ENRICH_MIN_POOL}); enrichment stops here")
+        return 3
+    chosen = select_enrichment_dois(spread, prefix)
+    oa_data = ("\n".join(chosen) + "\n").encode("ascii")
+    cr_data = ("\n".join(chosen[:CROSSREF_ENRICH_CAP]) + "\n").encode("ascii")
+    dslib.write_if_changed(OPENALEX_DOI_LIST, oa_data)
+    dslib.write_if_changed(CROSSREF_DOI_LIST, cr_data)
+    out = {"openalex_list": len(chosen), "openalex_list_from_slice": len(set(chosen) & spread),
+           "crossref_list": min(CROSSREF_ENRICH_CAP, len(chosen))}
+    rel = lambda p: p.relative_to(dslib.DATASETS_DIR.parent).as_posix()  # noqa: E731
+    prefix_path = dslib.RAW_DIR / "dblp" / DBLP_SNAPSHOT / DBLP_PREFIX_FILE
+    prov = {"stage": "build_samples.py enrichment-dois", "script": "datasets/scripts/build_samples.py",
+            "seed": SEED, "target": ENRICH_TARGET_DOIS, "crossref_cap": CROSSREF_ENRICH_CAP,
+            "method": "all slice DOIs, then random.Random(seed).sample of prefix-only DOIs (sorted), "
+                      "then rng.shuffle of the combined list; crossref list = leading 5,000",
+            "inputs": [{"uri": rel(prefix_path), "sha256": dslib.file_digest(prefix_path)},
+                       {"uri": rel(DBLP_SPREAD_SAMPLE), "sha256": dslib.file_digest(DBLP_SPREAD_SAMPLE)}],
+            "outputs": [{"uri": rel(OPENALEX_DOI_LIST), "sha256": dslib.sha256_bytes(oa_data), "records": len(chosen)},
+                        {"uri": rel(CROSSREF_DOI_LIST), "sha256": dslib.sha256_bytes(cr_data),
+                         "records": out["crossref_list"]}],
+            "counts": {**counts, **out}, "records_rejected": 0,
+            **dslib.script_revision("datasets/scripts/build_samples.py")}
+    dslib.write_if_changed(PHASE04B / "enrichment-dois.prov.json",
+                           (json.dumps(prov, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    print(json.dumps(out))
+    return 0
+
+
+# --------------------------------------------------------------------------- enrichment statistics
+
+ENRICH_LABEL = "api-2026-11-05"
+
+
+def openalex_enrichment_stats(raw_dir: Path) -> dict:
+    """Counts over every raw OpenAlex batch in ``raw_dir`` (abstracts read from the stored inverted index)."""
+    requested, works = [], {}
+    for f in sorted(p for p in raw_dir.glob("works-doi-*.json") if not p.name.endswith(".prov.json")):
+        if not dslib.raw_is_current(f):
+            raise SystemExit(f"unverified raw file {f}")
+        requested += json.loads(dslib.sidecar_path(f).read_text(encoding="utf-8"))["request_dois"]
+        for w in json.loads(f.read_text(encoding="utf-8")).get("results", []):
+            works[w["id"]] = w
+    req = set(requested)
+    found = {dslib.normalize_doi(w.get("doi")) for w in works.values()} & req
+    orcids = {dslib.normalize_orcid((a.get("author") or {}).get("orcid"))
+              for w in works.values() for a in w.get("authorships") or []} - {None}
+    return {
+        "dois_requested": len(req), "works_returned": len(works), "dois_found": len(found),
+        "works_with_abstract": sum(1 for w in works.values() if w.get("abstract_inverted_index")),
+        "works_with_author_orcid": sum(1 for w in works.values() if any(
+            (a.get("author") or {}).get("orcid") for a in w.get("authorships") or [])),
+        "distinct_author_orcids": len(orcids),
+        "works_with_institution": sum(1 for w in works.values() if any(
+            a.get("institutions") for a in w.get("authorships") or [])),
+        "works_with_topics": sum(1 for w in works.values() if w.get("topics")),
+        "works_type_article": sum(1 for w in works.values() if w.get("type") == "article"),
+    }
+
+
+def crossref_enrichment_stats(raw_dir: Path, requested: list[str]) -> dict:
+    stored = []
+    for doi in requested:
+        f = raw_dir / (doi.replace("/", "_") + ".json")
+        if f.is_file():
+            if not dslib.raw_is_current(f):
+                raise SystemExit(f"unverified raw file {f}")
+            stored.append(json.loads(f.read_text(encoding="utf-8"))["message"])
+    return {
+        "dois_requested": len(requested), "dois_found": len(stored),
+        "works_with_abstract": sum(1 for m in stored if m.get("abstract")),
+        "works_with_author_orcid": sum(1 for m in stored if any(a.get("ORCID") for a in m.get("author", []))),
+        "works_with_affiliation": sum(1 for m in stored if any(a.get("affiliation") for a in m.get("author", []))),
+        "works_type_journal_article": sum(1 for m in stored if m.get("type") == "journal-article"),
+    }
+
+
+def build_enrichment_stats(openalex_requested: int, crossref_requested: int) -> int:
+    oa = openalex_enrichment_stats(dslib.RAW_DIR / "openalex" / ENRICH_LABEL)
+    cr_list = CROSSREF_DOI_LIST.read_text(encoding="ascii").split()[:crossref_requested]
+    cr = crossref_enrichment_stats(dslib.RAW_DIR / "crossref" / ENRICH_LABEL / "works", cr_list)
+    if oa["dois_requested"] != openalex_requested:
+        dslib.log(f"note: OpenAlex sidecars list {oa['dois_requested']} DOIs, expected {openalex_requested}")
+    lines = ["source\tmetric\tvalue"] + [f"openalex\t{k}\t{v}" for k, v in oa.items()] + \
+            [f"crossref\t{k}\t{v}" for k, v in cr.items()]
+    dslib.write_if_changed(PHASE04B / "enrichment-counts.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
+    print("\n".join(lines))
+    return 0
 
 
 def dblp_sample_records() -> list[dblp_xml.DblpRecord]:
@@ -387,7 +689,7 @@ def opencitations_join_stats() -> dict[str, int]:
 
 def sample_files() -> list[Path]:
     return sorted(p for p in S.rglob("*") if p.is_file() and p.name not in {"SHA256SUMS", ".gitkeep"}
-                  and not p.name.endswith(".partial"))
+                  and not p.name.endswith(".partial") and not p.name.endswith(".prov.json"))
 
 
 def build_sums() -> None:
@@ -399,10 +701,25 @@ def build_sums() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["dblp", "openalex", "crossref", "ror", "opencitations", "sums", "all"])
+    ap.add_argument("stage", choices=["dblp", "openalex", "crossref", "ror", "opencitations", "sums", "all",
+                                      "dblp-spread", "enrichment-dois", "enrichment-stats"])
     ap.add_argument("--stats", action="store_true",
                     help="print dblp strata membership / OpenCitations join statistics")
+    ap.add_argument("--rate", type=float, default=SPREAD_RATE, help="dblp-spread inclusion probability")
+    ap.add_argument("--openalex-requested", type=int, default=0, help="enrichment-stats: DOIs sent to OpenAlex")
+    ap.add_argument("--crossref-requested", type=int, default=0, help="enrichment-stats: DOIs sent to Crossref")
     args = ap.parse_args(argv)
+    # Phase 4b stages read the full dump or new raw labels; they are not part of `all`.
+    if args.stage == "dblp-spread":
+        rc = build_dblp_spread(args.rate)
+        if rc == 0:
+            build_sums()
+            write_build_record(args.stage)
+        return rc
+    if args.stage == "enrichment-dois":
+        return build_enrichment_dois()
+    if args.stage == "enrichment-stats":
+        return build_enrichment_stats(args.openalex_requested, args.crossref_requested)
     if args.stage in ("dblp", "all"):
         build_dblp(args.stats)
     if args.stage in ("openalex", "all"):

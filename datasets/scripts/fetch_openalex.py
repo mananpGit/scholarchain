@@ -9,7 +9,7 @@ Owner: dataset-engineer. Anonymous access only. Optional environment variables
 Modes
   works (default)  Look up works by DOI through the REST API. DOIs come from the
                    committed dblp sample (default) or from --doi-file. The run
-                   stops at --max-dois DOIs (default 60, hard cap 200), sends 50
+                   stops at --max-dois DOIs (default 60, hard cap 20000), sends 50
                    DOIs per request, and makes at most one page per batch.
                    Output: datasets/raw/openalex/<label>/works-doi-<hash>.json
   manifests        Fetch the snapshot's per-entity manifest.json files (each under
@@ -52,7 +52,7 @@ S3_HTTPS = "https://openalex.s3.amazonaws.com/"
 DEFAULT_LABEL = "api-2026-10-27"
 SNAPSHOT_RELEASE = "2026-10-14"
 BATCH = 50
-HARD_CAP_DOIS = 200
+HARD_CAP_DOIS = 20000
 MAX_RESPONSE_BYTES = 16 * 2**20
 
 
@@ -68,8 +68,7 @@ def cmd_works(args) -> int:
         dslib.log(f"--max-dois must be in 1..{HARD_CAP_DOIS}")
         return 2
     if args.doi_file:
-        dois = sorted({d for d in (dslib.normalize_doi(x) for x in
-                                   Path(args.doi_file).read_text(encoding="utf-8").split()) if d})
+        dois = dslib.read_doi_file(Path(args.doi_file))  # file order kept: the cap takes the leading DOIs
     else:
         dois = dois_from_dblp_sample()
     dois = dois[: args.max_dois]

@@ -1,10 +1,10 @@
 {
-  "dslib_sha256": "ab4efa1aa3022ff358968797a2064c2a42453d00d95c50d53c1ef920e2a41932",
-  "git_commit": "c88691d8bfe0bdcfb48c963daa64b77d0f6eb273",
+  "dslib_sha256": "a1ff5a1bfc449ba7fce681fcf553404bf22670b3ef7efa0d041e7faa0a17521e",
+  "git_commit": "a702c100e06599b603cd21925c91e1ac6e1a86eb",
   "git_dirty": true,
-  "last_stage": "sums",
-  "samples_sha256sums_sha256": "3c41119f585e0b0b096f7c48705f11c6f53e235a1d75004cd4bcb858793bf962",
+  "last_stage": "dblp-spread",
+  "samples_sha256sums_sha256": "30591e08f869c49758a61230597575d98654e0b70b58d52aacfe1885e833ed79",
   "script": "datasets/scripts/build_samples.py",
-  "script_sha256": "5eceb8f0698593ce1163d1e584778a921ce6e2c0433b9f17c050f5566f3b624f",
+  "script_sha256": "e2198056d0df36c471175be0200cad786a5bba99aed4b72084e032878976e0aa",
   "seed": 441
 }

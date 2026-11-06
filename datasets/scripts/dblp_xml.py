@@ -107,6 +107,46 @@ def iter_records(text: str):
         yield parse_record(m.group(0), m.start())
 
 
+_KEY_ATTR_RE = re.compile(r'\skey="([^"]*)"')
+
+
+def record_key(raw: str) -> str:
+    """The @key of a raw record's opening tag without a full XML parse ('' when absent)."""
+    m = _KEY_ATTR_RE.search(raw[: raw.find(">") + 1])
+    return m.group(1) if m else ""
+
+
+class StreamScan:
+    """Split a stream of decompressed dblp.xml bytes into complete records, in dump order.
+
+    ``records(chunks)`` yields ``(tag, raw, offset)`` with the same regex as ``iter_records`` but
+    without parsing, so a multi-gigabyte dump can be scanned in bounded memory. A record that
+    straddles a chunk boundary is carried over until its closing tag arrives. After the stream ends,
+    ``total_chars`` is the decompressed length, ``head`` the first 4096 characters, and
+    ``trailing_chars`` the characters left after the last complete record.
+    """
+
+    def __init__(self) -> None:
+        self.total_chars = 0
+        self.head = ""
+        self.trailing_chars = 0
+
+    def records(self, chunks):
+        buf, base = "", 0
+        for chunk in chunks:
+            text = chunk.decode("latin-1")  # single-byte, so a chunk boundary never splits a character
+            if len(self.head) < 4096:
+                self.head = (self.head + text)[:4096]
+            self.total_chars += len(text)
+            buf += text
+            last = 0
+            for m in _RECORD_RE.finditer(buf):
+                yield m.group(1), m.group(0), base + m.start()
+                last = m.end()
+            buf, base = buf[last:], base + last
+        self.trailing_chars = len(buf)
+
+
 def split_homonym(name: str) -> tuple[str, str | None]:
     """'Wei Wang 0001' -> ('Wei Wang', '0001'); 'Wei Wang' -> ('Wei Wang', None)."""
     m = HOMONYM_SUFFIX_RE.match(name)

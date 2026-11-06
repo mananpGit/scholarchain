@@ -11,7 +11,7 @@ Anonymous access only. Optional env var SCHOLARCHAIN_CONTACT_EMAIL is sent as
 
 Default: look up the seeded DOI subset that build_samples.py selects from the
 DOIs shared by the committed dblp and OpenAlex samples (10 DOIs), or the DOIs in
---doi-file. Hard cap: 100 DOIs per run.
+--doi-file. Hard cap: 2000 DOIs per run.
 
 Full corpus: the Crossref annual Public Data File (about 200 GB, distributed by
 torrent) is NOT automated. --full prints instructions and exits 3.
@@ -33,7 +33,7 @@ import dslib  # noqa: E402
 
 API = "https://api.crossref.org/works/"
 DEFAULT_LABEL = "api-2026-10-27"
-HARD_CAP = 100
+HARD_CAP = 2000
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -53,8 +53,7 @@ def main(argv: list[str] | None = None) -> int:
         dslib.log(f"--max-dois must be in 1..{HARD_CAP}")
         return 2
     if args.doi_file:
-        dois = sorted({d for d in (dslib.normalize_doi(x) for x in
-                                   Path(args.doi_file).read_text(encoding="utf-8").split()) if d})
+        dois = dslib.read_doi_file(Path(args.doi_file))  # file order kept: the cap takes the leading DOIs
     else:
         import build_samples
         dois = build_samples.crossref_sample_dois()

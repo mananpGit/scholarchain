@@ -65,6 +65,9 @@ OC_SAMPLE = DATASETS / "samples/opencitations/opencitations-references-sample.js
 DBLP_PREFIX = DATASETS / "raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
 LOCAL_BOUNDED_RUN = REPO / "modules/hadoop/src/test/scala/scholarchain/hadoop/pipeline/LocalBoundedRun.scala"
 BYTE_RANGE_PATH_RE = re.compile(r"\.bytes-(\d+)-(\d+)$")
+SPREAD_SLICE = DATASETS / "samples/dblp/dblp-2026-10-03-spread-441.xml"
+DBLP_FULL_DUMP = DATASETS / "raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz"
+PHASE04B = DATASETS / "build-records/phase-04b"
 
 REQUIRED_DATASET_FIELDS = [
     "id", "source_type", "owner", "role", "in_required_portfolio", "specification_table_entry",
@@ -295,8 +298,13 @@ class SampleIntegrityTests(unittest.TestCase):
 
     def test_every_sample_listed_and_every_listed_sample_exists(self):
         on_disk = {p.relative_to(REPO).as_posix() for p in (DATASETS / "samples").rglob("*")
-                   if p.is_file() and p.name not in {"SHA256SUMS", ".gitkeep"}}
+                   if p.is_file() and p.name not in {"SHA256SUMS", ".gitkeep"}
+                   and not p.name.endswith(".prov.json")}
         self.assertEqual(on_disk, set(self.listed))
+        # A provenance sidecar belongs to a listed sample; it is never a sample itself.
+        for side in (DATASETS / "samples").rglob("*.prov.json"):
+            rel = side.relative_to(REPO).as_posix().removesuffix(".prov.json")
+            self.assertIn(rel, self.listed, side)
 
     def test_checksums_bytes_counts_match_manifest(self):
         for path, s in self.listed.items():
@@ -314,8 +322,17 @@ class SampleIntegrityTests(unittest.TestCase):
         self.assertEqual(sums, expected)
 
     def test_total_size_bound(self):
+        # Smoke samples keep the original 1 MB bound. The phase 4b spread slice is a separately
+        # declared, separately bounded artefact (5..10 MiB) and is the only entry exempt from it.
+        smoke = sum(s["bytes"] for s in self.listed.values() if s.get("spread_slice") is not True)
+        self.assertLess(smoke, MAX_SAMPLES_BYTES)
+        self.assertEqual(smoke, self.m["smoke_samples_total_bytes"])
+        slices = [p for p, s in self.listed.items() if s.get("spread_slice") is True]
+        self.assertEqual(slices, [SPREAD_SLICE.relative_to(REPO).as_posix()])
+        for p in slices:
+            self.assertGreaterEqual(self.listed[p]["bytes"], build_samples.SPREAD_MIN_BYTES)
+            self.assertLessEqual(self.listed[p]["bytes"], build_samples.SPREAD_MAX_BYTES)
         total = sum(s["bytes"] for s in self.listed.values())
-        self.assertLess(total, MAX_SAMPLES_BYTES)
         self.assertEqual(total, self.m["samples_total_bytes"])
 
     def test_synthetic_flag_matches_location(self):
@@ -645,6 +662,8 @@ class SampleLabelTests(unittest.TestCase):
             ("opencitations-api-2026-10-28-sample-248", "opencitations-api-2026-10-28", False),
         "datasets/samples/ror/ror-organizations-sample.jsonl":
             ("ror-api-2026-10-27-sample-15", "ror-api-2026-10-27", False),
+        "datasets/samples/dblp/dblp-2026-10-03-spread-441.xml":
+            ("dblp-2026-10-03-sample-19516", "dblp-2026-10-03", False),
     }
 
     @classmethod
@@ -687,7 +706,7 @@ class SampleLabelTests(unittest.TestCase):
         snapshot_ids = {d["snapshot"]["id"] for d in self.m["datasets"]}
         labels = [e["snapshot_label"] for d in self.m["datasets"]
                   for e in d["samples"] + d["checksums"]["acquisitions"] if "snapshot_label" in e]
-        self.assertEqual(len(labels), 8)
+        self.assertEqual(len(labels), 9)
         self.assertEqual(len(labels), len(set(labels)))
         for label in labels:
             with self.subTest(label=label):
@@ -740,7 +759,7 @@ class DriverChecksumLookupTests(unittest.TestCase):
         labels = scan_input_field(self.text, "snapshot_label")
         parents = scan_input_field(self.text, "parent_snapshot")
         synthetic = scan_input_field(self.text, "synthetic")
-        self.assertEqual(len(inputs), 8)
+        self.assertEqual(len(inputs), 9)
         self.assertEqual(set(labels), {e["path"] for e in inputs})
         for e in inputs:
             with self.subTest(input=e["path"]):
@@ -936,7 +955,7 @@ class ScriptSafetyTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stderr)
         r = self.run_script("datasets/scripts/fetch_crossref.py", "--full")
         self.assertEqual(r.returncode, 3, r.stderr)
-        r = self.run_script("datasets/scripts/fetch_crossref.py", "--max-dois", "1000")
+        r = self.run_script("datasets/scripts/fetch_crossref.py", "--max-dois", "2001")
         self.assertEqual(r.returncode, 2, r.stderr)
         r = self.run_script("datasets/scripts/fetch_opencitations.py", "--full")
         self.assertEqual(r.returncode, 3, r.stderr)
@@ -1374,6 +1393,252 @@ class RorFullDownloadGuardTests(_TmpRaw):
         target = self.raw / "ror" / "dumps" / "v2.15-2026-10-20-ror-data.zip"
         self.assertEqual(b"z" * 10, target.read_bytes())
         self.assertTrue(dslib.raw_is_current(target))
+
+
+class StreamScanTests(unittest.TestCase):
+    """The streaming splitter used on the full dump must agree with the whole-text reader."""
+
+    def test_same_records_for_any_chunking(self):
+        data = (DATASETS / "samples/dblp/dblp-sample.xml").read_bytes()
+        expected = [(r.tag, r.raw, r.offset) for r in dblp_xml.iter_records(data.decode("latin-1"))]
+        for size in (1, 7, 4096, len(data)):
+            with self.subTest(chunk=size):
+                scan = dblp_xml.StreamScan()
+                got = list(scan.records(data[i:i + size] for i in range(0, len(data), size)))
+                self.assertEqual(got, expected)
+                self.assertEqual(scan.total_chars, len(data))
+                self.assertEqual(scan.head, data[:4096].decode("latin-1"))
+                self.assertEqual(scan.trailing_chars, len("\n</dblp>\n"))
+
+    def test_record_cut_at_stream_end_is_dropped_and_counted_as_trailing(self):
+        text = b'<dblp>\n<article key="journals/x/A" mdate="2020-01-01"><title>A</title></article>\n<www key="h'
+        scan = dblp_xml.StreamScan()
+        got = list(scan.records([text[:30], text[30:]]))
+        self.assertEqual([(t, dblp_xml.record_key(r)) for t, r, _ in got], [("article", "journals/x/A")])
+        self.assertEqual(scan.trailing_chars, len('\n<www key="h'))
+
+    def test_record_key(self):
+        self.assertEqual(dblp_xml.record_key('<article mdate="2020" key="journals/a/B1">x</article>'),
+                         "journals/a/B1")
+        self.assertEqual(dblp_xml.record_key('<www mdate="2020"><title key="no">x</title></www>'), "")
+
+
+class GzipChunksTests(unittest.TestCase):
+    def setUp(self):
+        (DATASETS / "work").mkdir(exist_ok=True)
+        self._tmp = tempfile.TemporaryDirectory(dir=DATASETS / "work")
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+
+    def test_multi_member_gzip_and_hashing(self):
+        import gzip
+        import hashlib
+        payload = gzip.compress(b"first member\n") + gzip.compress(b"second member\n")
+        p = self.dir / "m.gz"
+        p.write_bytes(payload)
+        h = hashlib.sha256()
+        with mock.patch.object(build_samples, "GZIP_READ_CHUNK", 5):
+            out = b"".join(build_samples.gzip_chunks(p, (h,)))
+        self.assertEqual(out, b"first member\nsecond member\n")
+        self.assertEqual(h.hexdigest(), hashlib.sha256(payload).hexdigest())
+
+    def test_truncated_gzip_raises(self):
+        import gzip
+        p = self.dir / "t.gz"
+        p.write_bytes(gzip.compress(b"x" * 1000)[:-12])
+        with self.assertRaises(ValueError):
+            b"".join(build_samples.gzip_chunks(p))
+
+
+class SpreadSelectionTests(unittest.TestCase):
+    @staticmethod
+    def stream(n):
+        for i in range(n):
+            tag = ("article", "inproceedings", "www")[i % 3]
+            key = f"journals/j/K{i}" if tag == "article" and i % 2 else f"conf/c/K{i}"
+            yield tag, f'<{tag} key="{key}" mdate="2020-01-01"></{tag}>', i * 100
+
+    def test_deterministic_and_seed_dependent(self):
+        a, sa = build_samples.select_spread(self.stream(30000), 0.01)
+        b, sb = build_samples.select_spread(self.stream(30000), 0.01)
+        c, _ = build_samples.select_spread(self.stream(30000), 0.01, seed=442)
+        self.assertEqual(a, b)
+        self.assertEqual(sa, sb)
+        self.assertNotEqual(a, c)
+
+    def test_counts_every_record_and_journal_articles(self):
+        _, st = build_samples.select_spread(self.stream(30000), 0.01)
+        self.assertEqual(st["complete_records"], 30000)
+        self.assertEqual(st["records_by_tag"]["article"], 10000)
+        self.assertEqual(st["journal_articles"], 5000)
+        self.assertEqual(set(st["records_by_tag"]), set(dblp_xml.RECORD_TAGS))
+
+    def test_selection_is_spread_over_the_whole_stream(self):
+        chosen, _ = build_samples.select_spread(self.stream(30000), 0.01)
+        tenths = collections.Counter(off * 10 // (30000 * 100) for _, _, off in chosen)
+        self.assertEqual(set(tenths), set(range(10)))
+        self.assertTrue(200 <= len(chosen) <= 400, len(chosen))
+
+    def test_rate_out_of_range_refused(self):
+        for rate in (0.0, 1.0, -0.1):
+            with self.assertRaises(ValueError):
+                build_samples.select_spread(self.stream(10), rate)
+
+
+class EnrichmentDoiSelectionTests(unittest.TestCase):
+    def test_all_slice_dois_then_seeded_prefix_fill(self):
+        sl = {f"10.1000/s{i}" for i in range(30)}
+        pre = {f"10.1000/p{i}" for i in range(500)} | {"10.1000/s1"}
+        got = build_samples.select_enrichment_dois(sl, pre, target=100)
+        self.assertEqual(len(got), 100)
+        self.assertEqual(len(set(got)), 100)
+        self.assertTrue(sl <= set(got))
+        self.assertEqual(got, build_samples.select_enrichment_dois(sl, pre, target=100))
+        self.assertNotEqual(got, sorted(got), "request order is the seeded shuffle, not sorted")
+
+    def test_slice_larger_than_target_is_subsampled(self):
+        sl = {f"10.1000/s{i}" for i in range(300)}
+        got = build_samples.select_enrichment_dois(sl, set(), target=100)
+        self.assertEqual(len(got), 100)
+        self.assertTrue(set(got) <= sl)
+
+    def test_read_doi_file_keeps_file_order(self):
+        (DATASETS / "work").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=DATASETS / "work") as d:
+            p = Path(d) / "dois.txt"
+            p.write_text("10.2000/b\nnot-a-doi\nhttps://doi.org/10.1000/A\n10.2000/b\n", encoding="utf-8")
+            self.assertEqual(dslib.read_doi_file(p), ["10.2000/b", "10.1000/a"])
+
+    def test_openalex_cap_takes_leading_dois_in_file_order(self):
+        (DATASETS / "work").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=DATASETS / "work") as d:
+            p = Path(d) / "dois.txt"
+            order = [f"10.1000/z{i:03d}" for i in range(120, 0, -1)]
+            p.write_text("\n".join(order) + "\n", encoding="utf-8")
+            sent = []
+
+            def fake_get(url, **kw):
+                sent.append(url)
+                return 200, {}, b'{"meta": {"count": 0}, "results": []}'
+
+            old = dslib.RAW_DIR
+            dslib.RAW_DIR = Path(d).resolve() / "raw"
+            try:
+                with mock.patch.object(dslib, "http_get", side_effect=fake_get), \
+                        mock.patch.object(fetch_openalex.time, "sleep"):
+                    rc = fetch_openalex.main(["works", "--label", "t", "--max-dois", "60", "--doi-file", str(p)])
+            finally:
+                dslib.RAW_DIR = old
+            self.assertEqual(rc, 0)
+            self.assertEqual(len(sent), 2)
+            import urllib.parse as up
+            first = up.parse_qs(up.urlsplit(sent[0]).query)["filter"][0].removeprefix("doi:").split("|")
+            self.assertEqual(first, order[:50])
+
+    def test_caps_are_unchanged(self):
+        # Phase 4b ran inside the existing caps; raising them is a human decision. HUMAN - raised to 20000
+        self.assertEqual(fetch_openalex.HARD_CAP_DOIS, 20000)
+        self.assertIn("HARD_CAP = 2000", (DATASETS / "scripts/fetch_crossref.py").read_text(encoding="utf-8"))
+
+
+class SpreadSliceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load_manifest()
+        cls.dblp = next(d for d in cls.m["datasets"] if d["id"] == "dblp")
+        cls.entry = next(s for s in cls.dblp["samples"] if s["path"] == SPREAD_SLICE.relative_to(REPO).as_posix())
+        cls.recs, cls.bad = read_dblp(SPREAD_SLICE)
+        cls.prov = json.loads(dslib.sidecar_path(SPREAD_SLICE).read_text(encoding="utf-8"))
+
+    def test_parses_fully_and_is_a_well_formed_document(self):
+        import xml.etree.ElementTree as ET
+        self.assertEqual(self.bad, [])
+        self.assertEqual(len(self.recs), self.entry["record_count"])
+        self.assertEqual(len({r.key for r in self.recs}), len(self.recs))
+        text = SPREAD_SLICE.read_bytes().decode("latin-1")
+        root = ET.fromstring("<dblp>" + dblp_xml.resolve_entities(text.split("<dblp>", 1)[1]))
+        self.assertEqual(len(root), len(self.recs))
+
+    def test_counts_match_manifest_and_sidecar(self):
+        st = build_samples.slice_record_stats(self.recs)
+        self.assertEqual(st, self.prov["output"])
+        self.assertEqual(st, self.entry["slice_statistics"])
+        self.assertGreater(st["journal_articles"], 1000)
+        self.assertEqual(self.prov["records_out"], len(self.recs))
+        self.assertEqual(self.prov["records_selected"], self.prov["records_out"] + self.prov["records_rejected"])
+
+    def test_sidecar_provenance(self):
+        p = self.prov
+        self.assertEqual("sha256:" + p["sha256"], self.entry["sha256"])
+        self.assertEqual(p["sha256"], dslib.file_digest(SPREAD_SLICE))
+        self.assertEqual(p["bytes"], SPREAD_SLICE.stat().st_size)
+        self.assertEqual(p["seed"], 441)
+        self.assertEqual(p["rate"], build_samples.SPREAD_RATE)
+        self.assertIs(p["input_md5_verified_against_published"], True)
+        full = next(a for a in self.dblp["checksums"]["acquisitions"]
+                    if a["path"] == DBLP_FULL_DUMP.relative_to(REPO).as_posix())
+        self.assertEqual("sha256:" + p["input_sha256"], full["sha256"])
+        self.assertEqual("md5:" + p["input_md5"], self.dblp["checksums"]["upstream"]["value"])
+        self.assertEqual(p["input_uri"], full["path"])
+        self.assertEqual(p["output_uri"], self.entry["path"])
+        self.assertEqual(p["input_records_by_tag"], self.dblp["full_dump_statistics"]["records_by_tag"])
+        fs = self.dblp["full_dump_statistics"]
+        self.assertEqual(p["records_in"], fs["complete_records"])
+        self.assertEqual(p["input_decompressed_chars"], fs["decompressed_chars"])
+        self.assertEqual(p["input_trailing_chars"], fs["trailing_chars_after_last_complete_record"])
+        self.assertEqual(p["input_journal_articles"], fs["journal_articles"])
+        self.assertEqual(sum(fs["records_by_tag"].values()), fs["complete_records"])
+        self.assertEqual(p["records_selected"], self.entry["record_count"] + p["records_rejected"])
+        for k in ("script_sha256", "dslib_sha256", "git_commit", "git_dirty", "stage"):
+            self.assertIn(k, p)
+        self.assertTrue(all(n > 0 for n in p["output_offset_deciles"]), "spread over the whole dump")
+
+    def test_counts_tsv_matches_sidecar(self):
+        rows = [ln.split("\t") for ln in (PHASE04B / "dblp-spread-counts.tsv").read_text().splitlines()[1:]]
+        got = {r[0]: (int(r[1]), int(r[2])) for r in rows}
+        for t in dblp_xml.RECORD_TAGS:
+            self.assertEqual(got[t], (self.prov["input_records_by_tag"][t], self.prov["output"]["records_by_tag"][t]))
+        self.assertEqual(got["total"], (self.prov["records_in"], self.prov["records_out"]))
+
+    def test_request_lists(self):
+        oa = (PHASE04B / "openalex-request-dois.txt").read_text(encoding="ascii").split()
+        cr = (PHASE04B / "crossref-request-dois.txt").read_text(encoding="ascii").split()
+        self.assertEqual(len(oa), build_samples.ENRICH_TARGET_DOIS)
+        self.assertEqual(len(set(oa)), len(oa))
+        self.assertEqual(cr, oa[:build_samples.CROSSREF_ENRICH_CAP])
+        self.assertTrue({d for r in self.recs for d in r.dois} <= set(oa))
+        prov = json.loads((PHASE04B / "enrichment-dois.prov.json").read_text(encoding="utf-8"))
+        self.assertEqual(prov["seed"], 441)
+        for o in prov["outputs"]:
+            self.assertEqual(dslib.file_digest(REPO / o["uri"]), o["sha256"], o["uri"])
+        slice_in = next(i for i in prov["inputs"] if i["uri"] == self.entry["path"])
+        self.assertEqual("sha256:" + slice_in["sha256"], self.entry["sha256"])
+        self.assertGreaterEqual(prov["counts"]["union_distinct_dois"], build_samples.ENRICH_MIN_POOL)
+
+    def test_enrichment_counts_tsv_matches_manifest(self):
+        rows = [ln.split("\t") for ln in (PHASE04B / "enrichment-counts.tsv").read_text().splitlines()[1:]]
+        tsv = collections.defaultdict(dict)
+        for src, k, v in rows:
+            tsv[src][k] = int(v)
+        for src, path in (("openalex", "datasets/raw/openalex/api-2026-11-05/"),
+                          ("crossref", "datasets/raw/crossref/api-2026-11-05/works/")):
+            with self.subTest(source=src):
+                d = next(x for x in self.m["datasets"] if x["id"] == src)
+                acq = next(a for a in d["checksums"]["acquisitions"] if a["path"] == path)
+                self.assertEqual(acq["counts"], tsv[src])
+
+    def test_enrichment_counts_recompute_from_local_raw(self):
+        oa_dir = DATASETS / "raw/openalex/api-2026-11-05"
+        cr_dir = DATASETS / "raw/crossref/api-2026-11-05/works"
+        if not (oa_dir.is_dir() and cr_dir.is_dir()):
+            self.skipTest("phase 4b raw API responses not present (expected in CI)")
+        rows = [ln.split("\t") for ln in (PHASE04B / "enrichment-counts.tsv").read_text().splitlines()[1:]]
+        tsv = collections.defaultdict(dict)
+        for src, k, v in rows:
+            tsv[src][k] = int(v)
+        self.assertEqual(build_samples.openalex_enrichment_stats(oa_dir), tsv["openalex"])
+        cr_list = (PHASE04B / "crossref-request-dois.txt").read_text(encoding="ascii").split()[:100]
+        self.assertEqual(build_samples.crossref_enrichment_stats(cr_dir, cr_list), tsv["crossref"])
 
 
 class LocalRawProvenanceTests(unittest.TestCase):

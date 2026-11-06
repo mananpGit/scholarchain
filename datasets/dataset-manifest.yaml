@@ -47,10 +47,16 @@
 # - Raw directory labels (api-YYYY-MM-DD) use the operator's local date; sidecar timestamps are UTC.
 
 schema_version: 2
-manifest_version: "2026-11-02.1"
+manifest_version: "2026-11-05.1"
 owner: dataset-engineer
-generated_on: "2026-11-02"
-retrieval_window_utc: "2026-10-28T02:46:33Z/2026-10-29T03:26:31Z"
+generated_on: "2026-11-05"
+retrieval_window_utc: "2026-10-28T02:46:33Z/2026-11-05T22:43:02Z"
+orcid_note: >-
+  ORCID iDs are taken from DBLP and OpenAlex records; direct ORCID API fetch deferred pending coverage
+  counts. Phase 4b counts: the dblp spread slice has 12,358 <author> elements with an orcid attribute
+  (11,891 distinct iDs, 0 failing the MOD 11-2 check digit) on 5,900 of its 19,516 records; the 189
+  OpenAlex works fetched under api-2026-11-05 carry 494 distinct authorship ORCID iDs (172 works with
+  at least one).
 user_agent: "ScholarChain-dataset-sampler/0.1 (CS441 course project)"
 optional_environment:
   - name: SCHOLARCHAIN_CONTACT_EMAIL
@@ -72,7 +78,20 @@ pipeline:
   - "python3 -I datasets/scripts/build_samples.py opencitations"
   - "python3 -I datasets/scripts/build_samples.py sums"
   - "python3 -I datasets/tests/test_datasets.py"
-samples_total_bytes: 350968
+pipeline_phase_04b:
+  - "python3 -I datasets/scripts/fetch_dblp.py --snapshot 2026-10-03 --full --confirm-bytes 1107081001 (run by the human)"
+  - "python3 -I datasets/scripts/build_samples.py dblp-spread"
+  - "python3 -I datasets/scripts/build_samples.py enrichment-dois"
+  - "python3 -I datasets/scripts/fetch_openalex.py works --label api-2026-11-05 --max-dois 200 --doi-file datasets/build-records/phase-04b/openalex-request-dois.txt"
+  - "python3 -I datasets/scripts/fetch_crossref.py --label api-2026-11-05 --max-dois 100 --doi-file datasets/build-records/phase-04b/crossref-request-dois.txt"
+  - "python3 -I datasets/scripts/build_samples.py enrichment-stats --openalex-requested 200 --crossref-requested 100"
+  - "python3 -I datasets/tests/test_datasets.py"
+samples_total_bytes: 8374006
+smoke_samples_total_bytes: 350968
+samples_size_note: >-
+  samples_total_bytes includes the 8,023,038-byte dblp spread slice (spread_slice: true). The smoke
+  samples (every other entry) total 350,968 bytes and stay under the 1,000,000-byte smoke bound; the
+  slice is bounded separately to 5 MiB..10 MiB.
 samples_checksum_file: datasets/samples/SHA256SUMS
 
 portfolio:
@@ -92,8 +111,17 @@ portfolio:
 limitations:
   - >-
     Smoke-test sizes only. The 32 MiB dblp prefix (3.0% of the compressed snapshot) and every committed
-    sample (350,968 bytes in total) exist to exercise parsers, entity resolution, and joins. They are not
+    smoke sample (350,968 bytes in total) exist to exercise parsers, entity resolution, and joins. They are not
     statistically representative and must not be used to report corpus-level results.
+  - >-
+    The dblp spread slice (datasets/samples/dblp/dblp-2026-10-03-spread-441.xml, 19,516 records) is a
+    Bernoulli sample (p = 0.0015 per complete record) over the whole verified dump, so its tag mix follows
+    the dump (6,666 journals/ articles, 6,346 www records). It is about 0.15% of the records. Venue closure
+    is not applied: most <crossref> targets of its inproceedings are not in the slice.
+  - >-
+    Phase 4b enrichment is far below the requested volume. The fetchers' per-run hard caps (OpenAlex 200 DOIs,
+    Crossref 100 DOIs) were kept, so 200 of the 20,000 seeded OpenAlex request DOIs and 100 of the 5,000
+    Crossref request DOIs were fetched. Raising the caps is pending a human decision.
   - >-
     The dblp prefix is biased to the records that come first in the dump. In dblp-2026-10-03 those are
     reference/, data/, series/ and some conf/ streams. It holds 3 article records and no www/person
@@ -161,6 +189,15 @@ datasets:
         - metric: prefix_complete_records
           value: 315116
           source: "inspect_dblp_prefix.py on the prefix"
+        - metric: full_dump_bytes
+          value: 1107081001
+          source: "datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz (local file size, equals the sidecar and Content-Length)"
+        - metric: full_dump_decompressed_chars
+          value: 5349755924
+          source: "build_samples.py dblp-spread, full streaming decompression, 2026-11-05"
+        - metric: full_dump_complete_records
+          value: 12998506
+          source: "build_samples.py dblp-spread, full scan (see full_dump_statistics)"
       published:
         - metric: compressed_size
           value: "1.03 GB"
@@ -168,10 +205,32 @@ datasets:
       estimated:
         - metric: uncompressed_bytes
           value: 5000000000
-          basis: "Linear extrapolation: 165,780,708 chars from 3.0% of the compressed bytes. Record density varies across the dump."
+          basis: "Linear extrapolation: 165,780,708 chars from 3.0% of the compressed bytes. Superseded on 2026-11-05 by the observed full_dump_decompressed_chars (5,349,755,924); kept as the historical estimate."
         - metric: records
           value: 10000000
-          basis: "Linear extrapolation: 315,116 complete records from 3.0% of the compressed bytes. Not a published figure."
+          basis: "Linear extrapolation: 315,116 complete records from 3.0% of the compressed bytes. Superseded on 2026-11-05 by the observed full_dump_complete_records (12,998,506); kept as the historical estimate."
+    full_dump_statistics:
+      command: "python3 -I datasets/scripts/build_samples.py dblp-spread"
+      computed_on: "2026-11-05"
+      input_sha256: "sha256:20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969"
+      input_md5_verified_against_published: true
+      scope: "Exact counts over the whole verified dblp-2026-10-03 dump, by the same complete-record regex as prefix_statistics (records are split, not parsed)."
+      decompressed_chars: 5349755924
+      complete_records: 12998506
+      trailing_chars_after_last_complete_record: 9
+      records_by_tag:
+        article: 4465337
+        inproceedings: 3980085
+        proceedings: 65657
+        book: 21645
+        incollection: 71215
+        phdthesis: 157869
+        mastersthesis: 27
+        www: 4208861
+        person: 0
+        data: 27810
+      journal_articles: 4464409
+      journal_articles_definition: "article records whose @key starts with journals/"
     prefix_statistics:
       command: "python3 -I datasets/scripts/inspect_dblp_prefix.py datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
       computed_on: "2026-10-28"
@@ -249,6 +308,23 @@ datasets:
           bytes: 57
           retrieved_at: "2026-10-28T02:46:33Z"
           method: "HTTP GET of the published checksum file"
+        - path: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz
+          committed: false
+          script_revision: "sha256:bfae7feec4b2eb0a4b7a5b41db58d45f6c9334d61a402c2f8c4c8109717427f8"
+          sha256: "sha256:20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969"
+          md5: "md5:cbd329100ea1bbb2873fa2f6d414ea00"
+          bytes: 1107081001
+          retrieved_at: "2026-11-05T22:25:31Z"
+          method: "fetch_dblp.py --full --confirm-bytes 1107081001, run by the human (sidecar git_commit a702c100e06599b603cd21925c91e1ac6e1a86eb, git_dirty false)"
+          bounded_prefix: false
+          corpus_complete: true
+          synthetic: false
+          verification:
+            verified_on: "2026-11-05"
+            command: "python3 -I datasets/scripts/build_samples.py dblp-spread"
+            method: "MD5 and SHA-256 computed over every byte while streaming; MD5 compared with the published .md5 file (cbd329100ea1bbb2873fa2f6d414ea00) and SHA-256 with the write-once .prov.json sidecar. The run writes nothing on a mismatch. zlib checked the gzip CRC-32 and length trailer. Run twice (second run: slice unchanged)."
+            result: match
+            upstream_md5_verified: true
     subset_rule: >-
       Pool is every complete record in the first 32 MiB (gzip bytes) of dblp-2026-10-03 (315,116 records;
       the record cut off at the boundary is dropped). Strata are chosen with random.Random(441) over
@@ -293,6 +369,46 @@ datasets:
         corpus_complete: false
         derived_from: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431
         contents: "29 inproceedings, 27 proceedings, 2 book, 1 article, 1 incollection, 1 phdthesis, 1 mastersthesis, 1 data; 43 distinct DOIs; 50 distinct ORCIDs; homonym groups 'Ning Xie' (0003/0007/0008) and 'Weimin Wu' (0001/0002)"
+      - path: datasets/samples/dblp/dblp-2026-10-03-spread-441.xml
+        sha256: "sha256:1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33"
+        bytes: 8023038
+        record_count: 19516
+        format: "dblp XML (ISO-8859-1), verbatim records in dump order"
+        synthetic: false
+        spread_slice: true
+        snapshot_label: dblp-2026-10-03-sample-19516
+        parent_snapshot: dblp-2026-10-03
+        corpus_complete: false
+        derived_from: datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz
+        provenance_sidecar: datasets/samples/dblp/dblp-2026-10-03-spread-441.xml.prov.json
+        built_on: "2026-11-05"
+        sampling_rule: >-
+          Every complete record of the verified full dump (12,998,506) gets one random.Random(441).random()
+          draw in dump order and is kept when the draw is below 0.0015. 19,516 were selected, 0 failed to
+          parse (rejected 0), 19,516 written verbatim in dump order. Records per tenth of the decompressed
+          text: 1508, 1473, 1550, 1470, 5689, 2052, 1456, 1405, 1438, 1475 (the fifth tenth holds dense,
+          short www records). No venue closure.
+        slice_statistics:
+          records_by_tag:
+            article: 6667
+            inproceedings: 6007
+            proceedings: 85
+            book: 36
+            incollection: 105
+            phdthesis: 219
+            mastersthesis: 0
+            www: 6346
+            person: 0
+            data: 51
+          journal_articles: 6666
+          records_with_doi: 11714
+          distinct_dois: 11759
+          records_with_author_orcid: 5900
+          author_elements: 51905
+          author_elements_with_orcid: 12358
+          distinct_author_orcids: 11891
+          distinct_dois_failing_core_pattern: 3
+          distinct_author_orcids_failing_check_digit: 0
       - path: datasets/samples/synthetic/dblp-edge-cases.xml
         sha256: "sha256:164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d"
         bytes: 5502
@@ -330,6 +446,9 @@ datasets:
       - "The prefix is not uniformly random over the corpus; it is biased to the dump's leading streams (reference/, data/, series/, and some conf/)."
       - "dblp <cite> data is sparse; citation edges must come from OpenAlex/Crossref/OpenCitations."
       - "dblp.org and its API serve an anti-bot challenge to scripted clients; only the DROPS archive is used."
+      - "The spread slice is a 0.15% Bernoulli sample of dblp-2026-10-03. Most venues, co-authors, and <crossref> proceedings targets of its records are outside it, so venue and co-author graphs over the slice are sparse."
+      - "3 distinct slice DOIs differ from their core-normalised form (normalize_doi percent-decodes them); 0 slice author ORCIDs fail the check digit."
+      - "Staleness: the slice reflects the 2026-10-03 snapshot; dblp corrections after that date are not included."
     privacy_notes:
       - "Contains personal names of researchers and ORCID iDs (personal identifiers), published by dblp under CC0."
       - "No e-mail addresses, postal addresses, or affiliations in dblp records."
@@ -339,6 +458,7 @@ datasets:
       - "shasum -a 256 -c SHA256SUMS (run from datasets/samples)"
       - "python3 -I datasets/scripts/fetch_dblp.py --full --dry-run"
       - "python3 -I datasets/scripts/inspect_dblp_prefix.py datasets/raw/dblp/dblp-2026-10-03/dblp-2026-10-03.xml.gz.bytes-0-33554431"
+      - "python3 -I datasets/scripts/build_samples.py dblp-spread (re-verifies MD5/SHA-256 of the full dump; the slice must be reported unchanged)"
 
   # ------------------------------------------------------------------ OpenAlex (enrichment)
   - id: openalex
@@ -397,6 +517,12 @@ datasets:
         - metric: raw_snapshot_manifests_bytes
           value: 496450
           source: "raw_inventory.py openalex/snapshot-2026-10-14/manifests --summary (5 files)"
+        - metric: phase04b_raw_api_responses_bytes
+          value: 3086048
+          source: "raw_inventory.py openalex/api-2026-11-05 --summary (4 files)"
+        - metric: phase04b_works_returned
+          value: 189
+          source: "build_samples.py enrichment-stats (sum of meta.count 44+48+48+49)"
       published:
         - metric: works_compressed_bytes
           value: 675298563638
@@ -455,6 +581,29 @@ datasets:
           inventory_command: "python3 -I datasets/scripts/raw_inventory.py openalex/snapshot-2026-10-14/manifests --summary"
           retrieved_at: "2026-10-28T02:58:33Z/2026-10-28T02:58:34Z"
           method: "HTTPS GET of data/jsonl/{works,authors,institutions,sources,topics}/manifest.json"
+        - path: datasets/raw/openalex/api-2026-11-05/
+          committed: false
+          script_revision: "sha256:16e3ec80f74adf34ede76d6cfc04e5c03d1b5b2c2aaa4c6c128d99c73529ab9e"
+          files: 4
+          bytes: 3086048
+          inventory_sha256: "sha256:6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py openalex/api-2026-11-05 --summary"
+          retrieved_at: "2026-11-05T22:41:58Z/2026-11-05T22:42:02Z"
+          method: "GET /works?filter=doi:<50 DOIs>&per-page=50&page=1, 4 batches: the first 200 DOIs (per-run hard cap) of datasets/build-records/phase-04b/openalex-request-dois.txt in file order"
+          phase: "4b"
+          abstracts: "stored as-is: abstract_inverted_index is kept unmodified in the raw responses (not reconstructed, not committed)"
+          counts:
+            dois_requested: 200
+            works_returned: 189
+            dois_found: 180
+            works_with_abstract: 124
+            works_with_author_orcid: 172
+            distinct_author_orcids: 494
+            works_with_institution: 178
+            works_with_topics: 189
+            works_type_article: 53
+          counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --openalex-requested 200 --crossref-requested 100 (also datasets/build-records/phase-04b/enrichment-counts.tsv)"
+          staleness: "Live API state on 2026-11-05 (not release-pinned); 189 works for 180 distinct requested DOIs, so some DOIs map to more than one OpenAlex work."
     subset_rule: >-
       Every OpenAlex work whose normalised DOI equals a DOI in datasets/samples/dblp/dblp-sample.xml
       (43 DOIs, one API batch). No random choice. Each work is projected to the fields listed in
@@ -516,6 +665,8 @@ datasets:
       - "referenced_works targets are mostly outside the sample, so the citation graph over samples is sparse."
       - "API content is not release-pinned; author clusters change between releases."
       - "Keyless API responses carry a meta.notice text with instructions addressed to AI agents (request an API key with a user's e-mail). It is treated as untrusted data and never acted on."
+      - "Phase 4b (api-2026-11-05): only 200 of the 20,000 seeded request DOIs were fetched because of the 200-DOI per-run hard cap; 124 works have a non-empty abstract_inverted_index against a goal of 10,000. No committed sample was built from these responses."
+      - "Abstracts (abstract_inverted_index) are kept as-is in local raw files only. OpenAlex data is CC0, but abstract text may originate from publishers; committing abstracts needs a license review first."
     privacy_notes:
       - "Contains researcher names (display and raw), ORCID iDs, institutional affiliations, and raw affiliation strings that can include postal addresses."
       - "is_corresponding flags are kept; no e-mail addresses are present in the projection."
@@ -566,6 +717,9 @@ datasets:
         - metric: raw_api_responses_bytes
           value: 51193
           source: "raw_inventory.py crossref/api-2026-10-27/works --summary (10 files)"
+        - metric: phase04b_raw_api_responses_bytes
+          value: 802125
+          source: "raw_inventory.py crossref/api-2026-11-05/works --summary (84 files)"
       published:
         - metric: public_data_file_2026_size
           value: "208 GB"
@@ -592,6 +746,25 @@ datasets:
           inventory_command: "python3 -I datasets/scripts/raw_inventory.py crossref/api-2026-10-27/works --summary"
           retrieved_at: "2026-10-28T03:00:19Z/2026-10-28T03:00:22Z"
           method: "GET /works/{doi} for the 10 DOIs selected by build_samples.crossref_sample_dois()"
+        - path: datasets/raw/crossref/api-2026-11-05/works/
+          committed: false
+          script_revision: "sha256:c2113b2125d223b99f3b051a057ee573f99bba89337d88c3ab0586f8b4dc6682"
+          files: 84
+          bytes: 802125
+          inventory_sha256: "sha256:ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377"
+          inventory_command: "python3 -I datasets/scripts/raw_inventory.py crossref/api-2026-11-05/works --summary"
+          retrieved_at: "2026-11-05T22:42:08Z/2026-11-05T22:43:02Z"
+          method: "GET /works/{doi} for the first 100 DOIs (per-run hard cap) of datasets/build-records/phase-04b/crossref-request-dois.txt in file order; 16 returned 404 and were not stored (the script exits non-zero on any other non-200 status, and the run exited 0)"
+          phase: "4b"
+          counts:
+            dois_requested: 100
+            dois_found: 84
+            works_with_abstract: 6
+            works_with_author_orcid: 14
+            works_with_affiliation: 17
+            works_type_journal_article: 30
+          counts_source: "python3 -I datasets/scripts/build_samples.py enrichment-stats --openalex-requested 200 --crossref-requested 100 (also datasets/build-records/phase-04b/enrichment-counts.tsv)"
+          staleness: "Live API state on 2026-11-05 (not release-pinned)."
     subset_rule: >-
       Candidates: DOIs of dblp-sample records tagged inproceedings/article/incollection that also
       appear in the OpenAlex sample (sorted). Sample: random.Random(441).sample(candidates, 10), then
@@ -631,6 +804,7 @@ datasets:
       - "Smoke-test size only: 10 works, a seeded subset of DOIs shared by the dblp and OpenAlex samples."
       - "None of the 10 sampled works carries an author ORCID; publisher-deposited affiliations are rare."
       - "Abstracts are intentionally excluded."
+      - "Phase 4b (api-2026-11-05): 100 of the 5,000 seeded request DOIs were fetched (100-DOI per-run hard cap); 84 found. The 6 raw responses that contain an abstract stay local and uncommitted. No committed sample was built from these responses."
       - "One sampled DOI (10.1007/978-1-4939-7131-2_100189, an encyclopedia entry typed book-chapter) has no authors and no references."
     privacy_notes:
       - "Contains researcher given/family names; ORCID and affiliation fields when publishers deposit them."

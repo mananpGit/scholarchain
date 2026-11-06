@@ -302,6 +302,20 @@ def normalize_doi(value: str | None) -> str | None:
     return v if re.match(r"^10\.\d{4,9}/\S+$", v) else None
 
 
+def read_doi_file(path: Path) -> list[str]:
+    """Normalised DOIs from a whitespace-separated file, de-duplicated, in first-seen file order.
+
+    Order is kept (not sorted) so that a seeded request list truncated by a per-run cap yields the
+    seeded leading subsample. Values that are not DOIs are dropped.
+    """
+    seen: dict[str, None] = {}
+    for tok in Path(path).read_text(encoding="utf-8").split():
+        d = normalize_doi(tok)
+        if d:
+            seen.setdefault(d, None)
+    return list(seen)
+
+
 def normalize_orcid(value: str | None) -> str | None:
     if not value:
         return None
