@@ -1,0 +1,13 @@
+[info] welcome to sbt 1.12.15 (Eclipse Adoptium Java 17.0.20)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/mananpatel/CS441/scholarchain/project
+[info] loading settings for project scholarchain from build.sbt...
+[info] resolving key references (12010 settings) ...
+[info] set current project to scholarchain (in build file:/Users/mananpatel/CS441/scholarchain/)
+[info] running scholarchain.er.pipeline.Inspect --compare-a modules/entity-resolution/target/er-phase05/er-run/run=2d15ada20e845d426f38ea57231e7ad0 --compare-b modules/entity-resolution/target/er-phase05-fix1/er-run/run=2d15ada20e845d426f38ea57231e7ad0
+accepted: records 2797769 vs 2797769; raw-lines multiset DIFFER (2797769:f9a371592bf780928882fe0fde87fa7965b36090c7c15e3438fbcaadcd73ee50 vs 2797769:24cd7ad5087b255d314de1bfa627e386e43349dbf3ee61da8d4da9451d8f7f2e); canonical multiset equal (2797769:7287340b338125fd095206e5bb021c0654dc5be5fb2197758cb42436446cddf8 vs 2797769:7287340b338125fd095206e5bb021c0654dc5be5fb2197758cb42436446cddf8)
+rejected: records 6082201 vs 6082201; raw-lines multiset DIFFER (6082201:bb8b2bf7cbfde9da121b76d034b81415c62524fc88e8fa0aaabc0d3cf62072a2 vs 6082201:37bb2a46097d4d3a64d7bfab1d004497d63f6f08388db1f66b42caedf51ff8f7); canonical multiset equal (6082201:f9445c651b18430bdc72b0337cff016d5d6bcd374334f29104986b9e3134c8a8 vs 6082201:f9445c651b18430bdc72b0337cff016d5d6bcd374334f29104986b9e3134c8a8)
+unresolved: records 523886 vs 523886; raw-lines multiset DIFFER (523886:d85c6d678e20e03f942580f8ea3d38c6210e01b3b73d9386ac3feee7516075f8 vs 523886:c428ffe3c292ca7b61fafc6043b8dc47fd1dfffaa67b5eca719ee5293b56c675); canonical multiset equal (523886:483ed55f9eafb2911955fbcb7248f243127f081ab257944a699150ff05156394 vs 523886:483ed55f9eafb2911955fbcb7248f243127f081ab257944a699150ff05156394)
+conflict: records 3117 vs 3117; raw-lines multiset DIFFER (3117:dee5a825aef301af6d31dbd1a8bba00c5f6eb40e34d31c9b006a95ec2e5757f8 vs 3117:21acf4b33f44c41a23de37d902f5c289968efacca6eae2ee4c32a9bc6476f7c6); canonical multiset equal (3117:c29c98687ff75282cabb4860afb1a2aeebfe92ea69f5ce33f5dbeecb5f8bed26 vs 3117:c29c98687ff75282cabb4860afb1a2aeebfe92ea69f5ce33f5dbeecb5f8bed26)
+[compare] decision sets UNCHANGED
+[success] Total time: 1024 s (0:17:04.0), completed Nov 14, 2026, 12:41:31 AM

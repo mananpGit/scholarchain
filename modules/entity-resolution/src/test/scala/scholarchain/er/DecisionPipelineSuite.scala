@@ -962,15 +962,24 @@ class DecisionPipelineSuite extends munit.FunSuite:
     assertEquals(run("conflictBypassedByTransitivity").num, 1.0)
   }
 
-  // KNOWN OPEN: code-review finding 1 (Major), deferred by human decision (repair-10.md). ACCEPTED
-  // exact pairs from other identifier groups are emitted without a conflictBetween check, so one
-  // record pair across the parts of a blocking conflict group can be both ACCEPTED (here, from the
-  // OpenAlex A9 group) and CONFLICT (from the ORCID group). This test states the invariant and is
-  // expected to fail today (munit `.fail`). When finding 1 is fixed it passes, munit then reports
-  // it as failing, and `.fail` must be removed. It is not a statement that the behaviour is right.
-  test("known open: finding 1: no record pair is both ACCEPTED and CONFLICT".fail) {
+  // Code-review finding 1 (Major), fixed in repair-11. Before the fix, ACCEPTED exact pairs from
+  // other identifier groups were emitted without a conflictBetween check, so the representative
+  // pair here was both ACCEPTED (from the OpenAlex A9 group) and CONFLICT (from the ORCID group).
+  test("known open: finding 1: no record pair is both ACCEPTED and CONFLICT") {
     val (rr, _, _) = conflictFixture
     val accepted = pairsIn(rr, "accepted").toSet
     val both = pairsIn(rr, "conflict").filter(accepted)
     assertEquals(both, Nil)
+  }
+
+  test("finding 1 (pipeline): the bypassing exact pair is one CONFLICT decision, counted") {
+    val (rr, (rep0, rep1), _) = conflictFixture
+    val reps = Set(rep0.recordId.value, rep1.recordId.value)
+    val c = decisionsIn(rr, "conflict").filter(d => Set(d.sourceId.value, d.targetId.value) == reps)
+    assertEquals(c.size, 1)
+    assert(c.head.rulesFired.contains("path:exact-id"), c.head.rulesFired.toString)
+    val all = decisionsIn(rr, "conflict")
+    assertEquals(all.map(_.decisionId).distinct.size, all.size)
+    val counters = text(rr.resolve("metrics/counters.tsv"))
+    assert(counters.contains("exact/accepted-held-back-by-conflict\t1"), counters)
   }

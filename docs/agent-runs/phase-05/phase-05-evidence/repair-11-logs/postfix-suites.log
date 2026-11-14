@@ -1,0 +1,26 @@
+[info] welcome to sbt 1.12.15 (Eclipse Adoptium Java 17.0.20)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/mananpatel/CS441/scholarchain/project
+[info] loading settings for project scholarchain from build.sbt...
+[info] resolving key references (12010 settings) ...
+[info] set current project to scholarchain (in build file:/Users/mananpatel/CS441/scholarchain/)
+[info] scalafmt: Formatting 2 Scala sources (/Users/mananpatel/CS441/scholarchain/modules/entity-resolution)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 2 s, completed Nov 14, 2026, 12:13:46 AM
+[info] scalafmt: Formatting 2 Scala sources (/Users/mananpatel/CS441/scholarchain/modules/entity-resolution)...
+[success] Total time: 0 s, completed Nov 14, 2026, 12:13:46 AM
+[info] compiling 2 Scala sources to /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36mscholarchain.er.DecisionPipelineSuite[0m started
+[32mscholarchain.er.DecisionPipelineSuite[0m: finished [90m0.899s[0m
+Test run [36mscholarchain.er.DecisionPipelineSuite[0m finished: 0 failed, 0 ignored, 29 total [90m0.908s[0m
+Test run [36mscholarchain.er.ExactIdResolutionSuite[0m started
+[32mscholarchain.er.ExactIdResolutionSuite[0m: finished [90m0.016s[0m
+Test run [36mscholarchain.er.ExactIdResolutionSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.016s[0m
+Test run [36mscholarchain.er.DecisionEngineSuite[0m started
+[32mscholarchain.er.DecisionEngineSuite[0m: finished [90m0.017s[0m
+Test run [36mscholarchain.er.DecisionEngineSuite[0m finished: 0 failed, 0 ignored, 25 total [90m0.017s[0m
+[info] Passed: Total 67, Failed 0, Errors 0, Passed 67
+[success] Total time: 7 s, completed Nov 14, 2026, 12:13:53 AM

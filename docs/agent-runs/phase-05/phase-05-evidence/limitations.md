@@ -42,15 +42,7 @@ review queue.
    ACCEPTED as decisions, but clustering keeps them apart (`publisher-doi-differs`). They are listed
    in `cluster-blocked-accepts.tsv`, and their count is in `run-report.json`
    (`clusterBlockedAccepts`). The decision records are not edited.
-7. **OPEN (Major), code-review finding 1, deferred by human decision (repair-10.md).** ACCEPTED
-   exact-identifier pairs from other identifier groups are written without a `conflictBetween`
-   check (`DecisionPipeline` exact-pair loop; `ExactIdResolution` star and non-blocking
-   representative pairs). So one record pair across the parts of a blocking conflict group can be
-   both ACCEPTED and CONFLICT. The M3 fix covers only candidate pairs. In this run 0 pairs are
-   affected (`conflictBypassedByTransitivity` = 0, `run-report.json:219`). Fixing it changes
-   decision logic. `DecisionPipelineSuite` pins it with a munit `.fail` test, `known open:
-   finding 1`.
-8. **The `reason` column of `cluster-blocked-accepts.tsv` is inferred, not observed (code-review
+7. **The `reason` column of `cluster-blocked-accepts.tsv` is inferred, not observed (code-review
    finding 8).** `publisher-doi-differs` is derived from the pair's own two primary DOIs
    (`DecisionPipeline.clusterBlockedAccepts`). It is not the `BlockReason` that actually refused
    the union. A cluster-level attribute (another member's DOI) or a decision cannot-link may be

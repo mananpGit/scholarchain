@@ -412,6 +412,8 @@ object DecisionPipeline:
     stats.inc("exact/single-record-groups", exact.skippedSingleRecordGroups)
     stats.inc("exact/same-record-groups", exact.sameRecordGroups)
     stats.inc("exact/same-record-members", exact.sameRecordMembers)
+    stats.inc("exact/accepted-held-back-by-conflict", exact.acceptedHeldBackByConflict)
+    stats.inc("exact/accepted-held-back-already-conflict", exact.acceptedHeldBackAlreadyConflict)
     log(
       s"exact identifiers: ${exactGroups.size} groups -> ${exact.pairs.size} pair decisions, ${exact.conflicts.size} conflicts"
     )

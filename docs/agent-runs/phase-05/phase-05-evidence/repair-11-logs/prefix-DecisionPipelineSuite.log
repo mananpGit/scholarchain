@@ -1,0 +1,38 @@
+[info] welcome to sbt 1.12.15 (Eclipse Adoptium Java 17.0.20)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/mananpatel/CS441/scholarchain/project
+[info] loading settings for project scholarchain from build.sbt...
+[info] resolving key references (12010 settings) ...
+[info] set current project to scholarchain (in build file:/Users/mananpatel/CS441/scholarchain/)
+[info] compiling 1 Scala source to /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36mscholarchain.er.DecisionPipelineSuite[0m started
+[91m==> X [0m[91mscholarchain.er.DecisionPipelineSuite[0m.[91mknown open: finding 1: no record pair is both ACCEPTED and CONFLICT[0m [90m0.012s[0m munit.ComparisonFailException: modules/entity-resolution/src/test/scala/scholarchain/er/DecisionPipelineSuite.scala:972
+971:    val both = pairsIn(rr, "conflict").filter(accepted)
+[7m972:    assertEquals(both, Nil)[0m
+973:  }
+values are not the same
+[1m=> Obtained[0m
+List(
+  Set(
+    "mnt:54bef244a7b901af82021e501c76aec1",
+    "mnt:a47e122bfb5fd8aafe207a15067dbe2b"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+List([0m
+[92m+  Set([0m
+[92m+    "mnt:54bef244a7b901af82021e501c76aec1",[0m
+[92m+    "mnt:a47e122bfb5fd8aafe207a15067dbe2b"[0m
+[92m+  )[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1mscholarchain.er.DecisionPipelineSuite.$init$$$anonfun$28[0m[1m([0m[1mDecisionPipelineSuite.scala[0m:[1m972[0m[1m)[0m
+[32mscholarchain.er.DecisionPipelineSuite[0m: finished [90m0.79s[0m
+Test run [36mscholarchain.er.DecisionPipelineSuite[0m finished: [91m1 failed[0m, 0 ignored, 28 total [90m0.797s[0m
+[error] Failed: Total 28, Failed 1, Errors 0, Passed 27
+[error] Failed tests:
+[error] 	scholarchain.er.DecisionPipelineSuite
+[error] (entityResolution / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 14, 2026, 12:12:27 AM

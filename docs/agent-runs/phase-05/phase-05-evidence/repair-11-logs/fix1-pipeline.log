@@ -1,0 +1,29 @@
+[info] welcome to sbt 1.12.15 (Eclipse Adoptium Java 17.0.20)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/mananpatel/CS441/scholarchain/project
+[info] loading settings for project scholarchain from build.sbt...
+[info] resolving key references (12010 settings) ...
+[info] set current project to scholarchain (in build file:/Users/mananpatel/CS441/scholarchain/)
+[info] running scholarchain.er.pipeline.DecisionPipeline --run-dir modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2 --out-dir modules/entity-resolution/target/er-phase05-fix1 --evidence-dir modules/entity-resolution/target/er-phase05-fix1-evidence --git-commit 48c342e6db905853ba4731c20105c6734b41c17a --git-dirty true --decided-at 2026-11-06T16:00:00Z --parallelism 8
+[er] run run:2d15ada20e845d426f38ea57231e7ad0 -> /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/er-phase05-fix1/er-run/run=2d15ada20e845d426f38ea57231e7ad0
+[er] side index: repository URLs for 51694 works
+[er] side index: 13189 venues
+[er] side index: 300261 works
+[er] side index: 942309 mentions
+[er] side index: ready (LinkedHashMap(url.dblp-ee.read -> 323207, url.dblp-ee.as-doi -> 269495, url.dblp-ee.as-repository-url -> 53710, url.openalex-landing-page.read -> 4000, url.openalex-landing-page.as-doi -> 3815, url.crossref-url.read -> 10, url.crossref-url.as-doi -> 10, url.openalex-landing-page.as-arxiv -> 136, url.openalex-landing-page.as-repository-url -> 49, url.dblp-ee.not-an-identifier -> 2, venue.read -> 13189, work.read -> 300261, mention.read -> 942309, dblp.names-with-several-person-keys -> 8265, citation.read -> 247, citation.works-with-neighbourhood -> 3533, citation.works-with-joinable-neighbour -> 38, work.title-renormalised -> 55, work.year-missing -> 2, work.with-repository-url -> 51694, work.ids -> 296549, work.ids-with-several-source-records -> 3708, work.same-id-source-record-pairs -> 3717))
+[er] exact identifiers: 39101 groups -> 117185 pair decisions, 7 conflicts
+[er] blocking recall: 744068 silver ORCID pairs
+[er] part 5 done: 1175073 candidates
+[er] part 7 done: 1174767 candidates
+[er] part 1 done: 1172370 candidates
+[er] part 3 done: 1173154 candidates
+[er] part 2 done: 1174660 candidates
+[er] part 4 done: 1174344 candidates
+[er] part 6 done: 1175908 candidates
+[er] part 0 done: 1176444 candidates
+[er] clusters researcher-identity: 942309 nodes, 522863 unions, blocked Map(DblpSuffix -> 728, Orcid -> 6880, Decision -> 26013)
+[er] clusters work: 296549 nodes, 124 unions, blocked Map(PublisherDoi -> 24)
+[er] accepted but cluster-blocked exact-id work decisions: 24
+[er] review queue: 235 rows
+[er] blocking recall: 3623 primary and 1732 fallback oversize blocks
+[er] done in 587.5 s: accepted=2797769, rejected=6082201, unresolved=523886, conflict=3117; unresolved rate 0.0557

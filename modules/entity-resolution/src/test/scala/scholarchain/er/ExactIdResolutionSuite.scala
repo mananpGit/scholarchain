@@ -202,3 +202,56 @@ class ExactIdResolutionSuite extends munit.FunSuite:
       ExactIdResolution(Seq(g2, g1), "v").pairs
     )
   }
+
+  // Code-review finding 1: a kind-B ORCID group with parts core {d1, d2}, {o1}, {o2}, and an
+  // OpenAlex A9 exact-match group (it sorts before the ORCID group) linking records across parts.
+  def finding1(link: Seq[RecordRef]): ExactIdResolution =
+    val claims = Seq(
+      IdentifierClaim(IdentifierType.OpenAlex, "A1", o1),
+      IdentifierClaim(IdentifierType.OpenAlex, "A2", o2)
+    )
+    val b =
+      group(MatchEntityKind.Researcher, IdentifierType.Orcid, orcid, Seq(d1, d2, o1, o2), claims)
+    val a9 = group(MatchEntityKind.Researcher, IdentifierType.OpenAlex, "A9", link)
+    ExactIdResolution(Seq(b, a9), "er-policy-v2")
+
+  def keyOf(a: RecordRef, b: RecordRef) =
+    scholarchain.er.exact.ExactPair.key(a.recordId.value, b.recordId.value)
+
+  test("finding 1: an exact ACCEPTED pair across blocking conflict parts is written as CONFLICT") {
+    val r = finding1(Seq(o1, o2)) // o1 and o2 are part representatives with no CONFLICT pair yet
+    val ps = r.pairs.filter(_.key == keyOf(o1, o2))
+    assertEquals(ps.size, 1)
+    val p = ps.head
+    assertEquals(p.outcome, MatchOutcome.Conflict)
+    assertEquals(p.reasonCodes, Seq("exact-group-identifier-disagreement"))
+    assertEquals(p.rulesFired, Seq("exact-id-conflict-hold-back"))
+    assertEquals(p.identifierType, IdentifierType.OpenAlex)
+    assertEquals(r.acceptedHeldBackByConflict, 1L)
+    assertEquals(r.acceptedHeldBackAlreadyConflict, 0L)
+    // The bypass is still observed and reported; the union-find is unchanged.
+    assert(r.conflicts.exists(_.bypassedByTransitivity))
+  }
+
+  test("finding 1: a held-back pair that already has an exact CONFLICT is not written twice") {
+    val coreRep = Seq(d1, d2).minBy(_.recordId.value)
+    val r = finding1(Seq(coreRep, o1))
+    val ps = r.pairs.filter(_.key == keyOf(coreRep, o1))
+    assertEquals(ps.map(_.outcome), Vector(MatchOutcome.Conflict))
+    assertEquals(ps.head.identifierType, IdentifierType.Orcid) // the conflict group's own decision
+    assertEquals(r.acceptedHeldBackByConflict, 1L)
+    assertEquals(r.acceptedHeldBackAlreadyConflict, 1L)
+  }
+
+  test("finding 1: no exact pair key is both ACCEPTED and CONFLICT, any link shape") {
+    val all = Seq(d1, d2, o1, o2)
+    for
+      i <- all.indices
+      j <- (i + 1) until all.size
+    do
+      val r = finding1(Seq(all(i), all(j)))
+      val acc = r.pairs.filter(_.outcome == MatchOutcome.Accepted).map(_.key).toSet
+      val con = r.pairs.filter(_.outcome == MatchOutcome.Conflict).map(_.key).toSet
+      assertEquals(acc.intersect(con), Set.empty[String], s"link ${all(i)} ${all(j)}")
+      assertEquals(con.size, r.pairs.count(_.outcome == MatchOutcome.Conflict))
+  }

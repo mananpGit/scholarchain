@@ -346,7 +346,55 @@ final class ExactIdResolution(
 
   groups.sortBy(groupKey).foreach(resolve)
 
-  val pairs: Vector[ExactPair] = pairsBuilder.result()
+  /** The blocking conflict group whose parts hold `a` and `b` apart, if any. The same test as
+    * `view.conflictBetween`, read from the maps once every group has been resolved.
+    */
+  private def heldApart(a: String, b: String): Option[String] =
+    val gb = groupsOfRecord.getOrElse(b, Nil).toSet
+    groupsOfRecord
+      .getOrElse(a, Nil)
+      .find(g => gb(g) && conflictParts(g).get(a) != conflictParts(g).get(b))
+
+  /** ACCEPTED exact pairs (from any group, any emission path) that a blocking conflict group holds
+    * apart and that were turned into CONFLICT decisions (code-review finding 1).
+    */
+  var acceptedHeldBackByConflict: Long = 0L
+
+  /** Of those, pairs not written a second time because the exact stage already has a CONFLICT for
+    * the same record pair (one decision ID per pair).
+    */
+  var acceptedHeldBackAlreadyConflict: Long = 0L
+
+  /** Every exact pair decision. An ACCEPTED pair is checked against the blocking conflict groups
+    * only after all groups are resolved, because a group that sorts before the conflict group
+    * cannot see its parts yet. A pair across two parts is written as CONFLICT with the same reason
+    * and rule as the candidate path ([[scholarchain.er.decision.DecisionEngine]]), so no record
+    * pair is both ACCEPTED and CONFLICT. The union-find is unchanged: the bypass is still reported
+    * by `bypassedByTransitivity`, and the cluster stage holds the parts apart.
+    */
+  val pairs: Vector[ExactPair] =
+    val raw = pairsBuilder.result()
+    val conflictKeys =
+      mutable.HashSet.from(raw.iterator.filter(_.outcome == MatchOutcome.Conflict).map(_.key))
+    raw.flatMap { p =>
+      if p.outcome != MatchOutcome.Accepted || p.sameRecord then Some(p)
+      else
+        heldApart(p.left.recordId.value, p.right.recordId.value) match
+          case None => Some(p)
+          case Some(_) =>
+            acceptedHeldBackByConflict += 1
+            if !conflictKeys.add(p.key) then
+              acceptedHeldBackAlreadyConflict += 1
+              None
+            else
+              Some(
+                p.copy(
+                  outcome = MatchOutcome.Conflict,
+                  reasonCodes = Seq("exact-group-identifier-disagreement"),
+                  rulesFired = Seq("exact-id-conflict-hold-back")
+                )
+              )
+    }
 
   /** Every blocking conflict group as its entity kind and its parts (sorted record IDs), in group
     * order. CONFLICT decisions exist only between the head part's representative and each other
