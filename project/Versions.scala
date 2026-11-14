@@ -12,7 +12,7 @@ object Versions {
   val logback = "1.5.38"
   val munit = "1.3.6"
   val hadoop = "3.4.2"
-  val spark = "4.1.3"
+  val spark = "4.1.1"
   val javaRuntimeImage =
     "eclipse-temurin:17.0.20.1_1-jre-noble@sha256:4cce82053312c6ae24fd3068fbebf78c8c8ef898a8d64bc9c11fc4456a1b8e82"
 }
