@@ -1,0 +1,31 @@
+metric	value
+silver-definition	pairs of distinct author mentions sharing an ORCID in an exact-identifier group, excluding coauthors of one record
+silver-bias-caveat	silver pairs exist only for mentions that carry an ORCID; ORCID holders are not a random sample of authors, so these figures need not hold for mentions without ORCIDs
+silver-pairs	744068
+silver-same-record-members-excluded	18
+silver-pairs-with-candidate	541051
+silver-pairs-missed	203017
+fuzzy-path-silver-recall	0.7272
+orcid-groups-with-2-or-more-mentions	34990
+orcid-group-mentions	151764
+orcid-groups-connected-through-candidates	33588
+person-level-connectivity	0.9599
+mentions-in-largest-candidate-component-of-their-group	149303
+mention-level-connectivity	0.9838
+missed-no-shared-blocking-key	10235
+missed-lost-to-oversize-block	192782
+missed-shared-expanded-key-without-candidate	0
+primary-oversize-blocks	3623
+primary-oversize-member-slots	519694
+primary-oversize-distinct-members	264886
+primary-oversize-members-without-any-candidate	1801
+fallback-oversize-blocks-not-expanded	1732
+fallback-oversize-member-slots	189149
+fallback-oversize-distinct-members	108124
+fallback-oversize-members-without-any-candidate	632
+total-block-members	1242570
+share-of-members-in-not-expanded-blocks	0.0870
+share-of-members-orphaned-by-oversize	0.000509
+keyed-pairs-not-expanded-upper-bound	24224465
+largest-not-expanded-block	2144
+block-key-decode-failures	0

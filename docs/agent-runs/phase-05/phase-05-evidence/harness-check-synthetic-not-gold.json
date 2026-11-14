@@ -1,0 +1,1342 @@
+{
+  "harness": "er-gold-evaluation-v2",
+  "source": "/Users/mananpatel/CS441/scholarchain/modules/entity-resolution/src/test/resources/synthetic-not-gold/review-queue-v1-labeling-synthetic-not-gold.tsv + /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/src/test/resources/synthetic-not-gold/review-queue-v1-decisions-synthetic-not-gold.tsv + /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/src/test/resources/synthetic-not-gold/review-queue-v1-strata-synthetic-not-gold.tsv",
+  "dataStatus": "SYNTHETIC-NOT-GOLD: harness check only; these numbers are not results",
+  "rows": 14,
+  "labelledSameOrDifferent": 12,
+  "unsure": 1,
+  "unlabelled": 1,
+  "splits": {
+    "calibration": 3,
+    "held-out": 11
+  },
+  "strata": 5,
+  "heldOutResults": {
+    "researcher-identity": {
+      "overall": {
+        "labelledRows": 6,
+        "unweighted": {
+          "labelled": 6,
+          "confusion": {
+            "same": {
+              "ACCEPTED": 2,
+              "REJECTED": 1,
+              "UNRESOLVED": 0,
+              "CONFLICT": 0
+            },
+            "different": {
+              "ACCEPTED": 1,
+              "REJECTED": 2,
+              "UNRESOLVED": 0,
+              "CONFLICT": 0
+            }
+          },
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "decidedRecall": 0.6666666666666666,
+          "f1": 0.6666666666666666,
+          "coverage": 1
+        },
+        "stratumWeighted": {
+          "precision": {
+            "value": 0.6666666666666666,
+            "ci95Low": 0.3333333333333333,
+            "ci95High": 1
+          },
+          "recall": {
+            "value": 0.23076923076923078,
+            "ci95Low": 0.06976744186046512,
+            "ci95High": 1
+          },
+          "f1": {
+            "value": 0.3428571428571429,
+            "ci95Low": 0.11538461538461539,
+            "ci95High": 1
+          },
+          "populationShareWithLabelledRows": 1,
+          "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+        }
+      },
+      "byMatchPath": {
+        "exact-id": {
+          "labelledRows": 1,
+          "unweighted": {
+            "labelled": 1,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 1,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": 1,
+            "recall": 1,
+            "decidedRecall": 1,
+            "f1": 1,
+            "coverage": 1
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "recall": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "f1": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "populationShareWithLabelledRows": 0.043478260869565216,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "deterministic-bibliographic": {
+          "labelledRows": 0,
+          "unweighted": {
+            "labelled": 0,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": null,
+            "decidedRecall": null,
+            "f1": null,
+            "coverage": null
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": null,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "probabilistic": {
+          "labelledRows": 5,
+          "unweighted": {
+            "labelled": 5,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 1,
+                "REJECTED": 1,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 1,
+                "REJECTED": 2,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": 0.5,
+            "recall": 0.5,
+            "decidedRecall": 0.5,
+            "f1": 0.5,
+            "coverage": 1
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 0.5,
+              "ci95Low": 0,
+              "ci95High": 1
+            },
+            "recall": {
+              "value": 0.13043478260869565,
+              "ci95Low": 0,
+              "ci95High": 1
+            },
+            "f1": {
+              "value": 0.20689655172413793,
+              "ci95Low": 0.12244897959183673,
+              "ci95High": 1
+            },
+            "populationShareWithLabelledRows": 0.9565217391304348,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "llm-adjudicated": {
+          "labelledRows": 0,
+          "unweighted": {
+            "labelled": 0,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": null,
+            "decidedRecall": null,
+            "f1": null,
+            "coverage": null
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": null,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        }
+      },
+      "sameRateByStratum": {
+        "r-exact-accepted": {
+          "labelled": 1,
+          "sameRate": {
+            "value": 1,
+            "ci95Low": 0.2065493117918027,
+            "ci95High": 1
+          }
+        },
+        "r-prob-accepted": {
+          "labelled": 2,
+          "sameRate": {
+            "value": 0.5,
+            "ci95Low": 0.09453120463920084,
+            "ci95High": 0.9054687953607992
+          }
+        },
+        "r-prob-rejected-near-threshold": {
+          "labelled": 3,
+          "sameRate": {
+            "value": 0.3333333333333333,
+            "ci95Low": 0.06149194402093078,
+            "ci95High": 0.7923404011921757
+          }
+        }
+      },
+      "errorAnalysis": {
+        "falsePositivesTotal": 1,
+        "falseNegativesTotal": 1,
+        "falsePositives": [
+          {
+            "rowId": "s02",
+            "stratum": "r-prob-accepted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "ACCEPTED",
+            "score": 0.92,
+            "decisionId": "mdec:s02",
+            "leftRecordId": "mnt:l02",
+            "rightRecordId": "mnt:r02",
+            "reasonCodes": "score-at-or-above-accept"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "rowId": "s03",
+            "stratum": "r-prob-rejected-near-threshold",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "REJECTED",
+            "score": 0.35,
+            "decisionId": "mdec:s03",
+            "leftRecordId": "mnt:l03",
+            "rightRecordId": "mnt:r03",
+            "reasonCodes": "score-below-reject"
+          }
+        ]
+      },
+      "llmProposalsVsLabels": {
+        "same/reject": 1
+      }
+    },
+    "work": {
+      "overall": {
+        "labelledRows": 3,
+        "unweighted": {
+          "labelled": 3,
+          "confusion": {
+            "same": {
+              "ACCEPTED": 1,
+              "REJECTED": 1,
+              "UNRESOLVED": 0,
+              "CONFLICT": 0
+            },
+            "different": {
+              "ACCEPTED": 0,
+              "REJECTED": 1,
+              "UNRESOLVED": 0,
+              "CONFLICT": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.5,
+          "decidedRecall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1
+        },
+        "stratumWeighted": {
+          "precision": {
+            "value": 1,
+            "ci95Low": 1,
+            "ci95High": 1
+          },
+          "recall": {
+            "value": 0.09090909090909091,
+            "ci95Low": 0.047619047619047616,
+            "ci95High": 1
+          },
+          "f1": {
+            "value": 0.16666666666666669,
+            "ci95Low": 0.0909090909090909,
+            "ci95High": 1
+          },
+          "populationShareWithLabelledRows": 1,
+          "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+        }
+      },
+      "byMatchPath": {
+        "exact-id": {
+          "labelledRows": 1,
+          "unweighted": {
+            "labelled": 1,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 1,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": 1,
+            "recall": 1,
+            "decidedRecall": 1,
+            "f1": 1,
+            "coverage": 1
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "recall": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "f1": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "populationShareWithLabelledRows": 0.047619047619047616,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "deterministic-bibliographic": {
+          "labelledRows": 2,
+          "unweighted": {
+            "labelled": 2,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 1,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 1,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": 0,
+            "decidedRecall": 0,
+            "f1": null,
+            "coverage": 1
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": 0,
+              "ci95Low": 0,
+              "ci95High": 0
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": 0.9523809523809523,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "probabilistic": {
+          "labelledRows": 0,
+          "unweighted": {
+            "labelled": 0,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": null,
+            "decidedRecall": null,
+            "f1": null,
+            "coverage": null
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": null,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "llm-adjudicated": {
+          "labelledRows": 0,
+          "unweighted": {
+            "labelled": 0,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": null,
+            "decidedRecall": null,
+            "f1": null,
+            "coverage": null
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": null,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        }
+      },
+      "sameRateByStratum": {
+        "w-det-rejected-dblp-distinct": {
+          "labelled": 2,
+          "sameRate": {
+            "value": 0.5,
+            "ci95Low": 0.09453120463920084,
+            "ci95High": 0.9054687953607992
+          }
+        },
+        "w-exact-accepted": {
+          "labelled": 1,
+          "sameRate": {
+            "value": 1,
+            "ci95Low": 0.2065493117918027,
+            "ci95High": 1
+          }
+        }
+      },
+      "errorAnalysis": {
+        "falsePositivesTotal": 0,
+        "falseNegativesTotal": 1,
+        "falsePositives": [],
+        "falseNegatives": [
+          {
+            "rowId": "s10",
+            "stratum": "w-det-rejected-dblp-distinct",
+            "resolutionKind": "work",
+            "matchPath": "deterministic-bibliographic",
+            "outcome": "REJECTED",
+            "score": 0.9,
+            "decisionId": "mdec:s10",
+            "leftRecordId": "work:l10",
+            "rightRecordId": "work:r10",
+            "reasonCodes": "dblp-distinct-records"
+          }
+        ]
+      },
+      "llmProposalsVsLabels": {}
+    }
+  },
+  "calibrationOnly": {
+    "note": "calibration split; used to choose future thresholds; not a result",
+    "thresholdSensitivity": {
+      "researcher-identity": [
+        {
+          "accept": 0.7,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 0.3333333333333333,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "coverage": 1,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.16666666666666666
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "coverage": 0,
+          "weightedPrecision": null,
+          "weightedRecall": 0
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "coverage": 0,
+          "weightedPrecision": null,
+          "weightedRecall": 0
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "coverage": 0.6666666666666666,
+          "weightedPrecision": null,
+          "weightedRecall": 0
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "coverage": 0.6666666666666666,
+          "weightedPrecision": null,
+          "weightedRecall": 0
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": 0,
+          "f1": null,
+          "coverage": 0.6666666666666666,
+          "weightedPrecision": null,
+          "weightedRecall": 0
+        }
+      ],
+      "work": [
+        {
+          "accept": 0.7,
+          "reject": 0.2,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.3,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.4,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.5,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.6,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.2,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.3,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.4,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.5,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.6,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.2,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.3,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.4,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.5,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.6,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.2,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.3,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.4,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.5,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.6,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.2,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.3,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.4,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.5,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.6,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.2,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.3,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.4,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.5,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.6,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.2,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.3,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.4,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.5,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.6,
+          "rows": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": null,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        }
+      ]
+    }
+  }
+}

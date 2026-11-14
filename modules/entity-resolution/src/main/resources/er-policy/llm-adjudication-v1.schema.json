@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scholarchain/entity-resolution/llm-adjudication-v1",
+  "title": "ScholarChain LLM match adjudication response, v1",
+  "description": "The only response shape accepted from an LLM adjudicator. Enforced in code by scholarchain.er.llm.AdjudicationSchema, which additionally requires candidateId, leftRecordId and rightRecordId to equal the request, and every cited or mentioned identifier to be present in the candidate pair. Invalid output falls back to UNRESOLVED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "candidateId",
+    "leftRecordId",
+    "rightRecordId",
+    "outcome",
+    "confidence",
+    "rationale",
+    "citedIdentifiers"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "candidateId": {"type": "string"},
+    "leftRecordId": {"type": "string"},
+    "rightRecordId": {"type": "string"},
+    "outcome": {"enum": ["accept", "reject", "abstain"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "rationale": {"type": "string", "maxLength": 2000},
+    "citedIdentifiers": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "harness": "er-gold-evaluation-v2",
+  "source": "/Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/phase-05-evidence/review-queue-v1-labeling.tsv + /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/phase-05-evidence/review-queue-v1-decisions.tsv + /Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/phase-05-evidence/review-queue-v1-strata.tsv",
+  "dataStatus": "PENDING HUMAN LABELS",
+  "rows": 235,
+  "labelledSameOrDifferent": 0,
+  "unsure": 0,
+  "unlabelled": 235,
+  "splits": {
+    "calibration": 69,
+    "held-out": 166
+  },
+  "strata": 24,
+  "results": "PENDING HUMAN LABELS: no row has a same or different label yet"
+}

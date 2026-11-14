@@ -1,0 +1,9 @@
+path_order	resolution_kind	match_path	accepted	rejected	unresolved	conflict	total
+1	researcher-identity	exact-id	570474	279829	0	3071	853374
+2	researcher-identity	deterministic-bibliographic	2157469	410861	0	0	2568330
+3	researcher-identity	probabilistic	70580	5249183	526180	0	5845943
+4	researcher-identity	llm-adjudicated	0	0	2000	0	2000
+1	work	exact-id	24	127497	0	170	127691
+2	work	deterministic-bibliographic	0	9624	1	0	9625
+3	work	probabilistic	0	11	0	0	11
+4	work	llm-adjudicated	0	0	0	0	0

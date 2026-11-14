@@ -1,0 +1,9 @@
+max_block_size	primary_blocks_over_limit	fallback_blocks_over_limit	missed_silver_pairs_recovered	estimated_fuzzy_path_silver_recall	estimated_person_level_connectivity_lower_bound	added_keyed_pairs_upper_bound	status
+50	3623	1732	0	0.7272	0.9599	0	applied (current limit)
+100	1363	551	137593	0.9121	0.9687	8242233	documented fix, not applied
+200	516	127	186431	0.9777	0.9725	20648625	documented fix, not applied
+300	310	58	192024	0.9852	0.9729	28758183	documented fix, not applied
+500	134	20	192284	0.9856	0.9731	44128433	documented fix, not applied
+1000	44	8	192584	0.9860	0.9733	67942896	documented fix, not applied
+2000	8	1	192766	0.9862	0.9734	114563833	documented fix, not applied
+3000	0	0	192782	0.9862	0.9735	140281147	documented fix, not applied

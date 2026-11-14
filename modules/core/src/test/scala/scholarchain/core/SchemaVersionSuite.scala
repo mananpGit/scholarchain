@@ -19,7 +19,7 @@ class SchemaVersionSuite extends munit.FunSuite:
   /** The registry, pinned. Changing a version must change this table and SchemaVersions notes. */
   private val expected: Map[String, (Int, Set[Int])] = Map(
     "Provenance" -> (2, Set(2)),
-    "WorkRecord" -> (3, Set(3)),
+    "WorkRecord" -> (4, Set(3, 4)),
     "AuthorMention" -> (3, Set(3)),
     "CanonicalResearcher" -> (3, Set(3)),
     "AuthorshipRecord" -> (3, Set(3)),
@@ -41,8 +41,8 @@ class SchemaVersionSuite extends munit.FunSuite:
     "MatchCandidate" -> (1, Set(1)),
     "BlockingKeyRecord" -> (1, Set(1)),
     "OversizeBlock" -> (1, Set(1)),
-    "ExactIdentifierEntry" -> (1, Set(1)),
-    "ExactIdentifierMatch" -> (1, Set(1)),
+    "ExactIdentifierEntry" -> (2, Set(1, 2)),
+    "ExactIdentifierMatch" -> (2, Set(1, 2)),
     "MentionTeamRecord" -> (1, Set(1)),
     "AuthorPaperRecord" -> (1, Set(1)),
     "MentionPairCandidate" -> (1, Set(1)),
@@ -59,7 +59,7 @@ class SchemaVersionSuite extends munit.FunSuite:
   }
 
   test("the current schemaVersion is accepted") {
-    assertEquals(Wire.decode[WorkRecord](withVersion(Wire.encode(work), 3)), Right(work))
+    assertEquals(Wire.decode[WorkRecord](withVersion(Wire.encode(work), 4)), Right(work))
   }
 
   // ---- compatibility: v1 retired for breaking changes ------------------------------------
@@ -108,11 +108,15 @@ class SchemaVersionSuite extends munit.FunSuite:
   )
 
   test("payloads of every version before the run-config-hash change are rejected") {
+    // `current` is the first version after the change. Later additive versions (WorkRecord v4)
+    // keep it supported, so the refusal lists every supported version.
     retiredByRunConfigHash.foreach { (r, current) =>
+      val supported = r.c.supportedVersions.toList.sorted
+      assertEquals(supported.head, current, r.c.recordType)
       (1 until current).foreach { v =>
         assertEquals(
           r.decodeAs(v),
-          Left(List(CoreError.UnsupportedSchemaVersion(r.c.recordType, Some(v), List(current)))),
+          Left(List(CoreError.UnsupportedSchemaVersion(r.c.recordType, Some(v), supported))),
           s"${r.c.recordType} v$v"
         )
       }
@@ -136,7 +140,11 @@ class SchemaVersionSuite extends munit.FunSuite:
         r.decodeAsV1,
         Left(
           List(
-            CoreError.UnsupportedSchemaVersion(r.c.recordType, Some(1), List(r.c.currentVersion))
+            CoreError.UnsupportedSchemaVersion(
+              r.c.recordType,
+              Some(1),
+              r.c.supportedVersions.toList.sorted
+            )
           )
         ),
         r.c.recordType
@@ -221,8 +229,6 @@ class SchemaVersionSuite extends munit.FunSuite:
       Retired(matchCandidate),
       Retired(blockingKeyRecord),
       Retired(oversizeBlock),
-      Retired(exactEntry),
-      Retired(exactConflict),
       Retired(mentionTeam),
       Retired(authorPaper),
       Retired(mentionPair),
@@ -241,13 +247,110 @@ class SchemaVersionSuite extends munit.FunSuite:
     }
   }
 
+  // ---- exact-identifier records: v2 additive over v1 (repository-url) ----------------------
+
+  private def readGolden(path: String): String =
+    val in = getClass.getResourceAsStream(path)
+    assert(in != null, s"missing $path")
+    try new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).strip()
+    finally in.close()
+
+  test("the exact-identifier records write v2 and accept v1 and v2 only") {
+    assertEquals(exactEntry.schemaVersion, 2)
+    assertEquals(exactConflict.schemaVersion, 2)
+    Seq(Retired(exactEntry), Retired(exactConflict)).foreach { r =>
+      Seq(1, 2).foreach(v => assert(r.decodeAs(v).isRight, s"${r.c.recordType} v$v"))
+      Seq(0, 3, 99).foreach { v =>
+        assertEquals(
+          r.decodeAs(v),
+          Left(List(CoreError.UnsupportedSchemaVersion(r.c.recordType, Some(v), List(1, 2)))),
+          s"${r.c.recordType} v$v"
+        )
+      }
+    }
+  }
+
+  // golden/v1/ExactIdentifier*.json are the frozen v1 goldens (the form Phase 4 J04/J04b wrote).
+  test("the frozen v1 exact-identifier payloads still decode (additive change)") {
+    assertEquals(
+      Wire.decode[ExactIdentifierEntry](readGolden("/golden/v1/ExactIdentifierEntry.json")),
+      Right(exactEntry.copy(schemaVersion = 1))
+    )
+    assertEquals(
+      Wire.decode[ExactIdentifierMatch](readGolden("/golden/v1/ExactIdentifierMatch.json")),
+      Right(exactConflict.copy(schemaVersion = 1))
+    )
+  }
+
+  test("a v1 exact-identifier payload cannot hold repository-url, a v2 one can") {
+    val url = "https://dl.acm.org/doi/10.5555/x"
+    val entryV2 = ExactIdentifierEntry
+      .create(
+        MatchEntityKind.Work,
+        IdentifierType.RepositoryUrl,
+        url,
+        dblpWorkRef,
+        candidateProvenance
+      )
+      .orFail
+    assertEquals(Wire.decode[ExactIdentifierEntry](Wire.encode(entryV2)), Right(entryV2))
+    val entryV1 = Wire.decode[ExactIdentifierEntry](withVersion(Wire.encode(entryV2), 1))
+    assert(
+      entryV1.left.exists(_.exists(_.toString.contains("not defined in schema version 1"))),
+      entryV1
+    )
+
+    val claimsV2 = ExactIdentifierMatch
+      .create(
+        MatchEntityKind.Work,
+        IdentifierType.Doi,
+        Doi,
+        Seq(dblpWorkRef, crossrefWorkRef),
+        Seq(
+          IdentifierClaim(IdentifierType.RepositoryUrl, "https://a.example.org/1", dblpWorkRef),
+          IdentifierClaim(IdentifierType.RepositoryUrl, "https://b.example.org/1", crossrefWorkRef)
+        ),
+        candidateProvenance
+      )
+      .orFail
+    assertEquals(claimsV2.outcome, ExactMatchOutcome.Conflict)
+    assertEquals(Wire.decode[ExactIdentifierMatch](Wire.encode(claimsV2)), Right(claimsV2))
+    val claimsV1 = Wire.decode[ExactIdentifierMatch](withVersion(Wire.encode(claimsV2), 1))
+    assert(
+      claimsV1.left.exists(_.exists(_.toString.contains("not defined in schema version 1"))),
+      claimsV1
+    )
+  }
+
+  // ---- WorkRecord: v4 additive over v3 (title markup removal) ------------------------------
+
+  // golden/v3/WorkRecord.json is the frozen v3 golden (the form Phase 4 Hadoop wrote).
+  test("the frozen v3 WorkRecord payload still decodes (additive change)") {
+    assertEquals(
+      Wire.decode[WorkRecord](readGolden("/golden/v3/WorkRecord.json")),
+      Right(work.copy(schemaVersion = 3))
+    )
+  }
+
+  test("a v3 WorkRecord is checked with the v3 title rule, a v4 one with markup removal") {
+    val raw = "<u>H</u>eterogeneous Graphs"
+    val v3 =
+      work.copy(schemaVersion = 3, title = raw, normalizedTitle = "u h u eterogeneous graphs")
+    val v4 = work.copy(title = raw, normalizedTitle = "heterogeneous graphs")
+    assertEquals(Wire.validate(v3), Right(v3))
+    assertEquals(Wire.validate(v4), Right(v4))
+    assert(Wire.validate(v3.copy(normalizedTitle = "heterogeneous graphs")).isLeft)
+    assert(Wire.validate(v4.copy(normalizedTitle = "u h u eterogeneous graphs")).isLeft)
+    assertEquals(Wire.decode[WorkRecord](Wire.encode(v3)), Right(v3))
+  }
+
   // ---- version envelope ------------------------------------------------------------------
 
   test("unsupported schema versions are rejected before structural decoding") {
-    Seq(0, 1, 2, 4, 99, -1).foreach { v =>
+    Seq(0, 1, 2, 5, 99, -1).foreach { v =>
       assertEquals(
         Wire.decode[WorkRecord](withVersion(Wire.encode(work), v)),
-        Left(List(CoreError.UnsupportedSchemaVersion("WorkRecord", Some(v), List(3)))),
+        Left(List(CoreError.UnsupportedSchemaVersion("WorkRecord", Some(v), List(3, 4)))),
         s"version $v"
       )
     }
@@ -279,6 +382,6 @@ class SchemaVersionSuite extends munit.FunSuite:
     val bad = work.copy(schemaVersion = 1)
     assertEquals(
       Wire.encodeValidated(bad),
-      Left(List(CoreError.UnsupportedSchemaVersion("WorkRecord", Some(1), List(3))))
+      Left(List(CoreError.UnsupportedSchemaVersion("WorkRecord", Some(1), List(3, 4))))
     )
   }

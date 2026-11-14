@@ -283,7 +283,8 @@ class NormalizationSuite extends munit.FunSuite:
       IdentifierType.Orcid -> (s"https://orcid.org/$Orcid", Orcid),
       IdentifierType.OpenAlex -> ("https://openalex.org/w1", "W1"),
       IdentifierType.SemanticScholar -> ("CorpusID:7", "7"),
-      IdentifierType.Ror -> ("https://ror.org/03YRM5C26", "03yrm5c26")
+      IdentifierType.Ror -> ("https://ror.org/03YRM5C26", "03yrm5c26"),
+      IdentifierType.RepositoryUrl -> ("HTTP://WWW.Example.org/Repo/", "https://example.org/Repo")
     )
     assertEquals(spellings.keySet, IdentifierType.all.toSet)
     spellings.foreach { case (t, (raw, normalised)) =>

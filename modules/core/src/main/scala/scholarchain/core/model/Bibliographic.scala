@@ -151,7 +151,8 @@ private[model] object Rules:
   *
   * `workId` = [[StableIds.workId]] of the DOI when `doi` is present, else of
   * `(source, sourceWorkKey)`. `doi`, `arxivId`, and `sourceWorkKey` are stored normalised.
-  * `normalizedTitle` must equal [[Normalization.title]] of `title`. `abstractTextRef` is the
+  * `normalizedTitle` must equal [[Normalization.title]] of `title` (for a v3 record, the v3 rule
+  * without markup removal). `abstractTextRef` is the
   * absolute URI of the abstract text (the text itself is not embedded). Authors are separate
   * [[AuthorMention]] records keyed by `workId`.
   */
@@ -178,7 +179,10 @@ object WorkRecord:
     val titleCheck =
       if r.title == null || r.title.isBlank then Checks.nonBlank("title", r.title)
       else
-        Normalization.title(r.title) match
+        // v3 records were written before title markup removal (see SchemaVersions).
+        val rule: String => Either[CoreError, String] =
+          if r.schemaVersion == 3 then Normalization.titleV3 else Normalization.title
+        rule(r.title) match
           case Left(e) => List(e)
           case Right(n) if n != r.normalizedTitle =>
             List(CoreError.InvalidField("normalizedTitle", s"must be '$n'"))

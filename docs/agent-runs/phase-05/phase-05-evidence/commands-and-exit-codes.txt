@@ -1,0 +1,28 @@
+Phase 5 round 2, entity resolution (er-policy-v2): commands run by entity-resolution-engineer, with exit codes.
+All from repository root /Users/mananpatel/CS441/scholarchain. HEAD 48c342e6db905853ba4731c20105c6734b41c17a, tree dirty
+(uncommitted ER module and uncommitted core changes from domain-engineer).
+
+1. sbt -batch entityResolution/compile                                          exit 1, then exit 0 after a fix (name clash, sort)
+2. sbt -batch entityResolution/test                                             failing runs while tests were updated; final exit 0, 120 passed
+3. rm of stale round-1 evidence files (old queue format); round-1 metrics moved to round1-er-policy-v1/ as the "before" baseline
+4. sbt -batch -J-Xmx14g "entityResolution/runMain scholarchain.er.pipeline.DecisionPipeline
+     --run-dir modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2
+     --out-dir modules/entity-resolution/target/er-phase05
+     --evidence-dir modules/entity-resolution/target/phase-05-evidence
+     --git-commit 48c342e6db905853ba4731c20105c6734b41c17a --git-dirty true
+     --decided-at 2026-11-06T16:00:00Z --parallelism 8"                       exit 0, 514.9 s, run ID run:2d15ada20e845d426f38ea57231e7ad0
+5. sbt -batch entityResolution/scalafmtAll entityResolution/Test/scalafmt entityResolution/It/scalafmt   exit 0 (format only)
+6. sbt -batch Inspect (module tool) over decisions/ for rq-0087, rq-0104, rq-0153, rq-0156 record pairs   exit 0
+7. sbt -batch Evaluation on the frozen review-queue-v1 files                    exit 0: PENDING HUMAN LABELS, 235 rows
+   sbt -batch Evaluation on src/test/resources/synthetic-not-gold/*            exit 0: SYNTHETIC-NOT-GOLD harness check (not results)
+8. sbt -batch entityResolution/scalafmtAll entityResolution/Test/scalafmt entityResolution/It/scalafmt   exit 0
+9. sbt -batch check                                                             exit 0, 571 s; Passed per project: 543, 120 (entity-resolution), 177, 361
+
+Refused commands (skipped, not retried in the same form):
+ - $(...) substitution in a find/wc command (fence: substitution not permitted)
+ - xargs wc -l, xargs head (fence: not in allowlist)
+ - heredoc to write a scratch file (fence: heredocs not permitted)
+ - sed -i (fence: in-place sed not permitted; Edit tool used)
+ - awk field count of fixtures (fence: not in allowlist; checked by a test instead)
+ - python3 -c 1 (fence: not in allowlist; an unnecessary probe on my part)
+ - zgrep over decision files (fence: not in allowlist; module Inspect tool used instead)

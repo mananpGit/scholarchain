@@ -1,0 +1,56 @@
+{
+  "queueVersion": "review-queue-v1",
+  "frozen": true,
+  "createdFromRunId": "run:2d15ada20e845d426f38ea57231e7ad0",
+  "policyVersion": "er-policy-v2",
+  "samplingSeed": "review-queue-v1|er-policy-v2",
+  "splitSeed": 20261106,
+  "calibrationShare": 0.3,
+  "commonSurnameMin": 500,
+  "allowedLabels": [
+    "same",
+    "different",
+    "unsure"
+  ],
+  "rows": 235,
+  "calibrationRows": 69,
+  "heldOutRows": 166,
+  "rowsByKind": {
+    "researcher-identity": 174,
+    "work": 61
+  },
+  "rowsByPath": {
+    "deterministic-bibliographic": 79,
+    "exact-id": 62,
+    "llm-adjudicated": 14,
+    "probabilistic": 80
+  },
+  "labelingTemplateColumns": [
+    "row_id",
+    "split",
+    "resolution_kind",
+    "left_record_id",
+    "left_source",
+    "left_source_key",
+    "right_record_id",
+    "right_source",
+    "right_source_key",
+    "left_name",
+    "right_name",
+    "left_title",
+    "right_title",
+    "left_venue",
+    "right_venue",
+    "left_year",
+    "right_year",
+    "left_coauthors",
+    "right_coauthors",
+    "left_affiliations",
+    "right_affiliations",
+    "left_identifiers",
+    "right_identifiers",
+    "label",
+    "label_notes"
+  ],
+  "note": "labels go only into review-queue-v1-labeling.tsv; the decisions file is keyed by row_id and must not be shown to the labeler"
+}

@@ -1,0 +1,223 @@
+{
+  "stage": "ER01-MatchDecision",
+  "runId": "run:2d15ada20e845d426f38ea57231e7ad0",
+  "policyVersion": "er-policy-v2",
+  "policyResource": "er-policy/er-policy-v2.json",
+  "policySha256": "sha256:ee320bd232b8d99487b2f6ed3b9bdd2eb459dc04400e7054f59341f790d64e5e",
+  "scoringFeatureSetVersion": "er-scoring-features-v2",
+  "matchCandidateSchemaVersion": 1,
+  "matchDecisionSchemaVersion": 2,
+  "llmModelVersion": "fake-deterministic-llm-v1",
+  "llmClientTrusted": false,
+  "llmPromptVersion": "er-adjudication-prompt-v1",
+  "configHash": "sha256:0bb7d986a4fb1a3ad7d918316b614b6db90a2fde3f846afc08c9a5fcc090d75b",
+  "datasetId": "crossref+dblp+openalex+opencitations+ror",
+  "manifestVersion": "2026-11-06.1",
+  "manifestChecksum": "sha256:fc2ea70956b8aef7eb77deea36b821386378eb2b8795152ce4fcb66b1d2f5860",
+  "gitCommit": "48c342e6db905853ba4731c20105c6734b41c17a",
+  "gitDirty": true,
+  "decidedAt": "2026-11-06T16:00:00Z",
+  "runDir": "/Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2",
+  "outputDir": "/Users/mananpatel/CS441/scholarchain/modules/entity-resolution/target/er-phase05/er-run/run=2d15ada20e845d426f38ea57231e7ad0",
+  "inputUris": [
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J04b-ExactIdentifierJoin/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=9c9dd4c732389bb431767481f6abd435/exact-matches",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=6fd0d38c300aed634934dbc058c0d181/block-keys",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=6fd0d38c300aed634934dbc058c0d181/oversize-blocks",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=6467a172ca15db32b566f2076dcef466/block-keys",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=6467a172ca15db32b566f2076dcef466/oversize-blocks",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J06b-CandidateJoin/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=b250f0a9b211726d7b844aa6feaa1a55/match-candidates",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=7604eeb3714c447fa4d9246095cd5804/author-mention",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=7604eeb3714c447fa4d9246095cd5804/citation",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=7604eeb3714c447fa4d9246095cd5804/enrichment-attribute",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=7604eeb3714c447fa4d9246095cd5804/venue",
+    "file:///Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=7604eeb3714c447fa4d9246095cd5804/work"
+  ],
+  "inputFiles": 88,
+  "inputFilesWithUpstreamChecksum": 88,
+  "inputChecksumListFile": "/Users/mananpatel/CS441/scholarchain/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/checksums-run2.txt",
+  "inputChecksumListSha256": "89ee5777607486e521c125326b5351131f74bd2980685e0cf50e0ad754dbb849",
+  "inputFileSetDigest": "sha256:1d1bcba0b64aa0ba36efdad936fb9f5b9bae80c33a552531cfc4eb908c082e4e",
+  "inputRecordCount": 9435821,
+  "candidatesRead": 9396720,
+  "rejectedInputRecords": 0,
+  "outputRecordCount": 9406973,
+  "setCounts": {
+    "accepted": 2797769,
+    "rejected": 6082201,
+    "unresolved": 523886,
+    "conflict": 3117
+  },
+  "decisionsByKindPathOutcome": {
+    "researcher-identity": {
+      "exact-id": {
+        "ACCEPTED": 570453,
+        "REJECTED": 277710,
+        "UNRESOLVED": 0,
+        "CONFLICT": 3071
+      },
+      "deterministic-bibliographic": {
+        "ACCEPTED": 2157464,
+        "REJECTED": 427086,
+        "UNRESOLVED": 0,
+        "CONFLICT": 0
+      },
+      "probabilistic": {
+        "ACCEPTED": 69704,
+        "REJECTED": 5240273,
+        "UNRESOLVED": 521885,
+        "CONFLICT": 0
+      },
+      "llm-adjudicated": {
+        "ACCEPTED": 0,
+        "REJECTED": 0,
+        "UNRESOLVED": 2000,
+        "CONFLICT": 0
+      }
+    },
+    "work": {
+      "exact-id": {
+        "ACCEPTED": 24,
+        "REJECTED": 127497,
+        "UNRESOLVED": 0,
+        "CONFLICT": 46
+      },
+      "deterministic-bibliographic": {
+        "ACCEPTED": 124,
+        "REJECTED": 9624,
+        "UNRESOLVED": 1,
+        "CONFLICT": 0
+      },
+      "probabilistic": {
+        "ACCEPTED": 0,
+        "REJECTED": 11,
+        "UNRESOLVED": 0,
+        "CONFLICT": 0
+      },
+      "llm-adjudicated": {
+        "ACCEPTED": 0,
+        "REJECTED": 0,
+        "UNRESOLVED": 0,
+        "CONFLICT": 0
+      }
+    }
+  },
+  "unresolvedRate": 0.05569124095498095,
+  "llm": {
+    "calls": 2000,
+    "budgetPerRun": 2000,
+    "bandPairsUnresolvedOnlyBecauseOfBudget": {
+      "researcher-identity": 253539
+    },
+    "proposals": {
+      "abstain": 1277,
+      "accept": 319,
+      "reject": 404
+    }
+  },
+  "ruleImpact": {
+    "preprint-version/work/exact-id:CONFLICT->deterministic-bibliographic:ACCEPTED": 124,
+    "same-record-coauthors/researcher-identity/deterministic-bibliographic:ACCEPTED->deterministic-bibliographic:REJECTED": 5,
+    "same-record-coauthors/researcher-identity/deterministic-bibliographic:REJECTED->deterministic-bibliographic:REJECTED": 1146,
+    "same-record-coauthors/researcher-identity/exact-id:ACCEPTED->deterministic-bibliographic:REJECTED": 20,
+    "same-record-coauthors/researcher-identity/exact-id:REJECTED->deterministic-bibliographic:REJECTED": 2119,
+    "same-record-coauthors/researcher-identity/probabilistic:ACCEPTED->deterministic-bibliographic:REJECTED": 876,
+    "same-record-coauthors/researcher-identity/probabilistic:REJECTED->deterministic-bibliographic:REJECTED": 8910,
+    "same-record-coauthors/researcher-identity/probabilistic:UNRESOLVED->deterministic-bibliographic:REJECTED": 4295
+  },
+  "evidenceGuards": {
+    "researcher-identity/not-comparable:source_author_key": 243868
+  },
+  "exactIdentifierPath": {
+    "j04bGroups": 39101,
+    "groupsAfterSourceRecordCrossCheck": 39101,
+    "sourceRecordCrossCheck": {
+      "source-index/openalex/groups-complete-in-j04b": 330,
+      "source-index/openalex/groups-with-2-or-more-mentions": 330,
+      "source-index/openalex/mentions": 709,
+      "source-index/orcid/groups-complete-in-j04b": 34997,
+      "source-index/orcid/groups-with-2-or-more-mentions": 34997,
+      "source-index/orcid/mentions": 151783
+    },
+    "pairDecisions": {
+      "researcher/openalex/ACCEPTED": 367,
+      "researcher/openalex/REJECTED": 11,
+      "researcher/orcid/ACCEPTED": 116769,
+      "researcher/orcid/CONFLICT": 5,
+      "researcher/orcid/REJECTED": 9,
+      "work/doi/ACCEPTED": 24
+    },
+    "sameRecordGroups": 20,
+    "sameRecordMembers": 40
+  },
+  "workIdentity": {
+    "workIds": 296549,
+    "workIdsWithSeveralSourceRecords": 3708,
+    "sourceRecordPairsSharingOneWorkId": 3717,
+    "note": "source records with one DOI share one DOI-anchored work ID; core MatchDecision refuses a self pair, so these pairs are resolved by identity and listed in resolved-entities/work-clusters.tsv.gz, not written as decisions"
+  },
+  "blockingRecall": {
+    "fuzzyPathSilverRecall": 0.7272,
+    "personLevelConnectivity": 0.9599,
+    "mentionLevelConnectivity": 0.9838,
+    "silverPairs": 744068,
+    "orcidGroups": 34990
+  },
+  "clusters": {
+    "researcherIdentity": {
+      "nodes": 942309,
+      "nodesSeenOnlyInDecisions": 0,
+      "acceptedEdges": 2797621,
+      "cannotLinkEdges": 5948140,
+      "unionsApplied": 522863,
+      "unionsBlocked": {
+        "rejected-or-conflict-decision": 26013,
+        "orcid-differs": 6880,
+        "dblp-homonym-suffix-differs": 728,
+        "publisher-doi-differs": 0,
+        "arxiv-doi-differs": 0
+      },
+      "clusters": 419446,
+      "singletons": 272224,
+      "clustersOfTwoOrMore": 147222,
+      "largestCluster": 252,
+      "largestClusterWithoutConstraints": 767,
+      "clustersAboveGiantThreshold": 0,
+      "giantThreshold": 300,
+      "conflictDecisions": 3071,
+      "clustersTouchedByConflictDecisions": 1742,
+      "conflictPairsInOneClusterWithoutConstraints": 1829,
+      "conflictPairsInOneClusterWithConstraints": 0
+    },
+    "work": {
+      "nodes": 296549,
+      "nodesSeenOnlyInDecisions": 0,
+      "acceptedEdges": 148,
+      "cannotLinkEdges": 137178,
+      "unionsApplied": 124,
+      "unionsBlocked": {
+        "rejected-or-conflict-decision": 0,
+        "orcid-differs": 0,
+        "dblp-homonym-suffix-differs": 0,
+        "publisher-doi-differs": 24,
+        "arxiv-doi-differs": 0
+      },
+      "clusters": 296425,
+      "singletons": 296301,
+      "clustersOfTwoOrMore": 124,
+      "largestCluster": 2,
+      "largestClusterWithoutConstraints": 2,
+      "clustersAboveGiantThreshold": 0,
+      "giantThreshold": 300,
+      "conflictDecisions": 46,
+      "clustersTouchedByConflictDecisions": 87,
+      "conflictPairsInOneClusterWithoutConstraints": 0,
+      "conflictPairsInOneClusterWithConstraints": 0
+    }
+  },
+  "conflictReportRows": 7,
+  "conflictBlocking": 4,
+  "conflictBypassedByTransitivity": 0,
+  "reviewQueueRows": 235,
+  "llmCacheEntries": 4000,
+  "elapsedSeconds": 514.924723917
+}

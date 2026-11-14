@@ -1,0 +1,9 @@
+rule	resolution_kind	without_rule	with_rule	decisions
+preprint-version	work	exact-id:CONFLICT	deterministic-bibliographic:ACCEPTED	124
+same-record-coauthors	researcher-identity	deterministic-bibliographic:ACCEPTED	deterministic-bibliographic:REJECTED	5
+same-record-coauthors	researcher-identity	deterministic-bibliographic:REJECTED	deterministic-bibliographic:REJECTED	1146
+same-record-coauthors	researcher-identity	exact-id:ACCEPTED	deterministic-bibliographic:REJECTED	20
+same-record-coauthors	researcher-identity	exact-id:REJECTED	deterministic-bibliographic:REJECTED	2119
+same-record-coauthors	researcher-identity	probabilistic:ACCEPTED	deterministic-bibliographic:REJECTED	876
+same-record-coauthors	researcher-identity	probabilistic:REJECTED	deterministic-bibliographic:REJECTED	8910
+same-record-coauthors	researcher-identity	probabilistic:UNRESOLVED	deterministic-bibliographic:REJECTED	4295

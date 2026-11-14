@@ -1,0 +1,15 @@
+row_id	stratum	stratum_population	stratum_sample_size	resolution_kind	match_path	outcome	score	confidence	llm_band	llm_proposed_outcome	policy_version	model_version	decision_id	candidate_id	left_record_id	right_record_id	reason_codes	rules_fired	features_json
+s01	r-prob-accepted	100	4	researcher-identity	probabilistic	ACCEPTED	0.95	0.95	false		er-policy-v2		mdec:s01	mcand:s01	mnt:l01	mnt:r01	score-at-or-above-accept	path:probabilistic	{"score":0.95}
+s02	r-prob-accepted	100	4	researcher-identity	probabilistic	ACCEPTED	0.92	0.92	false		er-policy-v2		mdec:s02	mcand:s02	mnt:l02	mnt:r02	score-at-or-above-accept	path:probabilistic	{"score":0.92}
+s03	r-prob-rejected-near-threshold	1000	5	researcher-identity	probabilistic	REJECTED	0.35	0.65	false	reject	er-policy-v2		mdec:s03	mcand:s03	mnt:l03	mnt:r03	score-below-reject	path:probabilistic	{"score":0.35}
+s04	r-prob-rejected-near-threshold	1000	5	researcher-identity	probabilistic	REJECTED	0.32	0.68	false		er-policy-v2		mdec:s04	mcand:s04	mnt:l04	mnt:r04	score-below-reject	path:probabilistic	{"score":0.32}
+s05	r-prob-rejected-near-threshold	1000	5	researcher-identity	probabilistic	REJECTED	0.31	0.69	false		er-policy-v2		mdec:s05	mcand:s05	mnt:l05	mnt:r05	score-below-reject	path:probabilistic	{"score":0.31}
+s06	r-exact-accepted	50	1	researcher-identity	exact-id	ACCEPTED	0.99	1	false		er-policy-v2		mdec:s06		mnt:l06	mnt:r06	shared-orcid	path:exact-id	{"score":0.99}
+s07	r-prob-accepted	100	4	researcher-identity	probabilistic	ACCEPTED	0.97	0.97	false		er-policy-v2		mdec:s07	mcand:s07	mnt:l07	mnt:r07	score-at-or-above-accept	path:probabilistic	{"score":0.97}
+s08	w-exact-accepted	10	1	work	exact-id	ACCEPTED	0.99	1	false		er-policy-v2		mdec:s08		work:l08	work:r08	shared-doi	path:exact-id	{"score":0.99}
+s09	w-det-rejected-dblp-distinct	200	2	work	deterministic-bibliographic	REJECTED	0.2	0.97	false		er-policy-v2		mdec:s09	mcand:s09	work:l09	work:r09	dblp-distinct-records	path:deterministic-bibliographic	{"score":0.2}
+s10	w-det-rejected-dblp-distinct	200	2	work	deterministic-bibliographic	REJECTED	0.9	0.97	false		er-policy-v2		mdec:s10	mcand:s10	work:l10	work:r10	dblp-distinct-records	path:deterministic-bibliographic	{"score":0.9}
+s11	r-prob-accepted	100	4	researcher-identity	probabilistic	ACCEPTED	0.95	0.95	false		er-policy-v2		mdec:s11	mcand:s11	mnt:l11	mnt:r11	score-at-or-above-accept	path:probabilistic	{"score":0.95}
+s12	r-prob-rejected-near-threshold	1000	5	researcher-identity	probabilistic	REJECTED	0.35	0.65	false		er-policy-v2		mdec:s12	mcand:s12	mnt:l12	mnt:r12	score-below-reject	path:probabilistic	{"score":0.35}
+s13	r-prob-rejected-near-threshold	1000	5	researcher-identity	probabilistic	REJECTED	0.38	0.62	false		er-policy-v2		mdec:s13	mcand:s13	mnt:l13	mnt:r13	score-below-reject	path:probabilistic	{"score":0.38}
+s14	r-prob-accepted	100	4	researcher-identity	probabilistic	ACCEPTED	0.93	0.93	false		er-policy-v2		mdec:s14	mcand:s14	mnt:l14	mnt:r14	score-at-or-above-accept	path:probabilistic	{"score":0.93}

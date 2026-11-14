@@ -1,0 +1,25 @@
+stratum	resolution_kind	definition	population	quota	sampled	calibration_rows	held_out_rows
+r-exact-accepted	researcher-identity	researcher, exact-id path, ACCEPTED (easy: shared ORCID or OpenAlex author ID)	570453	10	10	3	7
+r-exact-conflict	researcher-identity	researcher, exact-id path, CONFLICT	3071	14	14	4	10
+r-exact-rejected	researcher-identity	researcher, exact-id path, REJECTED (ORCIDs differ)	277710	10	10	3	7
+r-same-record-rejected	researcher-identity	researcher, REJECTED by the same-record rule (two mentions on one work record)	17371	8	8	2	6
+r-dblp-key-accepted-common-name	researcher-identity	researcher, ACCEPTED by the DBLP person-key rule, surname common in the corpus	535712	22	22	7	15
+r-dblp-key-accepted-other	researcher-identity	researcher, ACCEPTED by the DBLP person-key rule, other surnames	1621752	18	18	5	13
+r-det-rejected-homonym-suffix	researcher-identity	researcher, deterministic-bibliographic, REJECTED (DBLP homonym suffixes differ)	409715	8	8	2	6
+r-det-other	researcher-identity	researcher, deterministic-bibliographic, any other outcome or rule	0	5	0	0	0
+r-prob-accepted	researcher-identity	researcher, probabilistic, ACCEPTED (score >= accept)	69704	18	18	5	13
+r-prob-rejected-near-threshold	researcher-identity	researcher, probabilistic, REJECTED with score in [0.3, reject)	250909	15	15	5	10
+r-prob-rejected-low	researcher-identity	researcher, probabilistic, REJECTED with score < 0.3	4989364	8	8	2	6
+r-unresolved-below-band	researcher-identity	researcher, UNRESOLVED with score below the LLM band [reject, 0.6)	268346	15	15	5	10
+r-band-llm-adjudicated	researcher-identity	researcher, LLM band [0.6, 0.9), sent to the (untrusted, fake) adjudicator; undecided	2000	14	14	4	10
+r-band-budget-exhausted	researcher-identity	researcher, LLM band [0.6, 0.9), not sent because the run's call budget was spent; undecided	253539	14	14	4	10
+r-other	researcher-identity	researcher, any decision not covered above	0	4	0	0	0
+w-exact-accepted	work	work, exact-id path, ACCEPTED (easy: shared identifier)	24	6	6	2	4
+w-exact-conflict	work	work, exact-id path, CONFLICT	46	14	14	4	10
+w-exact-rejected	work	work, exact-id path, REJECTED (authoritative identifiers differ)	127497	8	8	2	6
+w-preprint-version-accepted	work	work, ACCEPTED by the preprint-version rule (arXiv DOI against publisher DOI)	124	12	12	4	8
+w-det-accepted	work	work, deterministic-bibliographic, ACCEPTED (title, year, and authors match)	0	8	0	0	0
+w-det-rejected-dblp-distinct	work	work, deterministic-bibliographic, REJECTED (two DBLP records are distinct works)	9624	10	10	3	7
+w-probabilistic	work	work, probabilistic, any outcome	11	10	10	3	7
+w-llm	work	work, llm-adjudicated or LLM band	0	5	0	0	0
+w-other	work	work, any decision not covered above	1	3	1	0	1

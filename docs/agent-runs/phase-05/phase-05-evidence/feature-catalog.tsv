@@ -1,0 +1,34 @@
+feature	scope	definition
+given_name_similarity	Researcher	Jaro-Winkler similarity of the given-name parts (every token of core Normalization.personName except the last token and digit-only homonym suffixes). If either given part is only initials: 0.75 when the initials are compatible (one initial sequence is a prefix of the other), else 0. Absent when either side has no given-name token or no source name.
+surname_match	Researcher	1 when the MatchCandidate categorical `surname` is agree, 0 when disagree, absent when missing.
+name_similarity	Researcher	Order-insensitive full-name similarity: max of Jaro-Winkler on the normalized names and on their tokens sorted, homonym suffixes removed. Falls back to the candidate `name_token_jaccard` only when a source mention record is unavailable; absent when a source record exists but its name has no letters (v2: an empty token set is missing, not 0).
+name_order_swapped	Researcher	1 when both names have the same token multiset in a different order (for example family name first), else 0. Informational; weight 0.
+initials_agreement	Researcher	1 when the MatchCandidate categorical `initials` is agree, 0 when disagree, absent when missing.
+coauthor_overlap	Researcher	MatchCandidate `peer_surname_jaccard` (Jaccard of coauthor surnames), capped by policy featureCaps. Absent when either mention is the only author of its work, or (v2) when either work has no coauthor with a surname in the source records, because hadoop writes 0 for an empty set.
+affiliation_compatibility	Researcher	MatchCandidate `affiliation_token_jaccard`, present only when both mentions carry at least one raw affiliation (DBLP mentions usually carry none).
+author_order_compatibility	Researcher	1 when both mentions are first authors, or both are last authors of multi-author works, else 1 - |relative position difference| where relative position = position / (team size - 1). Absent when a team size is unknown.
+orcid_agreement	Researcher	1 when the candidate categorical `orcid` is agree, 0 when disagree, absent when missing. ORCID is authoritative: agree decides ACCEPTED and disagree blocks a merge (exact-id path).
+openalex_author_id_disagree	Researcher	1 when both mentions come from OpenAlex and their OpenAlex author IDs (candidate `source_author_key`) differ, else 0. OpenAlex author IDs are not authoritative: disagreement lowers the score but does not block.
+dblp_person_key_agreement	Researcher	For dblp+dblp pairs only: 1 when the DBLP person key (candidate `source_author_key`, the curated DBLP author name with homonym suffix) agrees, 0 when it differs. Absent for other source pairs, because a DBLP name and an OpenAlex author ID are not comparable.
+homonym_suffix_conflict	Researcher	For dblp+dblp pairs: 1 when both mentions carry a DBLP homonym suffix and the suffixes differ (DBLP has curated them as different persons), else 0.
+dblp_person_key_suffixed	Researcher	For dblp+dblp pairs: 1 when both mentions carry a DBLP homonym suffix (a person DBLP has explicitly disambiguated), else 0.
+name_ambiguity	Researcher	1 when the name (homonym suffix removed) of either DBLP mention maps to more than one distinct DBLP person key in the loaded corpus (DBLP has curated homonyms for it, so an unsuffixed key may pool several people), else 0. Absent when neither side is a DBLP mention.
+title_similarity	Work	1 - Levenshtein distance / max length over the core-normalized titles (WorkRecord.normalizedTitle), each truncated to 256 characters. Absent without both titles.
+title_token_jaccard	Work	MatchCandidate `title_token_jaccard` (hadoop), passed through.
+title_exact	Work	1 when the core-normalized titles are equal, else 0.
+author_overlap	Work	MatchCandidate `author_surname_jaccard`. Absent when either work has no author mentions.
+author_sequence_similarity	Work	Longest common subsequence of the two ordered author-surname lists divided by the longer list. Absent when either work has no author mentions.
+doi_agreement	Work	1 when the candidate categorical `doi` is agree, 0 when disagree, absent when missing. DOI is authoritative.
+arxiv_agreement	Work	1 when the candidate categorical `arxiv` is agree, 0 when disagree, absent when missing. arXiv ID is authoritative.
+citation_overlap	Work	Jaccard of the two works' citation neighbourhoods (cited work IDs from WorkRecord.citedWorkIds plus CITES edges, and citing work IDs). Absent unless both neighbourhoods are non-empty: a missing join (for example OpenAlex-anchored citation IDs that do not join DOI-anchored work IDs) is absent evidence, never negative evidence.
+citation_evidence_available	Work	1 when citation_overlap is present, else 0. Informational; weight 0.
+year_proximity	Both	max(0, 1 - |year gap| / scale), scale from policy yearProximityScale (researcher 20, work 3). Absent when either year is missing; no year is ever guessed.
+year_gap	Both	|year difference| in years (not in [0, 1]); absent when either year is missing.
+year_missing	Both	1 when either side has no publication year, else 0. Informational; weight 0.
+venue_compatibility	Both	1 when both works have the same venue ID; otherwise the token Jaccard of the core title-normalized venue names, or 1 when the acronyms are equal. Absent when either venue is unknown, or (v2) when neither the names nor the acronyms of both venues are known. For researchers it compares the venues of the two mentions' works.
+source_reliability	Both	The lower of the two sources' prior reliability (policy sourceReliability table).
+same_source	Both	1 when both records come from the same source, else 0. Informational; weight 0.
+score	Both	The policy score: logistic(bias + sum of weight * (value - pivot) over present weighted features).
+merged_candidate_count	Work	Number of MatchCandidates merged into one decision because several source records share one DOI-anchored work ID. Present only when greater than 1.
+repository_url_agreement	Work	v2. 1 when the two works share a repository or landing-page URL (DBLP `ee`, OpenAlex landing page, Crossref URL, each under core Normalization.urlIdentifier with type repository-url; doi.org and arxiv.org links are DOIs and arXiv IDs, not URLs), 0 when both have such URLs and none is shared, absent otherwise. Supporting evidence only: its pivot is 0, so a disagreement adds nothing to the score and is never a conflict.
+preprint_version	Work	v2. 1 when one work's DOI is an arXiv DOI (10.48550/arxiv.) and the other's is a different, non-arXiv DOI, else 0; absent unless both works carry a DOI. Informational; weight 0. Read by the preprint-version rule.

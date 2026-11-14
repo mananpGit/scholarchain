@@ -14,6 +14,14 @@ private[model] object IdentifierRules:
   def value(field: String, t: IdentifierType, v: String): List[CoreError] =
     Rules.normalisedOptional(field, Some(v), Normalization.identifier(t, _))
 
+  /** `repository-url` was added in v2 of both exact-identifier records; a v1 payload cannot hold
+    * it.
+    */
+  def definedIn(field: String, schemaVersion: Int, t: IdentifierType): List[CoreError] =
+    if schemaVersion == 1 && t == IdentifierType.RepositoryUrl then
+      List(CoreError.InvalidField(field, s"${t.wire} is not defined in schema version 1"))
+    else Nil
+
 /** One record holding one external identifier: a row of an exact-identifier index.
   *
   * The join key is `(entityKind, identifierType, identifierValue)`. The entity kind is part of it
@@ -54,7 +62,8 @@ object ExactIdentifierEntry:
     }
 
   private def rules(r: ExactIdentifierEntry): List[CoreError] =
-    IdentifierRules.fits("identifierType", r.identifierType, r.entityKind) ++
+    IdentifierRules.definedIn("identifierType", r.schemaVersion, r.identifierType) ++
+      IdentifierRules.fits("identifierType", r.identifierType, r.entityKind) ++
       IdentifierRules.value("identifierValue", r.identifierType, r.identifierValue) ++
       RecordRef.check("record", r.record, r.entityKind) ++ Rules.embeddedProvenance(r.provenance, r)
 
@@ -168,7 +177,15 @@ object ExactIdentifierMatch:
     val members = r.members.toSet
     val claims = r.conflictingClaims
     val each = claims.toList.flatMap { c =>
-      IdentifierRules.fits("conflictingClaims.identifierType", c.identifierType, r.entityKind) ++
+      IdentifierRules.definedIn(
+        "conflictingClaims.identifierType",
+        r.schemaVersion,
+        c.identifierType
+      ) ++ IdentifierRules.fits(
+        "conflictingClaims.identifierType",
+        c.identifierType,
+        r.entityKind
+      ) ++
         IdentifierRules.value(
           "conflictingClaims.identifierValue",
           c.identifierType,
@@ -217,7 +234,8 @@ object ExactIdentifierMatch:
       case (ExactMatchOutcome.ExactMatch, false) =>
         List(CoreError.InvalidField("outcome", "conflicting claims require outcome conflict"))
       case _ => Nil
-    IdentifierRules.fits("identifierType", r.identifierType, r.entityKind) ++
+    IdentifierRules.definedIn("identifierType", r.schemaVersion, r.identifierType) ++
+      IdentifierRules.fits("identifierType", r.identifierType, r.entityKind) ++
       IdentifierRules.value("identifierValue", r.identifierType, r.identifierValue) ++
       Checks.atLeast("members.size", r.members.size, 2) ++
       r.members.toList.flatMap(RecordRef.check("members", _, r.entityKind)) ++

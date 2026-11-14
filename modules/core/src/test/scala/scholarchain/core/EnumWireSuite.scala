@@ -134,7 +134,10 @@ class EnumWireSuite extends munit.FunSuite:
     )
   )
   frozen(OversizeBlockDisposition, Seq("fallback-keys", "not-expanded"))
-  frozen(IdentifierType, Seq("doi", "arxiv", "orcid", "openalex", "semanticscholar", "ror"))
+  frozen(
+    IdentifierType,
+    Seq("doi", "arxiv", "orcid", "openalex", "semanticscholar", "ror", "repository-url")
+  )
   frozen(ExactMatchOutcome, Seq("exact-match", "conflict"))
 
   // Casing rules. Every enum is in exactly one group. The kebab-case group is unchanged except

@@ -150,6 +150,31 @@ package scholarchain.core.wire
   *         `Provenance` `stage`, `datasetId`, and `manifestVersion`. No well-formed input is
   *         affected, so no stable ID changes. Refusal at the hashing level is a known limitation to
   *         settle before RAG work (see `StableHash.encode`).
+  *   - Repository URLs (2026-11-06, entity-resolution request). `IdentifierType` gains
+  *     `repository-url` (work only), normalised by `Normalization.repositoryUrl`; DOI and arXiv
+  *     URLs map to `doi` and `arxiv` through `Normalization.urlIdentifier`. Per the enum rule:
+  *       - `ExactIdentifierEntry` and `ExactIdentifierMatch`: 1 -> 2, additive ({1, 2}). v1
+  *         payloads decode unchanged (Phase 4 J04/J04b outputs stay valid input). A v1 payload
+  *         holding `repository-url` (as `identifierType` or in a claim) is refused, because v1 did
+  *         not define it. `create` now writes v2. Frozen v1 goldens:
+  *         `golden/v1/ExactIdentifierEntry.json`, `golden/v1/ExactIdentifierMatch.json`.
+  *       - No other record carries `IdentifierType`. `MatchCandidate`, `MatchDecision`, and every
+  *         stable-ID formula are unchanged.
+  *   - Title markup (2026-11-06, entity-resolution request). `Normalization.title` gains step M:
+  *     it removes XML, HTML, JATS, and MathML tags (an inline tag never splits a word), decodes
+  *     HTML entities, and drops inline LaTeX math delimiters, so `<u>h</u>eterogeneous` is
+  *     `heterogeneous`. `WorkRecord.normalizedTitle` is checked against it, and Phase 4 Hadoop
+  *     output holds normalised titles written under the old rule, so this is versioned instead of
+  *     treated as validation-only:
+  *       - `WorkRecord`: 3 -> 4, additive ({3, 4}); no field changes. A v3 record is validated with
+  *         the old rule (`Normalization.titleV3`), so Phase 4 output still decodes; a v4 record with
+  *         the new one. `normalizedTitle` of a v3 and a v4 record of the same title can differ, so a
+  *         consumer must not compare normalised titles across the two versions; regenerate
+  *         instead. No record nests `WorkRecord`, and no stable ID hashes a title. Frozen v3
+  *         golden: `golden/v3/WorkRecord.json`.
+  *       - Blocking key values derived from titles (`BlockingKeyRecord`, `MatchCandidate` block
+  *         keys) change on a rerun for affected titles. Their wire forms and validation rules are
+  *         unchanged, so they are not bumped.
   */
 object SchemaVersions:
   final case class Entry(current: Int, supported: Set[Int])
@@ -166,7 +191,9 @@ object SchemaVersions:
   private val V4 = Entry(current = 4, supported = Set(4))
 
   val Provenance: Entry = V2
-  val WorkRecord: Entry = V3
+
+  /** v4 is additive over v3 (title step M); v3 stays readable under the v3 title rule. */
+  val WorkRecord: Entry = Entry(current = 4, supported = Set(3, 4))
   val AuthorMention: Entry = V3
   val CanonicalResearcher: Entry = V3
   val AuthorshipRecord: Entry = V3
@@ -188,8 +215,12 @@ object SchemaVersions:
   val MatchCandidate: Entry = V1
   val BlockingKeyRecord: Entry = V1
   val OversizeBlock: Entry = V1
-  val ExactIdentifierEntry: Entry = V1
-  val ExactIdentifierMatch: Entry = V1
+
+  /** v2 is additive over v1 (`repository-url`); v1 stays readable without it. */
+  val ExactIdentifierEntry: Entry = Entry(current = 2, supported = Set(1, 2))
+
+  /** v2 is additive over v1 (`repository-url`); v1 stays readable without it. */
+  val ExactIdentifierMatch: Entry = Entry(current = 2, supported = Set(1, 2))
   val MentionTeamRecord: Entry = V1
   val AuthorPaperRecord: Entry = V1
   val MentionPairCandidate: Entry = V1

@@ -12,6 +12,15 @@ import java.nio.file.{Files, Path, Paths}
 
 /** The driver's check of every input against the manifest, before any job. */
 class InputVerificationSuite extends FunSuite:
+  /** "a real run files outputs..." runs the whole DBLP chain of 11 LocalJobRunner jobs, and as the
+    * first test in the forked JVM to start Hadoop it also pays class loading and JIT warm-up. It
+    * measured 5.2 to 5.5 s on an idle machine and 6.3 s alongside a second hadoop/test, and timed out
+    * at munit's default of 30 s once under a loaded `sbt check` on 2026-11-12. Under `sbt check`,
+    * other forked suites share the machine, so this allows 120 s, matching ChainIntegrationSuite.
+    */
+  override val munitTimeout: scala.concurrent.duration.Duration =
+    scala.concurrent.duration.Duration(120, "s")
+
   private val repo = Paths.get("../..").toAbsolutePath.normalize
   private val manifestPath = repo.resolve("datasets/dataset-manifest.yaml")
   private lazy val realText = new String(Files.readAllBytes(manifestPath), UTF_8)

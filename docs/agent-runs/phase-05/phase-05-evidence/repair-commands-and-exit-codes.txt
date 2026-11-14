@@ -1,0 +1,29 @@
+Phase 5 repair round (entity-resolution-engineer). From repository root /Users/mananpatel/CS441/scholarchain,
+HEAD 48c342e6db905853ba4731c20105c6734b41c17a, tree dirty (uncommitted ER and core changes).
+
+1. shasum -a 256 -c outputs-sha256.txt in target/er-phase05/er-run/run=2d15ada2...  exit 0, 67/67 OK (repair-baseline-verify.txt)
+2. shasum of the frozen queue files and er-policy-v2.json                            exit 0, all equal to the pinned values
+3. sbt -batch "entityResolution/runMain scholarchain.er.pipeline.Inspect --conflict-parts <old run>/conflict-report/identifier-conflicts.jsonl
+     --clusters <old run>/resolved-entities/researcher-clusters.tsv.gz"              exit 0: 4 blocking groups, 0 part pairs share a cluster
+4. sbt -batch "entityResolution/testOnly scholarchain.er.DecisionPipelineSuite"      exit 0 (17 passed) after M2
+5. same, -- *M2*, with the old REPLACE_EXISTING temporarily restored                  exit 1 (2 M2 tests fail), fix restored
+6. sbt -batch "entityResolution/testOnly DecisionEngineSuite ExactIdResolutionSuite ConstrainedClusteringSuite DecisionPipelineSuite"  exit 0, 60 passed
+7. same three suites with M3, M1, and m1 temporarily reverted                         exit 1: exactly the M3, M1, and m1 tests fail; fixes restored
+8. sbt -batch "entityResolution/testOnly LabelIsolationSuite PolicyConfigSuite"       exit 1 (my doc comment named the eval package), comment reworded, then exit 0 (21 passed)
+9. same LabelIsolationSuite with a "label" literal injected into Inspect              exit 1 (bytecode test only), injection removed
+10. sbt -batch entityResolution/test                                                  exit 0, 134 passed
+11. cp of the er-phase05 LLM cache into target/er-phase05-repair/llm-cache            exit 0, sha256 identical
+12. sbt -batch -J-Xmx14g "entityResolution/runMain scholarchain.er.pipeline.DecisionPipeline
+      --run-dir modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/run2
+      --out-dir modules/entity-resolution/target/er-phase05-repair
+      --evidence-dir modules/entity-resolution/target/er-phase05-repair/evidence-staging
+      --git-commit 48c342e6db905853ba4731c20105c6734b41c17a --git-dirty true
+      --decided-at 2026-11-06T16:00:00Z --parallelism 8"                              exit 0, 515.0 s, run:2d15ada20e845d426f38ea57231e7ad0
+13. shasum -a 256 -c outputs-sha256.txt in the new run dir                            19 OK, 48 differ (provenance URIs; repair-rerun-vs-baseline-sha256.txt)
+14. sbt -batch -J-Xmx8g "entityResolution/runMain scholarchain.er.pipeline.Inspect --compare-a <old run> --compare-b <new run>"
+                                                                                       exit 0, 1002 s: decision sets UNCHANGED (repair-decision-comparison.txt)
+15. sbt -batch entityResolution/scalafmtAll entityResolution/Test/scalafmt entityResolution/It/scalafmt   exit 0
+16. sbt -batch check                                                                   exit 0, 572 s; Passed per project: 177, 361, 543, 134 (entity-resolution)
+
+Refused:
+ - a heredoc (cat >> file <<'EOF') to append a test: refused by the fence ("substitution ... not permitted"); used the Edit tool instead.

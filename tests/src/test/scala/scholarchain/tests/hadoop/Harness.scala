@@ -18,7 +18,8 @@ import upickle.default.read
 import java.nio.charset.Charset
 import java.nio.charset.StandardCharsets.{ISO_8859_1, UTF_8}
 import java.nio.file.{Files, Path, Paths, StandardCopyOption}
-import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.{AtomicBoolean, AtomicInteger}
+import scala.concurrent.ExecutionContext
 
 /** What a finished chain or job wrote, read back from its files and its sidecar. */
 object Out:
@@ -135,15 +136,54 @@ final case class Chain(results: Seq[JobResult]):
 
 /** Common fixtures, real-job runners, and the invariants every adversarial case must keep. */
 trait AdversarialSuite extends FunSuite:
-  private lazy val scratch: Path = Fixtures.tempDir(getClass.getSimpleName)
+  private[hadoop] lazy val scratch: Path = Fixtures.tempDir(getClass.getSimpleName)
   private val counter = new AtomicInteger()
+  private val anyFailed = new AtomicBoolean(false)
+
+  private[hadoop] def anyTestFailed: Boolean = anyFailed.get
 
   /** A whole chain under a loaded machine can pass munit's default of 30 seconds. */
   override def munitTimeout: scala.concurrent.duration.Duration =
     scala.concurrent.duration.Duration(5, "min")
 
+  /** Last, so it sees each test's final outcome after munit's own transforms. munit 1.x applies
+    * `munitTimeout` inside the registered body, so a timeout reaches this transform as a failure.
+    */
+  override def munitTestTransforms: List[TestTransform] =
+    super.munitTestTransforms :+ new TestTransform(
+      "record failure",
+      AdversarialSuite.recordingFailure(_, anyFailed)(using munitExecutionContext)
+    )
+
+  /** Per-test setup for a subclass. munit runs it outside the test body, so the body transform does
+    * not see its failure; the final `beforeEach` records it.
+    */
+  protected def beforeEachTest(context: munit.BeforeEach): Unit = ()
+
+  /** Per-test teardown for a subclass, recorded like `beforeEachTest`. */
+  protected def afterEachTest(context: munit.AfterEach): Unit = ()
+
+  /** Suite fixtures for a subclass. Their per-test failures are recorded like `beforeEachTest`. */
+  protected def suiteFixtures: Seq[munit.AnyFixture[?]] = Nil
+
+  final override def beforeEach(context: munit.BeforeEach): Unit =
+    AdversarialSuite.recording(anyFailed)(beforeEachTest(context))(using munitExecutionContext)
+    ()
+
+  final override def afterEach(context: munit.AfterEach): Unit =
+    AdversarialSuite.recording(anyFailed)(afterEachTest(context))(using munitExecutionContext)
+    ()
+
+  final override def munitFixtures: Seq[munit.AnyFixture[?]] =
+    (super.munitFixtures ++ suiteFixtures).map(
+      AdversarialSuite.RecordingFixture(_, anyFailed)(using munitExecutionContext)
+    )
+
+  /** A failed suite keeps its scratch, so a job's `_failures/<attempt>` traces stay on disk. */
   override def afterAll(): Unit =
-    LocalHadoop.deleteTree(scratch)
+    AdversarialSuite
+      .finishScratch(scratch, anyFailed.get)
+      .foreach(p => System.err.println(s"${getClass.getSimpleName}: kept scratch $p"))
     super.afterAll()
 
   protected def fresh(name: String): Path =
@@ -418,6 +458,47 @@ trait AdversarialSuite extends FunSuite:
     }
 
 object AdversarialSuite:
+  /** The test with its outcome unchanged, setting `failed` when that outcome is a failure. */
+  def recordingFailure(t: munit.Test, failed: AtomicBoolean)(using ExecutionContext): munit.Test =
+    t.withBodyMap(_.transform { r =>
+      if r.isFailure then failed.set(true)
+      r
+    })
+
+  /** Runs a hook, setting `failed` when it throws or returns a failed Future, and rethrows. */
+  def recording(failed: AtomicBoolean)(hook: => Any)(using ExecutionContext): Any =
+    try
+      hook match
+        case f: scala.concurrent.Future[?] =>
+          f.transform { r =>
+            if r.isFailure then failed.set(true)
+            r
+          }
+        case other => other
+    catch
+      case e: Throwable =>
+        failed.set(true)
+        throw e
+
+  /** A fixture whose per-test hooks are recorded by `recording`. */
+  final class RecordingFixture[T](inner: munit.AnyFixture[T], failed: AtomicBoolean)(using
+      ExecutionContext
+  ) extends munit.AnyFixture[T](inner.fixtureName):
+    def apply(): T = inner()
+    override def beforeAll(): Any = inner.beforeAll()
+    override def beforeEach(context: munit.BeforeEach): Any =
+      recording(failed)(inner.beforeEach(context))
+    override def afterEach(context: munit.AfterEach): Any =
+      recording(failed)(inner.afterEach(context))
+    override def afterAll(): Any = inner.afterAll()
+
+  /** Deletes `dir` when no test failed. Otherwise keeps it and returns it. */
+  def finishScratch(dir: Path, anyFailed: Boolean): Option[Path] =
+    if anyFailed then Some(dir)
+    else
+      LocalHadoop.deleteTree(dir)
+      None
+
   /** The repository's manifest, found from the forked test JVM's working directory. */
   val manifest: Path =
     Iterator

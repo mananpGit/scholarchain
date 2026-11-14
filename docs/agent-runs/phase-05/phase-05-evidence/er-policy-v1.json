@@ -1,0 +1,72 @@
+{
+  "policyVersion": "er-policy-v1",
+  "scoringFeatureSetVersion": "er-scoring-features-v1",
+  "acceptedCandidateFeatureSetVersions": ["hadoop-candidate-features-v1"],
+  "thresholds": {
+    "accept": 0.9,
+    "reject": 0.4,
+    "llmBandLow": 0.6,
+    "llmBandHigh": 0.9
+  },
+  "llm": {
+    "promptVersion": "er-adjudication-prompt-v1",
+    "schemaVersion": 1,
+    "budgetPerRun": 2000,
+    "applyOutcomesFromUntrustedClients": false
+  },
+  "researcherWeights": {
+    "bias": -2.0,
+    "terms": [
+      {"feature": "given_name_similarity", "weight": 10.0, "pivot": 0.85},
+      {"feature": "surname_match", "weight": 3.0, "pivot": 0.5},
+      {"feature": "name_similarity", "weight": 2.0, "pivot": 0.9},
+      {"feature": "initials_agreement", "weight": 1.0, "pivot": 0.5},
+      {"feature": "coauthor_overlap", "weight": 8.0, "pivot": 0.02},
+      {"feature": "affiliation_compatibility", "weight": 4.0, "pivot": 0.1},
+      {"feature": "year_proximity", "weight": 1.0, "pivot": 0.5},
+      {"feature": "venue_compatibility", "weight": 1.0, "pivot": 0.5},
+      {"feature": "author_order_compatibility", "weight": 0.3, "pivot": 0.5},
+      {"feature": "openalex_author_id_disagree", "weight": -2.0, "pivot": 0.0},
+      {"feature": "dblp_person_key_agreement", "weight": 1.5, "pivot": 0.5},
+      {"feature": "name_ambiguity", "weight": -1.5, "pivot": 0.0},
+      {"feature": "source_reliability", "weight": 1.0, "pivot": 0.85}
+    ]
+  },
+  "workWeights": {
+    "bias": -2.0,
+    "terms": [
+      {"feature": "title_similarity", "weight": 12.0, "pivot": 0.85},
+      {"feature": "title_token_jaccard", "weight": 2.0, "pivot": 0.7},
+      {"feature": "year_proximity", "weight": 1.5, "pivot": 0.6},
+      {"feature": "author_overlap", "weight": 4.0, "pivot": 0.3},
+      {"feature": "author_sequence_similarity", "weight": 1.0, "pivot": 0.5},
+      {"feature": "venue_compatibility", "weight": 1.0, "pivot": 0.5},
+      {"feature": "citation_overlap", "weight": 3.0, "pivot": 0.1},
+      {"feature": "source_reliability", "weight": 1.0, "pivot": 0.85}
+    ]
+  },
+  "featureCaps": {
+    "coauthor_overlap": 0.5
+  },
+  "yearProximityScale": {
+    "researcher": 20.0,
+    "work": 3.0
+  },
+  "sourceReliability": {
+    "dblp": 0.95,
+    "crossref": 0.9,
+    "opencitations": 0.85,
+    "orcid": 0.95,
+    "ror": 0.95,
+    "openalex": 0.8,
+    "arxiv": 0.85,
+    "semanticscholar": 0.75
+  },
+  "deterministic": {
+    "workTitleSimilarityMin": 0.97,
+    "workYearGapMax": 1,
+    "workAuthorOverlapMin": 0.5,
+    "identifierConflictTitleSimilarityMin": 0.95,
+    "identifierConflictYearGapMax": 1
+  }
+}

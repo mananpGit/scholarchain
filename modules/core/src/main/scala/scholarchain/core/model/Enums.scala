@@ -109,6 +109,10 @@ object OversizeBlockDisposition extends WireEnumCompanion[OversizeBlockDispositi
   * This is a linkage vocabulary, independent of which datasets are acquired: ORCID, arXiv, and
   * Semantic Scholar are excluded as datasets by the manifest, but their identifiers can appear in
   * the records of selected datasets.
+  *
+  * `repository-url` (added with `ExactIdentifierEntry` and `ExactIdentifierMatch` v2) is a work's
+  * repository or landing-page URL ([[scholarchain.core.ids.Normalization.repositoryUrl]]). A DOI or
+  * arXiv URL is never a `repository-url`; it is a `doi` or `arxiv` identifier.
   */
 enum IdentifierType(val wire: String, val entityKinds: Set[MatchEntityKind]):
   case Doi extends IdentifierType("doi", Set(MatchEntityKind.Work))
@@ -125,6 +129,7 @@ enum IdentifierType(val wire: String, val entityKinds: Set[MatchEntityKind]):
         Set(MatchEntityKind.Work, MatchEntityKind.Researcher)
       )
   case Ror extends IdentifierType("ror", Set(MatchEntityKind.Institution))
+  case RepositoryUrl extends IdentifierType("repository-url", Set(MatchEntityKind.Work))
 
 object IdentifierType extends WireEnumCompanion[IdentifierType]:
   val enumName = "IdentifierType"

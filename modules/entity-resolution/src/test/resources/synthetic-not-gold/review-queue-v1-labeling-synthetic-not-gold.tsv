@@ -1,0 +1,15 @@
+row_id	split	resolution_kind	left_record_id	left_source	left_source_key	right_record_id	right_source	right_source_key	left_name	right_name	left_title	right_title	left_venue	right_venue	left_year	right_year	left_coauthors	right_coauthors	left_affiliations	right_affiliations	left_identifiers	right_identifiers	label	label_notes
+s01	held-out	researcher-identity	mnt:l01	dblp	conf/a/1	mnt:r01	openalex	W1	Ann Lee	Ann Lee	Paper one	Paper one	venue a	venue a	2020	2020	Bo Wu	Bo Wu					same	synthetic
+s02	held-out	researcher-identity	mnt:l02	dblp	conf/a/2	mnt:r02	openalex	W2	Ann Lee	Ann Lee	Paper two	Paper three	venue a	venue b	2010	2021							different	synthetic
+s03	held-out	researcher-identity	mnt:l03	dblp	conf/a/3	mnt:r03	dblp	conf/b/3	Wei Wang	Wei Wang	Paper four	Paper five	venue c	venue c	2019	2020							same	synthetic
+s04	held-out	researcher-identity	mnt:l04	dblp	conf/a/4	mnt:r04	dblp	conf/b/4	Li Na	Li Ning	Paper six	Paper seven	venue d	venue e	2001	2019							different	synthetic
+s05	held-out	researcher-identity	mnt:l05	dblp	conf/a/5	mnt:r05	dblp	conf/b/5	Jo Kim	Jo Kim	Paper eight	Paper nine	venue f	venue g	2005	2015							different	synthetic
+s06	held-out	researcher-identity	mnt:l06	dblp	conf/a/6	mnt:r06	openalex	W6	Cy Ray	Cy Ray	Paper ten	Paper ten	venue h	venue h	2018	2018					orcid:0000-0002-1825-0097	orcid:0000-0002-1825-0097	same	synthetic
+s07	held-out	researcher-identity	mnt:l07	dblp	conf/a/7	mnt:r07	openalex	W7	Di Fox	Di Fox	Paper 11	Paper 12	venue i	venue j	2012	2013							unsure	synthetic
+s08	held-out	work	work:l08	dblp	conf/a/8	work:r08	openalex	W8			Work one	Work one	venue k	venue k	2020	2020	Ann Lee	Ann Lee					same	synthetic
+s09	held-out	work	work:l09	dblp	conf/a/9	work:r09	dblp	conf/b/9			Work two	Work three	venue l	venue l	2020	2020	Bo Wu	Bo Wu					different	synthetic
+s10	held-out	work	work:l10	dblp	conf/a/10	work:r10	dblp	journals/b/10			Work four	Work four	venue m	venue n	2019	2020	Cy Ray	Cy Ray					same	synthetic
+s11	calibration	researcher-identity	mnt:l11	dblp	conf/a/11	mnt:r11	openalex	W11	Ed Orr	Ed Orr	Paper 13	Paper 13	venue o	venue o	2020	2020							same	synthetic
+s12	calibration	researcher-identity	mnt:l12	dblp	conf/a/12	mnt:r12	dblp	conf/b/12	Fa Liu	Fa Liu	Paper 14	Paper 15	venue p	venue q	2000	2020							different	synthetic
+s13	calibration	researcher-identity	mnt:l13	dblp	conf/a/13	mnt:r13	dblp	conf/b/13	Gu Ma	Gu Ma	Paper 16	Paper 17	venue r	venue r	2018	2019							same	synthetic
+s14	held-out	researcher-identity	mnt:l14	dblp	conf/a/14	mnt:r14	openalex	W14	Hu Xi	Hu Xi	Paper 18	Paper 18	venue s	venue s	2020	2020								synthetic: not labelled

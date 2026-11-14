@@ -62,7 +62,8 @@ class ExactIdentifierSuite extends munit.FunSuite:
         "orcid" -> Set("researcher"),
         "openalex" -> Set("work", "researcher", "institution"),
         "semanticscholar" -> Set("work", "researcher"),
-        "ror" -> Set("institution")
+        "ror" -> Set("institution"),
+        "repository-url" -> Set("work")
       )
     )
     assertRejects(Wire.validate(exactEntry.copy(identifierType = IdentifierType.Orcid))) {
