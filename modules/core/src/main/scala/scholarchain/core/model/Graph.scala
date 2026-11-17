@@ -60,12 +60,16 @@ final case class GraphEdge(
 
 object GraphEdge:
   /** Required property keys of a `COAUTHORED_WITH` edge. Integer values are canonical decimal
-    * strings (`"3"`, never `"03"` or `"3.0"`); `supportingWorksUri` is the absolute URI of the
-    * full supporting-work list of this one edge ID in this one window (the edge ID already
-    * hashes the window and policy version). It points to that edge's own list, for example a
-    * file named after the edge ID under its window, and never to a window-wide prefix shared by
-    * several edges. Validation checks only that it is an absolute URI; the URI is not hashed by
-    * any stable ID.
+    * strings (`"3"`, never `"03"` or `"3.0"`). `supportingWorksUri` locates the full
+    * supporting-work list of this one edge ID in this one window (the edge ID already hashes the
+    * window and policy version). Its value is a dataset partition URI plus an `#edgeId=<id>`
+    * fragment, for example
+    * `s3a://<bucket>/<prefix>/<role>/coauthor_supporting_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#edgeId=<id>`.
+    * The partition is per window; the rows of that partition matching the fragment are the list,
+    * and their count equals `jointPublicationCount`. A reader that ignores the fragment would
+    * read every list in the window; the count rule is the guard. The path layout belongs to the
+    * graph stage. Validation (`Checks.uri`) checks only that it is an absolute URI; the URI is
+    * not hashed by any stable ID.
     */
   object CoauthorKeys:
     val JointPublicationCount = "jointPublicationCount"

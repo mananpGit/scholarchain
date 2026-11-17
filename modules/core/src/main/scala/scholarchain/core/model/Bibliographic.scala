@@ -593,12 +593,16 @@ object CoauthorEdge:
   *     `maximumTeamWorkCount` is 0, and holds `min(cap, maximumTeamWorkCount)` IDs (checked by
   *     [[ResearcherMetrics.validateWithCap]]; the contract alone bounds it by
   *     [[ResearcherMetrics.MaxMaximumTeamWorkCap]]).
-  *   - `maximumTeamWorksUri`: absolute URI of the full, uncapped list of works that reach the
-  *     maximum for this researcher in this window only (elements are [[SupportingWork]], which
-  *     carry no researcher ID). It is a per-record pointer, not a window-wide prefix: two
-  *     metrics records for different researchers or windows never share it, and the list at the
-  *     URI has exactly `maximumTeamWorkCount` elements. The path layout belongs to the graph
-  *     stage; core checks only that it is an absolute URI. Present exactly when
+  *   - `maximumTeamWorksUri`: locates the full, uncapped list of works that reach the maximum
+  *     for this researcher in this window only. The list elements are [[SupportingWork]] values,
+  *     which themselves carry no researcher ID. Each row of the exported dataset holds one
+  *     element plus a `researcherId` column (and the window and mode partition columns). Its
+  *     value is a dataset partition URI plus a `#researcherId=<id>` fragment; the partition is
+  *     per window, and the fragment selects rows on the `researcherId` column. The rows of that
+  *     partition matching the fragment are the list, and their count equals
+  *     `maximumTeamWorkCount`. A reader that ignores the fragment would read every list in the
+  *     window; the count rule is the guard. The path layout belongs to the graph stage;
+  *     validation (`Checks.uri`) checks only that it is an absolute URI. Present exactly when
   *     `maximumTeamWorkCount > 0`.
   *   - `weightedDegree`: sum of incident `COAUTHORED_WITH` edge weights.
   *   - `componentId`: connected-component label; `communityId`, `bridgeScore`, `coreness`:
