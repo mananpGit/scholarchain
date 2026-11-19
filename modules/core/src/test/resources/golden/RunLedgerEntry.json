@@ -1,0 +1,1 @@
+{"schemaVersion":1,"runId":"run:fae4970d1b806949293956d1345cd5a2","stage":"hadoop-parse-dblp","status":"succeeded","startedAt":"2026-11-17T09:00:00Z","finishedAt":"2026-11-17T09:42:10Z","provenanceUri":"s3://scholarchain-runtime-example/graph/phase-06/export/_provenance.json","failureReason":null}

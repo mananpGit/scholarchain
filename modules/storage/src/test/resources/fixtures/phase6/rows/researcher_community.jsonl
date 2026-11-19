@@ -1,0 +1,2 @@
+{"researcherId":"{{res|alice}}","componentId":"comp-1","communityId":"com-1","communitySize":3,"algorithm":"label-propagation","parameters":"iterations=10","exportRole":"primary-refined","windowed":true,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}
+{"researcherId":"{{res|alice}}","componentId":"comp-7","communityId":"com-7","communitySize":2,"algorithm":"label-propagation","parameters":"iterations=10","exportRole":"primary-refined","windowed":true,"includeProbabilisticMerges":false,"windowStart":2016,"windowEnd":2020}

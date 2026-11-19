@@ -1,0 +1,1 @@
+{"workId":"{{work|w1}}","topicId":"{{topic|t1}}","edgeId":"{{edge|HAS_TOPIC|work|w1|topic|t1}}","exportRole":"primary-refined","windowed":false,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}

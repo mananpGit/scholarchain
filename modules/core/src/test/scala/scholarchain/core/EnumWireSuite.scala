@@ -139,6 +139,17 @@ class EnumWireSuite extends munit.FunSuite:
     Seq("doi", "arxiv", "orcid", "openalex", "semanticscholar", "ror", "repository-url")
   )
   frozen(ExactMatchOutcome, Seq("exact-match", "conflict"))
+  frozen(
+    VectorDocumentType,
+    Seq(
+      "researcher-profile",
+      "collaboration-community",
+      "paper-abstract",
+      "collaboration-path",
+      "topic-institution-summary"
+    )
+  )
+  frozen(RunStatus, Seq("started", "succeeded", "failed"))
 
   // Casing rules. Every enum is in exactly one group. The kebab-case group is unchanged except
   // that MatchOutcome and VerificationStatus left it by explicit human directive, and NodeType
@@ -156,7 +167,9 @@ class EnumWireSuite extends munit.FunSuite:
       BlockingKeyType,
       OversizeBlockDisposition,
       IdentifierType,
-      ExactMatchOutcome
+      ExactMatchOutcome,
+      VectorDocumentType,
+      RunStatus
     )
   private val upperSnake: Seq[WireEnumCompanion[?]] =
     Seq(MatchOutcome, VerificationStatus, NodeType, EdgeType)
@@ -164,7 +177,7 @@ class EnumWireSuite extends munit.FunSuite:
   test("every enum is pinned to exactly one casing group") {
     val names = (kebabCase ++ upperSnake).map(_.enumName)
     assertEquals(names.distinct.size, names.size)
-    assertEquals(names.size, 14)
+    assertEquals(names.size, 16)
   }
 
   test("wire names are lowercase kebab-case") {

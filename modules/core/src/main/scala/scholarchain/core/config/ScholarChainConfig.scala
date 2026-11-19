@@ -1,7 +1,8 @@
 package scholarchain.core.config
 
 import com.typesafe.config.{Config, ConfigException, ConfigValueType}
-import scholarchain.core.model.{CoauthorEdge, ResearcherMetrics, TimeWindow}
+import scholarchain.core.model.{CoauthorEdge, ResearcherMetrics, TimeWindow, VectorDocumentType}
+import scholarchain.core.validation.AwsNames
 
 import scala.collection.mutable.ListBuffer
 import scala.util.control.NonFatal
@@ -43,6 +44,16 @@ final class FieldReader private (config: Config):
     s.strip()
 
   def int(key: ConfigKey): Int = typed(key, "integer", 0)(config.getInt)
+
+  /** Reads an integer of another section for a cross-section rule without recording any error:
+    * `None` if the key is missing, a placeholder, or of the wrong type (its own section reports
+    * that).
+    */
+  def peekInt(key: ConfigKey): Option[Int] =
+    if !config.hasPath(key.path) || isPlaceholder(key.path) then None
+    else
+      try Some(config.getInt(key.path))
+      catch case _: ConfigException => None
   def decimal(key: ConfigKey): Double = typed(key, "number", 0.0)(config.getDouble)
   def flag(key: ConfigKey): Boolean = typed(key, "boolean", false)(config.getBoolean)
 
@@ -84,49 +95,228 @@ object AwsConfig:
     r.result(AwsConfig(account, region))
   }
 
+/** OpenSearch is optional and off by default (`storage.opensearch.enabled = false`). When enabled,
+  * `endpoint` is required and must be a host name (the same shape rule as the Neptune endpoint).
+  */
 final case class OpenSearchConfig(enabled: Boolean, endpoint: Option[String])
 
+object OpenSearchConfig:
+  def from(c: Config): Either[List[ConfigError], OpenSearchConfig] = FieldReader.read(c) { r =>
+    val osEnabled = r.flag(ConfigKeys.OpenSearchEnabled)
+    // The OpenSearch endpoint is required only when OpenSearch is enabled.
+    val osEndpoint = if osEnabled then Some(r.text(ConfigKeys.OpenSearchEndpoint)) else None
+    osEndpoint.foreach { e =>
+      r.check(ConfigKeys.OpenSearchEndpoint)(
+        AwsNames.isHostName(e),
+        "expected a lowercase host name without scheme, port, or path"
+      )
+    }
+    r.result(OpenSearchConfig(osEnabled, osEndpoint))
+  }
+
+/** Relative key prefixes inside the runtime-artifact bucket. Each satisfies
+  * [[AwsNames.isKeyPrefix]]; they are distinct and none is nested inside another.
+  */
+final case class S3Prefixes(
+    raw: String,
+    curated: String,
+    graph: String,
+    semanticContext: String,
+    reports: String,
+    logs: String
+)
+
+/** The S3 bucket for runtime artifacts and its prefixes (`storage.s3`). */
+final case class S3Config(bucket: String, prefixes: S3Prefixes)
+
+object S3Config:
+  def from(c: Config): Either[List[ConfigError], S3Config] = FieldReader.read(c) { r =>
+    val bucket = r.text(ConfigKeys.S3Bucket)
+    r.check(ConfigKeys.S3Bucket)(AwsNames.isS3Bucket(bucket), "not a valid S3 bucket name")
+    val prefixes = ConfigKeys.S3Prefixes.map(k => k -> r.text(k))
+    prefixes.foreach { (k, v) =>
+      r.check(k)(
+        AwsNames.isKeyPrefix(v),
+        "not a relative S3 key prefix (lowercase segments of [a-z0-9._-] separated by '/')"
+      )
+    }
+    prefixes.foreach { (k, v) =>
+      prefixes.filter(_._1 != k).find((_, w) => v == w || v.startsWith(w + "/")).foreach {
+        (other, _) =>
+          r.check(k)(false, s"must be distinct from and not nested in ${other.path}")
+      }
+    }
+    val v = prefixes.map(_._2)
+    r.result(S3Config(bucket, S3Prefixes(v(0), v(1), v(2), v(3), v(4), v(5))))
+  }
+
+/** Neptune bulk-load settings, required only when the runtime is not read-only. */
+final case class NeptuneBulkLoadConfig(roleArn: String, loadSourceUri: String)
+
+/** Amazon Neptune (`storage.neptune`). `readOnly` defaults to true: runtime components only read
+  * the graph. When it is false (the loader), `bulkLoad` is required and present.
+  */
+final case class NeptuneConfig(
+    endpoint: String,
+    port: Int,
+    iamAuth: Boolean,
+    readOnly: Boolean,
+    bulkLoad: Option[NeptuneBulkLoadConfig]
+)
+
+object NeptuneConfig:
+  val DefaultPort: Int = 8182
+
+  def from(c: Config): Either[List[ConfigError], NeptuneConfig] = FieldReader.read(c) { r =>
+    val endpoint = r.text(ConfigKeys.NeptuneEndpoint)
+    val port = r.int(ConfigKeys.NeptunePort)
+    val iam = r.flag(ConfigKeys.NeptuneIamAuth)
+    val readOnly = r.flag(ConfigKeys.NeptuneReadOnly)
+    r.check(ConfigKeys.NeptuneEndpoint)(
+      AwsNames.isHostName(endpoint),
+      "expected a lowercase host name without scheme, port, or path"
+    )
+    r.check(ConfigKeys.NeptunePort)(port >= 1 && port <= 65535, "must be in [1, 65535]")
+    val bulkLoad =
+      if readOnly then None
+      else
+        val role = r.text(ConfigKeys.NeptuneBulkLoadRoleArn)
+        val source = r.text(ConfigKeys.NeptuneLoadSourceUri)
+        r.check(ConfigKeys.NeptuneBulkLoadRoleArn)(
+          AwsNames.isIamRoleArn(role),
+          "expected arn:aws:iam::<12 digits>:role/<name>"
+        )
+        r.check(ConfigKeys.NeptuneLoadSourceUri)(
+          AwsNames.isS3Uri(source),
+          "expected s3://<bucket>[/<prefix>]"
+        )
+        Some(NeptuneBulkLoadConfig(role, source))
+    r.result(NeptuneConfig(endpoint, port, iam, readOnly, bulkLoad))
+  }
+
+/** DynamoDB table names, one per table (`storage.dynamodb.tables`). Distinct. */
+final case class DynamoDbTables(
+    runLedger: String,
+    entityLinkCache: String,
+    querySession: String,
+    evidenceBundle: String,
+    artifactRegistry: String,
+    researcherMetricCache: String
+)
+
+object DynamoDbTables:
+  def from(c: Config): Either[List[ConfigError], DynamoDbTables] = FieldReader.read(c) { r =>
+    val names = ConfigKeys.DynamoDbTables.map(k => k -> r.text(k))
+    names.foreach((k, v) =>
+      r.check(k)(AwsNames.isDynamoDbTable(v), "not a valid DynamoDB table name")
+    )
+    names.foreach { (k, v) =>
+      names.filter(_._1 != k).find(_._2 == v).foreach { (other, _) =>
+        r.check(k)(false, s"must differ from ${other.path}")
+      }
+    }
+    val v = names.map(_._2)
+    r.result(DynamoDbTables(v(0), v(1), v(2), v(3), v(4), v(5)))
+  }
+
+/** Vector distance metrics supported by S3 Vectors. */
+enum DistanceMetric(val wire: String):
+  case Cosine extends DistanceMetric("cosine")
+  case Euclidean extends DistanceMetric("euclidean")
+
+object DistanceMetric:
+  def fromWire(s: String): Option[DistanceMetric] = values.find(_.wire == s)
+
+/** Amazon S3 Vectors (`storage.s3-vectors`). One index per [[VectorDocumentType]], all of
+  * dimension `dimension`, which must equal `rag.embedding.dimension`.
+  */
+final case class S3VectorsConfig(
+    bucket: String,
+    indexes: Map[VectorDocumentType, String],
+    dimension: Int,
+    distanceMetric: DistanceMetric
+):
+  def indexFor(t: VectorDocumentType): String = indexes(t)
+
+object S3VectorsConfig:
+  val DefaultDimension: Int = 1024
+
+  /** S3 Vectors supports 1 to 4096 dimensions per index. */
+  val MaxDimension: Int = 4096
+
+  def from(c: Config): Either[List[ConfigError], S3VectorsConfig] = FieldReader.read(c) { r =>
+    val bucket = r.text(ConfigKeys.S3VectorsBucket)
+    r.check(ConfigKeys.S3VectorsBucket)(
+      AwsNames.isVectorBucket(bucket),
+      "not a valid S3 Vectors bucket name (3 to 63 lowercase letters, digits, or hyphens)"
+    )
+    val indexes = ConfigKeys.S3VectorsIndexes.map((t, k) => (t, k, r.text(k)))
+    indexes.foreach { (_, k, v) =>
+      r.check(k)(
+        AwsNames.isVectorIndex(v),
+        s"not an S3 Vectors index name (${AwsNames.VectorIndexRule})"
+      )
+    }
+    indexes.foreach { (_, k, v) =>
+      indexes.filter(_._2 != k).find(_._3 == v).foreach { (_, other, _) =>
+        r.check(k)(false, s"must differ from ${other.path}")
+      }
+    }
+    val dimension = r.int(ConfigKeys.S3VectorsDimension)
+    r.check(ConfigKeys.S3VectorsDimension)(
+      dimension >= 1 && dimension <= MaxDimension,
+      s"must be in [1, $MaxDimension]"
+    )
+    r.peekInt(ConfigKeys.EmbeddingDimension).foreach { embedding =>
+      r.check(ConfigKeys.S3VectorsDimension)(
+        dimension == embedding,
+        s"must equal ${ConfigKeys.EmbeddingDimension.path} ($embedding), was $dimension"
+      )
+    }
+    val metricText = r.text(ConfigKeys.S3VectorsDistanceMetric)
+    val metric = DistanceMetric.fromWire(metricText)
+    r.check(ConfigKeys.S3VectorsDistanceMetric)(
+      metric.isDefined,
+      s"must be one of ${DistanceMetric.values.map(_.wire).mkString(", ")}"
+    )
+    r.result(
+      S3VectorsConfig(
+        bucket,
+        indexes.map((t, _, v) => t -> v).toMap,
+        dimension,
+        metric.getOrElse(DistanceMetric.Cosine)
+      )
+    )
+  }
+
+/** The storage contract. Components that need one store should read only that store's section
+  * (for example `DynamoDbTables.from`), so placeholders of other stores do not block them.
+  */
 final case class StorageConfig(
-    rawBucket: String,
-    curatedBucket: String,
-    neptuneEndpoint: String,
-    dynamoDbTable: String,
-    vectorBucket: String,
-    vectorIndex: String,
+    s3: S3Config,
+    neptune: NeptuneConfig,
+    dynamoDb: DynamoDbTables,
+    s3Vectors: S3VectorsConfig,
     openSearch: OpenSearchConfig
 )
 
 object StorageConfig:
-  private val Bucket = "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$".r
-
-  def from(c: Config): Either[List[ConfigError], StorageConfig] = FieldReader.read(c) { r =>
-    val raw = r.text(ConfigKeys.RawBucket)
-    val curated = r.text(ConfigKeys.CuratedBucket)
-    val neptune = r.text(ConfigKeys.NeptuneEndpoint)
-    val table = r.text(ConfigKeys.DynamoDbTable)
-    val vectors = r.text(ConfigKeys.VectorBucket)
-    val index = r.text(ConfigKeys.VectorIndex)
-    val osEnabled = r.flag(ConfigKeys.OpenSearchEnabled)
-    // The OpenSearch endpoint is required only when OpenSearch is enabled.
-    val osEndpoint = if osEnabled then Some(r.text(ConfigKeys.OpenSearchEndpoint)) else None
-    Seq(
-      ConfigKeys.RawBucket -> raw,
-      ConfigKeys.CuratedBucket -> curated,
-      ConfigKeys.VectorBucket -> vectors
-    )
-      .foreach((k, v) => r.check(k)(Bucket.matches(v), "not a valid S3 bucket name"))
-    r.result(
-      StorageConfig(
-        raw,
-        curated,
-        neptune,
-        table,
-        vectors,
-        index,
-        OpenSearchConfig(osEnabled, osEndpoint)
-      )
-    )
-  }
+  def from(c: Config): Either[List[ConfigError], StorageConfig] =
+    val s3 = S3Config.from(c)
+    val neptune = NeptuneConfig.from(c)
+    val dynamo = DynamoDbTables.from(c)
+    val vectors = S3VectorsConfig.from(c)
+    val os = OpenSearchConfig.from(c)
+    val errors = List(s3, neptune, dynamo, vectors, os).flatMap(_.left.toSeq.flatten)
+    if errors.nonEmpty then Left(errors)
+    else
+      for
+        a <- s3
+        b <- neptune
+        d <- dynamo
+        v <- vectors
+        o <- os
+      yield StorageConfig(a, b, d, v, o)
 
 final case class EntityResolutionThresholds(matchThreshold: Double, possibleMatchThreshold: Double)
 
@@ -190,16 +380,74 @@ object BridgeConfig:
     r.result(BridgeConfig(algorithm, sample, minDegree, topK))
   }
 
-final case class RagConfig(generationModelId: String, embeddingModelId: String, retrievalTopK: Int)
+/** Embedding providers. Only Voyage AI is supported. */
+enum EmbeddingProvider(val wire: String):
+  case Voyage extends EmbeddingProvider("voyage")
+
+object EmbeddingProvider:
+  def fromWire(s: String): Option[EmbeddingProvider] = values.find(_.wire == s)
+
+/** The embedding model (`rag.embedding`), the single source of the embedding model ID.
+  *
+  * `apiKeySecretId` is the AWS Secrets Manager secret ID (name or ARN) holding the provider API
+  * key. The key itself never appears in configuration; it is fetched at runtime. `dimension` must
+  * equal `storage.s3-vectors.dimension`.
+  */
+final case class EmbeddingConfig(
+    provider: EmbeddingProvider,
+    modelId: String,
+    dimension: Int,
+    apiKeySecretId: String
+)
+
+object EmbeddingConfig:
+  val DefaultModelId: String = "voyage-4-lite"
+  val DefaultDimension: Int = 1024
+
+  def from(c: Config): Either[List[ConfigError], EmbeddingConfig] = FieldReader.read(c) { r =>
+    val providerText = r.text(ConfigKeys.EmbeddingProvider)
+    val provider = EmbeddingProvider.fromWire(providerText)
+    r.check(ConfigKeys.EmbeddingProvider)(
+      provider.isDefined,
+      s"must be one of ${EmbeddingProvider.values.map(_.wire).mkString(", ")}"
+    )
+    val model = r.text(ConfigKeys.EmbeddingModelId)
+    val dimension = r.int(ConfigKeys.EmbeddingDimension)
+    r.check(ConfigKeys.EmbeddingDimension)(dimension > 0, "must be > 0")
+    r.peekInt(ConfigKeys.S3VectorsDimension).foreach { vectors =>
+      r.check(ConfigKeys.EmbeddingDimension)(
+        dimension == vectors,
+        s"must equal ${ConfigKeys.S3VectorsDimension.path} ($vectors), was $dimension"
+      )
+    }
+    val secret = r.text(ConfigKeys.EmbeddingApiKeySecretId)
+    r.check(ConfigKeys.EmbeddingApiKeySecretId)(
+      AwsNames.isSecretId(secret),
+      "expected a Secrets Manager secret name or ARN"
+    )
+    r.result(
+      EmbeddingConfig(provider.getOrElse(EmbeddingProvider.Voyage), model, dimension, secret)
+    )
+  }
+
+final case class RagConfig(
+    generationModelId: String,
+    retrievalTopK: Int,
+    embedding: EmbeddingConfig
+)
 
 object RagConfig:
-  def from(c: Config): Either[List[ConfigError], RagConfig] = FieldReader.read(c) { r =>
-    val gen = r.text(ConfigKeys.GenerationModelId)
-    val emb = r.text(ConfigKeys.EmbeddingModelId)
-    val topK = r.int(ConfigKeys.RetrievalTopK)
-    r.check(ConfigKeys.RetrievalTopK)(topK > 0, "must be > 0")
-    r.result(RagConfig(gen, emb, topK))
-  }
+  def from(c: Config): Either[List[ConfigError], RagConfig] =
+    val base = FieldReader.read(c) { r =>
+      val gen = r.text(ConfigKeys.GenerationModelId)
+      val topK = r.int(ConfigKeys.RetrievalTopK)
+      r.check(ConfigKeys.RetrievalTopK)(topK > 0, "must be > 0")
+      r.result((gen, topK))
+    }
+    val embedding = EmbeddingConfig.from(c)
+    (base, embedding) match
+      case (Right((gen, topK)), Right(e)) => Right(RagConfig(gen, topK, e))
+      case _ => Left(List(base, embedding).flatMap(_.left.toSeq.flatten))
 
 /** The full typed configuration contract. Components that need only one section should read
   * that section (for example `StorageConfig.from`), so placeholders in unrelated sections do not

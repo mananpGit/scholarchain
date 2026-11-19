@@ -34,6 +34,15 @@ tfplan.*
 *.plan.json
 *.secret.tfvars
 secrets.auto.tfvars
+# Local variable files hold account IDs, principal ARNs and admin IPs. Only the
+# committed *.tfvars.example templates are tracked. Terraform also auto-loads the JSON
+# forms, so they are ignored too.
+*.tfvars
+*.auto.tfvars
+*.tfvars.json
+*.auto.tfvars.json
+!*.tfvars.example
+# .terraform.lock.hcl (provider lock file) is committed on purpose; do not ignore it.
 .terraform/
 .terraform.lock.hcl.bak
 crash.log

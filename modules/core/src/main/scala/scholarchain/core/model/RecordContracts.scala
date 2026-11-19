@@ -35,5 +35,8 @@ object RecordContracts:
     MentionPairCandidate.contract,
     SourceAttributeRecord.contract,
     MentionInstitutionRecord.contract,
-    AbstractTextRecord.contract
+    AbstractTextRecord.contract,
+    VectorMetadata.contract,
+    RunLedgerEntry.contract,
+    ArtifactRecord.contract
   )

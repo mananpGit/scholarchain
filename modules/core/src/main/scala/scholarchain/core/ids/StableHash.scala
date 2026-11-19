@@ -22,7 +22,8 @@ import java.security.MessageDigest
   * kind may not: candidates are a batch-stage exchange format, never a graph node, an evidence
   * source, or a query target, so adding the kind leaves the set of valid payloads of every existing
   * record unchanged. A [[CandidateId]] therefore has no `asRef`, and [[StableHash.validateAny]]
-  * rejects its prefix.
+  * rejects its prefix. The vector-key kind (`vec:`) is not referable for the same reason: it is
+  * the key of one embedding in one S3 Vectors index, a storage address rather than a record.
   */
 enum IdKind(val prefix: String, val tag: String, val referable: Boolean = true):
   case Researcher extends IdKind("res", "scholarchain/researcher/v1")
@@ -40,6 +41,7 @@ enum IdKind(val prefix: String, val tag: String, val referable: Boolean = true):
   case Claim extends IdKind("clm", "scholarchain/claim/v1")
   case Decision extends IdKind("mdec", "scholarchain/match-decision/v1")
   case Candidate extends IdKind("mcand", "scholarchain/match-candidate/v1", referable = false)
+  case Vector extends IdKind("vec", "scholarchain/vector-key/v1", referable = false)
 
 object IdKind:
   def fromPrefix(prefix: String): Option[IdKind] = values.find(_.prefix == prefix)

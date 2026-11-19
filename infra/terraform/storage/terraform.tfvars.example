@@ -1,0 +1,23 @@
+# Example values only. Copy to `local.secret.tfvars` (git-ignored by the *.secret.tfvars rule)
+# and fill in real values there. Never commit real account IDs, ARNs, e-mail addresses, or IPs.
+
+region      = "us-east-2"
+environment = "dev"
+
+aws_account_id = "111122223333"
+
+artifact_bucket_name = "example-scholarchain-dev-artifacts"
+vector_bucket_name   = "example-scholarchain-dev-vectors"
+
+# Existing Phase 6 bucket, referenced by name only (never managed by this stack).
+phase6_bucket_name              = "example-phase6-bucket"
+grant_loader_phase6_export_read = false
+# phase6_load_source_prefix     = "scholarchain/phase-06/neptune-load/"
+
+runtime_trusted_principal_arns     = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+loader_trusted_principal_arns      = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+integration_trusted_principal_arns = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+
+create_budget            = true
+monthly_budget_limit_usd = "10"
+budget_alert_emails      = ["alerts@example.com"]

@@ -48,7 +48,10 @@ class SchemaVersionSuite extends munit.FunSuite:
     "MentionPairCandidate" -> (1, Set(1)),
     "SourceAttributeRecord" -> (1, Set(1)),
     "MentionInstitutionRecord" -> (1, Set(1)),
-    "AbstractTextRecord" -> (1, Set(1))
+    "AbstractTextRecord" -> (1, Set(1)),
+    "VectorMetadata" -> (1, Set(1)),
+    "RunLedgerEntry" -> (1, Set(1)),
+    "ArtifactRecord" -> (1, Set(1))
   )
 
   test("the schema-version registry matches the documented table") {

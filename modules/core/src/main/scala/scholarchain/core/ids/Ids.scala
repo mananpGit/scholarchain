@@ -152,6 +152,30 @@ object CandidateId:
 
   given candidateIdOrdering: Ordering[CandidateId] = Ordering.String
 
+/** S3 Vectors key of one embedded document chunk: `vec:<hex>`. Formula: [[StableIds.vectorKey]].
+  *
+  * Not an [[IdCompanion]] and not referable, like [[CandidateId]]: it addresses one vector in one
+  * index and is never a graph node, an evidence source, or a query target.
+  */
+opaque type VectorKey = String
+object VectorKey:
+  val kind: IdKind = IdKind.Vector
+
+  /** Validates `vec:<32 lowercase hex>`. */
+  def parse(s: String): Either[CoreError, VectorKey] = StableHash.validate(kind, s)
+
+  private[ids] def fromParts(parts: Seq[String]): VectorKey = StableHash.format(kind, parts)
+
+  extension (key: VectorKey) def value: String = key
+
+  given vectorKeyReadWriter: ReadWriter[VectorKey] =
+    StringCodec.readWriter.bimap[VectorKey](
+      k => k,
+      s => parse(s).fold(e => throw CoreErrorException(e), identity)
+    )
+
+  given vectorKeyOrdering: Ordering[VectorKey] = Ordering.String
+
 /** A stable ID of any referable kind (for example a graph node or an evidence source record). On
   * the wire it is the plain ID string; decoding validates the prefix and digest.
   */

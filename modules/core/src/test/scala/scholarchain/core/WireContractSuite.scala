@@ -55,7 +55,10 @@ class WireContractSuite extends munit.FunSuite:
     Sample("MentionPairCandidate", mentionPair),
     Sample("SourceAttributeRecord", sourceAttribute),
     Sample("MentionInstitutionRecord", mentionInstitution),
-    Sample("AbstractTextRecord", abstractTextRecord)
+    Sample("AbstractTextRecord", abstractTextRecord),
+    Sample("VectorMetadata", vectorMetadata),
+    Sample("RunLedgerEntry", runLedgerEntry),
+    Sample("ArtifactRecord", artifactRecord)
   )
 
   private def golden(name: String): Option[String] =

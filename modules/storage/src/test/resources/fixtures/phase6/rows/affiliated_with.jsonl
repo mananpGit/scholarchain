@@ -1,0 +1,1 @@
+{"researcherId":"{{res|alice}}","institutionId":"{{inst|i1}}","mentionIds":["{{mnt|m1}}"],"edgeId":"{{edge|AFFILIATED_WITH|res|alice|inst|i1}}","exportRole":"primary-refined","windowed":false,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}

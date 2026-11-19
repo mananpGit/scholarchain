@@ -1,0 +1,2 @@
+{"workId":"{{work|w1}}","venueId":"{{ven|v1}}","edgeId":"{{edge|PUBLISHED_IN|work|w1|ven|v1}}","exportRole":"primary-refined","windowed":false,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}
+{"workId":"{{work|w2}}","venueId":"{{ven|v1}}","edgeId":"{{edge|PUBLISHED_IN|work|w2|ven|v1}}","exportRole":"primary-refined","windowed":false,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}

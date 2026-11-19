@@ -175,6 +175,12 @@ package scholarchain.core.wire
   *       - Blocking key values derived from titles (`BlockingKeyRecord`, `MatchCandidate` block
   *         keys) change on a rerun for affected titles. Their wire forms and validation rules are
   *         unchanged, so they are not bumped.
+  *   - Runtime-store contracts (2026-11-17, Phase 7). New at v1, with no earlier form to migrate:
+  *     `VectorMetadata`, `RunLedgerEntry`, `ArtifactRecord`, with the enums `VectorDocumentType`
+  *     and `RunStatus`, and the non-referable `vec:` ID kind (tag `vector-key/v1`,
+  *     `StableIds.vectorKey`). Compatible: no existing record's wire form, version, or valid
+  *     payload set changes, because `StableRef` fields still reject the new prefix. Unknown
+  *     fields are ignored on decode, as for every other record.
   */
 object SchemaVersions:
   final case class Entry(current: Int, supported: Set[Int])
@@ -227,3 +233,6 @@ object SchemaVersions:
   val SourceAttributeRecord: Entry = V1
   val MentionInstitutionRecord: Entry = V1
   val AbstractTextRecord: Entry = V1
+  val VectorMetadata: Entry = V1
+  val RunLedgerEntry: Entry = V1
+  val ArtifactRecord: Entry = V1

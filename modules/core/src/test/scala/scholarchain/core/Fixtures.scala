@@ -609,6 +609,64 @@ object Fixtures:
     embeddedProvenance
   )
 
+  // ---- runtime-store records (Phase 7) -------------------------------------------------
+
+  val VectorProfileText = "Josiah Carberry studies stable identifiers for scholarly graphs."
+  val BaselineWindow: TimeWindow = TimeWindow(1000, 2027)
+  val ResearcherProfileIndex = "researcher-profile-v1"
+
+  /** A researcher-profile vector in the 2016-2020 window. Example (non-real) bucket. */
+  val vectorMetadata: VectorMetadata = VectorMetadata(
+    SchemaVersions.VectorMetadata.current,
+    VectorDocumentType.ResearcherProfile,
+    r1.value,
+    0,
+    Some(r1),
+    2016,
+    2020,
+    "crossref+dblp+openalex",
+    Seq(topic.topicId),
+    Seq(institution.institutionId),
+    Some("community-0007"),
+    "voyage-4-lite",
+    StableHash.textSha256(VectorProfileText),
+    sidecarProvenance.runId,
+    "s3://scholarchain-runtime-example/semantic-context/researcher-profile/window=2016-2020/" +
+      r1.value.stripPrefix("res:") + ".txt"
+  )
+
+  val StartedAt = "2026-11-17T09:00:00Z"
+  val FinishedAt = "2026-11-17T09:42:10Z"
+
+  val ProvenanceSidecarUri =
+    "s3://scholarchain-runtime-example/graph/phase-06/export/_provenance.json"
+
+  /** A succeeded run. */
+  val runLedgerEntry: RunLedgerEntry = RunLedgerEntry(
+    SchemaVersions.RunLedgerEntry.current,
+    sidecarProvenance.runId,
+    sidecarProvenance.stage,
+    RunStatus.Succeeded,
+    StartedAt,
+    Some(FinishedAt),
+    Some(ProvenanceSidecarUri),
+    None
+  )
+
+  /** A windowed Parquet table with a checksum. */
+  val artifactRecord: ArtifactRecord = ArtifactRecord(
+    SchemaVersions.ArtifactRecord.current,
+    "primary-refined/coauthor_edge",
+    sidecarProvenance.runId,
+    sidecarProvenance.stage,
+    "s3://scholarchain-runtime-example/graph/phase-06/export/primary-refined/coauthor_edge/",
+    "parquet",
+    Some(TimeWindow(2016, 2020)),
+    1234L,
+    Some(ManifestChecksum),
+    ProvenanceSidecarUri
+  )
+
   /** Two records share a DOI but hold different arXiv IDs. */
   val exactConflict: ExactIdentifierMatch = ExactIdentifierMatch
     .create(

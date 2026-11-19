@@ -1,0 +1,3 @@
+{"workId":"{{work|wsrc1}}","phase5WorkClusterId":"wc-1","canonicalWorkId":"{{work|w1}}","exportRole":"primary-refined","windowed":false,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}
+{"workId":"{{work|wsrc2}}","phase5WorkClusterId":"wc-2","canonicalWorkId":"{{work|w2}}","exportRole":"primary-refined","windowed":false,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}
+{"workId":"work:not-a-valid-id","phase5WorkClusterId":"wc-3","canonicalWorkId":"{{work|w3}}","exportRole":"primary-refined","windowed":false,"includeProbabilisticMerges":false,"windowStart":1000,"windowEnd":2027}

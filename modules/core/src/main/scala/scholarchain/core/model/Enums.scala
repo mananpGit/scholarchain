@@ -236,6 +236,45 @@ object DocumentType extends WireEnumCompanion[DocumentType]:
   def all: Seq[DocumentType] = values.toIndexedSeq
   def wireName(e: DocumentType): String = e.wire
 
+/** The kind of document embedded into an S3 Vectors index. Each kind has its own index, named in
+  * configuration (`scholarchain.storage.s3-vectors.indexes.<wire>`, default `<wire>-v1`, see
+  * `defaultIndexName`). An input of [[scholarchain.core.ids.StableIds.vectorKey]] and a field of
+  * [[VectorMetadata]].
+  *
+  * Distinct from [[DocumentType]], which types text chunks for `chk:` IDs; `researcher-profile`
+  * appears in both because a researcher profile is both a chunked text and an embedded document.
+  */
+enum VectorDocumentType(val wire: String):
+  case ResearcherProfile extends VectorDocumentType("researcher-profile")
+  case CollaborationCommunity extends VectorDocumentType("collaboration-community")
+  case PaperAbstract extends VectorDocumentType("paper-abstract")
+  case CollaborationPath extends VectorDocumentType("collaboration-path")
+  case TopicInstitutionSummary extends VectorDocumentType("topic-institution-summary")
+
+  /** The default index name, `<wire>-v1`, used by reference.conf. */
+  def defaultIndexName: String = s"$wire-v1"
+
+object VectorDocumentType extends WireEnumCompanion[VectorDocumentType]:
+  val enumName = "VectorDocumentType"
+  def all: Seq[VectorDocumentType] = values.toIndexedSeq
+  def wireName(e: VectorDocumentType): String = e.wire
+
+/** Lifecycle state of a run in the run ledger ([[RunLedgerEntry]]).
+  *
+  *   - `started`: the run began and has not finished.
+  *   - `succeeded`: the run finished and wrote its run-level provenance sidecar.
+  *   - `failed`: the run finished without a valid output.
+  */
+enum RunStatus(val wire: String):
+  case Started extends RunStatus("started")
+  case Succeeded extends RunStatus("succeeded")
+  case Failed extends RunStatus("failed")
+
+object RunStatus extends WireEnumCompanion[RunStatus]:
+  val enumName = "RunStatus"
+  def all: Seq[RunStatus] = values.toIndexedSeq
+  def wireName(e: RunStatus): String = e.wire
+
 /** Graph node types and the stable-ID kind each one must use.
   *
   * Graph vocabulary (node and edge types) uses UPPER_SNAKE wire names, one rule for both: the

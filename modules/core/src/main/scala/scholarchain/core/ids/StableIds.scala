@@ -7,7 +7,8 @@ import scholarchain.core.model.{
   EvidenceType,
   MatchEntityKind,
   RecordRef,
-  TimeWindow
+  TimeWindow,
+  VectorDocumentType
 }
 
 /** Stable, deterministic identifier formulas.
@@ -213,6 +214,63 @@ object StableIds:
       )
     yield ChunkId.fromParts(
       Seq(entityId.value, sv, documentType.wire, ordinal.fold("")(_.toString), textHash)
+    )
+
+  /** `vec:` = H("scholarchain/vector-key/v1", indexName, documentType.wire, entityId,
+    * decimal(window.startYear), decimal(window.endYear), decimal(chunkOrdinal)).
+    *
+    * The key of one embedded chunk in one S3 Vectors index. The same document chunk of the same
+    * entity in the same window always gets the same key, so a re-embedding overwrites the vector
+    * in place (idempotent `PutVectors`). The text, its hash, the embedding model, and the run are
+    * deliberately not hashed: they are recorded in [[scholarchain.core.model.VectorMetadata]], and
+    * a changed text or model replaces the vector instead of leaving a stale duplicate. Use a new
+    * index name (for example `-v2`) to keep two embeddings side by side.
+    *
+    * [[chunkId]] is not reused because it hashes the text (so the key would change with every
+    * text edit) and requires a referable stable ID, while community and path entities are
+    * identified by graph-stage tokens.
+    *
+    *   - `indexName` must satisfy the S3 Vectors index naming rule
+    *     ([[scholarchain.core.validation.AwsNames.isVectorIndex]]).
+    *   - `entityId` is a [[Normalization.token]]: a stable ID (`res:`, `work:`, ...) or a
+    *     graph-stage token such as a community or path-pair ID.
+    *   - `window` is the analysis window; unwindowed documents use the baseline filing window
+    *     (`1000-2027` in the Phase 6 export). Rejects `startYear > endYear`.
+    *   - `chunkOrdinal` is the 0-based chunk number, 0 for a document that is not split. Rejects
+    *     negative ordinals.
+    */
+  def vectorKey(
+      indexName: String,
+      documentType: VectorDocumentType,
+      entityId: String,
+      window: TimeWindow,
+      chunkOrdinal: Int
+  ): Either[CoreError, VectorKey] =
+    for
+      index <- Either.cond(
+        scholarchain.core.validation.AwsNames.isVectorIndex(indexName),
+        indexName,
+        CoreError.InvalidField(
+          "indexName",
+          s"not an S3 Vectors index name (${scholarchain.core.validation.AwsNames.VectorIndexRule})"
+        )
+      )
+      entity <- Normalization.token("entityId", entityId)
+      _ <- TimeWindow.check(window).headOption.toLeft(())
+      _ <- Either.cond(
+        chunkOrdinal >= 0,
+        (),
+        CoreError.InvalidField("chunkOrdinal", s"negative: $chunkOrdinal")
+      )
+    yield VectorKey.fromParts(
+      Seq(
+        index,
+        documentType.wire,
+        entity,
+        window.startYear.toString,
+        window.endYear.toString,
+        chunkOrdinal.toString
+      )
     )
 
   /** `snap:` = H("scholarchain/dataset-snapshot/v1", datasetId, snapshotKey), both normalised

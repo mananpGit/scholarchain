@@ -2,7 +2,7 @@ package scholarchain.core
 
 import com.typesafe.config.{Config, ConfigValueType}
 import scholarchain.core.config.*
-import scholarchain.core.model.TimeWindow
+import scholarchain.core.model.{TimeWindow, VectorDocumentType}
 
 import scala.jdk.CollectionConverters.*
 
@@ -17,18 +17,62 @@ class ConfigContractSuite extends munit.FunSuite:
       |  config-version = 1
       |  aws { account-id = "111122223333", region = "us-east-1" }
       |  storage {
-      |    raw-bucket = "file-raw-bucket"
-      |    curated-bucket = "file-curated-bucket"
-      |    neptune-endpoint = "neptune.example.internal"
-      |    dynamodb-table = "file-table"
-      |    vector-bucket = "file-vector-bucket"
-      |    vector-index = "file-index"
+      |    s3.bucket = "file-runtime-bucket"
+      |    neptune.endpoint = "neptune.example.internal"
+      |    dynamodb.tables {
+      |      run-ledger = "file-run-ledger"
+      |      entity-link-cache = "file-entity-link-cache"
+      |      query-session = "file-query-session"
+      |      evidence-bundle = "file-evidence-bundle"
+      |      artifact-registry = "file-artifact-registry"
+      |      researcher-metric-cache = "file-researcher-metric-cache"
+      |    }
+      |    s3-vectors.bucket = "file-vector-bucket"
       |  }
       |  entity-resolution.thresholds { match = 0.9, possible-match = 0.6 }
       |  graph.time-window { start-year = 2000, end-year = 2024 }
       |  bridge { algorithm = "betweenness", sample-size = 500, min-degree = 2, top-k = 25 }
-      |  rag { generation-model-id = "gen-model", embedding-model-id = "emb-model", retrieval-top-k = 8 }
+      |  rag {
+      |    generation-model-id = "gen-model"
+      |    retrieval-top-k = 8
+      |    embedding.api-key-secret-id = "scholarchain/dev/embedding-api-key"
+      |  }
       |}""".stripMargin
+
+  /** Non-secret defaults in reference.conf, by key. Every other leaf is a placeholder. */
+  private val defaults: Map[ConfigKey, Any] = Map(
+    ConfigKeys.OpenSearchEnabled -> false,
+    ConfigKeys.RepresentativeWorkCap -> 5,
+    ConfigKeys.MaximumTeamWorkCap -> 100,
+    ConfigKeys.S3PrefixRaw -> "raw",
+    ConfigKeys.S3PrefixCurated -> "curated",
+    ConfigKeys.S3PrefixGraph -> "graph",
+    ConfigKeys.S3PrefixSemanticContext -> "semantic-context",
+    ConfigKeys.S3PrefixReports -> "reports",
+    ConfigKeys.S3PrefixLogs -> "logs",
+    ConfigKeys.NeptunePort -> 8182,
+    ConfigKeys.NeptuneIamAuth -> true,
+    ConfigKeys.NeptuneReadOnly -> true,
+    ConfigKeys.s3VectorsIndex(VectorDocumentType.ResearcherProfile) -> "researcher-profile-v1",
+    ConfigKeys.s3VectorsIndex(VectorDocumentType.CollaborationCommunity) ->
+      "collaboration-community-v1",
+    ConfigKeys.s3VectorsIndex(VectorDocumentType.PaperAbstract) -> "paper-abstract-v1",
+    ConfigKeys.s3VectorsIndex(VectorDocumentType.CollaborationPath) -> "collaboration-path-v1",
+    ConfigKeys.s3VectorsIndex(VectorDocumentType.TopicInstitutionSummary) ->
+      "topic-institution-summary-v1",
+    ConfigKeys.S3VectorsDimension -> 1024,
+    ConfigKeys.S3VectorsDistanceMetric -> "cosine",
+    ConfigKeys.EmbeddingProvider -> "voyage",
+    ConfigKeys.EmbeddingModelId -> "voyage-4-lite",
+    ConfigKeys.EmbeddingDimension -> 1024
+  )
+
+  /** Placeholders that are required only when a flag enables them. */
+  private val conditionallyRequired: Set[ConfigKey] = Set(
+    ConfigKeys.OpenSearchEndpoint,
+    ConfigKeys.NeptuneBulkLoadRoleArn,
+    ConfigKeys.NeptuneLoadSourceUri
+  )
 
   private def files(entries: (String, String)*): String => Either[String, String] =
     val m = entries.toMap
@@ -51,11 +95,8 @@ class ConfigContractSuite extends munit.FunSuite:
     val ref = ConfigLoader.referenceConfig().resolve()
     val allowedNonPlaceholders = Map[String, Any](
       ConfigLoader.VersionPath -> 1,
-      ConfigLoader.ConfigFilePath -> "",
-      ConfigKeys.OpenSearchEnabled.path -> false,
-      ConfigKeys.RepresentativeWorkCap.path -> 5,
-      ConfigKeys.MaximumTeamWorkCap.path -> 100
-    )
+      ConfigLoader.ConfigFilePath -> ""
+    ) ++ defaults.map((k, v) => k.path -> v)
     ref.entrySet().asScala.filter(_.getKey.startsWith("scholarchain.")).foreach { e =>
       val path = e.getKey
       val value = e.getValue.unwrapped
@@ -90,13 +131,13 @@ class ConfigContractSuite extends munit.FunSuite:
       case Left(errors) =>
         val unresolved = errors.collect { case ConfigError.UnresolvedPlaceholder(p) => p }.toSet
         val required = ConfigKeys.all.map(_.path).toSet --
-          Set(
-            ConfigKeys.OpenSearchEnabled.path,
-            ConfigKeys.OpenSearchEndpoint.path,
-            ConfigKeys.RepresentativeWorkCap.path,
-            ConfigKeys.MaximumTeamWorkCap.path
-          )
+          (defaults.keySet ++ conditionallyRequired).map(_.path)
         assertEquals(unresolved, required)
+        assertEquals(
+          errors.filterNot(_.isInstanceOf[ConfigError.UnresolvedPlaceholder]),
+          Nil,
+          "the defaults themselves are valid"
+        )
   }
 
   // ---- researcher-metrics maximum-team cap ---------------------------------------------
@@ -186,15 +227,17 @@ class ConfigContractSuite extends munit.FunSuite:
   }
 
   test("a section with any remaining placeholder fails, other sections still load") {
-    val partial = completeExternal.replace("\"file-index\"", "\"CHANGE_ME\"")
+    val partial = completeExternal.replace("\"file-vector-bucket\"", "\"CHANGE_ME\"")
     val merged =
       load(Map(ConfigLoader.ConfigFileEnvVar -> ExternalPath), files(ExternalPath -> partial))
         .getOrElse(fail("should load"))
     assertEquals(
       StorageConfig.from(merged),
-      Left(List(ConfigError.UnresolvedPlaceholder(ConfigKeys.VectorIndex.path)))
+      Left(List(ConfigError.UnresolvedPlaceholder(ConfigKeys.S3VectorsBucket.path)))
     )
     assert(AwsConfig.from(merged).isRight)
+    assert(DynamoDbTables.from(merged).isRight, "one store's section loads without the others")
+    assert(S3Config.from(merged).isRight)
   }
 
   test("the OpenSearch endpoint placeholder is an error only when OpenSearch is enabled") {
@@ -220,7 +263,7 @@ class ConfigContractSuite extends munit.FunSuite:
         files(ExternalPath -> completeExternal)
       )
       .getOrElse(fail("should load"))
-    assertEquals(c.storage.rawBucket, "file-raw-bucket")
+    assertEquals(c.storage.s3.bucket, "file-runtime-bucket")
     assertEquals(c.graph.timeWindow, TimeWindow(2000, 2024))
     assertEquals(c.configVersion, 1)
   }
@@ -228,28 +271,26 @@ class ConfigContractSuite extends munit.FunSuite:
   test("environment variables override the external file and reference.conf") {
     val env = Map(
       ConfigLoader.ConfigFileEnvVar -> ExternalPath,
-      ConfigKeys.RawBucket.envVar -> "env-raw-bucket",
+      ConfigKeys.S3Bucket.envVar -> "env-runtime-bucket",
       ConfigKeys.MatchThreshold.envVar -> "0.95",
       ConfigKeys.GraphEndYear.envVar -> "2025"
     )
     val c =
       ConfigLoader.loadAll(env, files(ExternalPath -> completeExternal)).getOrElse(fail("load"))
-    assertEquals(c.storage.rawBucket, "env-raw-bucket")
+    assertEquals(c.storage.s3.bucket, "env-runtime-bucket")
     assertEquals(c.entityResolution.matchThreshold, 0.95)
     assertEquals(c.graph.timeWindow, TimeWindow(2000, 2025))
-    assertEquals(c.storage.curatedBucket, "file-curated-bucket")
+    assertEquals(c.storage.dynamoDb.runLedger, "file-run-ledger")
   }
 
   test("environment variables alone can satisfy every required key (no external file)") {
     val values = Map(
       ConfigKeys.AwsAccountId -> "111122223333",
       ConfigKeys.AwsRegion -> "eu-west-1",
-      ConfigKeys.RawBucket -> "env-raw",
-      ConfigKeys.CuratedBucket -> "env-curated",
+      ConfigKeys.S3Bucket -> "env-runtime",
       ConfigKeys.NeptuneEndpoint -> "neptune.env.internal",
-      ConfigKeys.DynamoDbTable -> "env-table",
-      ConfigKeys.VectorBucket -> "env-vectors",
-      ConfigKeys.VectorIndex -> "env-index",
+      ConfigKeys.S3VectorsBucket -> "env-vectors",
+      ConfigKeys.EmbeddingApiKeySecretId -> "env/embedding-key",
       ConfigKeys.MatchThreshold -> "0.8",
       ConfigKeys.PossibleMatchThreshold -> "0.5",
       ConfigKeys.GraphStartYear -> "1990",
@@ -259,9 +300,8 @@ class ConfigContractSuite extends munit.FunSuite:
       ConfigKeys.BridgeMinDegree -> "1",
       ConfigKeys.BridgeTopK -> "10",
       ConfigKeys.GenerationModelId -> "gen",
-      ConfigKeys.EmbeddingModelId -> "emb",
       ConfigKeys.RetrievalTopK -> "5"
-    )
+    ) ++ ConfigKeys.DynamoDbTables.map(k => k -> ("env-" + k.path.split('.').last))
     val env = values.map((k, v) => k.envVar -> v)
     val c = ConfigLoader.loadAll(env, noFiles).getOrElse(fail("should load"))
     assertEquals(c.aws.region, "eu-west-1")
@@ -271,11 +311,11 @@ class ConfigContractSuite extends munit.FunSuite:
   test("blank environment variables are treated as unset") {
     val env = Map(
       ConfigLoader.ConfigFileEnvVar -> ExternalPath,
-      ConfigKeys.RawBucket.envVar -> "   "
+      ConfigKeys.S3Bucket.envVar -> "   "
     )
     val c =
       ConfigLoader.loadAll(env, files(ExternalPath -> completeExternal)).getOrElse(fail("load"))
-    assertEquals(c.storage.rawBucket, "file-raw-bucket")
+    assertEquals(c.storage.s3.bucket, "file-runtime-bucket")
   }
 
   test("the external file path comes from the environment before reference.conf") {
@@ -370,13 +410,401 @@ class ConfigContractSuite extends munit.FunSuite:
   }
 
   test("file substitutions are not resolved from the real process environment") {
-    val withSubst = completeExternal.replace("\"file-table\"", "${?HOME}")
+    val withSubst = completeExternal.replace("\"file-run-ledger\"", "${?HOME}")
     val merged =
       load(Map(ConfigLoader.ConfigFileEnvVar -> ExternalPath), files(ExternalPath -> withSubst))
         .getOrElse(fail("should load"))
     // ${?HOME} is undefined without system resolution, so the reference placeholder remains.
     assertEquals(
       StorageConfig.from(merged),
-      Left(List(ConfigError.UnresolvedPlaceholder(ConfigKeys.DynamoDbTable.path)))
+      Left(List(ConfigError.UnresolvedPlaceholder(ConfigKeys.DynamoDbRunLedger.path)))
+    )
+  }
+
+  // ---- Phase 7 storage and embedding contract ------------------------------------------
+
+  private def merged(env: Map[String, String] = Map.empty, file: String = completeExternal) =
+    load(externalEnv ++ env, files(ExternalPath -> file)).orFail
+
+  private def invalidAt(errors: List[ConfigError]): Set[String] =
+    errors.collect { case ConfigError.InvalidValue(p, _) => p }.toSet
+
+  test("defaults load: prefixes, Neptune, S3 Vectors indexes, dimension, metric, Voyage") {
+    val c = ConfigLoader.loadAll(externalEnv, files(ExternalPath -> completeExternal)).orFail
+    assertEquals(
+      c.storage.s3.prefixes,
+      S3Prefixes("raw", "curated", "graph", "semantic-context", "reports", "logs")
+    )
+    assertEquals(
+      c.storage.neptune,
+      NeptuneConfig("neptune.example.internal", 8182, iamAuth = true, readOnly = true, None)
+    )
+    assertEquals(
+      c.storage.s3Vectors.indexes,
+      VectorDocumentType.all.map(t => t -> t.defaultIndexName).toMap
+    )
+    assertEquals(
+      c.storage.s3Vectors.indexFor(VectorDocumentType.PaperAbstract),
+      "paper-abstract-v1"
+    )
+    assertEquals(c.storage.s3Vectors.dimension, 1024)
+    assertEquals(c.storage.s3Vectors.distanceMetric, DistanceMetric.Cosine)
+    assertEquals(
+      c.rag.embedding,
+      EmbeddingConfig(
+        EmbeddingProvider.Voyage,
+        "voyage-4-lite",
+        1024,
+        "scholarchain/dev/embedding-api-key"
+      )
+    )
+    assertEquals(c.storage.openSearch, OpenSearchConfig(enabled = false, None))
+    assertEquals(c.storage.dynamoDb.researcherMetricCache, "file-researcher-metric-cache")
+  }
+
+  test("the old single-value keys are gone and the embedding model has one source") {
+    val ref = ConfigLoader.referenceConfig()
+    Seq(
+      "scholarchain.storage.raw-bucket",
+      "scholarchain.storage.curated-bucket",
+      "scholarchain.storage.neptune-endpoint",
+      "scholarchain.storage.dynamodb-table",
+      "scholarchain.storage.vector-bucket",
+      "scholarchain.storage.vector-index",
+      "scholarchain.rag.embedding-model-id"
+    ).foreach(p => assert(!ref.hasPath(p), p))
+    assertEquals(ConfigKeys.all.count(_.path.contains("model-id")), 2) // generation + embedding
+    assertEquals(ConfigKeys.EmbeddingModelId.envVar, "SCHOLARCHAIN_EMBEDDING_MODEL_ID")
+  }
+
+  test("an embedding dimension that differs from the S3 Vectors dimension is rejected") {
+    val m = merged(Map(ConfigKeys.EmbeddingDimension.envVar -> "512"))
+    assertEquals(
+      invalidAt(RagConfig.from(m).left.getOrElse(Nil)),
+      Set(ConfigKeys.EmbeddingDimension.path)
+    )
+    assertEquals(
+      invalidAt(S3VectorsConfig.from(m).left.getOrElse(Nil)),
+      Set(ConfigKeys.S3VectorsDimension.path)
+    )
+    // Changing both together is accepted.
+    val both = merged(
+      Map(
+        ConfigKeys.EmbeddingDimension.envVar -> "512",
+        ConfigKeys.S3VectorsDimension.envVar -> "512"
+      )
+    )
+    assertEquals(RagConfig.from(both).map(_.embedding.dimension), Right(512))
+    assertEquals(S3VectorsConfig.from(both).map(_.dimension), Right(512))
+  }
+
+  test("a wrong-typed dimension is reported once, by its own section") {
+    val m = merged(Map(ConfigKeys.S3VectorsDimension.envVar -> "large"))
+    assertEquals(
+      S3VectorsConfig.from(m),
+      Left(List(ConfigError.WrongType(ConfigKeys.S3VectorsDimension.path, "integer")))
+    )
+    assert(EmbeddingConfig.from(m).isRight)
+  }
+
+  test("S3 Vectors index names that break the naming rule are rejected") {
+    val key = ConfigKeys.s3VectorsIndex(VectorDocumentType.CollaborationPath)
+    Seq("ab", "Collab-Path", "collab_path", "-path", "path-", "a" * 64).foreach { bad =>
+      assertEquals(
+        invalidAt(S3VectorsConfig.from(merged(Map(key.envVar -> bad))).left.getOrElse(Nil)),
+        Set(key.path),
+        bad
+      )
+    }
+    assert(S3VectorsConfig.from(merged(Map(key.envVar -> "collab.path-v2"))).isRight)
+  }
+
+  test("two document types may not share an index") {
+    val a = ConfigKeys.s3VectorsIndex(VectorDocumentType.ResearcherProfile)
+    val b = ConfigKeys.s3VectorsIndex(VectorDocumentType.PaperAbstract)
+    val m = merged(Map(b.envVar -> "researcher-profile-v1"))
+    assertEquals(invalidAt(S3VectorsConfig.from(m).left.getOrElse(Nil)), Set(a.path, b.path))
+  }
+
+  test("S3 Vectors bucket, dimension range, and distance metric rules") {
+    val m = merged(
+      Map(
+        ConfigKeys.S3VectorsBucket.envVar -> "vectors.with.dots",
+        ConfigKeys.S3VectorsDistanceMetric.envVar -> "dot",
+        ConfigKeys.S3VectorsDimension.envVar -> "5000",
+        ConfigKeys.EmbeddingDimension.envVar -> "5000"
+      )
+    )
+    assertEquals(
+      invalidAt(S3VectorsConfig.from(m).left.getOrElse(Nil)),
+      Set(
+        ConfigKeys.S3VectorsBucket.path,
+        ConfigKeys.S3VectorsDistanceMetric.path,
+        ConfigKeys.S3VectorsDimension.path
+      )
+    )
+    val euclid = merged(Map(ConfigKeys.S3VectorsDistanceMetric.envVar -> "euclidean"))
+    assertEquals(
+      S3VectorsConfig.from(euclid).map(_.distanceMetric),
+      Right(DistanceMetric.Euclidean)
+    )
+  }
+
+  test("embedding provider and secret ID rules; the secret is an ID, never a key") {
+    val m = merged(
+      Map(
+        ConfigKeys.EmbeddingProvider.envVar -> "bedrock",
+        ConfigKeys.EmbeddingApiKeySecretId.envVar -> "pa-not a secret id"
+      )
+    )
+    assertEquals(
+      invalidAt(EmbeddingConfig.from(m).left.getOrElse(Nil)),
+      Set(ConfigKeys.EmbeddingProvider.path, ConfigKeys.EmbeddingApiKeySecretId.path)
+    )
+    val arn = merged(
+      Map(
+        ConfigKeys.EmbeddingApiKeySecretId.envVar ->
+          "arn:aws:secretsmanager:us-east-2:111122223333:secret:scholarchain/voyage-AbCdEf"
+      )
+    )
+    assert(EmbeddingConfig.from(arn).isRight)
+    val ref = ConfigLoader.referenceConfig()
+    assertEquals(ref.getString(ConfigKeys.EmbeddingApiKeySecretId.path), ConfigLoader.Placeholder)
+    assert(!ConfigKeys.all.exists(k => k.path.endsWith("api-key")), "no key-valued config entry")
+  }
+
+  test("S3 prefixes: shape, distinct, and not nested") {
+    val bad = merged(
+      Map(
+        ConfigKeys.S3PrefixRaw.envVar -> "/raw",
+        ConfigKeys.S3PrefixReports.envVar -> "graph/reports",
+        ConfigKeys.S3PrefixLogs.envVar -> "curated"
+      )
+    )
+    assertEquals(
+      invalidAt(S3Config.from(bad).left.getOrElse(Nil)),
+      Set(
+        ConfigKeys.S3PrefixRaw.path,
+        ConfigKeys.S3PrefixReports.path,
+        ConfigKeys.S3PrefixLogs.path,
+        ConfigKeys.S3PrefixCurated.path
+      )
+    )
+    Seq("raw/", "a//b", "raw/../x", "Raw", "raw data").foreach { p =>
+      assertEquals(
+        invalidAt(
+          S3Config.from(merged(Map(ConfigKeys.S3PrefixRaw.envVar -> p))).left.getOrElse(Nil)
+        ),
+        Set(ConfigKeys.S3PrefixRaw.path),
+        p
+      )
+    }
+    assert(S3Config.from(merged(Map(ConfigKeys.S3PrefixRaw.envVar -> "data/raw-v2"))).isRight)
+  }
+
+  test("DynamoDB table names: shape and distinct") {
+    val m = merged(
+      Map(
+        ConfigKeys.DynamoDbQuerySession.envVar -> "file-run-ledger",
+        ConfigKeys.DynamoDbEvidenceBundle.envVar -> "has space"
+      )
+    )
+    assertEquals(
+      invalidAt(DynamoDbTables.from(m).left.getOrElse(Nil)),
+      Set(
+        ConfigKeys.DynamoDbQuerySession.path,
+        ConfigKeys.DynamoDbRunLedger.path,
+        ConfigKeys.DynamoDbEvidenceBundle.path
+      )
+    )
+  }
+
+  test("Neptune: read-only by default; the loader mode requires role ARN and load source") {
+    val ro = NeptuneConfig.from(merged()).orFail
+    assert(ro.readOnly)
+    assertEquals(ro.bulkLoad, None)
+    val writer = merged(Map(ConfigKeys.NeptuneReadOnly.envVar -> "false"))
+    assertEquals(
+      NeptuneConfig.from(writer).left.map(_.toSet),
+      Left(
+        Set(
+          ConfigError.UnresolvedPlaceholder(ConfigKeys.NeptuneBulkLoadRoleArn.path),
+          ConfigError.UnresolvedPlaceholder(ConfigKeys.NeptuneLoadSourceUri.path)
+        )
+      )
+    )
+    val loader = merged(
+      Map(
+        ConfigKeys.NeptuneReadOnly.envVar -> "false",
+        ConfigKeys.NeptuneBulkLoadRoleArn.envVar ->
+          "arn:aws:iam::111122223333:role/scholarchain-neptune-load",
+        ConfigKeys.NeptuneLoadSourceUri.envVar -> "s3://example-bucket/graph/neptune/"
+      )
+    )
+    assertEquals(
+      NeptuneConfig.from(loader).map(_.bulkLoad),
+      Right(
+        Some(
+          NeptuneBulkLoadConfig(
+            "arn:aws:iam::111122223333:role/scholarchain-neptune-load",
+            "s3://example-bucket/graph/neptune/"
+          )
+        )
+      )
+    )
+    val badLoader = merged(
+      Map(
+        ConfigKeys.NeptuneReadOnly.envVar -> "false",
+        ConfigKeys.NeptuneBulkLoadRoleArn.envVar -> "scholarchain-neptune-load",
+        ConfigKeys.NeptuneLoadSourceUri.envVar -> "https://example.com/x"
+      )
+    )
+    assertEquals(
+      invalidAt(NeptuneConfig.from(badLoader).left.getOrElse(Nil)),
+      Set(ConfigKeys.NeptuneBulkLoadRoleArn.path, ConfigKeys.NeptuneLoadSourceUri.path)
+    )
+  }
+
+  test("Neptune endpoint and port rules") {
+    val m = merged(
+      Map(
+        ConfigKeys.NeptuneEndpoint.envVar -> "https://neptune.example.internal",
+        ConfigKeys.NeptunePort.envVar -> "70000"
+      )
+    )
+    assertEquals(
+      invalidAt(NeptuneConfig.from(m).left.getOrElse(Nil)),
+      Set(ConfigKeys.NeptuneEndpoint.path, ConfigKeys.NeptunePort.path)
+    )
+  }
+
+  test("every new key has a SCHOLARCHAIN_ environment variable that overrides it") {
+    val c = ConfigLoader
+      .loadAll(
+        externalEnv ++ Map(
+          ConfigKeys.EmbeddingModelId.envVar -> "voyage-4",
+          ConfigKeys.NeptuneIamAuth.envVar -> "false",
+          ConfigKeys.S3PrefixSemanticContext.envVar -> "semantic"
+        ),
+        files(ExternalPath -> completeExternal)
+      )
+      .orFail
+    assertEquals(c.rag.embedding.modelId, "voyage-4")
+    assertEquals(c.storage.neptune.iamAuth, false)
+    assertEquals(c.storage.s3.prefixes.semanticContext, "semantic")
+  }
+
+  // ---- removed keys (review finding m12) -----------------------------------------------
+
+  private val removedKeyExamples: Map[String, String] = Map(
+    "scholarchain.storage.raw-bucket" -> "\"old-raw\"",
+    "scholarchain.storage.curated-bucket" -> "\"old-curated\"",
+    "scholarchain.storage.neptune-endpoint" -> "\"neptune.example.internal\"",
+    "scholarchain.storage.dynamodb-table" -> "\"old-table\"",
+    "scholarchain.storage.vector-bucket" -> "\"old-vectors\"",
+    "scholarchain.storage.vector-index" -> "\"old-index\"",
+    "scholarchain.rag.embedding-model-id" -> "\"emb-model\""
+  )
+
+  test("every removed key is listed with a replacement that is a declared key") {
+    assertEquals(ConfigLoader.RemovedKeys.keySet, removedKeyExamples.keySet)
+    val declared = ConfigKeys.all.map(_.path).toSet
+    ConfigLoader.RemovedKeys.foreach { (old, replacement) =>
+      assert(!declared.contains(old), s"$old is removed but still declared")
+      assert(!ConfigLoader.referenceConfig().hasPath(old), old)
+      val named = "scholarchain\\.[a-z0-9.-]+".r.findAllIn(replacement).toSeq
+      assert(named.nonEmpty, replacement)
+      named.foreach { p =>
+        assert(
+          declared.exists(d => d == p || d.startsWith(p.stripSuffix(".") + ".")),
+          s"$old -> $p"
+        )
+      }
+    }
+  }
+
+  test("a v1 file that still sets a removed key is rejected, naming the replacement") {
+    removedKeyExamples.foreach { (old, value) =>
+      val file = completeExternal + s"\n$old = $value\n"
+      assertEquals(
+        load(externalEnv, files(ExternalPath -> file)),
+        Left(List(ConfigError.RemovedKey(ExternalPath, old, ConfigLoader.RemovedKeys(old)))),
+        old
+      )
+    }
+    assertEquals(
+      ConfigLoader.RemovedKeys("scholarchain.rag.embedding-model-id"),
+      "scholarchain.rag.embedding.model-id"
+    )
+  }
+
+  test("every removed key in one file is reported, in a stable order; null counts as set") {
+    val file = completeExternal +
+      "\nscholarchain.storage.vector-index = null\nscholarchain.storage.raw-bucket = \"x\"\n"
+    assertEquals(
+      load(externalEnv, files(ExternalPath -> file)),
+      Left(
+        List(
+          ConfigError.RemovedKey(
+            ExternalPath,
+            "scholarchain.storage.raw-bucket",
+            ConfigLoader.RemovedKeys("scholarchain.storage.raw-bucket")
+          ),
+          ConfigError.RemovedKey(
+            ExternalPath,
+            "scholarchain.storage.vector-index",
+            ConfigLoader.RemovedKeys("scholarchain.storage.vector-index")
+          )
+        )
+      )
+    )
+  }
+
+  test("a v1 file without removed keys still loads (config-version is not bumped)") {
+    assertEquals(ConfigLoader.SupportedConfigVersions, Set(1))
+    assert(load(externalEnv, files(ExternalPath -> completeExternal)).isRight)
+  }
+
+  test("a set environment variable of a removed key is rejected; a blank one is ignored") {
+    ConfigLoader.RemovedEnvVars.foreach { (name, replacement) =>
+      assertEquals(
+        load(externalEnv + (name -> "value"), files(ExternalPath -> completeExternal)),
+        Left(List(ConfigError.RemovedKey("environment variables", name, replacement))),
+        name
+      )
+      assert(load(externalEnv + (name -> "  "), files(ExternalPath -> completeExternal)).isRight)
+    }
+    val declaredEnv = ConfigKeys.all.map(_.envVar).toSet
+    assertEquals(ConfigLoader.RemovedEnvVars.keySet.intersect(declaredEnv), Set.empty[String])
+    // The two old variables that replacement keys reuse are still honoured.
+    assert(declaredEnv.contains("SCHOLARCHAIN_NEPTUNE_ENDPOINT"))
+    assert(declaredEnv.contains("SCHOLARCHAIN_EMBEDDING_MODEL_ID"))
+  }
+
+  // ---- OpenSearch endpoint shape (review finding m12) ------------------------------------
+
+  test("an enabled OpenSearch endpoint must be a host name") {
+    val on = Map(ConfigKeys.OpenSearchEnabled.envVar -> "true")
+    Seq("https://search.example.internal", "search.example.internal:443", "Search.Example", "a b")
+      .foreach { bad =>
+        assertEquals(
+          OpenSearchConfig
+            .from(merged(on + (ConfigKeys.OpenSearchEndpoint.envVar -> bad)))
+            .left
+            .map(invalidAt),
+          Left(Set(ConfigKeys.OpenSearchEndpoint.path)),
+          bad
+        )
+      }
+    assertEquals(
+      OpenSearchConfig.from(
+        merged(on + (ConfigKeys.OpenSearchEndpoint.envVar -> "search-dev.example.internal"))
+      ),
+      Right(OpenSearchConfig(enabled = true, Some("search-dev.example.internal")))
+    )
+    // Disabled: the endpoint is neither read nor checked, so a malformed value is harmless.
+    assertEquals(
+      OpenSearchConfig.from(merged(Map(ConfigKeys.OpenSearchEndpoint.envVar -> "https://x"))),
+      Right(OpenSearchConfig(enabled = false, None))
     )
   }

@@ -1,0 +1,19 @@
+# Example values only. Copy to `local.secret.tfvars` (git-ignored by the *.secret.tfvars rule)
+# and fill in real values there. Never commit the real account ID, admin IP, or key pair name.
+
+region      = "us-east-2"
+environment = "dev"
+
+aws_account_id = "111122223333"
+
+# Your public IP as a /32 (documentation range shown).
+admin_cidr            = "203.0.113.10/32"
+bastion_key_pair_name = "example-existing-key-pair"
+
+# From `terraform output` in ../storage.
+artifact_bucket_name  = "example-scholarchain-dev-artifacts"
+artifact_kms_key_arn  = "arn:aws:kms:us-east-2:111122223333:key/00000000-0000-0000-0000-000000000000"
+load_source_prefix    = "graph/neptune-load/"
+runtime_role_name     = "scholarchain-dev-storage-runtime"
+loader_role_name      = "scholarchain-dev-storage-loader"
+integration_role_name = "scholarchain-dev-storage-integration-test"
