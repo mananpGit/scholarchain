@@ -1,7 +1,8 @@
 package scholarchain.storage.s3
 
 import scholarchain.core.config.S3Prefixes
-import scholarchain.core.ids.RunId
+import scholarchain.core.ids.{RunId, StableHash}
+import scholarchain.core.model.VectorDocumentType
 import scholarchain.storage.StorageError
 
 /** The six top-level areas of the runtime-artifact bucket (`storage.s3.prefixes`).
@@ -73,6 +74,46 @@ final class S3Layout(prefixes: S3Prefixes):
       runId: RunId
   ): Either[StorageError, String] =
     runPrefix(area, datasetOrStage, runId).map(_ + "/_provenance.json")
+
+  /** The authoritative text of one embedded document, content-addressed and therefore immutable
+    * and shared by every run that embeds the same text for the same document type:
+    *
+    * {{{
+    * <semantic-context>/vector-text/<documentType wire>/<first 2 hex>/<64 hex>.txt
+    * }}}
+    *
+    * `textUri` in vector metadata points here; `textSha256` is the same hash.
+    */
+  def documentTextKey(
+      documentType: VectorDocumentType,
+      textSha256: String
+  ): Either[StorageError, String] =
+    if !StableHash.isSha256Ref(textSha256) then
+      Left(StorageError.InvalidRecord("S3Layout", List(s"not a sha256 reference: $textSha256")))
+    else
+      val hex = textSha256.stripPrefix("sha256:")
+      Right(
+        s"${prefix(S3Area.SemanticContext)}/${S3Layout.VectorTextSegment}/${documentType.wire}/" +
+          s"${hex.take(2)}/$hex.txt"
+      )
+
+  /** A file of a profile-source extraction run (`semantic-context/profile-source/run-<hex>/...`). */
+  def profileSourceKey(runId: RunId, relative: String): Either[StorageError, String] =
+    key(S3Area.SemanticContext, S3Layout.ProfileSourceStage, runId, relative)
+
+  /** A file of an embedding work queue (`semantic-context/embedding-queue/run-<hex>/...`). */
+  def embeddingQueueKey(queueRunId: RunId, relative: String): Either[StorageError, String] =
+    key(S3Area.SemanticContext, S3Layout.EmbeddingQueueStage, queueRunId, relative)
+
+object S3Layout:
+  /** Dataset-or-stage segment of profile-source shards. */
+  val ProfileSourceStage: String = "profile-source"
+
+  /** Dataset-or-stage segment of embedding work queues. */
+  val EmbeddingQueueStage: String = "embedding-queue"
+
+  /** Segment under semantic-context holding content-addressed document texts. */
+  val VectorTextSegment: String = "vector-text"
 
 /** One object listed in a run manifest, with its content hash and source references. */
 final case class RunManifestEntry(

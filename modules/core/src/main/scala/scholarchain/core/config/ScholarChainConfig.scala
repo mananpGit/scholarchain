@@ -430,10 +430,48 @@ object EmbeddingConfig:
     )
   }
 
+/** The token budget of semantic-document chunks (`rag.chunking`).
+  *
+  *   - `maxTokens`: tokens per chunk, in `[1, ChunkingConfig.MaxMaxTokens]` (default
+  *     [[ChunkingConfig.DefaultMaxTokens]]).
+  *   - `overlapTokens`: tokens shared by consecutive chunks, in `[0, maxTokens)` (default
+  *     [[ChunkingConfig.DefaultOverlapTokens]]).
+  *
+  * How tokens are counted and how text is split are owned by the rag stage; core only declares
+  * and validates the budget. The section has no placeholders, so it loads from reference.conf
+  * alone.
+  */
+final case class ChunkingConfig(maxTokens: Int, overlapTokens: Int)
+
+object ChunkingConfig:
+  val DefaultMaxTokens: Int = 512
+  val DefaultOverlapTokens: Int = 64
+  val MaxMaxTokens: Int = 8000
+
+  def from(c: Config): Either[List[ConfigError], ChunkingConfig] = FieldReader.read(c) { r =>
+    val max = r.int(ConfigKeys.ChunkingMaxTokens)
+    val overlap = r.int(ConfigKeys.ChunkingOverlapTokens)
+    r.check(ConfigKeys.ChunkingMaxTokens)(
+      max >= 1 && max <= MaxMaxTokens,
+      s"must be in [1, $MaxMaxTokens]"
+    )
+    r.check(ConfigKeys.ChunkingOverlapTokens)(overlap >= 0, "must be >= 0")
+    // The cross-field rule is reported on overlap, and only when max-tokens itself is valid, so
+    // each bad value yields one error naming its root cause.
+    r.peekInt(ConfigKeys.ChunkingMaxTokens).filter(m => m >= 1 && m <= MaxMaxTokens).foreach { m =>
+      r.check(ConfigKeys.ChunkingOverlapTokens)(
+        overlap < 0 || overlap < m,
+        s"must be < ${ConfigKeys.ChunkingMaxTokens.path} ($m), was $overlap"
+      )
+    }
+    r.result(ChunkingConfig(max, overlap))
+  }
+
 final case class RagConfig(
     generationModelId: String,
     retrievalTopK: Int,
-    embedding: EmbeddingConfig
+    embedding: EmbeddingConfig,
+    chunking: ChunkingConfig
 )
 
 object RagConfig:
@@ -445,9 +483,10 @@ object RagConfig:
       r.result((gen, topK))
     }
     val embedding = EmbeddingConfig.from(c)
-    (base, embedding) match
-      case (Right((gen, topK)), Right(e)) => Right(RagConfig(gen, topK, e))
-      case _ => Left(List(base, embedding).flatMap(_.left.toSeq.flatten))
+    val chunking = ChunkingConfig.from(c)
+    (base, embedding, chunking) match
+      case (Right((gen, topK)), Right(e), Right(ch)) => Right(RagConfig(gen, topK, e, ch))
+      case _ => Left(List(base, embedding, chunking).flatMap(_.left.toSeq.flatten))
 
 /** The full typed configuration contract. Components that need only one section should read
   * that section (for example `StorageConfig.from`), so placeholders in unrelated sections do not

@@ -10,6 +10,7 @@ import software.amazon.awssdk.services.s3vectors.S3VectorsClient
 import software.amazon.awssdk.services.s3vectors.model.{
   GetIndexRequest,
   GetVectorsRequest,
+  ListVectorsRequest,
   PutInputVector,
   PutVectorsRequest,
   QueryVectorsRequest,
@@ -18,6 +19,11 @@ import software.amazon.awssdk.services.s3vectors.model.{
 }
 
 import scala.jdk.CollectionConverters.*
+
+/** The result of a bounded vector count: `complete = false` means the page bound was reached and
+  * `counted` is a lower bound.
+  */
+final case class VectorCount(index: String, counted: Long, pages: Int, complete: Boolean)
 
 /** S3 Vectors request limits from
   * https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.html (checked
@@ -112,6 +118,45 @@ final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: 
             Left(StorageError.ServiceFailure(operation, S3VectorStore.validationMessage(e)))
       }
       .flatten
+
+  /** Counts the vectors of `index` by paging `ListVectors` with keys only (`returnData` and
+    * `returnMetadata` false, `maxResults` 1000, the documented maximum; a page may hold fewer when
+    * it reaches 1 MB). Read-only, and O(n / 1000) list calls, each retried by the shared policy.
+    * Stops after `maxPages` pages and reports `complete = false` rather than reading on: an
+    * unbounded scan is not offered.
+    * (https://docs.aws.amazon.com/AmazonS3/latest/API/API_S3VectorBuckets_ListVectors.html)
+    */
+  def countVectors(
+      index: String,
+      maxPages: Int = S3VectorStore.DefaultCountPages
+  ): Either[StorageError, VectorCount] =
+    if maxPages < 1 || maxPages > S3VectorStore.MaxCountPages then
+      Left(StorageError.Unsupported(s"maxPages must be in [1, ${S3VectorStore.MaxCountPages}]"))
+    else
+      @scala.annotation.tailrec
+      def loop(
+          token: Option[String],
+          counted: Long,
+          pages: Int
+      ): Either[StorageError, VectorCount] =
+        val b = ListVectorsRequest
+          .builder()
+          .vectorBucketName(vectorBucket)
+          .indexName(index)
+          .maxResults(S3VectorStore.ListPageSize)
+          .returnData(false)
+          .returnMetadata(false)
+        token.foreach(t => b.nextToken(t))
+        call(s"s3vectors:ListVectors $index", index)(client.listVectors(b.build())) match
+          case Left(e) => Left(e)
+          case Right(r) =>
+            val n = counted + r.vectors().size
+            val next = Option(r.nextToken()).filter(_.nonEmpty)
+            if next.isEmpty then Right(VectorCount(index, n, pages + 1, complete = true))
+            else if pages + 1 >= maxPages then
+              Right(VectorCount(index, n, pages + 1, complete = false))
+            else loop(next, n, pages + 1)
+      loop(None, 0L, 0)
 
   def put(index: String, vectors: Seq[VectorRecord]): Either[StorageError, Unit] =
     if vectors.isEmpty then Right(())
@@ -236,6 +281,15 @@ final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: 
 object S3VectorStore:
   /** Upper bound on the length of an S3 Vectors error message carried in a [[StorageError]]. */
   val MaxErrorChars: Int = 2000
+
+  /** `ListVectors` page size for counting: the documented maximum `maxResults`. */
+  val ListPageSize: Int = 1000
+
+  /** Default page bound of [[S3VectorStore.countVectors]]: up to 100,000 vectors at 1,000 per page. */
+  val DefaultCountPages: Int = 100
+
+  /** Hard page bound of a count (about 1,000,000 vectors). */
+  val MaxCountPages: Int = 1000
 
   /** At most this many `fieldList` entries are listed; the rest are counted. */
   val MaxFields: Int = 10

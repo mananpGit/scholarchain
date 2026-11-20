@@ -58,6 +58,9 @@ final class CannedS3VectorsHttp extends SdkHttpClient:
   var distanceMetric: String = "cosine"
   var nonFilterableKeys: Set[String] = VectorMetadataCodec.NonFilterableKeys.toSet
   var indexMode: Option[String] = Some("ENHANCED")
+
+  /** Most vectors in one `ListVectors` page. */
+  var listPageCap: Int = 1000
   val stored: mutable.LinkedHashMap[String, ujson.Value] = mutable.LinkedHashMap.empty
   val calls: mutable.ArrayBuffer[(String, ujson.Value)] = mutable.ArrayBuffer.empty
 
@@ -128,6 +131,17 @@ final class CannedS3VectorsHttp extends SdkHttpClient:
                 case MissingKeys.KeyOnly => Some(ujson.Obj("key" -> k))
         }
         (200, Map.empty, ujson.write(ujson.Obj("vectors" -> ujson.Arr.from(out))))
+      case "/ListVectors" =>
+        // Keys only, in insertion order; the token is the offset of the next page. A page holds
+        // at most `listPageCap` vectors, whatever `maxResults` asks (the service may also return
+        // fewer, at 1 MB).
+        val start = body.obj.get("nextToken").map(_.str.toInt).getOrElse(0)
+        val size = math.min(body.obj.get("maxResults").map(_.num.toInt).getOrElse(500), listPageCap)
+        val keys = stored.keys.toVector
+        val page = keys.slice(start, start + size)
+        val out = ujson.Obj("vectors" -> ujson.Arr.from(page.map(k => ujson.Obj("key" -> k))))
+        if start + size < keys.size then out("nextToken") = (start + size).toString
+        (200, Map.empty, ujson.write(out))
       case other =>
         (
           400,

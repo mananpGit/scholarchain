@@ -153,6 +153,14 @@ final class LoadRecorder(
         (),
         StorageError.InvalidRecord("Provenance", List("run ID differs from the started entry"))
       )
+      configKey <- layout
+        .runPrefix(S3Area.Reports, facts.stage, prov.runId)
+        .map(p => s"$p/${LoadRecorder.ConfigFile}")
+      _ <- objects.putImmutable(
+        configKey,
+        LoadRecorder.configJson(prov.runId, facts).getBytes(UTF_8),
+        "application/json"
+      )
       provKey <- layout.provenanceKey(S3Area.Reports, facts.stage, prov.runId)
       provJson <- Wire.encodeValidated(prov).left.map(StorageError.fromCore("Provenance", _))
       _ <- objects.putImmutable(provKey, provJson.getBytes(UTF_8), "application/json")
@@ -209,3 +217,21 @@ final class LoadRecorder(
     fail(started, error.describe) match
       case Right(_) => error
       case Left(ledgerError) => StorageError.RecordingFailed(error, ledgerError)
+
+object LoadRecorder:
+  /** The literal run configuration, written next to `_provenance.json` on success. Core
+    * `Provenance` carries only the config hash; this file holds the values that were hashed (for
+    * example `embedding.renderer-version`), so a run can be audited without recomputing the hash.
+    */
+  val ConfigFile: String = "_config.json"
+
+  def configJson(runId: RunId, facts: LoadFacts): String =
+    ujson.write(
+      ujson.Obj(
+        "runId" -> runId.value,
+        "stage" -> facts.stage,
+        "configHash" -> facts.configHash,
+        "config" -> ujson.Obj.from(facts.config.toSeq.sorted.map((k, v) => k -> ujson.Str(v)))
+      ),
+      indent = 2
+    )

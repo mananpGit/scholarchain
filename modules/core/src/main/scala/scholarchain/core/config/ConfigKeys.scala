@@ -162,6 +162,12 @@ object ConfigKeys:
     "SCHOLARCHAIN_EMBEDDING_API_KEY_SECRET_ID"
   )
 
+  // ---- rag.chunking (token budget of semantic-document chunks; non-secret defaults) -------
+  val ChunkingMaxTokens: ConfigKey =
+    k("rag.chunking.max-tokens", Integer, "SCHOLARCHAIN_RAG_CHUNKING_MAX_TOKENS")
+  val ChunkingOverlapTokens: ConfigKey =
+    k("rag.chunking.overlap-tokens", Integer, "SCHOLARCHAIN_RAG_CHUNKING_OVERLAP_TOKENS")
+
   val all: Seq[ConfigKey] = Seq(
     AwsAccountId,
     AwsRegion,
@@ -193,5 +199,7 @@ object ConfigKeys:
     EmbeddingProvider,
     EmbeddingModelId,
     EmbeddingDimension,
-    EmbeddingApiKeySecretId
+    EmbeddingApiKeySecretId,
+    ChunkingMaxTokens,
+    ChunkingOverlapTokens
   )

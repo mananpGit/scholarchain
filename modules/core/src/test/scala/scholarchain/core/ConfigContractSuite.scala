@@ -64,7 +64,9 @@ class ConfigContractSuite extends munit.FunSuite:
     ConfigKeys.S3VectorsDistanceMetric -> "cosine",
     ConfigKeys.EmbeddingProvider -> "voyage",
     ConfigKeys.EmbeddingModelId -> "voyage-4-lite",
-    ConfigKeys.EmbeddingDimension -> 1024
+    ConfigKeys.EmbeddingDimension -> 1024,
+    ConfigKeys.ChunkingMaxTokens -> 512,
+    ConfigKeys.ChunkingOverlapTokens -> 64
   )
 
   /** Placeholders that are required only when a flag enables them. */
@@ -779,6 +781,109 @@ class ConfigContractSuite extends munit.FunSuite:
     // The two old variables that replacement keys reuse are still honoured.
     assert(declaredEnv.contains("SCHOLARCHAIN_NEPTUNE_ENDPOINT"))
     assert(declaredEnv.contains("SCHOLARCHAIN_EMBEDDING_MODEL_ID"))
+  }
+
+  // ---- rag.chunking (Phase 8) -----------------------------------------------------------
+
+  private def chunking(env: Map[String, String] = Map.empty, file: String = completeExternal) =
+    ChunkingConfig.from(merged(env, file))
+
+  private def chunkEnv(max: String, overlap: String): Map[String, String] = Map(
+    ConfigKeys.ChunkingMaxTokens.envVar -> max,
+    ConfigKeys.ChunkingOverlapTokens.envVar -> overlap
+  )
+
+  test("rag.chunking keys, types, and environment variables are declared") {
+    assertEquals(
+      ConfigKeys.ChunkingMaxTokens,
+      ConfigKey(
+        "scholarchain.rag.chunking.max-tokens",
+        ConfigKeyType.Integer,
+        "SCHOLARCHAIN_RAG_CHUNKING_MAX_TOKENS"
+      )
+    )
+    assertEquals(
+      ConfigKeys.ChunkingOverlapTokens,
+      ConfigKey(
+        "scholarchain.rag.chunking.overlap-tokens",
+        ConfigKeyType.Integer,
+        "SCHOLARCHAIN_RAG_CHUNKING_OVERLAP_TOKENS"
+      )
+    )
+    assert(ConfigKeys.all.contains(ConfigKeys.ChunkingMaxTokens))
+    assert(ConfigKeys.all.contains(ConfigKeys.ChunkingOverlapTokens))
+  }
+
+  test("rag.chunking defaults to 512 / 64 and loads from reference.conf alone") {
+    assertEquals(ChunkingConfig.DefaultMaxTokens, 512)
+    assertEquals(ChunkingConfig.DefaultOverlapTokens, 64)
+    assertEquals(ChunkingConfig.MaxMaxTokens, 8000)
+    val ref = load(Map.empty, noFiles).orFail
+    assertEquals(ChunkingConfig.from(ref), Right(ChunkingConfig(512, 64)))
+    val c = ConfigLoader.loadAll(externalEnv, files(ExternalPath -> completeExternal)).orFail
+    assertEquals(c.rag.chunking, ChunkingConfig(512, 64))
+  }
+
+  test("rag.chunking can be overridden by the external file and the environment") {
+    val fromFile = completeExternal.replace(
+      "retrieval-top-k = 8",
+      "retrieval-top-k = 8\n    chunking { max-tokens = 1024, overlap-tokens = 128 }"
+    )
+    assertEquals(chunking(file = fromFile), Right(ChunkingConfig(1024, 128)))
+    val c = ConfigLoader
+      .loadAll(externalEnv ++ chunkEnv("256", "0"), files(ExternalPath -> fromFile))
+      .orFail
+    assertEquals(c.rag.chunking, ChunkingConfig(256, 0))
+    // Boundaries are accepted.
+    assertEquals(chunking(chunkEnv("8000", "7999")), Right(ChunkingConfig(8000, 7999)))
+    assertEquals(chunking(chunkEnv("1", "0")), Right(ChunkingConfig(1, 0)))
+  }
+
+  test("rag.chunking max-tokens must be in [1, 8000]") {
+    Seq("0", "-1", "8001").foreach { bad =>
+      assertEquals(
+        chunking(chunkEnv(bad, "0")).left.map(invalidAt),
+        Left(Set(ConfigKeys.ChunkingMaxTokens.path)),
+        bad
+      )
+    }
+  }
+
+  test("rag.chunking overlap-tokens must be >= 0") {
+    assertEquals(
+      chunking(chunkEnv("512", "-1")),
+      Left(List(ConfigError.InvalidValue(ConfigKeys.ChunkingOverlapTokens.path, "must be >= 0")))
+    )
+  }
+
+  test("rag.chunking overlap-tokens must be less than max-tokens") {
+    Seq(("512", "512"), ("512", "600"), ("1", "1")).foreach { (max, overlap) =>
+      assertEquals(
+        chunking(chunkEnv(max, overlap)).left.map(invalidAt),
+        Left(Set(ConfigKeys.ChunkingOverlapTokens.path)),
+        s"$max/$overlap"
+      )
+    }
+    // Lowering only max-tokens below the default overlap is rejected too.
+    assertEquals(
+      chunking(Map(ConfigKeys.ChunkingMaxTokens.envVar -> "64")).left.map(invalidAt),
+      Left(Set(ConfigKeys.ChunkingOverlapTokens.path))
+    )
+  }
+
+  test("rag.chunking wrong types are typed errors and fail the rag section") {
+    assertEquals(
+      chunking(chunkEnv("big", "64")),
+      Left(List(ConfigError.WrongType(ConfigKeys.ChunkingMaxTokens.path, "integer")))
+    )
+    assertEquals(
+      chunking(chunkEnv("512", "some")),
+      Left(List(ConfigError.WrongType(ConfigKeys.ChunkingOverlapTokens.path, "integer")))
+    )
+    assertEquals(
+      RagConfig.from(merged(chunkEnv("512", "512"))).left.map(invalidAt),
+      Left(Set(ConfigKeys.ChunkingOverlapTokens.path))
+    )
   }
 
   // ---- OpenSearch endpoint shape (review finding m12) ------------------------------------

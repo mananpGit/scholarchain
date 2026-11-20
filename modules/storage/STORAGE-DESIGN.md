@@ -1049,3 +1049,112 @@ the `--actual-export-uri` argument and is read only by the human's sync.
   expressions with leases) is pending a human run with Docker.
 - The Phase 6 export root and the subset policy are command-line arguments. There is no core
   configuration key for them yet (BLOCKED-ON domain-engineer if one is wanted).
+
+## 16. Embedding and S3 Vectors ingestion (Phase 8)
+
+Module seam (orchestrator decision): storage owns the source extraction, the queue, the text
+store, the `TextEmbedder` port and the driver; rag renders documents and implements the embedder
+(Voyage). Everything rag calls is outside `scholarchain.storage.loader` (packages `ingest`,
+`ports`, `vectors`, `fakes`), so `checkRuntimeIsolation` holds.
+
+### 16.1 Profile-source extraction (`loader.ProfileSourceExtract`, `ProfileSourceMain`)
+
+- Reads the local sync of the Round 4 export (section 10; primary role; tables
+  `ProfileSourceExtract.Tables`). Provenance input URIs are the **actual** export root
+  (`--actual-export-uri`), never the manifest `targetUri`.
+- Slices: `subset` (the Neptune subset, read from the `nodes/researcher.csv` and `nodes/work.csv`
+  `:ID` column of a `NeptunePrepMain` output directory, 1,417 researchers and 11,803 works in
+  Phase 7) or `full`.
+- Records (`ingest.ProfileSources`, codec `ProfileSourceCodec`, schema version 1):
+  `researcher-facts` (one per `researcher_metrics` row: researcher x window),
+  `community-facts` (communities of 2+ members per window), `work-facts` (baseline window, no
+  abstract; `citationCount` is always `null` because the export has no citation table),
+  `collaboration-path-facts` (benchmark pairs and hops per window), `topic-institution-facts`
+  (baseline window; counts over the slice, `countScope`).
+- Output: `semantic-context/profile-source/run-<hex>/<type>/part-<5 digits>.jsonl`, at most
+  `--max-records-per-shard` (default 5,000) records each, plus `source-manifest.json`; rejected
+  rows under `reports/storage-profile-source/run-<hex>/rejected-records.jsonl`; provenance through
+  `LoadRecorder`.
+- **Memory (full mode).** Rows are held in memory per table (as in section 10). `coauthor_edge` of
+  four windows and `researcher` dominate; the full mode needs a heap of several GB and has not
+  been run. Use `subset` unless a human sizes the machine first.
+
+### 16.2 Queue, text store, driver
+
+- Text store: `semantic-context/vector-text/<documentType>/<2 hex>/<64 hex>.txt`,
+  content-addressed (`S3Layout.documentTextKey`), so immutable and shared by runs.
+- Queue (`ingest.EmbeddingQueue`): no SQS (a new AWS resource). Bounded JSONL shards (default
+  200, at most 5,000 documents) and an immutable `queue-manifest.json` under
+  `semantic-context/embedding-queue/run-<queue hex>/`.
+- Status cannot live in the manifest (the object store never overwrites). Each shard's attempts
+  are immutable markers `attempts/run-<ingest hex>/<shard>/attempt-NN.{claim,failed,aborted,done}.json`
+  and `exhausted.json`. A claim is written with `If-None-Match`; an existing claim stops the
+  invocation as a conflict. Each invocation writes
+  `reports/storage-vector-ingest/run-<ingest hex>/invocations/invocation-NNNN.json` listing every
+  shard with its status, plus dead-letter files `dead-letter/<shard>.attempt-NN.rejected.jsonl`
+  and `dead-letter/<shard>.exhausted.jsonl`.
+- Driver (`ingest.VectorIngestionDriver`): skip before embedding when the stored metadata equals
+  the new metadata apart from `runId`; re-embed on a model change or facet change; embed in
+  batches bounded by `embedBatchSize` and the embedder's `maxBatchSize`/`maxBatchCharacters`;
+  write each batch at once through `VectorBatchWriter` (`OnTextChange.Replace` by default).
+  Failed attempts retry up to `maxAttemptsPerShard` (default 3) and then dead-letter the shard;
+  an interrupted claim counts as failed; a fatal error (embedder `Fatal`, missing index, access
+  denied) aborts without using the budget. Bump `retryGeneration` for a new run with a fresh
+  budget (unchanged documents are skipped without an embedding call).
+- Ledger: `started`, then `succeeded` with provenance (counters `written.<index>`,
+  `skipped-unchanged`, `shard-retries`, `shard-failed-attempts`, ...) or `failed` with the counts
+  in the reason. `RunLedgerEntry` itself has no count fields; counts live in the provenance and
+  the snapshot. A crash leaves `started`; the next `begin` waits for the ledger lease (6 h by
+  default).
+- Query latency: `vectors.QueryLatencySampler` (at most 200 queries, topK at most 100,
+  optional rate limit; nearest-rank p50/p95/max).
+
+### 16.3 Runtime port factory (`runtime.StoragePorts`)
+
+- `StoragePorts.fromConfig(config, env, now)`, `fromScholarChain(cfg, env, now)` and
+  `fromParts(aws, s3, tables, vectors, env, now)` return a closeable bundle of `objects`,
+  `vectors`, `stores`, `recorder`, `layout` and `vectorsConfig`. rag and services get ports and
+  never get SDK clients.
+- `fromConfig` reads only the `aws`, `storage.s3`, `storage.dynamodb` and `storage.s3-vectors`
+  sections. If any of them has a placeholder or an invalid value, the call is refused with every
+  key listed, before any client is built.
+- Credentials come from the SDK default chain, and the region comes from configuration. If the
+  environment asks for a role (`AWS_PROFILE` or web identity) and the `sts` module is absent, the
+  call is refused up front. rag and services do not ship `sts`, so they run on the runtime role.
+- `close()` closes every client once and rethrows the first failure.
+- `countVectors(index, maxPages = 100)` pages `ListVectors` with keys only, 1,000 per page. It is
+  read-only and makes O(n / 1000) calls. At the page bound it reports `complete = false`, and the
+  hard bound is 1,000 pages.
+- `LoadRecorder.succeed` also writes `reports/<stage>/run-<hex>/_config.json`. It holds the
+  literal configuration that was hashed into the run ID, including `embedding.renderer-version`.
+
+### 16.4 Review fixes (code review, Phase 8)
+
+- **Upstream accounting** (`EnqueueRequest`). New fields, each defaulting to the old behaviour:
+  - `sourceRecordCount: Option[Long]`;
+  - `upstreamRejections: Seq[UpstreamRejection(entityId, sourceType, reasons)]`;
+  - `notMeaningful: Map[String, Long]`, keyed by `ProfileSourceType` wire name.
+- What the provenance records:
+  - input is the source records;
+  - output is the queued documents;
+  - rejected is the upstream refusals plus the enqueue refusals.
+- Every line of `rejected-records.jsonl` carries `stage`: `render` or `enqueue`.
+- Identities:
+  - records: `sourceRecordCount = renderedRecords + upstreamRejections + notMeaningful`. This is
+    checked before anything is written, and the request is refused if it does not hold.
+  - documents: `renderedDocuments = queued + rejectedAtEnqueue + duplicatesCollapsed`. Conflicting
+    duplicates are rejected one per copy, so every document counts once.
+- **Attempt numbers.** Marker names are `attempt-NN`, with at least two digits. They are parsed at
+  any width, so attempt 100 is read back. Aborted attempts are bounded by
+  `maxAbortedAttemptsPerShard` (default 10). At the bound the invocation ends with a clear reason
+  and claims nothing.
+- **`ProfileSourceMain`.**
+  - Unknown, repeated or malformed flags exit with code 2.
+  - `--dry-run` accepts only `true` or `false`.
+  - The default is a dry run, so a live run needs `--dry-run false`.
+
+### 16.5 Bounded profile for the first live ingestion (human)
+
+Neptune subset only; `writeRatePerSecond` 5 (default), `writeBatchSize` 100, `embedBatchSize`
+64, `maxAttemptsPerShard` 3. A smoke run uses `maxShardsPerInvocation = 1`. Anything larger,
+including full mode, is an expensive-scale change for the human.
