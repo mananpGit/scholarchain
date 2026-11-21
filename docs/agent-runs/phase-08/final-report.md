@@ -1,0 +1,311 @@
+STATUS: COMPLETE
+  - Every Phase 8 work-order deliverable is evidenced:
+    - 17,429 vectors across the five indexes, at least the required 10,000. CLI counts and run provenance agree. REAL-AWS (human-provided).
+    - Throughput, rejected records (0), duplicates (0), latency, index counts, metadata schema and model version (voyage:voyage-4-lite:1024).
+    - Ledger succeeded, 88 of 88 shards, 0 dead-lettered. REAL-AWS.
+    - Smoke: 6 passed, 0 failed, 2 skipped. REAL-AWS.
+  - One evidence item is deferred: the AWS cost-before-credits figure (E13). It can only be read from Cost Explorer later.
+  - Why COMPLETE and not BLOCKED-ON:
+    - That figure is a budget-tracking reading, not a work-order deliverable. No agent work waits on it.
+    - The other cost lines are known: Voyage charged $0 and Anthropic $0.
+    - It follows the Phase 7 precedent, which reported COMPLETE with its pending billing check listed under RISKS and MANUAL ACTION REQUIRED (docs/agent-runs/phase-07/final-report.md).
+  - Labels:
+    - REAL-AWS: a held report of a live run.
+    - REAL-AWS (human-provided): cli-crosscheck.txt or s3-evidence.txt.
+    - REAL-AWS (human-reported): the human's statement, with no held file.
+    - LOCAL/FIXTURE: no AWS or Voyage call.
+  - The human writes the gate.
+OWNER: rag-engineer
+WORK ORDER: Phase 8, the embedding and S3 Vectors ingestion path.
+  - Ingestion into the five existing indexes:
+    - researcher-profile-v1
+    - collaboration-community-v1
+    - paper-abstract-v1
+    - collaboration-path-v1
+    - topic-institution-summary-v1
+  - storage-engineer built:
+    - the bounded manifest-driven S3 queue, with no SQS;
+    - S3 Vectors batch writes;
+    - source and profile text in ordinary S3;
+    - compact metadata;
+    - skip-unchanged by text hash plus model version;
+    - RunLedger failures and retries.
+  - rag-engineer built:
+    - deterministic templates and chunking;
+    - embedding versioning;
+    - Voyage voyage-4-lite at 1024 dimensions behind a port;
+    - retrieval smoke tests;
+    - the compact semantic-context format.
+  - The human ran the live ingestion from docs/operations/phase-08-vector-ingestion-runbook.md.
+  - Contributing agents: storage-engineer, rag-engineer, domain-engineer, documentation-engineer. Reviewer: code-reviewer (read-only).
+  - The orchestrator routed the work and assembled this report from local files, read-only.
+FILES CREATED:
+  - Storage main:
+    - modules/storage/src/main/scala/scholarchain/storage/fakes/DeterministicTextEmbedder.scala
+    - modules/storage/src/main/scala/scholarchain/storage/ingest/EmbeddingQueue.scala
+    - modules/storage/src/main/scala/scholarchain/storage/ingest/JsonFields.scala
+    - modules/storage/src/main/scala/scholarchain/storage/ingest/ProfileSources.scala
+    - modules/storage/src/main/scala/scholarchain/storage/ingest/ProfileSourceStore.scala
+    - modules/storage/src/main/scala/scholarchain/storage/ingest/VectorIngestionDriver.scala
+    - modules/storage/src/main/scala/scholarchain/storage/loader/ProfileSourceExtract.scala
+    - modules/storage/src/main/scala/scholarchain/storage/loader/ProfileSourceMain.scala
+    - modules/storage/src/main/scala/scholarchain/storage/ports/TextEmbedder.scala
+    - modules/storage/src/main/scala/scholarchain/storage/runtime/StoragePorts.scala
+    - modules/storage/src/main/scala/scholarchain/storage/vectors/QueryLatencySampler.scala
+  - Storage test:
+    - modules/storage/src/test/scala/scholarchain/storage/ingest/EmbeddingQueueSuite.scala
+    - modules/storage/src/test/scala/scholarchain/storage/ingest/ProfileSourceCodecSuite.scala
+    - modules/storage/src/test/scala/scholarchain/storage/ingest/VectorIngestionDriverSuite.scala
+    - modules/storage/src/test/scala/scholarchain/storage/loader/ProfileSourceExtractSuite.scala
+    - modules/storage/src/test/scala/scholarchain/storage/loader/ProfileSourceMainSuite.scala
+    - modules/storage/src/test/scala/scholarchain/storage/runtime/StoragePortsSuite.scala
+    - modules/storage/src/test/scala/scholarchain/storage/testkit/IngestFixtures.scala
+    - modules/storage/src/test/scala/scholarchain/storage/vectors/QueryLatencySamplerSuite.scala
+  - Rag main:
+    - modules/rag/src/main/resources/scholarchain/rag/smoke/live-smoke-queries.conf
+    - modules/rag/src/main/scala/scholarchain/rag/chunk/Chunker.scala
+    - modules/rag/src/main/scala/scholarchain/rag/context/SemanticContext.scala
+    - modules/rag/src/main/scala/scholarchain/rag/embedding/ApiKey.scala
+    - modules/rag/src/main/scala/scholarchain/rag/embedding/Embedder.scala
+    - modules/rag/src/main/scala/scholarchain/rag/embedding/EmbeddingModelVersion.scala
+    - modules/rag/src/main/scala/scholarchain/rag/embedding/HttpTransport.scala
+    - modules/rag/src/main/scala/scholarchain/rag/embedding/VoyageClient.scala
+    - modules/rag/src/main/scala/scholarchain/rag/ingest/Backends.scala
+    - modules/rag/src/main/scala/scholarchain/rag/ingest/ProfileSourceFacts.scala
+    - modules/rag/src/main/scala/scholarchain/rag/ingest/ReportOut.scala
+    - modules/rag/src/main/scala/scholarchain/rag/ingest/SemanticIngest.scala
+    - modules/rag/src/main/scala/scholarchain/rag/ingest/SemanticIngestMain.scala
+    - modules/rag/src/main/scala/scholarchain/rag/ingest/SemanticRender.scala
+    - modules/rag/src/main/scala/scholarchain/rag/ingest/VoyageTextEmbedder.scala
+    - modules/rag/src/main/scala/scholarchain/rag/render/Facts.scala
+    - modules/rag/src/main/scala/scholarchain/rag/render/Templates.scala
+    - modules/rag/src/main/scala/scholarchain/rag/semantic/SemanticDocuments.scala
+    - modules/rag/src/main/scala/scholarchain/rag/smoke/LiveSmokeSpec.scala
+    - modules/rag/src/main/scala/scholarchain/rag/smoke/SemanticSmoke.scala
+    - modules/rag/src/main/scala/scholarchain/rag/smoke/SemanticSmokeMain.scala
+    - modules/rag/src/main/scala/scholarchain/rag/text/Text.scala
+  - Rag test:
+    - modules/rag/src/test/scala/scholarchain/rag/RagFixtures.scala
+    - modules/rag/src/test/scala/scholarchain/rag/chunk/ChunkerSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/context/SemanticContextSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/embedding/VoyageClientSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/ingest/ProfileSourceFactsSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/ingest/ProfileSourceFixtures.scala
+    - modules/rag/src/test/scala/scholarchain/rag/ingest/SemanticIngestSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/ingest/VoyageTextEmbedderSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/render/RenderingSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/semantic/SemanticDocumentsSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/smoke/HashingEmbedder.scala
+    - modules/rag/src/test/scala/scholarchain/rag/smoke/LiveSmokeSpecSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/smoke/RetrievalSmokeSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/smoke/SemanticSmokeSuite.scala
+  - Docs: docs/operations/phase-08-vector-ingestion-runbook.md
+  - Reports, human-saved:
+    - docs/agent-runs/phase-08/agent-report.md
+    - docs/agent-runs/phase-08/storage-engineer-report.md
+    - docs/agent-runs/phase-08/rag-engineer-report.md
+    - docs/agent-runs/phase-08/review-and-fixes.md
+    - docs/agent-runs/phase-08/prompt.md
+    - docs/agent-runs/phase-08/vector-ingestion-evidence.md
+    - docs/agent-runs/phase-08/final-report.md
+FILES MODIFIED:
+  - Core:
+    - modules/core/src/main/resources/reference.conf
+    - modules/core/src/main/scala/scholarchain/core/config/ConfigKeys.scala
+    - modules/core/src/main/scala/scholarchain/core/config/ScholarChainConfig.scala
+    - modules/core/src/test/scala/scholarchain/core/ConfigContractSuite.scala
+  - Storage:
+    - modules/storage/STORAGE-DESIGN.md
+    - modules/storage/src/main/scala/scholarchain/storage/s3/S3Layout.scala
+    - modules/storage/src/main/scala/scholarchain/storage/vectors/S3VectorStore.scala
+    - modules/storage/src/main/scala/scholarchain/storage/provenance/LoadRecorder.scala
+    - modules/storage/src/main/scala/scholarchain/storage/provenance/RejectedRecords.scala
+    - modules/storage/src/test/scala/scholarchain/storage/testkit/CannedS3VectorsHttp.scala
+  - Not touched by this report:
+    - docs/agent-runs/phase-08/human-gate.md
+    - docs/agent-runs/phase-08/commit.txt
+COMMANDS RUN:
+  - Agents, offline: sbt check, with the final orchestrator-run invocation exit 0, plus the module-level sbt compile, scalafmt and testOnly runs listed in the storage and rag reports. LOCAL/FIXTURE.
+  - Human, live, in runbook order. Exit codes are not recorded in the held files except where a report implies the outcome.
+    1. Step 1: storage ProfileSourceMain, live, --mode subset --subset-label neptune-subset. REAL-AWS (human-reported).
+    2. Step 2: aws s3 sync of the profile-source run to a local mirror. REAL-AWS (human-reported).
+    3. Step 3: SemanticIngestMain dry run, report ingest-dry-run.json. LOCAL/FIXTURE.
+    4. Step 4: SemanticIngestMain live, --max-shards-per-invocation 1, report ingest-smoke.json. REAL-AWS. ledgerStatus failed is the expected pause.
+    5. Step 5:
+       - SemanticIngestMain live, full. The first full invocation stopped when the exported credentials expired, with no held report. REAL-AWS (human-reported).
+       - A re-run inside the lease was refused with a RunLedger Conflict. REAL-AWS (human-reported).
+       - The identical command after the lease expired, report ingest-full-3.json. REAL-AWS.
+       - The identical command once more, report ingest-rerun.json. REAL-AWS.
+    6. Step 6: SemanticSmokeMain --latency-samples 20, report smoke.json. REAL-AWS.
+    7. Step 7: read-only aws s3vectors list-vectors (counts), get-vectors --return-metadata (2 samples) and aws s3 cp of the two textUri objects. Output in cli-crosscheck.txt, run with a non-loader profile. REAL-AWS (human-provided).
+    8. Evidence reads, all read-only. Output in s3-evidence.txt. REAL-AWS (human-provided).
+       - aws s3 cp of the two textUri objects, piped to shasum -a 256
+       - aws s3 ls --recursive --summarize for six prefixes
+       - aws s3 ls and aws s3 cp of the embedding-render and storage-vector-ingest _provenance.json and _config.json
+    9. Voyage dashboard token reading. REAL-AWS (human-reported).
+  - Orchestrator, for this report, read-only local reads only:
+    - ls of ~/scholarchain-data/rag-reports/, docs/agent-runs/phase-07/, docs/agent-runs/phase-08/ and .claude/agents/
+    - cat of ingest-dry-run.json, ingest-smoke.json, ingest-full-3.json and ingest-rerun.json
+    - sed with account-ID, ARN and bucket redaction over smoke.json, cli-crosscheck.txt and s3-evidence.txt
+    - grep of the section headers in s3-evidence.txt
+    - grep and sed -n over test suites, the runbook, live-smoke-queries.conf and StoreRecords.scala
+    - find over modules/rag/src and modules/storage/src
+    - It ran no AWS, Terraform or embedding call.
+  - Artefacts examined:
+    - ~/scholarchain-data/rag-reports/ingest-dry-run.json
+    - ~/scholarchain-data/rag-reports/ingest-smoke.json
+    - ~/scholarchain-data/rag-reports/ingest-full-3.json
+    - ~/scholarchain-data/rag-reports/ingest-rerun.json
+    - ~/scholarchain-data/rag-reports/smoke.json
+    - ~/scholarchain-data/rag-reports/cli-crosscheck.txt
+    - ~/scholarchain-data/rag-reports/s3-evidence.txt
+    - docs/operations/phase-08-vector-ingestion-runbook.md
+    - docs/agent-runs/phase-07/neptune-burst-evidence.md
+    - docs/agent-runs/phase-07/final-report.md
+    - docs/agent-runs/phase-08/agent-report.md
+    - docs/agent-runs/phase-08/storage-engineer-report.md
+    - docs/agent-runs/phase-08/rag-engineer-report.md
+    - modules/rag/src/main/resources/scholarchain/rag/smoke/live-smoke-queries.conf
+    - modules/storage/src/test/scala/scholarchain/storage/ingest/VectorIngestionDriverSuite.scala
+    - modules/storage/src/test/scala/scholarchain/storage/vectors/VectorSuite.scala
+    - modules/rag/src/test/scala/scholarchain/rag/ingest/SemanticIngestSuite.scala
+    - modules/core/src/main/scala/scholarchain/core/model/StoreRecords.scala
+TEST RESULTS:
+  - Offline (LOCAL/FIXTURE):
+    - The final orchestrator-run sbt check exited 0 with 1,752 tests and 0 failed: core 607, hadoop 361, storage 229, tests 186, entity-resolution 153, rag 145, spark 71.
+    - storage 229 was attributed by elimination, and spark 71 is inferred (see docs/agent-runs/phase-08/agent-report.md).
+    - That run was on the pre-commit tree. This report did not re-run sbt check on the committed tree.
+  - Live ingest, whole run, from the storage-vector-ingest _provenance.json counters. REAL-AWS (human-provided):
+    - documents, embedded and written 17,429; embed-calls 350;
+    - shards 88, shard-attempts 89, shard-failed-attempts 1, shard-retries 1;
+    - rejected 0, duplicates-collapsed 0, replaced 0, metadata-updated 0, reembedded-for-metadata 0, skipped-unchanged 0.
+  - Live ingest by invocation, REAL-AWS:
+    - One-shard smoke: 200 written to collaboration-community-v1, 4 embed calls, 36.890808583 s, ledger failed (the expected pause; dead-lettered 0, pending 87, rejected 0).
+    - Completing invocation:
+      - complete true; shards 88 of 88 done; 33 attempted in this invocation;
+      - 6,429 documents embedded and written, 129 embed calls, 1213.573321334 s, 5.297578553336217 documents per second;
+      - rejected 0, dead-lettered 0, replaced 0, metadataUpdated 0, retries 0, failedAttempts 1 (cause not given in the report);
+      - ledgerStatus succeeded.
+    - Re-run: alreadySucceeded true; 0 shards attempted, 0 embed calls, 0 written, 0 skippedUnchanged. This is run-level idempotency only.
+  - Live smoke, REAL-AWS:
+    - passed 6, failed 0, skipped 2.
+    - LS01, LS02, LS03, LS06 and LS07 at rank 1, and LS08 at rank 4 (max 5). LS04 and LS05 were skipped because their anchor prefixes were not resolved.
+    - Latency, 20 queries per index, 0 errors, p50 / p95 / max in ms:
+      - collaboration-community-v1: 100.092625 / 150.511708 / 163.493583
+      - researcher-profile-v1: 101.106667 / 216.402958 / 236.991958
+      - topic-institution-summary-v1: 100.493833 / 146.215292 / 185.32625
+    - paper-abstract-v1 and collaboration-path-v1 were not latency-sampled.
+VALIDATION RESULTS:
+  - Minimum units: totalUnits 17,429 against minimumUnits 10000, belowMinimumAllowed false. REAL-AWS.
+  - Index counts:
+    - CLI list-vectors: researcher-profile-v1 3,982; collaboration-community-v1 1,436; paper-abstract-v1 11,803; collaboration-path-v1 20; topic-institution-summary-v1 188. Total 17,429. REAL-AWS (human-provided).
+    - Each count equals the run's written.<index> provenance counter (skipped-unchanged 0), units.perIndex and queue.documents. REAL-AWS (human-provided).
+    - The smoke's own indexCounts failed AccessDenied for s3vectors:ListVectors on the loader role, with indexCountsComplete false. REAL-AWS.
+    - The human confirmed list-vectors pagination flags (--max-items, --page-size, --starting-token) from the CLI help. REAL-AWS (human-reported).
+  - Rejected records:
+    - Profile source rejected 0. REAL-AWS (human-reported).
+    - queue.rejected 0, ingest.rejected 0, and refused 0 and notMeaningful 0 for every type. REAL-AWS.
+    - embedding-render provenance, REAL-AWS (human-provided):
+      - inputRecordCount 17,429, outputRecordCount 17,429, rejectedRecordCount 0;
+      - source-records.input 17,429 = rendered 17,429 + rejected-upstream 0 + not-meaningful 0 (the identity holds);
+      - documents.rejected-at-enqueue 0;
+      - no rejected-records.jsonl in its prefix.
+    - storage-vector-ingest provenance: rejectedRecordCount 0. REAL-AWS (human-provided).
+  - Duplicates: queue.duplicatesCollapsed 0 and ingest.duplicatesCollapsed 0 (REAL-AWS). The documents.duplicates-collapsed and duplicates-collapsed provenance counters are also 0 (REAL-AWS, human-provided).
+  - Replace and metadata updates: 0 in both live ingest reports and in the run-level counters. No E3 stop trigger fired. REAL-AWS.
+  - Model version: embeddingModelVersion voyage:voyage-4-lite:1024 in every live report and in both sampled vectors. REAL-AWS.
+  - Renderer version:
+    - rendererVersion is rag-render.v2+researcher-profile.t3+collaboration-community.t3+paper-summary.t3+collaboration-path.t3+topic-institution-summary.t3+chunk.single1+abstracts-disabled. REAL-AWS.
+    - abstractTextPolicy is "disabled: paper-abstract index holds generated paper summaries". REAL-AWS.
+    - The embedding-render _config.json embedding.renderer-version literal is the same string. REAL-AWS (human-provided).
+  - Ingest config: the storage-vector-ingest _config.json records provider voyage, model-version voyage:voyage-4-lite:1024, dimension 1024, max-attempts-per-shard 3, retry-generation 0 and on-text-change Replace. REAL-AWS (human-provided).
+  - Provenance, REAL-AWS (human-provided):
+    - The embedding-render and storage-vector-ingest prefixes each hold _provenance.json, _manifest.json and _config.json.
+    - Both _provenance.json files record gitCommit e8fdbfbd94c41b45349381bf0af1e775a091ba41 and their input and output URIs.
+    - The ingest outputUris name the five indexes in <VECTOR_BUCKET> and the invocation-0002 snapshot.
+  - S3 objects (E14), REAL-AWS (human-provided):
+    - semantic-context/vector-text/: 17,429 objects, 8,876,087 bytes. The count equals the vector total.
+    - The profile-source run: 8 objects, 21,479,959 bytes.
+    - The embedding-queue run: 267 objects, 15,299,270 bytes.
+    - The reports prefixes: storage-profile-source 3 objects (6,955 bytes), embedding-render 3 (4,009), storage-vector-ingest 5 (37,043).
+  - Metadata schema:
+    - Declared (VectorMetadata, 15 fields), LOCAL/FIXTURE.
+    - Stored samples (11 fields present; researcherId, topicIds, institutionIds and communityId absent for these two document types), REAL-AWS (human-provided).
+  - Text, REAL-AWS (human-provided):
+    - The paper-abstract-v1 sample starts "Representative paper", has no Citations line and no Abstract line, and ends "Summary basis: bibliographic metadata only; no abstract text".
+    - The collaboration-path-v1 sample starts "Collaboration path" and has Pair ID, Window, From, To and "Outcome: no path (different-components)".
+    - E6c: for both samples, "sha256:" plus the shasum -a 256 of the fetched text equals the stored textSha256 exactly (e695098b…c593 and 712fff92…6230), and equals the hex in the textUri object name.
+    - The other three indexes were not spot-checked.
+  - Smoke anchors LS04 and LS05: their prefixes are not in the subset's nodes/researcher.csv or the profile-source mirror. One appears only in work-facts, the other nowhere. LOCAL/FIXTURE (human-reported).
+  - Code review: final APPROVE before the live run (see docs/agent-runs/phase-08/review-and-fixes.md). LOCAL/FIXTURE.
+ASSUMPTIONS:
+  - Embeddings use Voyage voyage-4-lite at 1024 dimensions, with instructor approval. Bedrock is deferred as a limitation. Provider, model and dimension are config-driven.
+  - VOYAGE_API_KEY came from the environment for the human-run local batch mains only, under the human-approved secrets exception. Deployed services use Secrets Manager.
+  - The paper-abstract-v1 index holds generated paper summaries, not licensed abstract text.
+  - The ingested slice is the Phase 7 Neptune subset: 1,417 researchers and 11,803 works.
+  - The live runs used --git-commit e8fdbfbd94c41b45349381bf0af1e775a091ba41.
+    - REAL-AWS (human-reported).
+    - Matched by gitCommit in the embedding-render and storage-vector-ingest _provenance.json (REAL-AWS, human-provided).
+    - It is the Phase 8 commit on main.
+  - Voyage usage is an account-level dashboard total with no before reading, so it is treated as an upper bound for this phase.
+RISKS:
+  - Document-level skip-unchanged (text hash plus model version) was not exercised live. The re-run shows only run-level idempotency.
+  - The loader role lacks s3vectors:ListVectors, so SemanticSmokeMain cannot produce index counts. Changing this is an IAM change (security-relevant) in infra/terraform (infra-engineer) and needs human approval. Until then, the CLI counts with a non-loader profile are the count of record.
+  - The invocation that stopped when the credentials expired has no held report. Arithmetic from held files (run provenance minus the two held invocations):
+    - it wrote 10,800 vectors;
+    - it made 217 embed calls;
+    - its elapsed time is unknown.
+  - The run had one failed shard attempt and one retry (shard-attempts 89 for 88 shards). No held file names the shard or the cause.
+  - The smoke spec's LS04 and LS05 anchors are outside this subset. Two of the eight queries cannot run on it as written.
+  - Latency was sampled on three of five indexes only. Stored metadata and text were spot-checked on two of five indexes only.
+  - The storage-profile-source provenance prefix was counted (3 objects) but not listed or read in s3-evidence.txt. Its _provenance.json contents and whether it holds a rejected-records.jsonl are not shown. The profile-source rejected 0 rests on the human's report of the step 1 stdout.
+  - The AWS cost before credits is not yet known, so the $25 budget total is incomplete. All other lines are $0 charged.
+  - The Anthropic $0 is based on the code having no Anthropic client. No console reading was supplied.
+  - sbt check has not been re-run by an agent on the committed tree.
+MANUAL ACTION REQUIRED:
+  - Human:
+    - After Cost Explorer has caught up, fill the E13 AWS before-credits line, the Total and the Budget remaining in docs/agent-runs/phase-08/vector-ingestion-evidence.md.
+    - Write docs/agent-runs/phase-08/human-gate.md, including the secrets exception.
+    - Save these two files and commit.
+    - Optional: list and read reports/storage-profile-source/run-f2405a0b32425518a01f6377661e467c/ to close the profile-source provenance gap noted under RISKS.
+  - Optional, for live document-level skip-unchanged evidence: re-run the identical ingest command with --retry-generation 1 and a new --report-out.
+    - The tests predict skippedUnchanged 17,429, written 0 and embedCalls 0, with a new ingest run ID.
+    - It costs S3 Vectors GetVectors reads, and no embedding calls are expected.
+    - This is a human decision. It adds one more ledger entry.
+BLOCKED-ON OWNER:
+  - none for the Phase 8 work order.
+  - Deferred evidence: human (Cost Explorer reading).
+  - Follow-ups, not work-order deliverables:
+    - infra-engineer: s3vectors:ListVectors for the role that runs SemanticSmokeMain, if the smoke's own counts are wanted. This is an IAM change, security-relevant.
+    - rag-engineer: smoke anchors guaranteed to be in the ingested subset (see answer 2).
+BLOCKED-ON EVIDENCE:
+  - One item is deferred: E13 AWS cost before credits (S3, S3 Vectors, DynamoDB) from Cost Explorer. Cost Explorer lags, so it is not readable yet. The Total and Budget remaining depend on it.
+  - Every other E1–E14 item is filled from held files or human reports.
+NEXT GATE:
+  - The human fills the E13 AWS line from Cost Explorer and confirms the total is within $25.
+  - The human writes human-gate.md and commits Phase 8 evidence.
+  - sbt check passes on the committed tree.
+  - Phase 9 starts only on the human's instruction. Gate criterion 5 is partly covered offline; enforcement is in Phase 9.
+QUESTIONS ANSWERED:
+  1. Which tests cover document-level skip-unchanged (text hash plus model version)? All are LOCAL/FIXTURE, run in sbt check against in-memory fakes.
+     - modules/storage/src/test/scala/scholarchain/storage/ingest/VectorIngestionDriverSuite.scala:
+       - "skip-unchanged: a new run over unchanged documents makes no embedding call". With retryGeneration 1 the run ID is new, 0 embed calls, skippedUnchanged 7, written 0, and the stored runId stays the first run's.
+       - "a model-version change re-embeds every document". The model-version half: 7 re-embedded, replaced 7, skippedUnchanged 0.
+       - "changed text under the same key (default options) is re-embedded, replaced, and recorded". The text-hash half: replaced 1.
+       - storage-engineer's revert proof: with the pre-embed skip disabled, 4 of 16 driver tests failed (docs/agent-runs/phase-08/storage-engineer-report.md).
+     - modules/storage/src/test/scala/scholarchain/storage/vectors/VectorSuite.scala, at the writer level:
+       - "writer: writes, then an identical reload skips every vector (idempotent)"
+       - "an existing key with different text is rejected by default, replaced only on request"
+       - "same text, new embedding model version: re-embedded and reported"
+       - "metadata change with the same text and model is rewritten (not skipped) and reported"
+       - "writer + fake: no-topic documents land, and a replay skips every one as unchanged"
+     - modules/rag/src/test/scala/scholarchain/rag/ingest/SemanticIngestSuite.scala:
+       - "a second identical run is a no-op, and a new run generation skips every unchanged unit". End to end through SemanticIngest: generation 1 gives skippedUnchanged equal to all units, written 0, embedCalls 0.
+     - The live re-run did not exercise any of these paths. It took the alreadySucceeded branch, which is what "re-running a succeeded run does nothing" in VectorIngestionDriverSuite covers.
+  2. Does the live-smoke-queries spec need new anchors for this subset, and what would guarantee they are present?
+     - Yes, for LS04 and LS05. Their anchors (res:c50320b2, res:d12c6cb9) come from the Phase 6 full-graph reports (docs/agent-runs/phase-06/round-3/agent-report.md lines 197 and 198), and neither is a researcher in this subset. LS01 to LS03 and LS06 to LS08 ran with anchors that happen to be in the subset.
+     - Anchors are guaranteed present only if they are drawn from the ingested run itself, not from Phase 6 reports. For example:
+       - take full researcher IDs, not prefixes, from the researcher-facts records of profile-source run run:f2405a0b32425518a01f6377661e467c, or from the NeptunePrepMain seed list, which is in the subset by construction;
+       - store them as anchor rather than anchor-prefix, so no resolve step is needed.
+     - Firmer still: SemanticSmokeMain could confirm each anchor's chunk-0 vector key with GetVectors before querying. A missing anchor would then be reported as absent, not silently skipped.
+     - Either change belongs to rag-engineer (spec and smoke code). It was not made in this phase.

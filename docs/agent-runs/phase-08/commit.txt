@@ -1,1 +1,3 @@
-Commit Hash: Put in after commit
+Commit A Hash (code, tests, runbook, agent reports): e8fdbfbd94c41b45349381bf0af1e775a091ba41
+
+Commit B Hash (bounded AWS ingestion, live-run evidence, final report, human-gate): Put in next commit
