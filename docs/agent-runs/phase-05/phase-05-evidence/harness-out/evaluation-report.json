@@ -1,0 +1,1644 @@
+{
+  "harness": "er-gold-evaluation-v2",
+  "source": "/Users/mananpatel/CS441/backups/phase-05-queue/review-queue-v1-labeled.tsv + /Users/mananpatel/CS441/backups/phase-05-queue/review-queue-v1-decisions.tsv + /Users/mananpatel/CS441/backups/phase-05-queue/review-queue-v1-strata.tsv",
+  "dataStatus": "HELD-OUT RESULTS",
+  "rows": 235,
+  "labelledSameOrDifferent": 208,
+  "unsure": 27,
+  "unlabelled": 0,
+  "splits": {
+    "calibration": 69,
+    "held-out": 166
+  },
+  "strata": 24,
+  "heldOutResults": {
+    "researcher-identity": {
+      "overall": {
+        "labelledRows": 104,
+        "unweighted": {
+          "labelled": 104,
+          "confusion": {
+            "same": {
+              "ACCEPTED": 40,
+              "REJECTED": 0,
+              "UNRESOLVED": 6,
+              "CONFLICT": 0
+            },
+            "different": {
+              "ACCEPTED": 4,
+              "REJECTED": 33,
+              "UNRESOLVED": 18,
+              "CONFLICT": 3
+            }
+          },
+          "precision": 0.9090909090909091,
+          "recall": 0.8695652173913043,
+          "decidedRecall": 1,
+          "f1": 0.888888888888889,
+          "coverage": 0.7403846153846154
+        },
+        "stratumWeighted": {
+          "precision": {
+            "value": 0.9900338180189525,
+            "ci95Low": 0.982559181533167,
+            "ci95High": 0.9975084545047381
+          },
+          "recall": {
+            "value": 0.9560356533370216,
+            "ci95Low": 0.9287082061070947,
+            "ci95High": 0.9849027231708858
+          },
+          "f1": {
+            "value": 0.9727377588180257,
+            "ci95Low": 0.9572220569262131,
+            "ci95High": 0.9887181592224438
+          },
+          "populationShareWithLabelledRows": 1,
+          "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+        }
+      },
+      "byMatchPath": {
+        "exact-id": {
+          "labelledRows": 17,
+          "unweighted": {
+            "labelled": 17,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 7,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 7,
+                "UNRESOLVED": 0,
+                "CONFLICT": 3
+              }
+            },
+            "precision": 1,
+            "recall": 1,
+            "decidedRecall": 1,
+            "f1": 1,
+            "coverage": 0.8235294117647058
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "recall": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "f1": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "populationShareWithLabelledRows": 0.0918302597531772,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "deterministic-bibliographic": {
+          "labelledRows": 39,
+          "unweighted": {
+            "labelled": 39,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 27,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 12,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": 1,
+            "recall": 1,
+            "decidedRecall": 1,
+            "f1": 1,
+            "coverage": 1
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "recall": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "f1": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "populationShareWithLabelledRows": 0.278818630182857,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "probabilistic": {
+          "labelledRows": 38,
+          "unweighted": {
+            "labelled": 38,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 6,
+                "REJECTED": 0,
+                "UNRESOLVED": 3,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 4,
+                "REJECTED": 14,
+                "UNRESOLVED": 11,
+                "CONFLICT": 0
+              }
+            },
+            "precision": 0.6,
+            "recall": 0.6666666666666666,
+            "decidedRecall": 1,
+            "f1": 0.631578947368421,
+            "coverage": 0.631578947368421
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 0.5999999999999999,
+              "ci95Low": 0.29999999999999993,
+              "ci95High": 0.9
+            },
+            "recall": {
+              "value": 0.24806885740062243,
+              "ci95Low": 0.1100953367744707,
+              "ci95High": 0.5688978848129509
+            },
+            "f1": {
+              "value": 0.3510123338252987,
+              "ci95Low": 0.161077671802472,
+              "ci95High": 0.6649412098588332
+            },
+            "populationShareWithLabelledRows": 0.6291353520943518,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "llm-adjudicated": {
+          "labelledRows": 10,
+          "unweighted": {
+            "labelled": 10,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 3,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 7,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": 0,
+            "decidedRecall": null,
+            "f1": null,
+            "coverage": 0
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": 0,
+              "ci95Low": 0,
+              "ci95High": 0
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": 2.157579696139421E-4,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        }
+      },
+      "sameRateByStratum": {
+        "r-band-budget-exhausted": {
+          "labelled": 6,
+          "sameRate": {
+            "value": 0.5,
+            "ci95Low": 0.18761630498040816,
+            "ci95High": 0.8123836950195918
+          }
+        },
+        "r-band-llm-adjudicated": {
+          "labelled": 10,
+          "sameRate": {
+            "value": 0.3,
+            "ci95Low": 0.10779126655639398,
+            "ci95High": 0.6032218546540291
+          }
+        },
+        "r-dblp-key-accepted-common-name": {
+          "labelled": 14,
+          "sameRate": {
+            "value": 1,
+            "ci95Low": 0.7846891945970195,
+            "ci95High": 0.9999999999999999
+          }
+        },
+        "r-dblp-key-accepted-other": {
+          "labelled": 13,
+          "sameRate": {
+            "value": 1,
+            "ci95Low": 0.7719046248681998,
+            "ci95High": 1
+          }
+        },
+        "r-det-rejected-homonym-suffix": {
+          "labelled": 6,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.39033429165637346
+          }
+        },
+        "r-exact-accepted": {
+          "labelled": 7,
+          "sameRate": {
+            "value": 1,
+            "ci95Low": 0.6456695613241317,
+            "ci95High": 1
+          }
+        },
+        "r-exact-conflict": {
+          "labelled": 3,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.5614970356393196
+          }
+        },
+        "r-exact-rejected": {
+          "labelled": 7,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.35433043867586833
+          }
+        },
+        "r-prob-accepted": {
+          "labelled": 10,
+          "sameRate": {
+            "value": 0.6,
+            "ci95Low": 0.3126737679211953,
+            "ci95High": 0.831819671473593
+          }
+        },
+        "r-prob-rejected-low": {
+          "labelled": 6,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.39033429165637346
+          }
+        },
+        "r-prob-rejected-near-threshold": {
+          "labelled": 8,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.3244075683414076
+          }
+        },
+        "r-same-record-rejected": {
+          "labelled": 6,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.39033429165637346
+          }
+        },
+        "r-unresolved-below-band": {
+          "labelled": 8,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.3244075683414076
+          }
+        }
+      },
+      "errorAnalysis": {
+        "falsePositivesTotal": 4,
+        "falseNegativesTotal": 6,
+        "falsePositives": [
+          {
+            "rowId": "rq-0029",
+            "stratum": "r-prob-accepted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "ACCEPTED",
+            "score": 0.991371,
+            "decisionId": "mdec:41e415c07993dc00a066aced2de87271",
+            "leftRecordId": "mnt:1231322143f914e073524c71cdae65a5",
+            "rightRecordId": "mnt:9c11ebbcfb07ab97e33494e4b7dd0c8c",
+            "reasonCodes": "score-at-or-above-accept"
+          },
+          {
+            "rowId": "rq-0118",
+            "stratum": "r-prob-accepted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "ACCEPTED",
+            "score": 0.968773,
+            "decisionId": "mdec:6a9799c49daf5152788727660d1bc820",
+            "leftRecordId": "mnt:18d475bd601946a4563a707fcd68644e",
+            "rightRecordId": "mnt:5dad355dc573fafb947ac595617bea78",
+            "reasonCodes": "score-at-or-above-accept"
+          },
+          {
+            "rowId": "rq-0156",
+            "stratum": "r-prob-accepted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "ACCEPTED",
+            "score": 0.946174,
+            "decisionId": "mdec:4937fe0ad10f703ec69d6ea2a092e6a3",
+            "leftRecordId": "mnt:2c28eada983759e82ade35cd7212c6d6",
+            "rightRecordId": "mnt:d2b890d1358d51837286c62677bdfe3c",
+            "reasonCodes": "score-at-or-above-accept"
+          },
+          {
+            "rowId": "rq-0013",
+            "stratum": "r-prob-accepted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "ACCEPTED",
+            "score": 0.901961,
+            "decisionId": "mdec:e62544869db3aaa0cfe4a2bf29a47923",
+            "leftRecordId": "mnt:3e10cfe84736ac0df88ba2061fa505aa",
+            "rightRecordId": "mnt:7b228379bc4c51b8bc722bfff7900304",
+            "reasonCodes": "score-at-or-above-accept"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "rowId": "rq-0151",
+            "stratum": "r-band-budget-exhausted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "UNRESOLVED",
+            "score": 0.664955,
+            "decisionId": "mdec:0631307317c8bdc9aa0b61ed0d51f199",
+            "leftRecordId": "mnt:41739e2279ed33684f59024c3ed13b4d",
+            "rightRecordId": "mnt:5131fb801874d41f382a5d23965ce95c",
+            "reasonCodes": "score-in-unresolved-band;llm-budget-exhausted"
+          },
+          {
+            "rowId": "rq-0028",
+            "stratum": "r-band-llm-adjudicated",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "llm-adjudicated",
+            "outcome": "UNRESOLVED",
+            "score": 0.676996,
+            "decisionId": "mdec:e74114dde3392ee5ebb878493d030e92",
+            "leftRecordId": "mnt:0096e664d5e971001850719dc758d49e",
+            "rightRecordId": "mnt:525362a7aab12ae0afc3dd8d1e44e978",
+            "reasonCodes": "score-in-unresolved-band;llm-proposed-abstain;llm-client-untrusted"
+          },
+          {
+            "rowId": "rq-0106",
+            "stratum": "r-band-llm-adjudicated",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "llm-adjudicated",
+            "outcome": "UNRESOLVED",
+            "score": 0.703257,
+            "decisionId": "mdec:84716d03d2933a71843e81d19cf232d7",
+            "leftRecordId": "mnt:0128ffaeaba350ba85bdd5b5937007ad",
+            "rightRecordId": "mnt:f75c8a9da0350484edc2e0eba4f7ea98",
+            "reasonCodes": "score-in-unresolved-band;llm-proposed-abstain;llm-client-untrusted"
+          },
+          {
+            "rowId": "rq-0158",
+            "stratum": "r-band-llm-adjudicated",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "llm-adjudicated",
+            "outcome": "UNRESOLVED",
+            "score": 0.707907,
+            "decisionId": "mdec:751e0bd367686a90f345e9a81f951365",
+            "leftRecordId": "mnt:0014fad02333f53927b62cc25faa46b6",
+            "rightRecordId": "mnt:c88388e09c048b69ba2d667d698b356b",
+            "reasonCodes": "score-in-unresolved-band;llm-proposed-abstain;llm-client-untrusted"
+          },
+          {
+            "rowId": "rq-0095",
+            "stratum": "r-band-budget-exhausted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "UNRESOLVED",
+            "score": 0.874352,
+            "decisionId": "mdec:4c4a2f87a944ba6b0d92327783f26a69",
+            "leftRecordId": "mnt:126334dbf59590bbd6feb41a39677ca1",
+            "rightRecordId": "mnt:3f74d6b7b03a410b217f79ae607815f1",
+            "reasonCodes": "score-in-unresolved-band;llm-budget-exhausted"
+          },
+          {
+            "rowId": "rq-0194",
+            "stratum": "r-band-budget-exhausted",
+            "resolutionKind": "researcher-identity",
+            "matchPath": "probabilistic",
+            "outcome": "UNRESOLVED",
+            "score": 0.894731,
+            "decisionId": "mdec:2afd8c143099a86a0a2d2cb855a17971",
+            "leftRecordId": "mnt:014103c71b2a93075227a49803fe6634",
+            "rightRecordId": "mnt:c2b795820245136b278be6ba5816ed66",
+            "reasonCodes": "score-in-unresolved-band;llm-budget-exhausted"
+          }
+        ]
+      },
+      "llmProposalsVsLabels": {
+        "different/abstain": 5,
+        "different/reject": 2,
+        "same/abstain": 3
+      }
+    },
+    "work": {
+      "overall": {
+        "labelledRows": 41,
+        "unweighted": {
+          "labelled": 41,
+          "confusion": {
+            "same": {
+              "ACCEPTED": 12,
+              "REJECTED": 0,
+              "UNRESOLVED": 0,
+              "CONFLICT": 8
+            },
+            "different": {
+              "ACCEPTED": 0,
+              "REJECTED": 19,
+              "UNRESOLVED": 1,
+              "CONFLICT": 1
+            }
+          },
+          "precision": 1,
+          "recall": 0.6,
+          "decidedRecall": 1,
+          "f1": 0.7499999999999999,
+          "coverage": 0.7560975609756098
+        },
+        "stratumWeighted": {
+          "precision": {
+            "value": 1,
+            "ci95Low": 1,
+            "ci95High": 1
+          },
+          "recall": {
+            "value": 0.7835294117647059,
+            "ci95Low": 0.7628865979381443,
+            "ci95High": 0.8283582089552239
+          },
+          "f1": {
+            "value": 0.8786279683377308,
+            "ci95Low": 0.8654970760233918,
+            "ci95High": 0.9061224489795918
+          },
+          "populationShareWithLabelledRows": 1,
+          "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+        }
+      },
+      "byMatchPath": {
+        "exact-id": {
+          "labelledRows": 18,
+          "unweighted": {
+            "labelled": 18,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 4,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 8
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 5,
+                "UNRESOLVED": 0,
+                "CONFLICT": 1
+              }
+            },
+            "precision": 1,
+            "recall": 0.3333333333333333,
+            "decidedRecall": 1,
+            "f1": 0.5,
+            "coverage": 0.5
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "recall": {
+              "value": 0.36986301369863017,
+              "ci95Low": 0.34285714285714286,
+              "ci95High": 0.43902439024390244
+            },
+            "f1": {
+              "value": 0.54,
+              "ci95Low": 0.5106382978723404,
+              "ci95High": 0.6101694915254238
+            },
+            "populationShareWithLabelledRows": 0.9289287612778259,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "deterministic-bibliographic": {
+          "labelledRows": 16,
+          "unweighted": {
+            "labelled": 16,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 8,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 7,
+                "UNRESOLVED": 1,
+                "CONFLICT": 0
+              }
+            },
+            "precision": 1,
+            "recall": 1,
+            "decidedRecall": 1,
+            "f1": 1,
+            "coverage": 0.9375
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "recall": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "f1": {
+              "value": 1,
+              "ci95Low": 1,
+              "ci95High": 1
+            },
+            "populationShareWithLabelledRows": 0.07099113794082737,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "probabilistic": {
+          "labelledRows": 7,
+          "unweighted": {
+            "labelled": 7,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 7,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": null,
+            "decidedRecall": null,
+            "f1": null,
+            "coverage": 1
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": 8.010078134671259E-5,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        },
+        "llm-adjudicated": {
+          "labelledRows": 0,
+          "unweighted": {
+            "labelled": 0,
+            "confusion": {
+              "same": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              },
+              "different": {
+                "ACCEPTED": 0,
+                "REJECTED": 0,
+                "UNRESOLVED": 0,
+                "CONFLICT": 0
+              }
+            },
+            "precision": null,
+            "recall": null,
+            "decidedRecall": null,
+            "f1": null,
+            "coverage": null
+          },
+          "stratumWeighted": {
+            "precision": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "recall": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "f1": {
+              "value": null,
+              "ci95Low": null,
+              "ci95High": null
+            },
+            "populationShareWithLabelledRows": null,
+            "note": "recall is over decided candidate pairs only; pairs never produced by blocking are reported by the blocking-recall metrics"
+          }
+        }
+      },
+      "sameRateByStratum": {
+        "w-det-rejected-dblp-distinct": {
+          "labelled": 7,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.35433043867586833
+          }
+        },
+        "w-exact-accepted": {
+          "labelled": 4,
+          "sameRate": {
+            "value": 1,
+            "ci95Low": 0.5101091596030786,
+            "ci95High": 0.9999999999999999
+          }
+        },
+        "w-exact-conflict": {
+          "labelled": 9,
+          "sameRate": {
+            "value": 0.8888888888888888,
+            "ci95Low": 0.565000291629209,
+            "ci95High": 0.9801091125830901
+          }
+        },
+        "w-exact-rejected": {
+          "labelled": 5,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.43448246865939283
+          }
+        },
+        "w-other": {
+          "labelled": 1,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.7934506882081973
+          }
+        },
+        "w-preprint-version-accepted": {
+          "labelled": 8,
+          "sameRate": {
+            "value": 1,
+            "ci95Low": 0.6755924316585924,
+            "ci95High": 1
+          }
+        },
+        "w-probabilistic": {
+          "labelled": 7,
+          "sameRate": {
+            "value": 0,
+            "ci95Low": 0,
+            "ci95High": 0.35433043867586833
+          }
+        }
+      },
+      "errorAnalysis": {
+        "falsePositivesTotal": 0,
+        "falseNegativesTotal": 8,
+        "falsePositives": [],
+        "falseNegatives": [
+          {
+            "rowId": "rq-0027",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.98016,
+            "decisionId": "mdec:5cb7e5ae5ec37c7b14c2e23acca80318",
+            "leftRecordId": "work:021ba61f3eca43c04a779c7473351ca7",
+            "rightRecordId": "work:1f5cf74d4976dbe2209a19ea008ed57e",
+            "reasonCodes": "doi-disagree;bibliographic-match"
+          },
+          {
+            "rowId": "rq-0053",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.98016,
+            "decisionId": "mdec:df538df3b78d71c68ae71c86e2cb539a",
+            "leftRecordId": "work:54dae8f582ee516e7e3673fd9f582e4a",
+            "rightRecordId": "work:6745da24ef44762c81e75cea1acc67fa",
+            "reasonCodes": "doi-disagree;preprint-version;source-records-of-one-work-id-disagree"
+          },
+          {
+            "rowId": "rq-0205",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.98016,
+            "decisionId": "mdec:3dfa4ed836899b6891e36cbf00055015",
+            "leftRecordId": "work:5f0f02aaab7da5dcfd65f9d826f015bb",
+            "rightRecordId": "work:9e989da94d19c7f5c1e3385988598414",
+            "reasonCodes": "doi-disagree;bibliographic-match"
+          },
+          {
+            "rowId": "rq-0133",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.980313,
+            "decisionId": "mdec:e392c033c2bb12f341c592e2afd22843",
+            "leftRecordId": "work:31822ec49ddbcf38b615f7a45ccb6cd1",
+            "rightRecordId": "work:9e6d77c414825147decf2c8a7399c2b0",
+            "reasonCodes": "doi-disagree;bibliographic-match"
+          },
+          {
+            "rowId": "rq-0131",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.981517,
+            "decisionId": "mdec:718fa0dc24a192002c2cafced1627903",
+            "leftRecordId": "work:1848689e65a25e70eec4ac5b0b8cf691",
+            "rightRecordId": "work:9bf1d924f09c85cf36ae238388d1b4cc",
+            "reasonCodes": "doi-disagree;bibliographic-match"
+          },
+          {
+            "rowId": "rq-0138",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.981517,
+            "decisionId": "mdec:ee54442e27e9d8c57690825e71b4e3a9",
+            "leftRecordId": "work:35cd05b47a7ee75fb1e150fbcf7f0a5a",
+            "rightRecordId": "work:ee1556d468476e58ecdbefbeedf672de",
+            "reasonCodes": "doi-disagree;bibliographic-match"
+          },
+          {
+            "rowId": "rq-0199",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.981517,
+            "decisionId": "mdec:7b2d1d918e1a7700a31e861a6bb58f4f",
+            "leftRecordId": "work:26962e11007fbd1946374f7a4751f4a1",
+            "rightRecordId": "work:7b43412899235c366bb7c9ef344f916b",
+            "reasonCodes": "doi-disagree;bibliographic-match"
+          },
+          {
+            "rowId": "rq-0006",
+            "stratum": "w-exact-conflict",
+            "resolutionKind": "work",
+            "matchPath": "exact-id",
+            "outcome": "CONFLICT",
+            "score": 0.986777,
+            "decisionId": "mdec:5137cd8c1ee7b0d0f7bf020ce1c34d9a",
+            "leftRecordId": "work:57666bc76d2135fc964002083df48739",
+            "rightRecordId": "work:8d0ac32078f6e97f5b55b8d07991ce4f",
+            "reasonCodes": "doi-disagree;bibliographic-match"
+          }
+        ]
+      },
+      "llmProposalsVsLabels": {}
+    }
+  },
+  "calibrationOnly": {
+    "note": "calibration split; used to choose future thresholds; not a result",
+    "thresholdSensitivity": {
+      "researcher-identity": [
+        {
+          "accept": 0.7,
+          "reject": 0.2,
+          "rows": 22,
+          "precision": 0.18181818181818182,
+          "recall": 0.6666666666666666,
+          "f1": 0.28571428571428575,
+          "coverage": 0.5909090909090909,
+          "weightedPrecision": 0.2377470076219934,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.3,
+          "rows": 22,
+          "precision": 0.18181818181818182,
+          "recall": 0.6666666666666666,
+          "f1": 0.28571428571428575,
+          "coverage": 0.5909090909090909,
+          "weightedPrecision": 0.2377470076219934,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.4,
+          "rows": 22,
+          "precision": 0.18181818181818182,
+          "recall": 0.6666666666666666,
+          "f1": 0.28571428571428575,
+          "coverage": 0.7727272727272727,
+          "weightedPrecision": 0.2377470076219934,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.5,
+          "rows": 22,
+          "precision": 0.18181818181818182,
+          "recall": 0.6666666666666666,
+          "f1": 0.28571428571428575,
+          "coverage": 0.8181818181818182,
+          "weightedPrecision": 0.2377470076219934,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.6,
+          "rows": 22,
+          "precision": 0.18181818181818182,
+          "recall": 0.6666666666666666,
+          "f1": 0.28571428571428575,
+          "coverage": 1,
+          "weightedPrecision": 0.2377470076219934,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.2,
+          "rows": 22,
+          "precision": 0.2222222222222222,
+          "recall": 0.6666666666666666,
+          "f1": 0.3333333333333333,
+          "coverage": 0.5,
+          "weightedPrecision": 0.2964274658746657,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.3,
+          "rows": 22,
+          "precision": 0.2222222222222222,
+          "recall": 0.6666666666666666,
+          "f1": 0.3333333333333333,
+          "coverage": 0.5,
+          "weightedPrecision": 0.2964274658746657,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.4,
+          "rows": 22,
+          "precision": 0.2222222222222222,
+          "recall": 0.6666666666666666,
+          "f1": 0.3333333333333333,
+          "coverage": 0.6818181818181818,
+          "weightedPrecision": 0.2964274658746657,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.5,
+          "rows": 22,
+          "precision": 0.2222222222222222,
+          "recall": 0.6666666666666666,
+          "f1": 0.3333333333333333,
+          "coverage": 0.7272727272727273,
+          "weightedPrecision": 0.2964274658746657,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.6,
+          "rows": 22,
+          "precision": 0.2222222222222222,
+          "recall": 0.6666666666666666,
+          "f1": 0.3333333333333333,
+          "coverage": 0.9090909090909091,
+          "weightedPrecision": 0.2964274658746657,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.2,
+          "rows": 22,
+          "precision": 0.2857142857142857,
+          "recall": 0.6666666666666666,
+          "f1": 0.4,
+          "coverage": 0.4090909090909091,
+          "weightedPrecision": 0.5766744040793877,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.3,
+          "rows": 22,
+          "precision": 0.2857142857142857,
+          "recall": 0.6666666666666666,
+          "f1": 0.4,
+          "coverage": 0.4090909090909091,
+          "weightedPrecision": 0.5766744040793877,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.4,
+          "rows": 22,
+          "precision": 0.2857142857142857,
+          "recall": 0.6666666666666666,
+          "f1": 0.4,
+          "coverage": 0.5909090909090909,
+          "weightedPrecision": 0.5766744040793877,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.5,
+          "rows": 22,
+          "precision": 0.2857142857142857,
+          "recall": 0.6666666666666666,
+          "f1": 0.4,
+          "coverage": 0.6363636363636364,
+          "weightedPrecision": 0.5766744040793877,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.6,
+          "rows": 22,
+          "precision": 0.2857142857142857,
+          "recall": 0.6666666666666666,
+          "f1": 0.4,
+          "coverage": 0.8181818181818182,
+          "weightedPrecision": 0.5766744040793877,
+          "weightedRecall": 0.5902950309077273
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.2,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.3181818181818182,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.3,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.3181818181818182,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.4,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.5,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.5,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.5454545454545454,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.6,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.7272727272727273,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.2,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.3181818181818182,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.3,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.3181818181818182,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.4,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.5,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.5,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.5454545454545454,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.6,
+          "rows": 22,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "coverage": 0.7272727272727273,
+          "weightedPrecision": 0.19999999999999998,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.2,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.13636363636363635,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.3,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.13636363636363635,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.4,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.3181818181818182,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.5,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.36363636363636365,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.6,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.5454545454545454,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.2,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.13636363636363635,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.3,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.13636363636363635,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.4,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.3181818181818182,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.5,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.36363636363636365,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.6,
+          "rows": 22,
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "coverage": 0.5454545454545454,
+          "weightedPrecision": 1,
+          "weightedRecall": 0.10642258563797403
+        }
+      ],
+      "work": [
+        {
+          "accept": 0.7,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.75,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.85,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.95,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.2,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.3,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.4,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.5,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        },
+        {
+          "accept": 0.98,
+          "reject": 0.6,
+          "rows": 3,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "coverage": 1,
+          "weightedPrecision": null,
+          "weightedRecall": null
+        }
+      ]
+    }
+  }
+}
