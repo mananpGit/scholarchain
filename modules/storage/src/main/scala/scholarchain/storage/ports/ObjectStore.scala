@@ -26,6 +26,29 @@ trait ObjectStore:
   def bucket: String
   def head(key: String): Either[StorageError, Option[ObjectInfo]]
   def get(key: String): Either[StorageError, Option[Array[Byte]]]
+
+  /** A size-capped `get`: the object's bytes if it holds at most `maxBytes` bytes, `Right(None)`
+    * if it is absent, and the fixed [[ObjectStore.tooLarge]]`(maxBytes)` if it is larger. It
+    * refuses `maxBytes <= 0` (and above [[ObjectStore.MaxGetAtMostBytes]]) with
+    * [[ObjectStore.badCap]] before any call.
+    *
+    * The S3 adapter and the in-memory fake override this and never hold more than `maxBytes + 1`
+    * bytes. This default (for wrappers and test doubles) checks the size with `head` before it
+    * calls `get`, and the length again after; it relies on keys being written once through
+    * [[putImmutable]]. A wrapper should delegate to its underlying store's `getAtMost` instead.
+    */
+  def getAtMost(key: String, maxBytes: Long): Either[StorageError, Option[Array[Byte]]] =
+    ObjectStore.checkCap(maxBytes).flatMap { _ =>
+      head(key).flatMap {
+        case None => Right(None)
+        case Some(info) if info.size > maxBytes => Left(ObjectStore.tooLarge(maxBytes))
+        case Some(_) =>
+          get(key).flatMap {
+            case Some(b) if b.length.toLong > maxBytes => Left(ObjectStore.tooLarge(maxBytes))
+            case other => Right(other)
+          }
+      }
+    }
   def putImmutable(
       key: String,
       bytes: Array[Byte],
@@ -42,3 +65,26 @@ trait ObjectStore:
     Option.when(uri != null && uri.startsWith(prefix) && uri.length > prefix.length)(
       uri.substring(prefix.length)
     )
+
+object ObjectStore:
+  /** Fixed operation text of [[ObjectStore.getAtMost]] errors: no key, prefix or SDK message. */
+  val GetAtMostOp: String = "s3:GetObject (size-capped)"
+
+  /** Largest cap [[ObjectStore.getAtMost]] accepts (the result is one JVM array). */
+  val MaxGetAtMostBytes: Long = Int.MaxValue.toLong - 16
+
+  /** The fixed error of a [[ObjectStore.getAtMost]] whose object holds more than `maxBytes`
+    * bytes: `TooLarge("s3", GetAtMostOp, maxBytes + 1, maxBytes)`. It names no key and carries
+    * none of the object's bytes; `bytes` is the lower bound `maxBytes + 1`, not the object size.
+    */
+  def tooLarge(maxBytes: Long): StorageError =
+    StorageError.TooLarge("s3", GetAtMostOp, maxBytes + 1, maxBytes)
+
+  /** The fixed error of a [[ObjectStore.getAtMost]] cap outside `1..MaxGetAtMostBytes`. */
+  def badCap(maxBytes: Long): StorageError =
+    StorageError.Unsupported(
+      s"$GetAtMostOp: maxBytes must be in [1, $MaxGetAtMostBytes], got $maxBytes"
+    )
+
+  private[storage] def checkCap(maxBytes: Long): Either[StorageError, Unit] =
+    if maxBytes <= 0 || maxBytes > MaxGetAtMostBytes then Left(badCap(maxBytes)) else Right(())

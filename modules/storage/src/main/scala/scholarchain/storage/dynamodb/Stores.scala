@@ -4,6 +4,7 @@ import scholarchain.core.ids.*
 import scholarchain.core.model.*
 import scholarchain.storage.StorageError
 import scholarchain.storage.ports.*
+import scholarchain.storage.retry.CallBound
 
 /** Typed stores over [[KeyValueTable]]. These are the stable read and write interfaces rag and
   * services consume; they never see DynamoDB types.
@@ -226,16 +227,29 @@ object QuerySessionStore:
 /** EntityLinkCache: RESOLVES_TO links. Single writes are versioned; bulk loads use `putAll`
   * (BatchWriteItem, unconditional), which is idempotent because each item is a pure function of its
   * export row and data version.
+  *
+  * With a `bound` (the request-path build `RequestPathReads.entityLinks` passes
+  * `CallBound.of(RetryPolicy.requestPath(rp))`, so `B = total-budget`), every call finishes or
+  * fails within `B` from its start (STORAGE-DESIGN.md section 17.1): `byResearcher` pages one GSI
+  * Query under one deadline, with at most `DynamoKvTable.RequestPathMaxQueryPages` pages; `put`
+  * runs its PutItem and the read that explains a refused condition under one deadline; `get` is
+  * one GetItem; and `putAll` (a loader operation of many BatchWriteItem calls) is refused with
+  * [[EntityLinkCacheStore.PutAllRefused]]. Without a bound (loaders, tests) nothing changes.
   */
-final class EntityLinkCacheStore(table: KeyValueTable):
+final class EntityLinkCacheStore(table: KeyValueTable, bound: Option[CallBound] = None):
   def put(l: EntityLink): Either[StorageError, WriteOutcome] =
-    ItemCodecs.entityLink(l).flatMap(table.put(_, WriteCondition.Versioned(l.dataVersion)))
+    ItemCodecs.entityLink(l).flatMap { i =>
+      val c = WriteCondition.Versioned(l.dataVersion)
+      bound.fold(table.put(i, c))(b => table.put(i, c, b.start()))
+    }
 
   /** Identical duplicates collapse to one; two different links for one mention are refused. */
   def putAll(ls: Seq[EntityLink]): Either[StorageError, BatchWriteResult] =
-    traverse(ls)(ItemCodecs.entityLink)
-      .flatMap(KeyValueTable.dedupeByKey(table.spec, _))
-      .flatMap(table.batchPut)
+    if bound.isDefined then Left(StorageError.Unsupported(EntityLinkCacheStore.PutAllRefused))
+    else
+      traverse(ls)(ItemCodecs.entityLink)
+        .flatMap(KeyValueTable.dedupeByKey(table.spec, _))
+        .flatMap(table.batchPut)
 
   def get(m: MentionId): Either[StorageError, Option[EntityLink]] =
     table.get(ItemKey(m.value, None)).flatMap {
@@ -244,23 +258,56 @@ final class EntityLinkCacheStore(table: KeyValueTable):
     }
 
   def byResearcher(r: ResearcherId, limit: Int): Either[StorageError, Seq[EntityLink]] =
-    table
-      .queryIndex(TableSchemas.LinksByResearcher, r.value, limit)
+    val index = TableSchemas.LinksByResearcher
+    bound
+      .fold(table.queryIndex(index, r.value, limit))(b =>
+        table.queryIndex(index, r.value, limit, SortOrder.Ascending, b.start())
+      )
       .flatMap(traverse(_)(ItemCodecs.entityLink))
 
-/** ResearcherMetricCache: versioned upserts per `(researcherId, window)`. */
-final class ResearcherMetricCacheStore(table: KeyValueTable):
-  def put(m: ResearcherMetricItem): Either[StorageError, WriteOutcome] =
-    ItemCodecs.researcherMetric(m).flatMap(table.put(_, WriteCondition.Versioned(m.dataVersion)))
+object EntityLinkCacheStore:
+  /** The fixed reason of `putAll` on a request-path (bounded) store. */
+  val PutAllRefused: String =
+    "EntityLinkCache putAll is a loader operation; not available on a request-path store"
 
-  def get(r: ResearcherId, w: TimeWindow): Either[StorageError, Option[ResearcherMetricItem]] =
-    table.get(ItemKey(r.value, Some(ItemCodecs.windowKey(w)))).flatMap {
-      case None => Right(None)
-      case Some(i) => ItemCodecs.researcherMetric(i).map(Some(_))
+/** ResearcherMetricCache: versioned upserts per `(researcherId, window)`.
+  *
+  * With a `bound` (the request-path build `RequestPathReads.metricCache`, as for
+  * [[EntityLinkCacheStore]]), `put` (PutItem plus the conflict read) and `allWindows` (one Query,
+  * at most `DynamoKvTable.RequestPathMaxQueryPages` pages) each share one deadline of `B` from
+  * their start; `get` is one GetItem. Without a bound nothing changes.
+  */
+final class ResearcherMetricCacheStore(table: KeyValueTable, bound: Option[CallBound] = None):
+  def put(m: ResearcherMetricItem): Either[StorageError, WriteOutcome] =
+    ItemCodecs.researcherMetric(m).flatMap { i =>
+      val c = WriteCondition.Versioned(m.dataVersion)
+      bound.fold(table.put(i, c))(b => table.put(i, c, b.start()))
     }
 
+  def get(r: ResearcherId, w: TimeWindow): Either[StorageError, Option[ResearcherMetricItem]] =
+    decoded(table.get(key(r, w)))
+
+  /** [[get]] as one sub-call of a port call bounded by `deadline` ([[KeyValueTable.get]]). */
+  def get(
+      r: ResearcherId,
+      w: TimeWindow,
+      deadline: scholarchain.storage.retry.CallDeadline
+  ): Either[StorageError, Option[ResearcherMetricItem]] =
+    decoded(table.get(key(r, w), deadline))
+
+  private def key(r: ResearcherId, w: TimeWindow) = ItemKey(r.value, Some(ItemCodecs.windowKey(w)))
+
+  private def decoded(read: Either[StorageError, Option[Item]]) = read.flatMap {
+    case None => Right(None)
+    case Some(i) => ItemCodecs.researcherMetric(i).map(Some(_))
+  }
+
   def allWindows(r: ResearcherId): Either[StorageError, Seq[ResearcherMetricItem]] =
-    table.query(r.value, Some("W#"), 100).flatMap(traverse(_)(ItemCodecs.researcherMetric))
+    bound
+      .fold(table.query(r.value, Some("W#"), 100))(b =>
+        table.query(r.value, Some("W#"), 100, SortOrder.Ascending, b.start())
+      )
+      .flatMap(traverse(_)(ItemCodecs.researcherMetric))
 
 /** The six stores over six tables. */
 final case class Stores(

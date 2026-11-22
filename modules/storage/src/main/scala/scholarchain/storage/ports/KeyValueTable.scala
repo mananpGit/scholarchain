@@ -1,6 +1,7 @@
 package scholarchain.storage.ports
 
 import scholarchain.storage.{Sha256, StorageError}
+import scholarchain.storage.retry.CallDeadline
 
 import java.nio.charset.StandardCharsets.UTF_8
 
@@ -252,6 +253,23 @@ trait KeyValueTable:
 
   def get(key: ItemKey): Either[StorageError, Option[Item]]
 
+  /** [[put]] as one sub-call of a port call bounded by `deadline` (STORAGE-DESIGN.md section
+    * 17.1): not started once `deadline` has passed, and a failure at or after it is
+    * `CallDeadline.exceeded`. This default suits a table that answers at once (the in-memory
+    * fake). The DynamoDB adapter overrides it: it also gives the SDK at most the time left, and
+    * runs the conflict read of a refused condition inside the same deadline.
+    */
+  def put(
+      item: Item,
+      condition: WriteCondition,
+      deadline: CallDeadline
+  ): Either[StorageError, WriteOutcome] =
+    CallDeadline.guard(deadline, s"PutItem ${spec.logicalName}")(put(item, condition))
+
+  /** [[get]] as one sub-call of a port call bounded by `deadline` (see the bounded [[put]]). */
+  def get(key: ItemKey, deadline: CallDeadline): Either[StorageError, Option[Item]] =
+    CallDeadline.guard(deadline, s"GetItem ${spec.logicalName}")(get(key))
+
   /** Items of one partition, optionally restricted to sort keys starting with `sortPrefix`, in sort
     * key order (UTF-8 byte order, as DynamoDB), at most `limit`.
     */
@@ -272,6 +290,36 @@ trait KeyValueTable:
       limit: Int,
       order: SortOrder = SortOrder.Ascending
   ): Either[StorageError, Seq[Item]]
+
+  /** [[query]] as one port call bounded by `deadline` (STORAGE-DESIGN.md section 17.1): every
+    * page shares the deadline, no page starts after it, and a failure at or after it is
+    * `CallDeadline.exceeded`. This default suits a table that answers at once (the in-memory
+    * fake). The DynamoDB adapter overrides it: it also gives each page's SDK request at most the
+    * time left and refuses a call that would need more than
+    * `DynamoKvTable.RequestPathMaxQueryPages` pages.
+    */
+  def query(
+      partition: String,
+      sortPrefix: Option[String],
+      limit: Int,
+      order: SortOrder,
+      deadline: CallDeadline
+  ): Either[StorageError, Seq[Item]] =
+    CallDeadline.guard(deadline, s"Query ${spec.logicalName}")(
+      query(partition, sortPrefix, limit, order)
+    )
+
+  /** [[queryIndex]] as one port call bounded by `deadline` (see the bounded [[query]]). */
+  def queryIndex(
+      index: String,
+      partition: String,
+      limit: Int,
+      order: SortOrder,
+      deadline: CallDeadline
+  ): Either[StorageError, Seq[Item]] =
+    CallDeadline.guard(deadline, s"Query ${spec.logicalName}/$index")(
+      queryIndex(index, partition, limit, order)
+    )
 
   /** Unconditional writes in batches of at most 25 (the BatchWriteItem limit), retrying unprocessed
     * items with the shared retry policy. Only for tables whose items are a pure function of their

@@ -4,6 +4,11 @@ package scholarchain.core.config
 enum ConfigKeyType:
   case Text, Integer, Decimal, Flag
 
+  /** A HOCON duration such as `"3s"` or `"500ms"` (a bare number is milliseconds). Added in
+    * Phase 9 (2026-11-21) for `storage.request-path`.
+    */
+  case Duration
+
 /** One declared configuration key: HOCON path, type, and the environment variable that
   * overrides it.
   */
@@ -115,6 +120,48 @@ object ConfigKeys:
   val OpenSearchEndpoint: ConfigKey =
     k("storage.opensearch.endpoint", Text, "SCHOLARCHAIN_OPENSEARCH_ENDPOINT")
 
+  // ---- storage.request-path (bounds on runtime request-path reads; non-secret defaults) ---
+  // Added in Phase 9 (2026-11-21). Durations use the HOCON duration format, for example "3s".
+  val RequestPathConnectTimeout: ConfigKey = k(
+    "storage.request-path.connect-timeout",
+    Duration,
+    "SCHOLARCHAIN_STORAGE_REQUEST_PATH_CONNECT_TIMEOUT"
+  )
+  val RequestPathSocketTimeout: ConfigKey = k(
+    "storage.request-path.socket-timeout",
+    Duration,
+    "SCHOLARCHAIN_STORAGE_REQUEST_PATH_SOCKET_TIMEOUT"
+  )
+  val RequestPathAttemptTimeout: ConfigKey = k(
+    "storage.request-path.attempt-timeout",
+    Duration,
+    "SCHOLARCHAIN_STORAGE_REQUEST_PATH_ATTEMPT_TIMEOUT"
+  )
+  val RequestPathCallTimeout: ConfigKey = k(
+    "storage.request-path.call-timeout",
+    Duration,
+    "SCHOLARCHAIN_STORAGE_REQUEST_PATH_CALL_TIMEOUT"
+  )
+  val RequestPathMaxAttempts: ConfigKey = k(
+    "storage.request-path.max-attempts",
+    Integer,
+    "SCHOLARCHAIN_STORAGE_REQUEST_PATH_MAX_ATTEMPTS"
+  )
+  val RequestPathTotalBudget: ConfigKey = k(
+    "storage.request-path.total-budget",
+    Duration,
+    "SCHOLARCHAIN_STORAGE_REQUEST_PATH_TOTAL_BUDGET"
+  )
+
+  val RequestPathKeys: Seq[ConfigKey] = Seq(
+    RequestPathConnectTimeout,
+    RequestPathSocketTimeout,
+    RequestPathAttemptTimeout,
+    RequestPathCallTimeout,
+    RequestPathMaxAttempts,
+    RequestPathTotalBudget
+  )
+
   val MatchThreshold: ConfigKey =
     k("entity-resolution.thresholds.match", Decimal, "SCHOLARCHAIN_ER_MATCH_THRESHOLD")
   val PossibleMatchThreshold: ConfigKey = k(
@@ -162,6 +209,13 @@ object ConfigKeys:
     "SCHOLARCHAIN_EMBEDDING_API_KEY_SECRET_ID"
   )
 
+  // ---- rag.llm (the runtime LLM adapter; optional, the placeholder means unset) -----------
+  val LlmApiKeySecretId: ConfigKey = k(
+    "rag.llm.api-key-secret-id",
+    Text,
+    "SCHOLARCHAIN_LLM_API_KEY_SECRET_ID"
+  )
+
   // ---- rag.chunking (token budget of semantic-document chunks; non-secret defaults) -------
   val ChunkingMaxTokens: ConfigKey =
     k("rag.chunking.max-tokens", Integer, "SCHOLARCHAIN_RAG_CHUNKING_MAX_TOKENS")
@@ -183,7 +237,8 @@ object ConfigKeys:
     S3VectorsDimension,
     S3VectorsDistanceMetric,
     OpenSearchEnabled,
-    OpenSearchEndpoint,
+    OpenSearchEndpoint
+  ) ++ RequestPathKeys ++ Seq(
     MatchThreshold,
     PossibleMatchThreshold,
     GraphStartYear,
@@ -200,6 +255,7 @@ object ConfigKeys:
     EmbeddingModelId,
     EmbeddingDimension,
     EmbeddingApiKeySecretId,
+    LlmApiKeySecretId,
     ChunkingMaxTokens,
     ChunkingOverlapTokens
   )

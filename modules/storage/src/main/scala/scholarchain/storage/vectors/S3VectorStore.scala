@@ -4,7 +4,8 @@ import scholarchain.core.ids.VectorKey
 import scholarchain.storage.StorageError
 import scholarchain.storage.aws.DocumentJson
 import scholarchain.storage.ports.*
-import scholarchain.storage.retry.{JitterSource, RetryPolicy, Sleeper}
+import scholarchain.storage.retry.{CallBound, CallDeadline, JitterSource, RetryPolicy, Sleeper}
+import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.awscore.exception.AwsServiceException
 import software.amazon.awssdk.services.s3vectors.S3VectorsClient
 import software.amazon.awssdk.services.s3vectors.model.{
@@ -87,8 +88,24 @@ object MetadataFilters:
       case MetadataFilter.Exists(k, b) => md.value.contains(k) == b
       case MetadataFilter.And(fs) => fs.forall(matches(_, md))
 
-/** [[VectorStore]] on Amazon S3 Vectors. The vector bucket name comes from configuration. */
-final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: RetryPolicy)(using
+/** [[VectorStore]] on Amazon S3 Vectors. The vector bucket name comes from configuration.
+  *
+  * With a `bound` (the request-path build `RequestPathReads.vectorStore` passes
+  * `CallBound.of(RetryPolicy.requestPath(rp))`, so `B = total-budget`), one [[query]] or [[get]]
+  * finishes or fails within `B` from its start (STORAGE-DESIGN.md section 17.1): every page or
+  * batch shares one deadline, none starts after it, each SDK request is given a request-level
+  * `apiCallTimeout` of at most `min(call-timeout, time left)`, and an overrun is
+  * `CallDeadline.exceeded` (fixed text `per-call deadline exceeded`). Page and batch caps:
+  * `query` at most `topK / 100 + 2` pages, `get` at most [[S3VectorStore.RequestPathMaxGetBatches]]
+  * batches; beyond them the call is refused with `CallDeadline.capExceeded`, never truncated.
+  * `put` and `describe` are one request each. Without a bound (batch, ingest) nothing changes.
+  */
+final class S3VectorStore(
+    client: S3VectorsClient,
+    vectorBucket: String,
+    private[storage] val retry: RetryPolicy,
+    private[storage] val bound: Option[CallBound] = None
+)(using
     Sleeper,
     JitterSource
 ) extends VectorStore:
@@ -108,15 +125,30 @@ final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: 
     * so this changes only the message.
     */
   private def call[A](operation: String, index: String)(f: => A): Either[StorageError, A] =
-    retry
-      .run(operation) {
-        try Right(f)
-        catch
-          case e: AwsServiceException if e.statusCode == 404 =>
-            Left(StorageError.NotFound("s3vectors", s"$vectorBucket/$index"))
-          case e: ValidationException =>
-            Left(StorageError.ServiceFailure(operation, S3VectorStore.validationMessage(e)))
-      }
+    callWithin(operation, operation, index, None)(_ => f)
+
+  /** [[call]], and with a deadline one request of a bounded port call
+    * ([[CallDeadline.runSdk]]): not started after the deadline, each attempt given at most the
+    * time left as its `apiCallTimeout`, a failure at or after the deadline is
+    * `CallDeadline.exceeded(fixedOp, n)`.
+    */
+  private def callWithin[A](
+      operation: String,
+      fixedOp: String,
+      index: String,
+      deadline: Option[CallDeadline]
+  )(f: Option[AwsRequestOverrideConfiguration] => A): Either[StorageError, A] =
+    def body(o: Option[AwsRequestOverrideConfiguration]): Either[StorageError, A] =
+      try Right(f(o))
+      catch
+        case e: AwsServiceException if e.statusCode == 404 =>
+          Left(StorageError.NotFound("s3vectors", s"$vectorBucket/$index"))
+        case e: ValidationException =>
+          Left(StorageError.ServiceFailure(operation, S3VectorStore.validationMessage(e)))
+    deadline
+      .fold(retry.run(operation)(body(None)))(d =>
+        CallDeadline.runSdk(retry, d, operation, fixedOp)(o => body(Some(o)))
+      )
       .flatten
 
   /** Counts the vectors of `index` by paging `ListVectors` with keys only (`returnData` and
@@ -184,32 +216,42 @@ final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: 
       call(s"s3vectors:PutVectors $index", index)(client.putVectors(request)).map(_ => ())
 
   def get(index: String, keys: Seq[VectorKey]): Either[StorageError, Seq[StoredVector]] =
-    keys
-      .grouped(VectorLimits.MaxGetBatch)
-      .foldLeft[Either[StorageError, Vector[StoredVector]]](Right(Vector.empty)) { (acc, chunk) =>
-        acc.flatMap { got =>
-          val request = GetVectorsRequest
-            .builder()
-            .vectorBucketName(vectorBucket)
-            .indexName(index)
-            .keys(chunk.map(_.value).asJava)
-            .returnMetadata(true)
-            .returnData(false)
-            .build()
-          // The request asks for metadata, so an entry that comes back without it (key-only)
-          // holds no metadata to compare: it is left out, exactly like an omitted key (see the
-          // `VectorStore.get` contract).
-          call(s"s3vectors:GetVectors $index", index)(client.getVectors(request)).map { r =>
-            got ++ r
-              .vectors()
-              .asScala
-              .filter(_.metadata() != null)
-              .map(v =>
-                StoredVector(v.key(), VectorMetadataCodec.decode(DocumentJson.toJson(v.metadata())))
-              )
-          }
-        }
+    val deadline = bound.map(_.start())
+    val op = s"s3vectors:GetVectors $index"
+    val batches = (keys.size + VectorLimits.MaxGetBatch - 1) / VectorLimits.MaxGetBatch
+    def batch(chunk: Seq[VectorKey]): Either[StorageError, Seq[StoredVector]] =
+      val request = GetVectorsRequest
+        .builder()
+        .vectorBucketName(vectorBucket)
+        .indexName(index)
+        .keys(chunk.map(_.value).asJava)
+        .returnMetadata(true)
+        .returnData(false)
+        .build()
+      // The request asks for metadata, so an entry that comes back without it (key-only) holds
+      // no metadata to compare: it is left out, exactly like an omitted key (see the
+      // `VectorStore.get` contract). With a deadline, a batch is not started once it has passed.
+      callWithin(op, S3VectorStore.GetVectorsOp, index, deadline)(o =>
+        client.getVectors(o.fold(request)(request.toBuilder.overrideConfiguration(_).build()))
+      ).map { r =>
+        r.vectors()
+          .asScala
+          .toSeq
+          .filter(_.metadata() != null)
+          .map(v =>
+            StoredVector(v.key(), VectorMetadataCodec.decode(DocumentJson.toJson(v.metadata())))
+          )
       }
+    if deadline.isDefined && batches > S3VectorStore.RequestPathMaxGetBatches then
+      Left(
+        CallDeadline.capExceeded(S3VectorStore.GetVectorsOp, S3VectorStore.RequestPathMaxGetBatches)
+      )
+    else
+      keys
+        .grouped(VectorLimits.MaxGetBatch)
+        .foldLeft[Either[StorageError, Vector[StoredVector]]](Right(Vector.empty)) { (acc, chunk) =>
+          acc.flatMap(got => batch(chunk).map(got ++ _))
+        }
 
   def query(
       index: String,
@@ -231,13 +273,20 @@ final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: 
           .returnDistance(true)
         filter.foreach(f => b.filter(DocumentJson.fromJson(MetadataFilters.toJson(f))))
         // Results come in pages of at most 100; follow nextToken with the same parameters, at most
-        // ceil(topK / 100) + 1 pages.
-        val maxPages = topK / 100 + 2
+        // topK / 100 + 2 pages, with integer (floor) division ([[S3VectorStore.queryPageCap]]):
+        // 2 pages for topK 1-99, 3 for topK 100-199, and so on. Without a bound, reaching
+        // the cap returns what was read (unchanged batch behaviour). With a bound, every page
+        // shares one deadline, and a call that would need a page beyond the cap is refused.
+        val maxPages = S3VectorStore.queryPageCap(topK)
+        val deadline = bound.map(_.start())
+        val op = s"s3vectors:QueryVectors $index"
         @scala.annotation.tailrec
         def loop(token: Option[String], acc: Vector[VectorHit], page: Int)
             : Either[StorageError, Seq[VectorHit]] =
           token.foreach(t => b.nextToken(t))
-          call(s"s3vectors:QueryVectors $index", index)(client.queryVectors(b.build())) match
+          callWithin(op, S3VectorStore.QueryVectorsOp, index, deadline)(o =>
+            client.queryVectors(o.fold(b.build())(b.overrideConfiguration(_).build()))
+          ) match
             case Left(e) => Left(e)
             case Right(r) =>
               val hits = acc ++ r.vectors().asScala.map { v =>
@@ -248,7 +297,11 @@ final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: 
                 )
               }
               val next = Option(r.nextToken()).filter(_.nonEmpty)
-              if next.isEmpty || hits.size >= topK || page >= maxPages then Right(hits.take(topK))
+              if next.isEmpty || hits.size >= topK then Right(hits.take(topK))
+              else if page >= maxPages then
+                if deadline.isDefined then
+                  Left(CallDeadline.capExceeded(S3VectorStore.QueryVectorsOp, maxPages))
+                else Right(hits.take(topK))
               else loop(next, hits, page + 1)
         loop(None, Vector.empty, 1)
       }
@@ -279,6 +332,21 @@ final class S3VectorStore(client: S3VectorsClient, vectorBucket: String, retry: 
     }
 
 object S3VectorStore:
+  /** Fixed operation texts of bounded (request-path) errors: no index, key or SDK message. */
+  val QueryVectorsOp: String = "s3vectors:QueryVectors"
+  val GetVectorsOp: String = "s3vectors:GetVectors"
+
+  /** Page cap of one `query`: `topK / 100 + 2` pages (pages hold at most 100 hits), so 2 for the
+    * request path's `topK <= 30` and at most 102 for `topK = 10,000`.
+    */
+  def queryPageCap(topK: Int): Int = topK / 100 + 2
+
+  /** Batch cap of one bounded (request-path) `get`: 10 GetVectors calls of at most 100 keys, so
+    * at most 1,000 keys. A larger bounded `get` is refused before any call with
+    * `CallDeadline.capExceeded`. Unbounded (ingest) reads have no cap, as before.
+    */
+  val RequestPathMaxGetBatches: Int = 10
+
   /** Upper bound on the length of an S3 Vectors error message carried in a [[StorageError]]. */
   val MaxErrorChars: Int = 2000
 

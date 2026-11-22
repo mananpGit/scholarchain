@@ -81,6 +81,58 @@ object TableSchemas:
   val ResearcherMetricCache: TableSpec =
     TableSpec("ResearcherMetricCache", "researcherId", Some("windowKey"), Nil, None)
 
+  val AuditByDay = "auditDay-createdAt-index"
+  val DirectoryByName = "normalizedName-researcherId-index"
+  val DirectoryBySurname = "surname-researcherId-index"
+
+  /** QueryAudit (Phase 9, spec only: Terraform lands in Phase 12). Patterns: (1) one request's
+    * audit by request ID; (2) the audits of one UTC day in creation order. PK `requestId`. GSI
+    * `auditDay-createdAt-index` (PK `auditDay`, `YYYY-MM-DD`; SK `createdAt`). TTL `expiresAt`
+    * (epoch seconds). Writes are create-once.
+    */
+  val QueryAudit: TableSpec = TableSpec(
+    "QueryAudit",
+    "requestId",
+    None,
+    Seq(GlobalIndex(AuditByDay, "auditDay", Some("createdAt"))),
+    Some("expiresAt")
+  )
+
+  /** ResearcherDirectory (Phase 9, **proposed**, spec only: no Terraform and no config key yet).
+    * Patterns: (1) researchers whose normalised display name equals a name; (2) researchers whose
+    * normalised display name ends with a surname token; both bounded, in researcher ID order. PK
+    * `researcherId`. GSI `normalizedName-researcherId-index` (PK `normalizedName`, SK
+    * `researcherId`); GSI `surname-researcherId-index` (PK `surname`, SK `researcherId`). No TTL:
+    * reloaded idempotently (versioned) from the Phase 6 `researcher` and `institution` tables.
+    * No existing store holds a name index: Neptune holds `displayName` only for the bounded
+    * subset and cannot match core's normalised form, and DynamoDB has no researcher name item.
+    */
+  val ResearcherDirectory: TableSpec = TableSpec(
+    "ResearcherDirectory",
+    "researcherId",
+    None,
+    Seq(
+      GlobalIndex(DirectoryByName, "normalizedName", Some("researcherId")),
+      GlobalIndex(DirectoryBySurname, "surname", Some("researcherId"))
+    ),
+    None
+  )
+
+  /** CollaborationAggregates (Phase 9, **proposed**, spec only: no Terraform and no config key
+    * yet). Windowed aggregates read by exact key. Patterns: (1) one community in one window,
+    * `aggregateKey = COMMUNITY#<communityId>`; (2) one precomputed metric ranking in one window,
+    * `aggregateKey = RANK#<field>` (field from the ranking allowlist only). PK `aggregateKey`, SK
+    * `windowKey` (`W#<start>-<end>`). No GSI, no TTL: reloaded idempotently (versioned) from the
+    * Phase 6 `community` and `cross_community_edge` tables and the metric cache input.
+    */
+  val CollaborationAggregates: TableSpec =
+    TableSpec("CollaborationAggregates", "aggregateKey", Some("windowKey"), Nil, None)
+
+  /** Specs that have no physical table and no configuration key yet (see the Phase 9 report).
+    * They are not in [[all]], and [[tableName]] does not resolve them.
+    */
+  val proposed: Seq[TableSpec] = Seq(QueryAudit, ResearcherDirectory, CollaborationAggregates)
+
   val all: Seq[TableSpec] =
     Seq(
       RunLedger,

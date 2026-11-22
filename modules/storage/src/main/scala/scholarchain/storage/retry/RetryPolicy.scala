@@ -1,5 +1,6 @@
 package scholarchain.storage.retry
 
+import scholarchain.core.config.RequestPathConfig
 import scholarchain.storage.StorageError
 import software.amazon.awssdk.awscore.exception.AwsServiceException
 import software.amazon.awssdk.core.exception.SdkClientException
@@ -54,6 +55,19 @@ trait Sleeper:
 object Sleeper:
   val real: Sleeper = d => if d.toMillis > 0 then Thread.sleep(d.toMillis)
 
+/** A wall-clock budget for one logical call, attempts and backoff included. A further attempt is
+  * started only when the time already spent, plus the next backoff, plus `perAttempt` (the
+  * longest one attempt can take, which the SDK client's API call timeout enforces) still fits in
+  * `total`. So while the SDK bounds each attempt to `perAttempt`, no call runs longer than
+  * `total`. The budget cannot interrupt a running attempt; that is the SDK timeout's job.
+  */
+final case class RetryBudget(
+    total: FiniteDuration,
+    perAttempt: FiniteDuration,
+    clock: MonotonicClock = MonotonicClock.system
+):
+  require(perAttempt > Duration.Zero && total >= perAttempt, "need 0 < perAttempt <= total")
+
 /** A source of uniform doubles in [0, 1), injected for deterministic jitter in tests. */
 trait JitterSource:
   def next(): Double
@@ -75,12 +89,16 @@ object JitterSource:
   *
   * The AWS SDK clients are built with their own retries switched off (see `AwsClients`), so this is
   * the only retry layer and the attempt count in a report is the real one.
+  *
+  * With a [[RetryBudget]], a retry that would not fit in the budget is not started, and the call
+  * fails with [[StorageError.RetriesExhausted]] after the attempts it made.
   */
 final case class RetryPolicy(
     maxAttempts: Int,
     baseDelay: FiniteDuration,
     maxDelay: FiniteDuration,
-    jitter: Double
+    jitter: Double,
+    budget: Option[RetryBudget] = None
 ):
   require(maxAttempts >= 1, "maxAttempts must be >= 1")
   require(baseDelay >= Duration.Zero && maxDelay >= baseDelay, "need 0 <= baseDelay <= maxDelay")
@@ -94,11 +112,44 @@ final case class RetryPolicy(
     val factor = 1.0 - jitter + jitter * u
     math.max(0L, (capped * factor).toLong).millis
 
-  /** Runs `op`, retrying retryable failures. Returns the value and the number of attempts used. */
-  def runCounted[A](operation: String)(op: => A)(using
+  /** This policy with its budget (if any) read from `clock` (tests). */
+  def withClock(clock: MonotonicClock): RetryPolicy =
+    copy(budget = budget.map(_.copy(clock = clock)))
+
+  /** This policy for one sub-call of a port call bounded by `deadline`: the budget becomes the
+    * time `deadline` has left, on the deadline's clock, and the per-attempt allowance is the
+    * smaller of this policy's (the SDK call timeout) and that time. So a retry is started only if
+    * it can end before the deadline. `None` once the deadline has passed.
+    */
+  def within(deadline: CallDeadline): Option[RetryPolicy] =
+    val left = deadline.remaining
+    if left <= Duration.Zero then None
+    else
+      val total = budget.fold(left)(_.total.min(left))
+      val per = budget.fold(total)(_.perAttempt.min(total))
+      Some(copy(budget = Some(RetryBudget(total, per, deadline.clock))))
+
+  /** Whether a further attempt after waiting `delay` fits in the budget; `startedAt` is the clock
+    * reading when the call began.
+    */
+  private def fits(startedAt: Long, delay: FiniteDuration): Boolean =
+    budget.forall { b =>
+      val spent = (b.clock.nanos() - startedAt).nanos
+      spent + delay + b.perAttempt <= b.total
+    }
+
+  /** Runs `op`, retrying retryable failures. Returns the value and the number of attempts used.
+    * `describe` turns the last failure into the error text. The default is the exception's class
+    * and message; a caller whose failures may name a sensitive value passes
+    * [[RetryPolicy.classOnly]].
+    */
+  def runCounted[A](operation: String, describe: Throwable => String = RetryPolicy.message)(
+      op: => A
+  )(using
       sleeper: Sleeper,
       jitterSource: JitterSource
   ): Either[StorageError, (A, Int)] =
+    val startedAt = budget.fold(0L)(_.clock.nanos())
     @tailrec
     def loop(attempt: Int): Either[StorageError, (A, Int)] =
       val result =
@@ -107,15 +158,21 @@ final case class RetryPolicy(
       result match
         case Right(a) => Right((a, attempt))
         case Left(e) if RetryClassifier.isRetryable(e) && attempt < maxAttempts =>
-          sleeper.sleep(delayFor(attempt, jitterSource.next()))
-          loop(attempt + 1)
+          val delay = delayFor(attempt, jitterSource.next())
+          if fits(startedAt, delay) then
+            sleeper.sleep(delay)
+            loop(attempt + 1)
+          else Left(StorageError.RetriesExhausted(operation, attempt, describe(e)))
         case Left(e) if RetryClassifier.isRetryable(e) =>
-          Left(StorageError.RetriesExhausted(operation, attempt, RetryPolicy.message(e)))
-        case Left(e) => Left(StorageError.ServiceFailure(operation, RetryPolicy.message(e)))
+          Left(StorageError.RetriesExhausted(operation, attempt, describe(e)))
+        case Left(e) => Left(StorageError.ServiceFailure(operation, describe(e)))
     loop(1)
 
-  def run[A](operation: String)(op: => A)(using Sleeper, JitterSource): Either[StorageError, A] =
-    runCounted(operation)(op).map(_._1)
+  def run[A](operation: String, describe: Throwable => String = RetryPolicy.message)(op: => A)(using
+      Sleeper,
+      JitterSource
+  ): Either[StorageError, A] =
+    runCounted(operation, describe)(op).map(_._1)
 
 object RetryPolicy:
   /** The default for every adapter: 6 attempts, 100 ms base, 5 s cap, full jitter. The worst-case
@@ -126,6 +183,34 @@ object RetryPolicy:
   /** No retries, for tests and for calls where a retry would be wrong. */
   val NoRetry: RetryPolicy = RetryPolicy(1, Duration.Zero, Duration.Zero, 0.0)
 
-  private[retry] def message(e: Throwable): String =
+  /** Backoff of the request-path policy. Not a timeout and not configured: full jitter between
+    * 0 and these values, at most `MaxDelay` per retry.
+    */
+  val RequestPathBaseDelay: FiniteDuration = 100.millis
+  val RequestPathMaxDelay: FiniteDuration = 200.millis
+
+  /** For one read or write made while serving a request (every per-request store and the
+    * Secrets Manager lookup), from `scholarchain.storage.request-path`:
+    *   - at most `maxAttempts` attempts, with full-jitter backoff (at most 200 ms);
+    *   - a wall-clock budget of `totalBudget` per call;
+    *   - each attempt assumed to last at most `callTimeout`, which the client built with
+    *     `AwsClients.requestPath` enforces.
+    *
+    * Batch and loader paths keep [[Default]]. See STORAGE-DESIGN.md section 17.1.
+    */
+  def requestPath(rp: RequestPathConfig): RetryPolicy = RetryPolicy(
+    rp.maxAttempts,
+    RequestPathBaseDelay,
+    RequestPathMaxDelay,
+    1.0,
+    Some(RetryBudget(rp.totalBudget, rp.callTimeout))
+  )
+
+  private[storage] def message(e: Throwable): String =
     val m = Option(e.getMessage).getOrElse("")
     s"${e.getClass.getSimpleName}: $m".take(1000)
+
+  /** The exception's class name only. SDK messages can name the resource (a secret ID, an ARN),
+    * so a caller whose IDs may be sensitive uses this instead of the message.
+    */
+  def classOnly(e: Throwable): String = e.getClass.getSimpleName

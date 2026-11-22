@@ -71,10 +71,20 @@ object Dependencies {
   val awsDynamoDb: ModuleID = awsSdk("dynamodb")
   val awsS3Vectors: ModuleID = awsSdk("s3vectors")
   val awsNeptuneData: ModuleID = awsSdk("neptunedata")
+  // Secrets Manager: storage's runtime secret sources (for example the LLM API key).
+  // Declared on storage only; rag and services reach it only through storage's adapters.
+  val awsSecretsManager: ModuleID = awsSdk("secretsmanager")
   val awsUrlConnectionClient: ModuleID = awsSdkOrg % "url-connection-client" % Versions.awsSdkV2
 
   val awsSdkStorage: Seq[ModuleID] =
-    Seq(awsS3, awsDynamoDb, awsS3Vectors, awsNeptuneData, awsUrlConnectionClient)
+    Seq(
+      awsS3,
+      awsDynamoDb,
+      awsS3Vectors,
+      awsNeptuneData,
+      awsSecretsManager,
+      awsUrlConnectionClient
+    )
 
   // STS: the SDK's default credentials chain (ProfileCredentialsProvider) loads it
   // reflectively to resolve profiles that assume a role (role_arn + source_profile, or

@@ -1158,3 +1158,340 @@ store, the `TextEmbedder` port and the driver; rag renders documents and impleme
 Neptune subset only; `writeRatePerSecond` 5 (default), `writeBatchSize` 100, `embedBatchSize`
 64, `maxAttemptsPerShard` 3. A smoke run uses `maxShardsPerInvocation = 1`. Anything larger,
 including full mode, is an expensive-scale change for the human.
+
+## 17. Collaboration workflow ports (Phase 9)
+
+Ports in `ports.collab` (`ResearcherDirectory`, `CommunityReader`, `MetricRanking`,
+`QueryAuditStore`) and `ports.SecretSource`. Each has an in-memory fake (`fakes`) and an adapter.
+One contract suite runs against the fake, the adapter over `InMemoryKvTable`, and the adapter over
+`DynamoKvTable` with a stub SDK client (`collab.*ContractSuite`). The collaboration types are in a
+sub-package so that a `ports.*` wildcard does not shadow rag's earlier placeholder types.
+
+| Port | Adapter | Store | Read |
+| --- | --- | --- | --- |
+| `ResearcherDirectory` | `dynamodb.KvResearcherDirectory` | `ResearcherDirectory` (**proposed**) | one GSI Query (`normalizedName-researcherId-index` or `surname-researcherId-index`), limit at most 50, researcher ID order, eventually consistent; on the request path at most 4 pages under one deadline (section 17.1) |
+| `CommunityReader` | `dynamodb.KvCommunityReader` | `CollaborationAggregates` (**proposed**), `COMMUNITY#<id>` / `W#<s>-<e>` | one GetItem |
+| `MetricRanking` | `dynamodb.KvMetricRanking` | `CollaborationAggregates` `RANK#<field>` item (top 100) plus the existing `ResearcherMetricCache` | one GetItem plus at most 50 GetItem; a stale ranking is `Conflict`, a dangling entry `NotFound` |
+| `QueryAuditStore` | `dynamodb.KvQueryAuditStore` | `QueryAudit` (spec only, Terraform in Phase 12) | create-once PutItem |
+| `SecretSource` | `secretsmanager.SecretsManagerSecretSource` | Secrets Manager `GetSecretValue` | one call, no cache |
+
+No existing store holds a researcher name index or community aggregates. Neptune holds
+`displayName` and `communityId` only for the bounded subset and cannot match core's normalised
+name. DynamoDB has no researcher name item. The export's `community` and `cross_community_edge`
+tables are not loaded anywhere. The two proposed tables would need Terraform (infra-engineer)
+and `storage.dynamodb.tables.*` keys (domain-engineer). Section 17.3 replaces them for the
+current subset with an S3 snapshot read at startup, so no loader writes the proposed tables. The
+DynamoDB adapters stay as an alternative, and `runtime.CollaborationStoragePorts` still takes
+explicit table names. `QueryAudit` (a write) still needs its table (infra-engineer, Phase 12).
+
+Timeouts (`AwsClients.Timeouts`, named constants because no configuration key exists): the batch
+and loader clients have connect 5 s and socket 30 s on the url-connection client, and an API call
+attempt timeout of 30 s and an API call timeout of 60 s, with `RetryPolicy.Default` (6 attempts).
+These are unchanged and are not used on the request path.
+
+### 17.1 Request-path bound
+
+Every store the rag workflow reads or writes per request runs while an HTTP request waits. With
+the batch values, one hung read could take about 6 x 30 s plus backoff (about 183 s), because a
+socket timeout is an I/O failure and is retried. Every request-path build therefore takes its
+bound from configuration, `scholarchain.storage.request-path` (core `RequestPathConfig`, read with
+`RequestPathConfig.from(config)` or `StorageConfig.from(c).map(_.requestPath)`; keys and rules
+are owned by domain-engineer):
+
+| Key | Reference default | Used as |
+| --- | --- | --- |
+| `connect-timeout` | 3 s | url-connection connect timeout |
+| `socket-timeout` | 10 s | url-connection socket (read) timeout |
+| `attempt-timeout` | 10 s | SDK API call attempt timeout |
+| `call-timeout` | 10 s | SDK API call timeout, and the budget's per-attempt allowance (SDK retries are off, so one SDK call is one attempt) |
+| `max-attempts` | 2 | attempts per call |
+| `total-budget` | 15 s | wall-clock budget of one call, attempts and backoff included |
+
+- `AwsClients.requestPath(settings, rp)` sets the four client timeouts from `rp`, and the
+  `*RequestPath` builders (`s3RequestPath`, `dynamoDbRequestPath`, `s3VectorsRequestPath`,
+  `neptuneDataRequestPath`) and `secretsManager(settings, rp)` use it.
+- `RetryPolicy.requestPath(rp)` has `max-attempts` attempts and a `RetryBudget(total-budget,
+  call-timeout)`. Before a retry the policy checks that the time already spent, plus the backoff,
+  plus `call-timeout` still fits in `total-budget`. If not, the call fails with
+  `RetriesExhausted` without starting another attempt.
+- The backoff is not configured: full jitter, at most `RetryPolicy.RequestPathBaseDelay` (100 ms)
+  after the first attempt and `RequestPathMaxDelay` (200 ms) after later ones.
+- With the reference defaults, a hung first attempt takes 10 s, and 10 + 0.1 + 10 > 15, so no
+  second attempt starts. A call that fails fast is retried once. Worst case: 15 s.
+- The budget cannot interrupt a running attempt; the SDK call timeout does that.
+
+Request-path builders. All of them take a `RequestPathConfig`; nothing on the request path uses a
+constant timeout.
+
+| Store (rag `WorkflowStores` field) | Builder | Client |
+| --- | --- | --- |
+| directory, communities, ranking, audit (DynamoDB) | `CollaborationStoragePorts.fromParts(aws, tables, rp)` | `dynamoDbRequestPath` |
+| directory, communities, ranking (snapshot, section 17.3) | `SnapshotCollaboration.load(objects, manifestKey)` over `RequestPathReads.objects(...)` | `s3RequestPath` |
+| metrics (`ResearcherMetricCache`) | `RequestPathReads.metricCache(aws, tables, rp)` | `dynamoDbRequestPath` |
+| entityLinks (`EntityLinkCache`) | `RequestPathReads.entityLinks(aws, tables, rp)` | `dynamoDbRequestPath` |
+| objects (excerpts, runtime bucket) | `RequestPathReads.objects(aws, s3, rp)` | `s3RequestPath` |
+| vectors (S3 Vectors query) | `RequestPathReads.vectorStore(aws, vectors, rp)` | `s3VectorsRequestPath` |
+| graph (Neptune openCypher; refuses `read-only = false`) | `RequestPathReads.graphReader(aws, neptune, rp)` | `neptuneDataRequestPath` |
+| secret source | `SecretsManagerSecretSource.runtime(aws, rp)` | `secretsManager(settings, rp)` |
+
+Each `RequestPathReads` factory returns a `RequestPathPort[P]`, which holds the port and closes its
+client once. rag and services wire these; this change does not touch them.
+
+The batch, loader and ingest builds are unchanged. `StoragePorts`, which the Phase 8 vector ingest
+writes through, keeps `RetryPolicy.Default`, and the batch clients (`AwsClients.s3`, `dynamoDb`,
+`s3Vectors`, `neptuneData`) keep `AwsClients.Timeouts` (30 s / 60 s). The same holds for Neptune
+loading, `Phase6Loads`, `ProfileSourceMain` and `CollaborationSnapshotMain`.
+
+Per-port-call guarantee (fix round 3, minor 1; extended to every multi-request call in fix
+round 4, major 5). Let `B` be `total-budget` (15 s by default).
+
+Every request-path port call below finishes or fails within `B`, measured from the start of the
+port call, every page, batch, sub-call and retry included. "One request" calls are bounded by the
+request-path retry budget itself (`total-budget`, each attempt at most `call-timeout`). "Shared
+deadline" calls start one `CallDeadline` of `B` and run every SDK request under it. Signatures
+and port interfaces are unchanged.
+
+| Port call (request-path build) | SDK requests per call | Bound | Page or batch cap |
+| --- | --- | --- | --- |
+| `ResearcherDirectory.exact`, `bySurname` (`KvResearcherDirectory`, `CollaborationStoragePorts`) | GSI Query pages | shared deadline | `DynamoKvTable.RequestPathMaxQueryPages` = 4 pages, else refused |
+| `CommunityReader.community` (`KvCommunityReader`) | one GetItem | one request | none needed |
+| `MetricRanking.top` (`KvMetricRanking`) | 1 + at most 50 GetItem | shared deadline | 51 reads (`limit <= 50`) |
+| `QueryAuditStore.put` (`KvQueryAuditStore`) | PutItem, plus one GetItem after a refused condition | shared deadline | 2 requests |
+| `EntityLinkCacheStore.byResearcher` (`RequestPathReads.entityLinks`) | GSI Query pages | shared deadline | 4 pages, else refused |
+| `EntityLinkCacheStore.get` | one GetItem | one request | none needed |
+| `EntityLinkCacheStore.put` | PutItem, plus one GetItem after a refused condition | shared deadline | 2 requests |
+| `EntityLinkCacheStore.putAll` | (loader operation, BatchWriteItem chunks) | refused at once with `Unsupported(EntityLinkCacheStore.PutAllRefused)` | 0 requests |
+| `ResearcherMetricCacheStore.get` (`RequestPathReads.metricCache`) | one GetItem | one request | none needed |
+| `ResearcherMetricCacheStore.allWindows` | Query pages | shared deadline | 4 pages, else refused |
+| `ResearcherMetricCacheStore.put` | PutItem, plus one GetItem after a refused condition | shared deadline | 2 requests |
+| `VectorStore.query` (`S3VectorStore`, `RequestPathReads.vectorStore`) | QueryVectors pages (`nextToken`) | shared deadline | `S3VectorStore.queryPageCap(topK)` = `topK / 100 + 2` pages (2 for rag's `topK <= 30`), else refused |
+| `VectorStore.get` | GetVectors batches of 100 keys | shared deadline | `S3VectorStore.RequestPathMaxGetBatches` = 10 batches (1,000 keys); more keys are refused before any request |
+| `VectorStore.put`, `describe` | one PutVectors (at most 500 vectors), one GetIndex | one request | none needed |
+| `ObjectStore.get`, `head` (`S3ObjectStore`, `RequestPathReads.objects`) | one GetObject, one HeadObject | one request | none needed |
+| `ObjectStore.getAtMost(key, maxBytes)` (phase 9 fix round 5) | one ranged GetObject (`Range: bytes=0-<maxBytes>`), body read inside the SDK call | shared deadline (one request; its `apiCallTimeout` is at most the time left) | at most `maxBytes + 1` bytes held; more is the fixed `ObjectStore.tooLarge(maxBytes)` |
+| `ObjectStore.putImmutable` | PutObject, plus one HeadObject after a 412 | shared deadline | 2 requests |
+| `ObjectStore.list` | ListObjectsV2 pages | shared deadline | `S3ObjectStore.RequestPathMaxListPages` = 10 pages (10,000 keys), else refused |
+| `GraphReader.read` (`NeptuneGraphReader`, `RequestPathReads.graphReader`) | one ExecuteOpenCypherQuery | one request | none needed |
+| `SecretSource.secretString` (`SecretsManagerSecretSource.runtime`) | one GetSecretValue | one request | none needed |
+| directory, communities, ranking over the snapshot (`SnapshotCollaboration`) | none per request (in memory) | no I/O | none needed |
+| `SnapshotCollaboration.load` (startup, not per request) | manifest and part HeadObject and GetObject | not a per-request call and not bounded by one `B` as a whole; each read is one request bounded by the budget, and `SnapshotLimits` allows at most 64 parts | at most 2 + 2 x 64 requests |
+
+Size-capped object reads (phase 9 fix round 5, m1). `ObjectStore.getAtMost(key: String,
+maxBytes: Long): Either[StorageError, Option[Array[Byte]]]` is the read rag uses for request-path
+excerpts. It returns the bytes when the object holds at most `maxBytes` bytes, `Right(None)` when
+it is absent (404), and the empty array for an empty object (S3 answers 416 to a range on it).
+An object larger than `maxBytes` is always the fixed error `ObjectStore.tooLarge(maxBytes)` =
+`StorageError.TooLarge("s3", ObjectStore.GetAtMostOp, maxBytes + 1, maxBytes)`, with
+`GetAtMostOp = "s3:GetObject (size-capped)"`: no key, no object bytes, and `bytes` is the lower
+bound `maxBytes + 1`, not the object size. `maxBytes <= 0` or above
+`ObjectStore.MaxGetAtMostBytes` is refused before any request with
+`Unsupported` (`ObjectStore.badCap`). `S3ObjectStore` reads the body through a response
+transformer that stops after `maxBytes + 1` bytes and aborts the stream, so the bound holds even if
+a server ignored the range. `InMemoryObjectStore` overrides it without copying an over-cap object;
+the trait default (wrappers, test doubles) checks `head` first and the length after `get`, and
+relies on write-once keys. Tests: `s3/GetAtMostSuite`.
+
+`S3VectorStore.countVectors` is not on the `VectorStore` port, so a request-path build does not
+expose it. A request-path build of `EvidenceBundleStore`, `QuerySessionStore`, `RunLedgerStore`
+or `ArtifactRegistryStore` does not exist.
+
+Caps and truncation. A shared-deadline call that would need a page or batch beyond its cap is
+refused with `Unsupported("<api> <logical store>: more than <cap> pages or batches in one
+request-path call")` (`CallDeadline.capExceeded`, fixed text). It never returns a silently
+truncated result. No port contract here allows truncation: `KeyValueTable.query` promises "at
+most `limit`" items, not fewer while more remain. The only existing truncation, the unbounded
+`S3VectorStore.query` stopping at `topK / 100 + 2` pages, is kept unchanged on the batch path.
+The DynamoDB page cap of 4 is far above need: a Query page ends at `Limit` items or 1 MB, and the
+request-path limits (50 directory entries, rag's 25 entity links, 100 metric windows, all a few
+KB at most) fit in one page.
+
+- How it works:
+  - `CollaborationStoragePorts.fromClient` passes `CallBound.of(RetryPolicy.requestPath(rp))`,
+    which is `B` on the policy's clock, to the directory, ranking and audit adapters.
+    `RequestPathReads` passes the same bound to `S3VectorStore`, `S3ObjectStore`,
+    `EntityLinkCacheStore` and `ResearcherMetricCacheStore`.
+  - Each port call starts one `CallDeadline`, and every SDK request of the call shares it. They
+    use `KeyValueTable.get(key, deadline)`, `put(item, condition, deadline)`,
+    `query(..., order, deadline)` and `queryIndex(..., order, deadline)`, and
+    `ResearcherMetricCacheStore.get(r, w, deadline)`. The S3 and S3 Vectors adapters use
+    `CallDeadline.runSdk` directly.
+  - Before each page or batch the deadline is checked. A page, batch or sub-call is not started
+    once the deadline has passed.
+  - `RetryPolicy.within(deadline)` sets the sub-call's retry budget to the time left. The
+    per-attempt allowance becomes the smaller of `call-timeout` and the time left, so a retry
+    starts only if it can end before the deadline.
+  - Every attempt of a shared-deadline call (DynamoDB, S3 and S3 Vectors) carries a
+    request-level `apiCallTimeout` (`CallDeadline.attemptOverride`). It is
+    `min(call-timeout, time left)` when the attempt starts, at least 1 ms, and it never exceeds
+    the client's own value.
+  - A sub-call that is refused, or that fails at or after the deadline, returns
+    `RetriesExhausted(<api> [<logical table>], attempts, "per-call deadline exceeded")`, for
+    example `dynamodb:Query ResearcherDirectory/surname-researcherId-index`,
+    `s3vectors:QueryVectors`, `s3vectors:GetVectors`, `s3:PutObject`, `s3:HeadObject` or
+    `s3:ListObjectsV2`. The text is fixed and names no key, prefix, index name, value or SDK
+    message.
+  - A refused create-once condition is always a `Conflict`. If the explaining read cannot run or
+    finish inside the deadline, its reason is the fixed `DynamoKvTable.ConflictUnread`. rag then
+    still reports a reused requestId. A PutItem that fails at the deadline is an error, never a
+    success.
+  - The in-memory fake uses the trait's default bounded `get`, `put`, `query` and `queryIndex`.
+    They refuse a sub-call after the deadline and map a late service failure to the same error.
+- Remaining in-flight overrun. The bound assumes the SDK honours the request-level
+  `apiCallTimeout`. Each started attempt is given at most the time left, so the residual overrun
+  is one started attempt's SDK cancel latency: the time between the SDK timer firing and the
+  blocked call returning. That latency is not measured here; it needs the live smoke. A stub that
+  ignores the timeout (`SlowDynamoDb(honourOverride = false)`, `SlowCalls(honourOverride =
+  false)`) shows the worst case without that assumption: `B + call-timeout` (one attempt started
+  just before the deadline runs to its full `call-timeout`). No page, batch or sub-call starts
+  after the deadline in either case.
+- A sub-call that succeeds after the deadline (only possible within that latency) keeps its
+  result. A write that happened is never reported as failed. A page that succeeds after the
+  deadline does not lead to another page: the call fails with the fixed error.
+- Without a bound (batch and loader paths, `RetryPolicy.NoRetry`, local fakes built directly),
+  `CallBound.of` is `None` and behaviour is unchanged: no request-level override, no page or
+  batch cap, one retry run per SDK request.
+
+Every request-path port call is covered; there is no "not covered" list any more. A failing
+request ends the port call at once, because the adapters short-circuit on the first error.
+
+Tests run on a virtual clock and check `RetriesExhausted`, at most `max-attempts` calls, and
+elapsed time within `total-budget`, for both the reference defaults and a non-default
+configuration:
+
+- `RetryPolicySuite`: the policy itself, and that `Default` has no budget.
+- `ClientTimeoutsSuite`: every request-path client carries the configured timeouts.
+- `RequestPathReadsSuite`: hanging clients for vectors, graph, metric cache, entity links and
+  objects (get and head). The runtime builds and the public factories carry the values read from
+  a non-default `request-path` section. `StoragePorts` and the batch clients still use `Default`
+  and the batch timeouts.
+- `CollaborationAdapterSuite` ("F4: ..."): every DynamoDB collaboration port over
+  `testkit.HangingDynamoDb`.
+- `PerCallBoundSuite`: the per-port-call bound, over `testkit.SlowDynamoDb` (slow but successful
+  DynamoDB) and a delaying in-memory table. It covers:
+  - `ranking.top` with 50 slow GetItems ending within `B`, with none started after the deadline;
+  - the ignored-timeout worst case;
+  - the audit conflict read with a slow GetItem, and `B` used up by the PutItem;
+  - a PutItem slower than `B`;
+  - the unchanged normal paths;
+  - `RetryPolicy.within`.
+- `PagedCallBoundSuite` (fix round 4): every paged or batched request-path call, over
+  `testkit.SlowDynamoDb` with `StubDynamoDb.queryPageSize` (paged Query), `testkit.SlowS3Vectors`
+  and `testkit.SlowS3` (both on `testkit.SlowCalls`). For `directory.exact`, `directory.bySurname`,
+  `entityLinks.byResearcher`, `vectors.query` and `vectors.get` it checks that many slow pages or
+  batches fail within `B` with the fixed error, that no page or batch starts at or after `B`
+  (also with a stub that ignores the timeout), that each request-level timeout is within
+  `call-timeout` and the time left, that the cap is refused with the fixed error, and that the
+  normal path is unchanged. It also covers `metricCache.allWindows`, `entityLinks.put` and the
+  `putAll` refusal, `objects.list` and `objects.putImmutable`, and that unbounded builds carry no
+  override.
+- `SecretsManagerSecretSourceContractSuite`: the secret lookup.
+- `SnapshotLoadSuite`: a snapshot load through a hanging request-path object store.
+
+### 17.2 Secret source errors
+
+No `StorageError` from a `SecretSource` (fake or adapter) holds the secret ID, the secret value or
+SDK message text, because the SDK message can name the secret. A missing secret is
+`NotFound("secretsmanager", "<redacted>")`. Every SDK failure, whether non-retryable
+(`ServiceFailure`) or exhausted (`RetriesExhausted`), carries the fixed operation
+`secretsmanager:GetSecretValue` and the exception class name only (`RetryPolicy.classOnly`).
+Binary-only and empty secrets are `InvalidRecord` with fixed reasons. The contract tests check
+not-found, access-denied, throttled-then-exhausted and malformed responses (unmarshalling failure,
+binary-only, empty) with a key-shaped secret ID (`sk-ant-api03-AAAA_bbbb-CCCC`) and a marker in
+every stubbed SDK message.
+
+### 17.3 Collaboration snapshot (replaces the proposed ResearcherDirectory and CollaborationAggregates tables)
+
+**Why not an existing store.**
+
+- No existing store serves the directory or the aggregates as they are (analysis in the Phase 9
+  storage report):
+  - DynamoDB holds no names and has no index by metric value.
+  - The S3 profile source lacks `anchorSource`, `anchorKey`, `mentionCount`, `workCount`,
+    community neighbours and the full `ResearcherMetricItem`.
+  - Neptune lacks `anchorKey` and per-window communities, cannot apply core's name
+    normalisation, and is not running (destroyed after the Phase 7 burst).
+- The Phase 6 export has every field, but it is Parquet, and the runtime cannot read Parquet:
+  DuckDB is loader-only (`checkRuntimeIsolation`).
+
+**Why a snapshot instead of new tables.** One derived artifact, read at startup, needs fewer live
+steps than two new tables:
+
+- Snapshot: (1) a local sync of two more export tables, and (2) one human run of
+  `CollaborationSnapshotMain`.
+- Tables: Terraform, IAM, a human apply, and a loader run.
+
+**Producer.** `loader.CollaborationSnapshotExtract` and `CollaborationSnapshotMain` run offline.
+They use the same `ParquetExportReader`, slice, `LoadRecorder` and idempotency as
+`ProfileSourceMain`.
+
+- Input: the primary role of the Round 4 export, tables `researcher` and `institution`
+  (baseline), and `researcher_metrics`, `researcher_community`, `community` and
+  `cross_community_edge` (the four windows).
+- Slice: the researchers of the Neptune subset (the `:ID` column of a `NeptunePrepMain` output's
+  `nodes/researcher.csv`).
+- Records:
+  - `directory-entry`: one per slice researcher. Institution names follow `institutionIds` order.
+    A row without `anchorKey`, `anchorSource` or an institution name is rejected.
+  - `community`: one per (communityId, window) pair that a slice researcher belongs to.
+    Community IDs are window-local labels, so a label is never matched across windows.
+    `crossCommunityEdgeCount` is the number of `cross_community_edge` rows touching the community
+    in that window. `neighbours` holds the top 100 by count, then ID.
+  - `researcher-metric`: `Phase6Builders.metric`, the same builder as the ResearcherMetricCache
+    load, so evidence pointers are mapped and checked the same way.
+- Output: `semantic-context/collaboration-snapshot/run-<hex>/<kind>/part-NNNNN.jsonl` plus
+  `snapshot-manifest.json` (parts with record count, bytes and SHA-256, plus counts, slice,
+  windows, export run, git commit).
+- Rejections go to `reports/storage-collaboration-snapshot/run-<hex>/rejected-records.jsonl`,
+  and provenance goes through the run ledger.
+- Every object is immutable, a succeeded run is not repeated, and nothing is deleted.
+
+**Sync before running.** `community` and `cross_community_edge` are not in the section 12 sync
+list. Add one `--include` line per table and window to the sync command, in the section 12 form
+`<table>/includeProbabilisticMerges=false/windowStart=<s>/windowEnd=<e>/` followed by the Parquet
+file pattern. That is eight lines: `community` and `cross_community_edge`, each for `1000-2027`,
+`2011-2015`, `2016-2020` and `2021-2025`.
+
+**Runtime.** `snapshot.SnapshotCollaboration.load(objects, manifestKey, limits)` reads the
+manifest and every part once, at startup. Pass an object store built with
+`RequestPathReads.objects(aws, s3, requestPath, env)`, so each read is bounded by section 17.1.
+
+- Each part must:
+  - live under the manifest's own run prefix;
+  - match the manifest's byte size and SHA-256;
+  - decode strictly, line by line;
+  - pass the port record's `validate`.
+- Record counts must equal the manifest's, and duplicates are refused.
+- Bounds (`SnapshotLimits.Default`): at most 64 parts, 16 MiB per part, 64 MiB in total and
+  250,000 records.
+- Sizes are checked before download. The manifest's stored size (`ObjectStore.head`, that is
+  S3 HeadObject) must be within the part bound before it is read. Then every part is checked with
+  `head`, all before any part is read: the stored size must be within the part bound, must keep
+  the running total within the total bound, and must equal the manifest's `bytes`. A wrong key or
+  a manifest that lies about sizes is refused without downloading the object. The
+  after-download size and SHA-256 checks stay, and they catch an object replaced between `head`
+  and `get` (only possible out of band, since snapshot keys are written once). HeadObject needs
+  the same `s3:GetObject` permission as the read; for a missing key without `s3:ListBucket`, S3
+  answers 403, which refuses the load as `MissingOrForbidden`.
+- Any failure refuses the whole snapshot.
+- The loaded value implements `ResearcherDirectory`, `CommunityReader` and `MetricRanking`, with
+  the same normalisation, bounds and ordering as the DynamoDB adapters (the shared
+  `CollaborationContract`). It does no I/O per request.
+
+**Open items.**
+
+- **No configuration key names the manifest yet**, so the caller passes `manifestKey`.
+  domain-engineer: a key such as `storage.collaboration-snapshot.manifest-key`.
+- **The runtime role must be able to read
+  `semantic-context/collaboration-snapshot/run-*/`.** infra-engineer should check the IAM policy;
+  no Terraform is authored here.
+- **The snapshot is a point-in-time copy of one export run.** Its `sourceRunId` and manifest name
+  that run. A new export needs a new snapshot run and a new manifest key.
+
+Tests:
+
+- `SnapshotCollaborationContractSuite`: the port contract, end to end through the parts and the
+  manifest.
+- `SnapshotLoadSuite`: refusals, bounds, and a bounded load over a hanging request-path object
+  store.
+- `CollaborationSnapshotExtractSuite`: real Parquet fixtures, rejections, bounded parts,
+  idempotent re-runs, provenance and the strict CLI.

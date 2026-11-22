@@ -2,7 +2,7 @@
 
 Decision: ACCEPTED
 Accepted commit (Commit A, code, tests, runbook, agent reports): e8fdbfbd94c41b45349381bf0af1e775a091ba41
-Evidence commit (Commit B, live-run evidence, final report, this gate): hash recorded in commit.txt
+Evidence commit (Commit B, live-run evidence, final report, this gate): 1975d79bac83b6aed5015f3f143f19cb62d25eed
 
 ## Overview
 This phase has 2 commits. Commit A is the code, tests, runbook and agent reports. Commit B is the

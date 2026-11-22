@@ -5,6 +5,7 @@ import scholarchain.core.model.{CoauthorEdge, ResearcherMetrics, TimeWindow, Vec
 import scholarchain.core.validation.AwsNames
 
 import scala.collection.mutable.ListBuffer
+import scala.concurrent.duration.{Duration, FiniteDuration, NANOSECONDS}
 import scala.util.control.NonFatal
 
 /** Reads typed values from a resolved config and accumulates [[ConfigError]]s.
@@ -43,7 +44,26 @@ final class FieldReader private (config: Config):
       errors += ConfigError.InvalidValue(key.path, "must not be blank")
     s.strip()
 
+  /** Reads an optional text key: `None` if its value is the placeholder, otherwise read and
+    * checked exactly like [[text]]. A missing key is still a [[ConfigError.MissingKey]], because
+    * reference.conf declares every key.
+    */
+  def optionalText(key: ConfigKey): Option[String] =
+    if config.hasPath(key.path) && isPlaceholder(key.path) then None
+    else Some(text(key))
+
   def int(key: ConfigKey): Int = typed(key, "integer", 0)(config.getInt)
+
+  /** Reads a HOCON duration (for example `"3s"`). A malformed value, or one too large for a
+    * `FiniteDuration`, is a [[ConfigError.WrongType]]; the value is never echoed.
+    */
+  def duration(key: ConfigKey): FiniteDuration =
+    typed(key, "duration", Duration.Zero) { p =>
+      try FiniteDuration(config.getDuration(p).toNanos, NANOSECONDS)
+      catch
+        case _: ArithmeticException | _: IllegalArgumentException =>
+          throw new ConfigException.BadValue(p, "duration out of range")
+    }
 
   /** Reads an integer of another section for a cross-section rule without recording any error:
     * `None` if the key is missing, a placeholder, or of the wrong type (its own section reports
@@ -289,15 +309,93 @@ object S3VectorsConfig:
     )
   }
 
+/** Bounds on runtime request-path reads (`storage.request-path`), used by the storage adapters'
+  * clients and retry policy. Non-secret tuning defaults in reference.conf, so the section loads
+  * from reference.conf alone.
+  *
+  *   - `connectTimeout`: TCP connect timeout (default 3 s).
+  *   - `socketTimeout`: socket read timeout (default 10 s).
+  *   - `attemptTimeout`: one attempt, end to end (default 10 s).
+  *   - `callTimeout`: one call across its attempts (default 10 s).
+  *   - `maxAttempts`: attempts per call, in `[1, MaxMaxAttempts]` (default 2).
+  *   - `totalBudget`: the whole request-path read, including retries and backoff (default 15 s).
+  *
+  * Rules: every duration is > 0 and at most [[RequestPathConfig.MaxDuration]] (10 minutes), and
+  * `connectTimeout <= attemptTimeout <= callTimeout <=
+  * totalBudget`. An ordering violation is reported on the larger key of the pair, and only when
+  * both sides are themselves valid. Error text names keys only, never values.
+  *
+  * Added in Phase 9 (2026-11-21) as an additive section; `config-version` stays 1.
+  */
+final case class RequestPathConfig(
+    connectTimeout: FiniteDuration,
+    socketTimeout: FiniteDuration,
+    attemptTimeout: FiniteDuration,
+    callTimeout: FiniteDuration,
+    maxAttempts: Int,
+    totalBudget: FiniteDuration
+)
+
+object RequestPathConfig:
+  import scala.concurrent.duration.DurationInt
+
+  val MaxMaxAttempts: Int = 5
+
+  /** Upper bound on every request-path duration. The config library saturates absurd values
+    * (for example "999999999999 days") instead of failing, so they are refused here, and sums
+    * of attempts and backoff in the storage adapters cannot overflow.
+    */
+  val MaxDuration: FiniteDuration = 10.minutes
+
+  /** The reference.conf defaults. */
+  val Default: RequestPathConfig =
+    RequestPathConfig(3.seconds, 10.seconds, 10.seconds, 10.seconds, 2, 15.seconds)
+
+  def from(c: Config): Either[List[ConfigError], RequestPathConfig] = FieldReader.read(c) { r =>
+    import ConfigKeys.*
+    val connect = r.duration(RequestPathConnectTimeout)
+    val socket = r.duration(RequestPathSocketTimeout)
+    val attempt = r.duration(RequestPathAttemptTimeout)
+    val call = r.duration(RequestPathCallTimeout)
+    val attempts = r.int(RequestPathMaxAttempts)
+    val budget = r.duration(RequestPathTotalBudget)
+    val durations = Seq(
+      RequestPathConnectTimeout -> connect,
+      RequestPathSocketTimeout -> socket,
+      RequestPathAttemptTimeout -> attempt,
+      RequestPathCallTimeout -> call,
+      RequestPathTotalBudget -> budget
+    )
+    durations.foreach { (k, d) =>
+      r.check(k)(d > Duration.Zero, "must be > 0")
+      r.check(k)(d <= MaxDuration, s"must be <= $MaxDuration")
+    }
+    r.check(RequestPathMaxAttempts)(
+      attempts >= 1 && attempts <= MaxMaxAttempts,
+      s"must be in [1, $MaxMaxAttempts]"
+    )
+    // A key that failed to read reads as zero. The ordering is checked only when both sides are
+    // in range, so each bad value yields one error naming its root cause.
+    def inRange(d: FiniteDuration) = d > Duration.Zero && d <= MaxDuration
+    def notAbove(smaller: ConfigKey, s: FiniteDuration, larger: ConfigKey, l: FiniteDuration) =
+      if inRange(s) && inRange(l) then r.check(larger)(s <= l, s"must be >= ${smaller.path}")
+    notAbove(RequestPathConnectTimeout, connect, RequestPathAttemptTimeout, attempt)
+    notAbove(RequestPathAttemptTimeout, attempt, RequestPathCallTimeout, call)
+    notAbove(RequestPathCallTimeout, call, RequestPathTotalBudget, budget)
+    r.result(RequestPathConfig(connect, socket, attempt, call, attempts, budget))
+  }
+
 /** The storage contract. Components that need one store should read only that store's section
   * (for example `DynamoDbTables.from`), so placeholders of other stores do not block them.
+  * `requestPath` was added in Phase 9 with a default, so existing constructor calls compile.
   */
 final case class StorageConfig(
     s3: S3Config,
     neptune: NeptuneConfig,
     dynamoDb: DynamoDbTables,
     s3Vectors: S3VectorsConfig,
-    openSearch: OpenSearchConfig
+    openSearch: OpenSearchConfig,
+    requestPath: RequestPathConfig = RequestPathConfig.Default
 )
 
 object StorageConfig:
@@ -307,7 +405,9 @@ object StorageConfig:
     val dynamo = DynamoDbTables.from(c)
     val vectors = S3VectorsConfig.from(c)
     val os = OpenSearchConfig.from(c)
-    val errors = List(s3, neptune, dynamo, vectors, os).flatMap(_.left.toSeq.flatten)
+    val requestPath = RequestPathConfig.from(c)
+    val errors =
+      List(s3, neptune, dynamo, vectors, os, requestPath).flatMap(_.left.toSeq.flatten)
     if errors.nonEmpty then Left(errors)
     else
       for
@@ -316,7 +416,8 @@ object StorageConfig:
         d <- dynamo
         v <- vectors
         o <- os
-      yield StorageConfig(a, b, d, v, o)
+        p <- requestPath
+      yield StorageConfig(a, b, d, v, o, p)
 
 final case class EntityResolutionThresholds(matchThreshold: Double, possibleMatchThreshold: Double)
 
@@ -421,9 +522,11 @@ object EmbeddingConfig:
       )
     }
     val secret = r.text(ConfigKeys.EmbeddingApiKeySecretId)
+    // The reason never echoes the value: a refused value may be a pasted key.
+    val secretProblem = AwsNames.secretIdProblem(secret)
     r.check(ConfigKeys.EmbeddingApiKeySecretId)(
-      AwsNames.isSecretId(secret),
-      "expected a Secrets Manager secret name or ARN"
+      secretProblem.isEmpty,
+      secretProblem.getOrElse("")
     )
     r.result(
       EmbeddingConfig(provider.getOrElse(EmbeddingProvider.Voyage), model, dimension, secret)
@@ -467,11 +570,37 @@ object ChunkingConfig:
     r.result(ChunkingConfig(max, overlap))
   }
 
+/** The runtime LLM adapter (`rag.llm`).
+  *
+  * `apiKeySecretId` is the AWS Secrets Manager secret ID (name or ARN) holding the LLM provider
+  * API key; the key itself never appears in configuration and is fetched at runtime. The key is
+  * optional: the `CHANGE_ME` placeholder means unset (`None`), so components that never call the
+  * LLM load without it. A set value must be a secret name or ARN. Whether an unset ID is an error
+  * is decided by the component that needs the LLM. The section reads only its own key, so the
+  * other rag placeholders do not block it.
+  *
+  * Added in Phase 9 (2026-11-21) as an optional key; `config-version` stays 1 and existing v1
+  * files load unchanged.
+  */
+final case class LlmConfig(apiKeySecretId: Option[String])
+
+object LlmConfig:
+  def from(c: Config): Either[List[ConfigError], LlmConfig] = FieldReader.read(c) { r =>
+    val secret = r.optionalText(ConfigKeys.LlmApiKeySecretId)
+    // The reason never echoes the value: a refused value may be a pasted key.
+    secret.foreach { s =>
+      val problem = AwsNames.secretIdProblem(s)
+      r.check(ConfigKeys.LlmApiKeySecretId)(problem.isEmpty, problem.getOrElse(""))
+    }
+    r.result(LlmConfig(secret))
+  }
+
 final case class RagConfig(
     generationModelId: String,
     retrievalTopK: Int,
     embedding: EmbeddingConfig,
-    chunking: ChunkingConfig
+    chunking: ChunkingConfig,
+    llm: LlmConfig
 )
 
 object RagConfig:
@@ -484,9 +613,11 @@ object RagConfig:
     }
     val embedding = EmbeddingConfig.from(c)
     val chunking = ChunkingConfig.from(c)
-    (base, embedding, chunking) match
-      case (Right((gen, topK)), Right(e), Right(ch)) => Right(RagConfig(gen, topK, e, ch))
-      case _ => Left(List(base, embedding, chunking).flatMap(_.left.toSeq.flatten))
+    val llm = LlmConfig.from(c)
+    (base, embedding, chunking, llm) match
+      case (Right((gen, topK)), Right(e), Right(ch), Right(l)) =>
+        Right(RagConfig(gen, topK, e, ch, l))
+      case _ => Left(List(base, embedding, chunking, llm).flatMap(_.left.toSeq.flatten))
 
 /** The full typed configuration contract. Components that need only one section should read
   * that section (for example `StorageConfig.from`), so placeholders in unrelated sections do not

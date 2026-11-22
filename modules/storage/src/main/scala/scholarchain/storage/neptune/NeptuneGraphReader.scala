@@ -13,7 +13,10 @@ import software.amazon.awssdk.services.neptunedata.model.ExecuteOpenCypherQueryR
   * calls a loader, write, or management API. The runtime IAM role grants only read actions
   * (`neptune-db:ReadDataViaQuery`, see STORAGE-DESIGN.md).
   */
-final class NeptuneGraphReader private (client: NeptunedataClient, retry: RetryPolicy)(using
+final class NeptuneGraphReader private (
+    client: NeptunedataClient,
+    private[storage] val retry: RetryPolicy
+)(using
     Sleeper,
     JitterSource
 ) extends GraphReader:

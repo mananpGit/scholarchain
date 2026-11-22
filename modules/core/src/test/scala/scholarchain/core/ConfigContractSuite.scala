@@ -66,7 +66,13 @@ class ConfigContractSuite extends munit.FunSuite:
     ConfigKeys.EmbeddingModelId -> "voyage-4-lite",
     ConfigKeys.EmbeddingDimension -> 1024,
     ConfigKeys.ChunkingMaxTokens -> 512,
-    ConfigKeys.ChunkingOverlapTokens -> 64
+    ConfigKeys.ChunkingOverlapTokens -> 64,
+    ConfigKeys.RequestPathConnectTimeout -> "3s",
+    ConfigKeys.RequestPathSocketTimeout -> "10s",
+    ConfigKeys.RequestPathAttemptTimeout -> "10s",
+    ConfigKeys.RequestPathCallTimeout -> "10s",
+    ConfigKeys.RequestPathMaxAttempts -> 2,
+    ConfigKeys.RequestPathTotalBudget -> "15s"
   )
 
   /** Placeholders that are required only when a flag enables them. */
@@ -75,6 +81,9 @@ class ConfigContractSuite extends munit.FunSuite:
     ConfigKeys.NeptuneBulkLoadRoleArn,
     ConfigKeys.NeptuneLoadSourceUri
   )
+
+  /** Optional placeholders: `CHANGE_ME` means unset and is never an error. */
+  private val optionalKeys: Set[ConfigKey] = Set(ConfigKeys.LlmApiKeySecretId)
 
   private def files(entries: (String, String)*): String => Either[String, String] =
     val m = entries.toMap
@@ -133,7 +142,7 @@ class ConfigContractSuite extends munit.FunSuite:
       case Left(errors) =>
         val unresolved = errors.collect { case ConfigError.UnresolvedPlaceholder(p) => p }.toSet
         val required = ConfigKeys.all.map(_.path).toSet --
-          (defaults.keySet ++ conditionallyRequired).map(_.path)
+          (defaults.keySet ++ conditionallyRequired ++ optionalKeys).map(_.path)
         assertEquals(unresolved, required)
         assertEquals(
           errors.filterNot(_.isInstanceOf[ConfigError.UnresolvedPlaceholder]),
@@ -575,6 +584,187 @@ class ConfigContractSuite extends munit.FunSuite:
     assert(!ConfigKeys.all.exists(k => k.path.endsWith("api-key")), "no key-valued config entry")
   }
 
+  test("LLM API key secret ID: declared, optional placeholder, validated like the embedding one") {
+    // Declared key, env var, and placeholder default.
+    assertEquals(ConfigKeys.LlmApiKeySecretId.path, "scholarchain.rag.llm.api-key-secret-id")
+    assertEquals(ConfigKeys.LlmApiKeySecretId.envVar, "SCHOLARCHAIN_LLM_API_KEY_SECRET_ID")
+    assertEquals(ConfigKeys.LlmApiKeySecretId.valueType, ConfigKeyType.Text)
+    assert(ConfigKeys.all.contains(ConfigKeys.LlmApiKeySecretId))
+    val ref = ConfigLoader.referenceConfig()
+    assertEquals(ref.getString(ConfigKeys.LlmApiKeySecretId.path), ConfigLoader.Placeholder)
+
+    // The placeholder is unset, not an error: alone, and in a full v1 load that never names it.
+    assertEquals(LlmConfig.from(ref.resolve()), Right(LlmConfig(None)))
+    val full = ConfigLoader.loadAll(externalEnv, files(ExternalPath -> completeExternal)).orFail
+    assertEquals(full.rag.llm, LlmConfig(None))
+    assertEquals(
+      LlmConfig.from(merged(Map(ConfigKeys.LlmApiKeySecretId.envVar -> "CHANGE_ME"))),
+      Right(LlmConfig(None))
+    )
+
+    // A set value is a secret name or ARN, from the environment or the file.
+    val name = merged(Map(ConfigKeys.LlmApiKeySecretId.envVar -> "scholarchain/dev/llm-api-key"))
+    assertEquals(LlmConfig.from(name), Right(LlmConfig(Some("scholarchain/dev/llm-api-key"))))
+    assertEquals(
+      RagConfig.from(name).map(_.llm.apiKeySecretId),
+      Right(Some("scholarchain/dev/llm-api-key"))
+    )
+    val arnValue =
+      "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain/anthropic-AbCdEf"
+    val arn = merged(Map(ConfigKeys.LlmApiKeySecretId.envVar -> arnValue))
+    assertEquals(LlmConfig.from(arn), Right(LlmConfig(Some(arnValue))))
+    val inFile = merged(
+      file = completeExternal.replace(
+        "retrieval-top-k = 8",
+        "retrieval-top-k = 8\n    llm.api-key-secret-id = \"scholarchain/dev/llm-from-file\""
+      )
+    )
+    assertEquals(
+      LlmConfig.from(inFile).map(_.apiKeySecretId),
+      Right(Some("scholarchain/dev/llm-from-file"))
+    )
+
+    // Anything that is not a secret ID (for example a pasted key) is rejected, in the section
+    // and in the whole rag contract.
+    val bad = merged(Map(ConfigKeys.LlmApiKeySecretId.envVar -> "sk-ant-not a secret id"))
+    assertEquals(
+      invalidAt(LlmConfig.from(bad).left.getOrElse(Nil)),
+      Set(ConfigKeys.LlmApiKeySecretId.path)
+    )
+    assertEquals(
+      invalidAt(RagConfig.from(bad).left.getOrElse(Nil)),
+      Set(ConfigKeys.LlmApiKeySecretId.path)
+    )
+    // A blank value in a file is invalid, not unset.
+    val blank = merged(
+      file = completeExternal.replace(
+        "retrieval-top-k = 8",
+        "retrieval-top-k = 8\n    llm.api-key-secret-id = \"  \""
+      )
+    )
+    assertEquals(
+      invalidAt(LlmConfig.from(blank).left.getOrElse(Nil)),
+      Set(ConfigKeys.LlmApiKeySecretId.path)
+    )
+  }
+
+  // ---- Phase 9: key-shaped secret IDs are refused, without echoing the value ------------
+
+  /** Clearly fake values shaped like provider API keys. None is a real key. */
+  private object FakeKeys:
+    val AnthropicShaped: String =
+      "sk-ant-api03-" + ("FAKE0fake1FAKE2fake3-NotARealKey4_" * 3) + "AA"
+    val AnthropicUpperCase: String = "SK-ANT-API03-FAKE-NOT-A-REAL-KEY"
+    val VoyageShaped: String = "pa-FAKEvoyage0Key1NotReal2Placeholder3Xy"
+
+    /** No known prefix and no 32-character run: caught by the long-opaque-token rule alone. */
+    val OpaqueToken: String = "FakeOpaque0Token1-NotReal2Key3Xyz_Placeholder4Value5"
+    val HexToken: String = "0123456789abcdef" * 4
+    val all: Seq[String] =
+      Seq(AnthropicShaped, AnthropicUpperCase, VoyageShaped, OpaqueToken, HexToken)
+
+  private val acceptedSecretIds: Seq[String] = Seq(
+    "scholarchain/llm/anthropic",
+    "scholarchain-voyage-key",
+    "scholarchain-voyage-key-AbCdEf",
+    "scholarchain/llm-AbCdEf",
+    "arn:aws:secretsmanager:us-east-1:123456789012:secret:scholarchain/llm-AbCdEf",
+    "arn:aws:secretsmanager:us-east-2:111122223333:secret:scholarchain-voyage-key-AbCdEf",
+    "scholarchain-voyage-key-not-read-by-rag-mains",
+    "scholarchain/dev/embedding-api-key",
+    "paper-index/llm-key",
+    "skills-service/anthropic"
+  )
+
+  private def assertRefusedWithoutEcho(
+      key: ConfigKey,
+      value: String,
+      section: Config => Either[List[ConfigError], ?]
+  ): Unit =
+    val c = merged(Map(key.envVar -> value))
+    for (name, result) <- Seq("section" -> section(c), "rag" -> RagConfig.from(c)) do
+      val errors = result.left.getOrElse(fail(s"$name: key-shaped value accepted for ${key.path}"))
+      assertEquals(invalidAt(errors), Set(key.path), s"$name: ${key.path}")
+      val text = errors.mkString("\n")
+      assert(!text.contains(value), s"$name: error echoes the refused value for ${key.path}")
+      // No distinctive fragment of the value either (the first 12 characters after any prefix).
+      val fragment = value.drop(value.length / 2).take(12)
+      assert(!text.contains(fragment), s"$name: error echoes part of the value for ${key.path}")
+      assert(text.contains("value not shown"), text)
+
+  test("LLM secret ID: pasted Anthropic, Voyage, and opaque keys are refused, never echoed") {
+    FakeKeys.all.foreach(v =>
+      assertRefusedWithoutEcho(ConfigKeys.LlmApiKeySecretId, v, c => LlmConfig.from(c))
+    )
+  }
+
+  test("embedding secret ID: pasted Anthropic, Voyage, and opaque keys are refused, never echoed") {
+    FakeKeys.all.foreach(v =>
+      assertRefusedWithoutEcho(ConfigKeys.EmbeddingApiKeySecretId, v, c => EmbeddingConfig.from(c))
+    )
+  }
+
+  test("a pasted key in the full load is refused with a message that does not contain it") {
+    val env = externalEnv + (ConfigKeys.LlmApiKeySecretId.envVar -> FakeKeys.AnthropicShaped) +
+      (ConfigKeys.EmbeddingApiKeySecretId.envVar -> FakeKeys.VoyageShaped)
+    val errors = ConfigLoader
+      .loadAll(env, files(ExternalPath -> completeExternal))
+      .left
+      .getOrElse(fail("pasted keys accepted"))
+    assertEquals(
+      invalidAt(errors),
+      Set(ConfigKeys.LlmApiKeySecretId.path, ConfigKeys.EmbeddingApiKeySecretId.path)
+    )
+    val text = errors.mkString("\n")
+    assert(!text.contains(FakeKeys.AnthropicShaped) && !text.contains(FakeKeys.VoyageShaped))
+    assert(!text.contains("FAKE0fake1") && !text.contains("FAKEvoyage"), text)
+  }
+
+  test("secret names, suffixed names, ARNs, and the rag unused marker are still accepted") {
+    acceptedSecretIds.foreach { id =>
+      assertEquals(
+        LlmConfig.from(merged(Map(ConfigKeys.LlmApiKeySecretId.envVar -> id))),
+        Right(LlmConfig(Some(id))),
+        id
+      )
+      assertEquals(
+        EmbeddingConfig
+          .from(merged(Map(ConfigKeys.EmbeddingApiKeySecretId.envVar -> id)))
+          .map(_.apiKeySecretId),
+        Right(id),
+        id
+      )
+    }
+  }
+
+  test("AwsNames.secretIdProblem: rules, ARN name part, and a reason without the value") {
+    import scholarchain.core.validation.AwsNames
+    acceptedSecretIds.foreach(id => assertEquals(AwsNames.secretIdProblem(id), None, id))
+    acceptedSecretIds.foreach(id => assert(AwsNames.isSecretId(id), id))
+    FakeKeys.all.foreach { v =>
+      assert(!AwsNames.isSecretId(v), v.take(6))
+      assertEquals(AwsNames.secretIdProblem(v), Some(AwsNames.SecretIdKeyShapedRule))
+    }
+    // A key placed in the name part of an ARN is refused too.
+    val arnWithKey = "arn:aws:secretsmanager:us-east-1:123456789012:secret:" + FakeKeys.VoyageShaped
+    assertEquals(AwsNames.secretIdProblem(arnWithKey), Some(AwsNames.SecretIdKeyShapedRule))
+    // Shape failures keep their own reason; neither reason echoes anything.
+    assertEquals(
+      AwsNames.secretIdProblem("sk-ant-not a secret id"),
+      Some(AwsNames.SecretIdShapeRule)
+    )
+    assertEquals(AwsNames.secretIdProblem(null), Some(AwsNames.SecretIdShapeRule))
+    // Boundaries of the documented rules: 31 vs 32 run; 39 vs 40 opaque token.
+    assert(AwsNames.isSecretId("scholarchain/" + "a" * 31))
+    assert(!AwsNames.isSecretId("scholarchain/" + "a" * 32))
+    val token39 = "Abcdefgh1234567890-" + "x" * 20
+    assertEquals(token39.length, 39)
+    assert(AwsNames.isSecretId(token39))
+    assert(!AwsNames.isSecretId(token39 + "x"))
+    // The same long name with a `/` is a path-style name and accepted.
+    assert(AwsNames.isSecretId("scholarchain/" + token39 + "x"))
+  }
+
   test("S3 prefixes: shape, distinct, and not nested") {
     val bad = merged(
       Map(
@@ -911,5 +1101,180 @@ class ConfigContractSuite extends munit.FunSuite:
     assertEquals(
       OpenSearchConfig.from(merged(Map(ConfigKeys.OpenSearchEndpoint.envVar -> "https://x"))),
       Right(OpenSearchConfig(enabled = false, None))
+    )
+  }
+
+  // ---- storage.request-path (Phase 9) ---------------------------------------------------
+
+  private def requestPath(env: Map[String, String] = Map.empty, file: String = completeExternal) =
+    RequestPathConfig.from(merged(env, file))
+
+  private def rpEnv(pairs: (ConfigKey, String)*): Map[String, String] =
+    pairs.map((k, v) => k.envVar -> v).toMap
+
+  test("storage.request-path keys, types, and environment variables are declared") {
+    import ConfigKeys.*
+    val expected = Seq(
+      RequestPathConnectTimeout -> ("connect-timeout", ConfigKeyType.Duration, "CONNECT_TIMEOUT"),
+      RequestPathSocketTimeout -> ("socket-timeout", ConfigKeyType.Duration, "SOCKET_TIMEOUT"),
+      RequestPathAttemptTimeout -> ("attempt-timeout", ConfigKeyType.Duration, "ATTEMPT_TIMEOUT"),
+      RequestPathCallTimeout -> ("call-timeout", ConfigKeyType.Duration, "CALL_TIMEOUT"),
+      RequestPathMaxAttempts -> ("max-attempts", ConfigKeyType.Integer, "MAX_ATTEMPTS"),
+      RequestPathTotalBudget -> ("total-budget", ConfigKeyType.Duration, "TOTAL_BUDGET")
+    )
+    expected.foreach { case (key, (leaf, t, env)) =>
+      assertEquals(
+        key,
+        ConfigKey(
+          s"scholarchain.storage.request-path.$leaf",
+          t,
+          s"SCHOLARCHAIN_STORAGE_REQUEST_PATH_$env"
+        )
+      )
+      assert(ConfigKeys.all.contains(key), key.path)
+    }
+    assertEquals(RequestPathKeys, expected.map(_._1))
+  }
+
+  test("storage.request-path defaults load from reference.conf alone and in the full load") {
+    import scala.concurrent.duration.DurationInt
+    val expected = RequestPathConfig(3.seconds, 10.seconds, 10.seconds, 10.seconds, 2, 15.seconds)
+    assertEquals(RequestPathConfig.Default, expected)
+    assertEquals(RequestPathConfig.from(load(Map.empty, noFiles).orFail), Right(expected))
+    val c = ConfigLoader.loadAll(externalEnv, files(ExternalPath -> completeExternal)).orFail
+    assertEquals(c.storage.requestPath, expected)
+    assertEquals(RequestPathConfig.MaxMaxAttempts, 5)
+  }
+
+  test("storage.request-path overrides load from the environment and the external file") {
+    import scala.concurrent.duration.DurationInt
+    import ConfigKeys.*
+    val env = rpEnv(
+      RequestPathConnectTimeout -> "500ms",
+      RequestPathSocketTimeout -> "2s",
+      RequestPathAttemptTimeout -> "4s",
+      RequestPathCallTimeout -> "8s",
+      RequestPathMaxAttempts -> "5",
+      RequestPathTotalBudget -> "18s"
+    )
+    assertEquals(
+      requestPath(env),
+      Right(RequestPathConfig(500.millis, 2.seconds, 4.seconds, 8.seconds, 5, 18.seconds))
+    )
+    val fromFile = completeExternal.replace(
+      "s3-vectors.bucket = \"file-vector-bucket\"",
+      "s3-vectors.bucket = \"file-vector-bucket\"\n    request-path { call-timeout = 12s, " +
+        "max-attempts = 1, total-budget = \"1 minute\" }"
+    )
+    assertNotEquals(fromFile, completeExternal)
+    assertEquals(
+      requestPath(file = fromFile),
+      Right(RequestPathConfig(3.seconds, 10.seconds, 10.seconds, 12.seconds, 1, 1.minute))
+    )
+    // The environment wins over the file.
+    assertEquals(
+      requestPath(rpEnv(RequestPathMaxAttempts -> "3"), fromFile).map(_.maxAttempts),
+      Right(3)
+    )
+  }
+
+  test("storage.request-path: non-positive durations and max-attempts outside [1, 5] are refused") {
+    import ConfigKeys.*
+    Seq(
+      RequestPathConnectTimeout,
+      RequestPathSocketTimeout,
+      RequestPathAttemptTimeout,
+      RequestPathCallTimeout,
+      RequestPathTotalBudget
+    ).foreach { key =>
+      for bad <- Seq("0s", "-1s", "0") do
+        assertEquals(
+          requestPath(rpEnv(key -> bad)).left.map(invalidAt),
+          Left(Set(key.path)),
+          s"${key.path} = $bad"
+        )
+    }
+    for bad <- Seq("0", "6", "-1") do
+      assertEquals(
+        requestPath(rpEnv(RequestPathMaxAttempts -> bad)).left.map(invalidAt),
+        Left(Set(RequestPathMaxAttempts.path)),
+        bad
+      )
+    for ok <- Seq("1", "5") do assert(requestPath(rpEnv(RequestPathMaxAttempts -> ok)).isRight)
+  }
+
+  test("storage.request-path: connect <= attempt <= call <= total-budget, reported on the larger") {
+    import ConfigKeys.*
+    val cases = Seq(
+      rpEnv(RequestPathConnectTimeout -> "11s") -> RequestPathAttemptTimeout,
+      rpEnv(RequestPathAttemptTimeout -> "11s") -> RequestPathCallTimeout,
+      rpEnv(RequestPathCallTimeout -> "16s") -> RequestPathTotalBudget,
+      rpEnv(RequestPathTotalBudget -> "9s") -> RequestPathTotalBudget
+    )
+    cases.foreach { (env, key) =>
+      val errors = requestPath(env).left.getOrElse(fail(s"accepted: $env"))
+      assertEquals(invalidAt(errors), Set(key.path), env.toString)
+    }
+    // Equal bounds are allowed.
+    assert(
+      requestPath(
+        rpEnv(
+          RequestPathConnectTimeout -> "5s",
+          RequestPathAttemptTimeout -> "5s",
+          RequestPathCallTimeout -> "5s",
+          RequestPathTotalBudget -> "5s"
+        )
+      ).isRight
+    )
+    // A bad value is reported once, at its own key, not again as an ordering error.
+    assertEquals(
+      requestPath(rpEnv(RequestPathAttemptTimeout -> "0s")).left.map(invalidAt),
+      Left(Set(RequestPathAttemptTimeout.path))
+    )
+    // The whole storage contract carries the error.
+    assertEquals(
+      StorageConfig.from(merged(rpEnv(RequestPathCallTimeout -> "16s"))).left.map(invalidAt),
+      Left(Set(RequestPathTotalBudget.path))
+    )
+  }
+
+  test("storage.request-path: wrong types are typed errors, and no error text contains a value") {
+    import ConfigKeys.*
+    assertEquals(
+      requestPath(rpEnv(RequestPathConnectTimeout -> "soon-ish-42")),
+      Left(List(ConfigError.WrongType(RequestPathConnectTimeout.path, "duration")))
+    )
+    assertEquals(
+      requestPath(rpEnv(RequestPathMaxAttempts -> "twice")),
+      Left(List(ConfigError.WrongType(RequestPathMaxAttempts.path, "integer")))
+    )
+    // The config library saturates this instead of failing; the upper bound refuses it.
+    assertEquals(
+      requestPath(rpEnv(RequestPathTotalBudget -> "999999999999 days")).left.map(invalidAt),
+      Left(Set(RequestPathTotalBudget.path))
+    )
+    assertEquals(
+      requestPath(rpEnv(RequestPathTotalBudget -> "11 minutes")).left.map(invalidAt),
+      Left(Set(RequestPathTotalBudget.path))
+    )
+    assert(requestPath(rpEnv(RequestPathTotalBudget -> "10 minutes")).isRight)
+    // An out-of-range value is reported once, at its own key, not again as an ordering error.
+    assertEquals(
+      requestPath(rpEnv(RequestPathAttemptTimeout -> "11 minutes")).left.map(invalidAt),
+      Left(Set(RequestPathAttemptTimeout.path))
+    )
+    assertEquals(
+      RequestPathConfig.MaxDuration,
+      scala.concurrent.duration.FiniteDuration(10, "minutes")
+    )
+    val env = rpEnv(
+      RequestPathConnectTimeout -> "7331ms",
+      RequestPathAttemptTimeout -> "4242s",
+      RequestPathSocketTimeout -> "soon-ish-42",
+      RequestPathMaxAttempts -> "97"
+    )
+    val text = requestPath(env).left.getOrElse(fail("accepted")).mkString("\n")
+    Seq("7331", "4242", "soon-ish-42", "97").foreach(v =>
+      assert(!text.contains(v), s"error echoes $v: $text")
     )
   }

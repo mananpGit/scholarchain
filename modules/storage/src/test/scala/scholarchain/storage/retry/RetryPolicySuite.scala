@@ -96,6 +96,66 @@ class RetryPolicySuite extends munit.FunSuite:
     assertEquals(r.waits.map(_.toMillis).toSeq, Seq(100L, 100L, 100L))
   }
 
+  test("a budget refuses a retry that would not fit, even with attempts left") {
+    var now = 0L
+    val clock: MonotonicClock = () => now
+    given Sleeper = d => now += d.toNanos
+    given JitterSource = JitterSource.fixed(0.999)
+    // Each attempt "hangs" for 4 s (the SDK attempt timeout), then fails with an I/O timeout.
+    val p = RetryPolicy(5, 100.millis, 200.millis, 1.0, Some(RetryBudget(10.seconds, 4.seconds)))
+      .withClock(clock)
+    var calls = 0
+    val r = p.run("op") {
+      calls += 1
+      now += 4.seconds.toNanos
+      throw SdkClientException
+        .builder()
+        .cause(java.net.SocketTimeoutException("Read timed out"))
+        .build()
+    }
+    assert(r.left.exists(_.isInstanceOf[StorageError.RetriesExhausted]), r.toString)
+    assertEquals(calls, 2, "4 + 0.1 + 4 fits in 10 s; a third 4 s attempt would not")
+    assert(now.nanos <= 10.seconds, now.nanos.toString)
+  }
+
+  test("describe controls the error text: classOnly drops the exception message") {
+    given Sleeper = _ => ()
+    given JitterSource = JitterSource.fixed(0.0)
+    val e = aws(403, "AccessDeniedException")
+    val full = RetryPolicy.NoRetry.run("op")(throw e)
+    assert(full.toString.contains("AccessDeniedException"), "default keeps the message")
+    val bare = RetryPolicy.NoRetry.run("op", RetryPolicy.classOnly)(throw e)
+    assertEquals(bare, Left(StorageError.ServiceFailure("op", "AwsServiceException")))
+  }
+
+  test("the request-path policy is derived from scholarchain.storage.request-path") {
+    import scholarchain.storage.testkit.RequestPathFixtures.{Custom, Default}
+    val d = RetryPolicy.requestPath(Default)
+    assertEquals(d.maxAttempts, 2)
+    assertEquals(d.budget.map(b => (b.total, b.perAttempt)), Some((15.seconds, 10.seconds)))
+    val c = RetryPolicy.requestPath(Custom)
+    assertEquals(c.maxAttempts, 3)
+    assertEquals(c.budget.map(b => (b.total, b.perAttempt)), Some((11.seconds, 4.seconds)))
+    assertEquals((c.baseDelay, c.maxDelay), (100.millis, 200.millis))
+    assertEquals(RetryPolicy.Default.budget, None, "batch and loader paths are unchanged")
+  }
+
+  test("a configured budget stops before maxAttempts when attempts hang for callTimeout") {
+    import scholarchain.storage.testkit.{RequestPathFixtures, VirtualTimeouts}
+    for (rp, expectedCalls) <- Seq(
+        RequestPathFixtures.Default -> 1,
+        RequestPathFixtures.Custom -> 2
+      )
+    do
+      val t = VirtualTimeouts(rp.callTimeout)
+      given Sleeper = t.sleeper
+      given JitterSource = JitterSource.fixed(0.999)
+      val r = RetryPolicy.requestPath(rp).withClock(t.clock).run("op")(t.timeOut())
+      assert(r.left.exists(_.isInstanceOf[StorageError.RetriesExhausted]), r.toString)
+      assertEquals(t.calls, expectedCalls, rp.toString)
+      assert(t.elapsed <= rp.totalBudget, t.elapsed.toString)
+  }
+
   test("the default policy is bounded") {
     assertEquals(RetryPolicy.Default.maxAttempts, 6)
     assert(RetryPolicy.Default.maxDelay <= 5.seconds)

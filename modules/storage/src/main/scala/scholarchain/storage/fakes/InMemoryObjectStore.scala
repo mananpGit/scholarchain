@@ -27,6 +27,19 @@ final class InMemoryObjectStore(val bucket: String) extends ObjectStore:
     Right(objects.get(key).map(_._1.clone()))
   }
 
+  /** Copies at most `maxBytes` bytes; an over-cap object is refused without copying. */
+  override def getAtMost(key: String, maxBytes: Long): Either[StorageError, Option[Array[Byte]]] =
+    ObjectStore
+      .checkCap(maxBytes)
+      .flatMap(_ =>
+        synchronized {
+          objects.get(key) match
+            case None => Right(None)
+            case Some((b, _)) if b.length.toLong > maxBytes => Left(ObjectStore.tooLarge(maxBytes))
+            case Some((b, _)) => Right(Some(b.clone()))
+        }
+      )
+
   def putImmutable(
       key: String,
       bytes: Array[Byte],

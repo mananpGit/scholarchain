@@ -1,3 +1,3 @@
 Commit A Hash (code, tests, runbook, agent reports): e8fdbfbd94c41b45349381bf0af1e775a091ba41
 
-Commit B Hash (bounded AWS ingestion, live-run evidence, final report, human-gate): Put in next commit
+Commit B Hash (bounded AWS ingestion, live-run evidence, final report, human-gate): 1975d79bac83b6aed5015f3f143f19cb62d25eed
