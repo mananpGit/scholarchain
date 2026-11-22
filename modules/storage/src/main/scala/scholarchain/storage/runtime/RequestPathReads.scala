@@ -14,10 +14,13 @@ import scholarchain.storage.dynamodb.{
   DynamoKvTable,
   EntityLinkCacheStore,
   ResearcherMetricCacheStore,
+  KvQueryAuditStore,
   TableSchemas
 }
+import scholarchain.core.validation.AwsNames
 import scholarchain.storage.neptune.NeptuneGraphReader
 import scholarchain.storage.ports.{GraphReader, ObjectStore, VectorStore}
+import scholarchain.storage.ports.collab.QueryAuditStore
 import scholarchain.storage.retry.{CallBound, JitterSource, RetryPolicy, Sleeper}
 import scholarchain.storage.s3.S3ObjectStore
 import scholarchain.storage.vectors.S3VectorStore
@@ -48,7 +51,10 @@ final class RequestPathPort[P] private[storage] (
   *   - [[graphReader]]: Neptune openCypher catalogue reads;
   *   - [[metricCache]]: `ResearcherMetricCache` GetItem;
   *   - [[entityLinks]]: `EntityLinkCache` GetItem;
-  *   - [[objects]]: the runtime-artifact bucket (excerpts, the collaboration snapshot).
+  *   - [[objects]]: the runtime-artifact bucket (excerpts, the collaboration snapshot);
+  *   - [[queryAudit]]: the create-once `QueryAudit` PutItem (one audit record per request), on
+  *     its own DynamoDB client, for a runtime that reads collaboration data from the S3 snapshot
+  *     and so needs no other collaboration table.
   *
   * `CollaborationStoragePorts` (directory, communities, ranking, audit over DynamoDB),
   * `collab.SnapshotCollaboration` (directory, communities, ranking over the S3 snapshot) and
@@ -110,6 +116,57 @@ object RequestPathReads:
       env: Map[String, String] = sys.env
   ): Either[StorageError, RequestPathPort[ObjectStore]] =
     runtime(aws, env)(objectsWithSettings(_, s3, requestPath))
+
+  /** `QueryAudit`, table `storage.dynamodb.tables.query-audit` (optional in core; the caller passes
+    * the configured value, for example `ServicesConfig.queryAuditTable`). The port is a
+    * [[KvQueryAuditStore]] over `DynamoKvTable(TableSchemas.QueryAudit)` on its own request-path
+    * DynamoDB client (`AwsClients.dynamoDbRequestPath`), with [[RetryPolicy.requestPath]] and one
+    * [[CallBound]] deadline per `put`, as in `CollaborationStoragePorts`.
+    *
+    * The store's semantics are unchanged: a `put` is a create-once PutItem
+    * (`attribute_not_exists(requestId) OR contentHash = :h`). An identical replay is `Unchanged`;
+    * different content under the same `requestId` is `StorageError.Conflict("QueryAudit", ..)`.
+    * Retries are the existing request-path policy only: a conditional-check failure is never
+    * retried (it is an answer); throttling, 5xx and I/O failures are retried up to `max-attempts`
+    * within `total-budget`, and the PutItem and the read that explains a refused condition share
+    * one deadline. A retried PutItem whose earlier attempt was in fact stored meets the hash
+    * clause and is `Unchanged`, so a retry never writes a second or a different record.
+    *
+    * Refused before any client is built: a table name that is not a DynamoDB table name
+    * (`InvalidRecord`, value not shown), an `aws.region` that is not a region name
+    * (`InvalidRecord`), and a credential chain that needs the absent `sts` module
+    * (`Unsupported`). A client that fails to build is `ServiceFailure` naming the class only.
+    * Building makes no network call. The caller owns the result and closes it with
+    * [[RequestPathPort.close]], which closes the client once (a second close does nothing).
+    */
+  def queryAudit(
+      aws: AwsConfig,
+      table: String,
+      requestPath: RequestPathConfig,
+      env: Map[String, String] = sys.env
+  ): Either[StorageError, RequestPathPort[QueryAuditStore]] =
+    checkRegion(aws)
+      .flatMap(_ => checkQueryAuditTable(table))
+      .flatMap(_ => runtime(aws, env)(queryAuditWithSettings(_, table, requestPath)))
+
+  /** The rule of `AwsConfig.from` for `scholarchain.aws.region`, applied again because an
+    * `AwsConfig` can be built directly.
+    */
+  private val Region = "^[a-z]{2}(-[a-z]+)+-[0-9]+$".r
+
+  private def checkRegion(aws: AwsConfig): Either[StorageError, Unit] =
+    if aws != null && aws.region != null && Region.matches(aws.region) then Right(())
+    else Left(StorageError.InvalidRecord("AwsConfig", List("region: expected an AWS region name")))
+
+  private def checkQueryAuditTable(table: String): Either[StorageError, Unit] =
+    if AwsNames.isDynamoDbTable(table) then Right(())
+    else
+      Left(
+        StorageError.InvalidRecord(
+          "QueryAudit table",
+          List("not a valid DynamoDB table name (value not shown)")
+        )
+      )
 
   private def runtime[A](aws: AwsConfig, env: Map[String, String])(
       f: AwsClients.Settings => Either[StorageError, A]
@@ -185,7 +242,25 @@ object RequestPathReads:
     built("RequestPathReads.objects")(AwsClients.s3RequestPath(settings, rp))
       .map(c => runtimeGivens(objectsFromClient(c, s3.bucket, RetryPolicy.requestPath(rp))))
 
+  private[storage] def queryAuditWithSettings(
+      settings: AwsClients.Settings,
+      table: String,
+      rp: RequestPathConfig
+  ): Either[StorageError, RequestPathPort[QueryAuditStore]] =
+    checkQueryAuditTable(table).flatMap(_ =>
+      built("RequestPathReads.queryAudit")(AwsClients.dynamoDbRequestPath(settings, rp))
+        .map(c => runtimeGivens(queryAuditFromClient(c, table, RetryPolicy.requestPath(rp))))
+    )
+
   // ---- from a client (tests pass a stub); the returned port owns the client ---------------
+
+  private[storage] def queryAuditFromClient(
+      client: DynamoDbClient,
+      table: String,
+      retry: RetryPolicy
+  )(using Sleeper, JitterSource): RequestPathPort[QueryAuditStore] =
+    val kv = DynamoKvTable(client, table, TableSchemas.QueryAudit, retry)
+    RequestPathPort(KvQueryAuditStore(kv, CallBound.of(retry)), client, retry)
 
   private[storage] def vectorStoreFromClient(
       client: S3VectorsClient,

@@ -1,0 +1,82 @@
+{
+  "name": "graph-neighbors",
+  "request": {
+    "method": "GET",
+    "path": "/v1/graph/nodes/{adaId}/neighbors",
+    "query": "limit=2&cursor={cursor}",
+    "headers": {
+      "X-API-Key": "<api-key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "nextCursor": "<cursor>",
+      "schemaVersion": "scholarchain-graph-neighbors.v1",
+      "display": {
+        "storedTitlesHidden": 0,
+        "datasetExcerpts": {
+          "hiddenCount": 0,
+          "requested": false,
+          "shownCount": 0,
+          "shown": false,
+          "label": "dataset excerpt (unverified)",
+          "serverEnabled": false
+        },
+        "policy": "services-display.v1",
+        "storedNamesHidden": 0
+      },
+      "count": 2,
+      "depth": 1,
+      "edgeType": "COAUTHORED_WITH",
+      "bounds": {
+        "maxDepth": 2,
+        "maxItems": 500,
+        "maxTemplateCalls": 25,
+        "maxPageSize": 100,
+        "templateCalls": 1,
+        "callTimeoutMillis": 10000
+      },
+      "exhaustive": false,
+      "limit": 2,
+      "window": "1000-2027",
+      "nodeId": "<res-id>",
+      "items": [
+        {
+          "edge": {
+            "lastCollaborationYear": 2021,
+            "firstCollaborationYear": 2017,
+            "jointPublicationCount": 2
+          },
+          "supportingWorksPath": "support/e493e37986a96fd44b49e15be6fdbd8f.json",
+          "depth": 1,
+          "kind": "RESEARCHER",
+          "edgeType": "COAUTHORED_WITH",
+          "title": null,
+          "nodeId": "<res-id>",
+          "via": {
+            "edgeId": "<edge-id>",
+            "fromNodeId": "<res-id>"
+          }
+        },
+        {
+          "edge": {
+            "lastCollaborationYear": 2021,
+            "firstCollaborationYear": 2017,
+            "jointPublicationCount": 2
+          },
+          "supportingWorksPath": "support/4f5a48721361a2d4d823f2f503372e3c.json",
+          "depth": 1,
+          "kind": "RESEARCHER",
+          "edgeType": "COAUTHORED_WITH",
+          "title": null,
+          "nodeId": "<res-id>",
+          "via": {
+            "edgeId": "<edge-id>",
+            "fromNodeId": "<res-id>"
+          }
+        }
+      ]
+    }
+  }
+}

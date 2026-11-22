@@ -1,0 +1,167 @@
+{
+  "name": "explain",
+  "request": {
+    "method": "GET",
+    "path": "/v1/explain/{queryId}",
+    "headers": {
+      "X-API-Key": "<api-key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "jobId": "<job-id>",
+      "schemaVersion": "scholarchain-explain.v1",
+      "workflow": {
+        "abstentionReason": null,
+        "counters": {
+          "tokensProviderReported": true,
+          "resolvedResearchers": 1,
+          "evidenceItems": 2,
+          "claims": 1,
+          "latencyMillis": "<number>",
+          "inputTokens": "<number>",
+          "outputTokens": "<number>",
+          "attempts": {
+            "collab-planner.v1": 1,
+            "collab-synthesis.v5": 1
+          }
+        },
+        "evidence": {
+          "bundleId": "<bnd-id>",
+          "graphRunIds": [
+            "<run-id>"
+          ],
+          "evidenceIds": [
+            "<evd-id>",
+            "<evd-id>"
+          ],
+          "metricVersions": [
+            3
+          ]
+        },
+        "versions": {
+          "responseSchema": "collab-workflow-response.v2",
+          "schemaVersions": {
+            "responseSchema": "collab-workflow-response.v2",
+            "claimTemplates": "collab-claim-templates.v2",
+            "auditSchema": "collab-audit.v3",
+            "queryPlanSchema": "collab-query-plan.v1",
+            "answerDraftSchema": "collab-answer-draft.v3",
+            "plannerPrompt": "collab-planner.v1",
+            "evidenceRendering": "collab-evidence-render.v3",
+            "verifierRules": "collab-verifier.v9",
+            "evidenceBundleSchema": "collab-evidence-bundle.v3",
+            "synthesisPrompt": "collab-synthesis.v5"
+          },
+          "auditSchema": "collab-audit.v3",
+          "modelId": "scripted-fixture-model",
+          "prompts": [
+            {
+              "sha256": "<sha256>",
+              "label": "collab-planner.v1"
+            },
+            {
+              "sha256": "<sha256>",
+              "label": "collab-synthesis.v5"
+            }
+          ]
+        },
+        "audit": {
+          "resolvedResearcherIds": [
+            "<res-id>"
+          ],
+          "createdAt": "<timestamp>",
+          "answerSha256": "<sha256>",
+          "questionSha256": "<sha256>"
+        },
+        "scoreComponents": {
+          "evidence": [
+            {
+              "metricVersion": null,
+              "score": 0.9,
+              "kind": "identity-resolution",
+              "evidenceId": "<evd-id>",
+              "class": "deterministic"
+            },
+            {
+              "metricVersion": 3,
+              "score": null,
+              "kind": "metric",
+              "evidenceId": "<evd-id>",
+              "class": "deterministic"
+            }
+          ],
+          "claims": [
+            {
+              "verificationStatus": "VERIFIED",
+              "confidence": 0.9,
+              "evidenceIds": [
+                "<evd-id>"
+              ],
+              "claimId": "<clm-id>",
+              "type": "metric"
+            }
+          ]
+        },
+        "plan": {
+          "topicSha256": null,
+          "researcherNameSha256": [
+            "<sha256>"
+          ],
+          "institutionSha256": null,
+          "schemaVersion": "collab-query-plan.v1",
+          "operations": [
+            "metric-lookup"
+          ],
+          "venueSha256": null,
+          "limit": 10,
+          "rankingMetric": null,
+          "windows": []
+        },
+        "verification": {
+          "counts": {
+            "CONFLICTING": 0,
+            "DATASET_EXCERPT_UNVERIFIED": 0,
+            "UNSUPPORTED": 0,
+            "PARTIALLY_SUPPORTED": 0,
+            "VERIFIED": 1
+          },
+          "auditWritten": true
+        },
+        "outcome": "ANSWERED",
+        "stagesExecuted": [
+          {
+            "stage": "plan",
+            "latencyMillis": "<number>"
+          },
+          {
+            "stage": "resolve",
+            "latencyMillis": "<number>"
+          },
+          {
+            "stage": "retrieve",
+            "latencyMillis": "<number>"
+          },
+          {
+            "stage": "bundle",
+            "latencyMillis": "<number>"
+          },
+          {
+            "stage": "synthesize",
+            "latencyMillis": "<number>"
+          },
+          {
+            "stage": "verify",
+            "latencyMillis": "<number>"
+          }
+        ]
+      },
+      "auditAvailable": true,
+      "jobState": "SUCCEEDED",
+      "workflowResponseAvailable": true,
+      "errorCode": null,
+      "queryId": "<query-id>"
+    }
+  }
+}

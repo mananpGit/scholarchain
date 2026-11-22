@@ -1,0 +1,35 @@
+{
+  "name": "async-job",
+  "request": {
+    "method": "POST",
+    "path": "/v1/query",
+    "headers": {
+      "X-API-Key": "<api-key>",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "question": "How many publications does Ada Graphwell have?",
+      "mode": "async"
+    }
+  },
+  "response": {
+    "status": 202,
+    "body": {
+      "jobId": "<job-id>",
+      "createdAt": "<timestamp>",
+      "schemaVersion": "scholarchain-job.v1",
+      "stage": "queued",
+      "startedAt": null,
+      "links": {
+        "explain": "/v1/explain/<query-id>",
+        "result": "/v1/jobs/<job-id>/result",
+        "job": "/v1/jobs/<job-id>"
+      },
+      "state": "QUEUED",
+      "error": null,
+      "stagesExecuted": [],
+      "queryId": "<query-id>",
+      "finishedAt": null
+    }
+  }
+}

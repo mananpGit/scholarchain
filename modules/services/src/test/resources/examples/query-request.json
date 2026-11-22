@@ -1,0 +1,20 @@
+{
+  "name": "query-request",
+  "request": {
+    "method": "POST",
+    "path": "/v1/query",
+    "headers": {
+      "X-API-Key": "<api-key>",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "question": "How many publications does Ada Graphwell have?",
+      "mode": "auto",
+      "includeDatasetExcerpts": false,
+      "constraints": {}
+    }
+  },
+  "response": {
+    "status": 200
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "graph-node",
+  "request": {
+    "method": "GET",
+    "path": "/v1/graph/nodes/{adaId}",
+    "headers": {
+      "X-API-Key": "<api-key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "schemaVersion": "scholarchain-graph-node.v1",
+      "edgeTypes": [
+        "COAUTHORED_WITH",
+        "AUTHORED"
+      ],
+      "kind": "RESEARCHER",
+      "display": {
+        "storedTitlesHidden": 0,
+        "datasetExcerpts": {
+          "hiddenCount": 0,
+          "requested": false,
+          "shownCount": 0,
+          "shown": false,
+          "label": "dataset excerpt (unverified)",
+          "serverEnabled": false
+        },
+        "policy": "services-display.v1",
+        "storedNamesHidden": 0
+      },
+      "links": {
+        "neighbors": "/v1/graph/nodes/<res-id>/neighbors"
+      },
+      "nodeId": "<res-id>",
+      "properties": {
+        "sourceRunId": "<run-id>",
+        "displayName": "Ada Graphwell",
+        "communityId": "com-g"
+      }
+    }
+  }
+}

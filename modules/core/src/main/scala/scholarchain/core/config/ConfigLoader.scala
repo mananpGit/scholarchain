@@ -108,10 +108,19 @@ object ConfigLoader:
       )
     catch case e: ConfigException => Left(ConfigError.ParseFailure(origin, e.getMessage))
 
-  /** The environment layer: one entry per declared key whose variable is set and non-blank. */
+  /** The environment layer: one entry per declared key whose variable is set and non-blank. A
+    * [[ConfigKeyType.TextList]] variable is a comma-separated list: it is split on `,`, each item
+    * stripped, and empty items dropped (so `"A, B,"` is `["A", "B"]`, and `","` is an empty list).
+    */
   def environmentLayer(env: Map[String, String]): Config =
-    val entries = ConfigKeys.all.flatMap { k =>
-      env.get(k.envVar).filterNot(_.isBlank).map(v => k.path -> v.strip())
+    val entries: Seq[(String, AnyRef)] = ConfigKeys.all.flatMap { k =>
+      env.get(k.envVar).filterNot(_.isBlank).map { v =>
+        val value: AnyRef =
+          if k.valueType == ConfigKeyType.TextList then
+            v.split(',').toList.map(_.strip()).filter(_.nonEmpty).asJava
+          else v.strip()
+        k.path -> value
+      }
     }
     ConfigFactory.parseMap(entries.toMap.asJava, "environment variables")
 

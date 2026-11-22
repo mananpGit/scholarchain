@@ -1,0 +1,37 @@
+{
+  "name": "job-status",
+  "request": {
+    "method": "GET",
+    "path": "/v1/jobs/{jobId}",
+    "headers": {
+      "X-API-Key": "<api-key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "jobId": "<job-id>",
+      "createdAt": "<timestamp>",
+      "schemaVersion": "scholarchain-job.v1",
+      "stage": "completed",
+      "startedAt": "<timestamp>",
+      "links": {
+        "explain": "/v1/explain/<query-id>",
+        "result": "/v1/jobs/<job-id>/result",
+        "job": "/v1/jobs/<job-id>"
+      },
+      "state": "SUCCEEDED",
+      "error": null,
+      "stagesExecuted": [
+        "plan",
+        "resolve",
+        "retrieve",
+        "bundle",
+        "synthesize",
+        "verify"
+      ],
+      "queryId": "<query-id>",
+      "finishedAt": "<timestamp>"
+    }
+  }
+}

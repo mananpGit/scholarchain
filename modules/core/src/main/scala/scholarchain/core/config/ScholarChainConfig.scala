@@ -40,7 +40,8 @@ final class FieldReader private (config: Config):
 
   def text(key: ConfigKey): String =
     val s = typed(key, "string", "")(config.getString)
-    if s.isBlank && config.hasPath(key.path) && !isPlaceholder(key.path) then
+    // A wrong-typed value is already a WrongType error; it is not also reported as blank.
+    if s.isBlank && config.hasPath(key.path) && !isPlaceholder(key.path) && !hasErrorAt(key) then
       errors += ConfigError.InvalidValue(key.path, "must not be blank")
     s.strip()
 
@@ -53,6 +54,16 @@ final class FieldReader private (config: Config):
     else Some(text(key))
 
   def int(key: ConfigKey): Int = typed(key, "integer", 0)(config.getInt)
+
+  /** Reads a list of strings (HOCON list; the environment layer splits its comma-separated
+    * variable into one). Each item is stripped. A scalar value is a [[ConfigError.WrongType]].
+    * Added in Phase 10 (2026-11-22).
+    */
+  def textList(key: ConfigKey): List[String] =
+    typed(key, "list of strings", List.empty[String]) { p =>
+      import scala.jdk.CollectionConverters.*
+      config.getStringList(p).asScala.toList.map(_.strip())
+    }
 
   /** Reads a HOCON duration (for example `"3s"`). A malformed value, or one too large for a
     * `FiniteDuration`, is a [[ConfigError.WrongType]]; the value is never echoed.
@@ -73,6 +84,16 @@ final class FieldReader private (config: Config):
     if !config.hasPath(key.path) || isPlaceholder(key.path) then None
     else
       try Some(config.getInt(key.path))
+      catch case _: ConfigException => None
+
+  /** Reads a text key of another section for a cross-section rule without recording any error:
+    * `None` if the key is missing, a placeholder, blank, or of the wrong type (its own section
+    * reports that). The value is stripped. Added in the Phase 10 fix round (2026-11-22).
+    */
+  def peekText(key: ConfigKey): Option[String] =
+    if !config.hasPath(key.path) || isPlaceholder(key.path) then None
+    else
+      try Some(config.getString(key.path).strip()).filter(_.nonEmpty)
       catch case _: ConfigException => None
   def decimal(key: ConfigKey): Double = typed(key, "number", 0.0)(config.getDouble)
   def flag(key: ConfigKey): Boolean = typed(key, "boolean", false)(config.getBoolean)

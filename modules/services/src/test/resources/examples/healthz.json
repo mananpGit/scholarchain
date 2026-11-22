@@ -1,0 +1,14 @@
+{
+  "name": "healthz",
+  "request": {
+    "method": "GET",
+    "path": "/healthz"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "schemaVersion": "scholarchain-health.v1",
+      "status": "ok"
+    }
+  }
+}

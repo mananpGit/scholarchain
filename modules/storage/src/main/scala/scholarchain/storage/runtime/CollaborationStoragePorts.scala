@@ -13,9 +13,12 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient
 import java.util.concurrent.atomic.AtomicBoolean
 import scala.util.control.NonFatal
 
-/** Physical table names of the Phase 9 collaboration ports. There is no configuration key for the
-  * first three yet (domain-engineer), and no Terraform (infra-engineer, Phase 12), so the runtime
-  * passes them explicitly until both exist. `researcherMetricCache` is the existing
+/** Physical table names of the Phase 9 collaboration ports. `researcherDirectory` and
+  * `collaborationAggregates` have no configuration key yet (domain-engineer), and none of the
+  * three new tables has Terraform yet (infra-engineer, Phase 12), so a caller of this bundle
+  * passes them explicitly. `queryAudit` is the optional `storage.dynamodb.tables.query-audit`
+  * (Phase 10); a runtime that needs only the audit store uses `RequestPathReads.queryAudit`
+  * instead of this bundle. `researcherMetricCache` is the existing
   * `storage.dynamodb.tables.researcher-metric-cache`.
   */
 final case class CollaborationTables(

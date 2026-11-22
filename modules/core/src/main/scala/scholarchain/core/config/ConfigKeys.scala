@@ -9,6 +9,13 @@ enum ConfigKeyType:
     */
   case Duration
 
+  /** A list of strings. In a HOCON file it is a list (`["A", "B"]`); in its environment variable
+    * it is a comma-separated string (`A,B`), split by [[ConfigLoader.environmentLayer]] with each
+    * item stripped and empty items dropped. Added in Phase 10 (2026-11-22) for
+    * `services.graph.edge-types`.
+    */
+  case TextList
+
 /** One declared configuration key: HOCON path, type, and the environment variable that
   * overrides it.
   */
@@ -89,6 +96,14 @@ object ConfigKeys:
     DynamoDbArtifactRegistry,
     DynamoDbResearcherMetricCache
   )
+
+  /** The QueryAudit table (Phase 9 audit v3, create-once writes). Added in the Phase 10 fix round
+    * (2026-11-22). Same path, environment-variable, placeholder, and name rules as the tables
+    * above, but optional (`CHANGE_ME` means unset) and read only by [[ServicesConfig.from]]
+    * (accessor `ServicesConfig.queryAuditTable`). It is not in [[DynamoDbTables]], so the full
+    * [[ScholarChainConfig]] load and existing v1 files are unaffected.
+    */
+  val DynamoDbQueryAudit: ConfigKey = table("query-audit", "QUERY_AUDIT")
 
   // ---- storage.s3-vectors -------------------------------------------------------------
   val S3VectorsBucket: ConfigKey =
@@ -222,6 +237,69 @@ object ConfigKeys:
   val ChunkingOverlapTokens: ConfigKey =
     k("rag.chunking.overlap-tokens", Integer, "SCHOLARCHAIN_RAG_CHUNKING_OVERLAP_TOKENS")
 
+  // ---- services (the REST runtime; added in Phase 10, 2026-11-22) -------------------------
+  // Read only by ServicesConfig.from, not by the full ScholarChainConfig load, so batch and
+  // loader components that never run the REST service are not blocked by its placeholders.
+  private def svc(path: String, t: ConfigKeyType, env: String) =
+    k(s"services.$path", t, s"SCHOLARCHAIN_SERVICES_$env")
+
+  val ServicesHttpHost: ConfigKey = svc("http.host", Text, "HTTP_HOST")
+  val ServicesHttpPort: ConfigKey = svc("http.port", Integer, "HTTP_PORT")
+  val ServicesHttpMaxRequestBodyBytes: ConfigKey =
+    svc("http.max-request-body-bytes", Integer, "HTTP_MAX_REQUEST_BODY_BYTES")
+  val ServicesApiKeySecretId: ConfigKey = svc("api-key-secret-id", Text, "API_KEY_SECRET_ID")
+  val ServicesSnapshotManifestUri: ConfigKey =
+    svc("collaboration-snapshot.manifest-uri", Text, "SNAPSHOT_MANIFEST_URI")
+  val ServicesQuerySyncWindow: ConfigKey = svc("query.sync-window", Duration, "QUERY_SYNC_WINDOW")
+  val ServicesQueryRequestTimeout: ConfigKey =
+    svc("query.request-timeout", Duration, "QUERY_REQUEST_TIMEOUT")
+  val ServicesGraphMaxDepth: ConfigKey = svc("graph.max-depth", Integer, "GRAPH_MAX_DEPTH")
+  val ServicesGraphDefaultPageSize: ConfigKey =
+    svc("graph.default-page-size", Integer, "GRAPH_DEFAULT_PAGE_SIZE")
+  val ServicesGraphMaxPageSize: ConfigKey =
+    svc("graph.max-page-size", Integer, "GRAPH_MAX_PAGE_SIZE")
+  val ServicesGraphEdgeTypes: ConfigKey = svc("graph.edge-types", TextList, "GRAPH_EDGE_TYPES")
+  val ServicesGraphCallTimeout: ConfigKey =
+    svc("graph.call-timeout", Duration, "GRAPH_CALL_TIMEOUT")
+  val ServicesCircuitBreakerFailureThreshold: ConfigKey =
+    svc("circuit-breaker.failure-threshold", Integer, "CIRCUIT_BREAKER_FAILURE_THRESHOLD")
+  val ServicesCircuitBreakerOpenDuration: ConfigKey =
+    svc("circuit-breaker.open-duration", Duration, "CIRCUIT_BREAKER_OPEN_DURATION")
+  val ServicesRetryMaxAttempts: ConfigKey =
+    svc("retry.max-attempts", Integer, "RETRY_MAX_ATTEMPTS")
+  val ServicesIdempotencyRecordTtl: ConfigKey =
+    svc("idempotency.record-ttl", Duration, "IDEMPOTENCY_RECORD_TTL")
+  val ServicesJobsMaxConcurrent: ConfigKey =
+    svc("jobs.max-concurrent", Integer, "JOBS_MAX_CONCURRENT")
+  val ServicesJobsQueueCapacity: ConfigKey =
+    svc("jobs.queue-capacity", Integer, "JOBS_QUEUE_CAPACITY")
+  val ServicesExposeDatasetExcerpts: ConfigKey =
+    svc("expose-dataset-excerpts", Flag, "EXPOSE_DATASET_EXCERPTS")
+  val ServicesMetricsEnabled: ConfigKey = svc("metrics-enabled", Flag, "METRICS_ENABLED")
+
+  val ServicesKeys: Seq[ConfigKey] = Seq(
+    ServicesHttpHost,
+    ServicesHttpPort,
+    ServicesHttpMaxRequestBodyBytes,
+    ServicesApiKeySecretId,
+    ServicesSnapshotManifestUri,
+    ServicesQuerySyncWindow,
+    ServicesQueryRequestTimeout,
+    ServicesGraphMaxDepth,
+    ServicesGraphDefaultPageSize,
+    ServicesGraphMaxPageSize,
+    ServicesGraphEdgeTypes,
+    ServicesGraphCallTimeout,
+    ServicesCircuitBreakerFailureThreshold,
+    ServicesCircuitBreakerOpenDuration,
+    ServicesRetryMaxAttempts,
+    ServicesIdempotencyRecordTtl,
+    ServicesJobsMaxConcurrent,
+    ServicesJobsQueueCapacity,
+    ServicesExposeDatasetExcerpts,
+    ServicesMetricsEnabled
+  )
+
   val all: Seq[ConfigKey] = Seq(
     AwsAccountId,
     AwsRegion,
@@ -233,7 +311,9 @@ object ConfigKeys:
     NeptuneReadOnly,
     NeptuneBulkLoadRoleArn,
     NeptuneLoadSourceUri
-  ) ++ DynamoDbTables ++ Seq(S3VectorsBucket) ++ S3VectorsIndexes.map(_._2) ++ Seq(
+  ) ++ DynamoDbTables ++ Seq(DynamoDbQueryAudit, S3VectorsBucket) ++ S3VectorsIndexes.map(
+    _._2
+  ) ++ Seq(
     S3VectorsDimension,
     S3VectorsDistanceMetric,
     OpenSearchEnabled,
@@ -258,4 +338,4 @@ object ConfigKeys:
     LlmApiKeySecretId,
     ChunkingMaxTokens,
     ChunkingOverlapTokens
-  )
+  ) ++ ServicesKeys

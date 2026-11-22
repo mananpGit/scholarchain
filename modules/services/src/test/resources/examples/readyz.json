@@ -1,0 +1,41 @@
+{
+  "name": "readyz",
+  "request": {
+    "method": "GET",
+    "path": "/readyz"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "checks": [
+        {
+          "name": "api-key",
+          "detail": "resolved",
+          "ok": true
+        },
+        {
+          "name": "workflow",
+          "detail": "wired",
+          "ok": true
+        },
+        {
+          "name": "query-audit",
+          "detail": "wired",
+          "ok": true
+        },
+        {
+          "name": "circuit-breaker:query",
+          "detail": "state closed",
+          "ok": true
+        },
+        {
+          "name": "circuit-breaker:graph",
+          "detail": "state closed",
+          "ok": true
+        }
+      ],
+      "schemaVersion": "scholarchain-health.v1",
+      "status": "ready"
+    }
+  }
+}

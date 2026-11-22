@@ -1,0 +1,80 @@
+{
+  "name": "evidence",
+  "request": {
+    "method": "GET",
+    "path": "/v1/evidence/{metricEvidenceId}",
+    "headers": {
+      "X-API-Key": "<api-key>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "schemaVersion": "scholarchain-evidence.v1",
+      "kind": "metric",
+      "subjects": [
+        "<res-id>"
+      ],
+      "display": {
+        "storedTitlesHidden": 0,
+        "datasetExcerpts": {
+          "hiddenCount": 0,
+          "requested": false,
+          "shownCount": 0,
+          "shown": false,
+          "label": "dataset excerpt (unverified)",
+          "serverEnabled": false
+        },
+        "policy": "services-display.v1",
+        "storedNamesHidden": 0
+      },
+      "content": {
+        "score": null,
+        "excerptStatus": null,
+        "statement": "<text>",
+        "excerpt": null,
+        "excerptLabel": null,
+        "facts": {
+          "maximumCoauthorsOnOnePaper": 2,
+          "totalCoauthorOccurrences": 2,
+          "distinctCoauthorCount": 2,
+          "componentId": "comp-1",
+          "averageCoauthorsPerPaper": 0.5,
+          "coreness": 1,
+          "maximumTeamSize": 3,
+          "componentSize": 4,
+          "publicationCount": 4,
+          "weightedDegree": 2,
+          "communityId": "com-g",
+          "maximumTeamWorkCount": 0
+        }
+      },
+      "provenance": {
+        "metricVersion": 3,
+        "sourceRecordIds": [
+          "<res-id>",
+          "<run-id>"
+        ],
+        "queryIds": [
+          "<query-id>",
+          "<query-id>",
+          "<query-id>"
+        ],
+        "sourceRunId": "<run-id>",
+        "bundleIds": [
+          "<bnd-id>"
+        ]
+      },
+      "evidenceId": "<evd-id>",
+      "graphPath": null,
+      "sourceRecord": {
+        "kind": "res",
+        "id": "<res-id>"
+      },
+      "window": "1000-2027",
+      "class": "deterministic",
+      "textPointer": null,
+      "sourcePath": null
+    }
+  }
+}

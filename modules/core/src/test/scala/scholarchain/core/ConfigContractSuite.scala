@@ -72,8 +72,30 @@ class ConfigContractSuite extends munit.FunSuite:
     ConfigKeys.RequestPathAttemptTimeout -> "10s",
     ConfigKeys.RequestPathCallTimeout -> "10s",
     ConfigKeys.RequestPathMaxAttempts -> 2,
-    ConfigKeys.RequestPathTotalBudget -> "15s"
+    ConfigKeys.RequestPathTotalBudget -> "15s",
+    ConfigKeys.ServicesHttpHost -> "127.0.0.1",
+    ConfigKeys.ServicesHttpPort -> 8080,
+    ConfigKeys.ServicesHttpMaxRequestBodyBytes -> 16384,
+    ConfigKeys.ServicesQuerySyncWindow -> "5s",
+    ConfigKeys.ServicesQueryRequestTimeout -> "75s",
+    ConfigKeys.ServicesGraphMaxDepth -> 2,
+    ConfigKeys.ServicesGraphDefaultPageSize -> 25,
+    ConfigKeys.ServicesGraphMaxPageSize -> 100,
+    ConfigKeys.ServicesGraphEdgeTypes ->
+      List("COAUTHORED_WITH", "AUTHORED", "AFFILIATED_WITH").asJava,
+    ConfigKeys.ServicesGraphCallTimeout -> "10s",
+    ConfigKeys.ServicesCircuitBreakerFailureThreshold -> 5,
+    ConfigKeys.ServicesCircuitBreakerOpenDuration -> "30s",
+    ConfigKeys.ServicesRetryMaxAttempts -> 2,
+    ConfigKeys.ServicesIdempotencyRecordTtl -> "24h",
+    ConfigKeys.ServicesJobsMaxConcurrent -> 4,
+    ConfigKeys.ServicesJobsQueueCapacity -> 32,
+    ConfigKeys.ServicesExposeDatasetExcerpts -> false,
+    ConfigKeys.ServicesMetricsEnabled -> true
   )
+
+  /** Keys read only by `ServicesConfig.from`, not by the full `ScholarChainConfig` load. */
+  private val servicesOnly: Set[ConfigKey] = ConfigKeys.ServicesKeys.toSet
 
   /** Placeholders that are required only when a flag enables them. */
   private val conditionallyRequired: Set[ConfigKey] = Set(
@@ -83,7 +105,8 @@ class ConfigContractSuite extends munit.FunSuite:
   )
 
   /** Optional placeholders: `CHANGE_ME` means unset and is never an error. */
-  private val optionalKeys: Set[ConfigKey] = Set(ConfigKeys.LlmApiKeySecretId)
+  private val optionalKeys: Set[ConfigKey] =
+    Set(ConfigKeys.LlmApiKeySecretId, ConfigKeys.DynamoDbQueryAudit)
 
   private def files(entries: (String, String)*): String => Either[String, String] =
     val m = entries.toMap
@@ -142,7 +165,7 @@ class ConfigContractSuite extends munit.FunSuite:
       case Left(errors) =>
         val unresolved = errors.collect { case ConfigError.UnresolvedPlaceholder(p) => p }.toSet
         val required = ConfigKeys.all.map(_.path).toSet --
-          (defaults.keySet ++ conditionallyRequired ++ optionalKeys).map(_.path)
+          (defaults.keySet ++ conditionallyRequired ++ optionalKeys ++ servicesOnly).map(_.path)
         assertEquals(unresolved, required)
         assertEquals(
           errors.filterNot(_.isInstanceOf[ConfigError.UnresolvedPlaceholder]),
@@ -1276,5 +1299,515 @@ class ConfigContractSuite extends munit.FunSuite:
     val text = requestPath(env).left.getOrElse(fail("accepted")).mkString("\n")
     Seq("7331", "4242", "soon-ish-42", "97").foreach(v =>
       assert(!text.contains(v), s"error echoes $v: $text")
+    )
+  }
+
+  // ---- services (Phase 10) --------------------------------------------------------------
+
+  private val svcRequired: Map[String, String] = Map(
+    ConfigKeys.ServicesApiKeySecretId.envVar -> "scholarchain/dev/service-api-key",
+    ConfigKeys.ServicesSnapshotManifestUri.envVar ->
+      "s3://file-runtime-bucket/graph/run-1/snapshot-manifest.json"
+  )
+
+  private def services(env: Map[String, String] = Map.empty, file: String = completeExternal) =
+    ServicesConfig.from(merged(svcRequired ++ env, file))
+
+  private def svcEnv(pairs: (ConfigKey, String)*): Map[String, String] =
+    pairs.map((k, v) => k.envVar -> v).toMap
+
+  private def svcInvalid(pairs: (ConfigKey, String)*): Set[String] =
+    services(svcEnv(pairs*)).left.map(invalidAt).left.getOrElse(fail(s"accepted: $pairs"))
+
+  test("services keys, types, and environment variables are declared") {
+    import ConfigKeys.*
+    import ConfigKeyType.*
+    val expected = Seq(
+      ServicesHttpHost -> ("http.host", Text, "HTTP_HOST"),
+      ServicesHttpPort -> ("http.port", Integer, "HTTP_PORT"),
+      ServicesHttpMaxRequestBodyBytes ->
+        ("http.max-request-body-bytes", Integer, "HTTP_MAX_REQUEST_BODY_BYTES"),
+      ServicesApiKeySecretId -> ("api-key-secret-id", Text, "API_KEY_SECRET_ID"),
+      ServicesSnapshotManifestUri ->
+        ("collaboration-snapshot.manifest-uri", Text, "SNAPSHOT_MANIFEST_URI"),
+      ServicesQuerySyncWindow -> ("query.sync-window", Duration, "QUERY_SYNC_WINDOW"),
+      ServicesQueryRequestTimeout -> ("query.request-timeout", Duration, "QUERY_REQUEST_TIMEOUT"),
+      ServicesGraphMaxDepth -> ("graph.max-depth", Integer, "GRAPH_MAX_DEPTH"),
+      ServicesGraphDefaultPageSize ->
+        ("graph.default-page-size", Integer, "GRAPH_DEFAULT_PAGE_SIZE"),
+      ServicesGraphMaxPageSize -> ("graph.max-page-size", Integer, "GRAPH_MAX_PAGE_SIZE"),
+      ServicesGraphEdgeTypes -> ("graph.edge-types", TextList, "GRAPH_EDGE_TYPES"),
+      ServicesGraphCallTimeout -> ("graph.call-timeout", Duration, "GRAPH_CALL_TIMEOUT"),
+      ServicesCircuitBreakerFailureThreshold ->
+        ("circuit-breaker.failure-threshold", Integer, "CIRCUIT_BREAKER_FAILURE_THRESHOLD"),
+      ServicesCircuitBreakerOpenDuration ->
+        ("circuit-breaker.open-duration", Duration, "CIRCUIT_BREAKER_OPEN_DURATION"),
+      ServicesRetryMaxAttempts -> ("retry.max-attempts", Integer, "RETRY_MAX_ATTEMPTS"),
+      ServicesIdempotencyRecordTtl ->
+        ("idempotency.record-ttl", Duration, "IDEMPOTENCY_RECORD_TTL"),
+      ServicesJobsMaxConcurrent -> ("jobs.max-concurrent", Integer, "JOBS_MAX_CONCURRENT"),
+      ServicesJobsQueueCapacity -> ("jobs.queue-capacity", Integer, "JOBS_QUEUE_CAPACITY"),
+      ServicesExposeDatasetExcerpts ->
+        ("expose-dataset-excerpts", Flag, "EXPOSE_DATASET_EXCERPTS"),
+      ServicesMetricsEnabled -> ("metrics-enabled", Flag, "METRICS_ENABLED")
+    )
+    expected.foreach { case (key, (leaf, t, env)) =>
+      assertEquals(
+        key,
+        ConfigKey(s"scholarchain.services.$leaf", t, s"SCHOLARCHAIN_SERVICES_$env")
+      )
+      assert(ConfigKeys.all.contains(key), key.path)
+    }
+    assertEquals(ServicesKeys, expected.map(_._1))
+  }
+
+  test("services: reference.conf alone leaves exactly the secret ID and manifest unresolved") {
+    assertEquals(
+      ServicesConfig.from(load(Map.empty, noFiles).orFail),
+      Left(
+        List(
+          ConfigError.UnresolvedPlaceholder(ConfigKeys.ServicesApiKeySecretId.path),
+          ConfigError.UnresolvedPlaceholder(ConfigKeys.ServicesSnapshotManifestUri.path)
+        )
+      )
+    )
+    // The services placeholders do not block the full contract.
+    assert(ConfigLoader.loadAll(externalEnv, files(ExternalPath -> completeExternal)).isRight)
+  }
+
+  test("services defaults load once the two required values are set") {
+    import scala.concurrent.duration.DurationInt
+    val c = services().orFail
+    assertEquals(c.host, "127.0.0.1")
+    assertEquals(c.port, 8080)
+    assertEquals(c.maxRequestBodyBytes, 16384)
+    assertEquals(c.apiKeySecretId, "scholarchain/dev/service-api-key")
+    assertEquals(
+      c.snapshotManifest,
+      SnapshotManifestLocation.S3("file-runtime-bucket", "graph/run-1/snapshot-manifest.json")
+    )
+    assertEquals(c.syncWindow, 5.seconds)
+    assertEquals(c.requestTimeout, 75.seconds)
+    assertEquals(
+      c.graph,
+      GraphExplorationConfig(
+        2,
+        25,
+        100,
+        List(
+          scholarchain.core.model.EdgeType.CoauthoredWith,
+          scholarchain.core.model.EdgeType.Authored,
+          scholarchain.core.model.EdgeType.AffiliatedWith
+        ),
+        10.seconds
+      )
+    )
+    assertEquals(c.circuitBreaker, CircuitBreakerConfig(5, 30.seconds))
+    assertEquals(c.retryMaxAttempts, 2)
+    assertEquals(c.idempotencyRecordTtl, 24.hours)
+    assertEquals(c.jobs, JobExecutorConfig(4, 32))
+    assertEquals(c.exposeDatasetExcerpts, false)
+    assertEquals(c.metricsEnabled, true)
+  }
+
+  test("services overrides load from the external file and the environment, env winning") {
+    import scala.concurrent.duration.DurationInt
+    val fromFile = completeExternal.stripSuffix("}") +
+      """  services {
+        |    http { host = "0.0.0.0", port = 9090 }
+        |    query.request-timeout = 90s
+        |    graph.edge-types = ["CITES", "AUTHORED"]
+        |    expose-dataset-excerpts = true
+        |  }
+        |}""".stripMargin
+    val c = services(file = fromFile).orFail
+    assertEquals((c.host, c.port, c.requestTimeout), ("0.0.0.0", 9090, 90.seconds))
+    assertEquals(
+      c.graph.edgeTypes,
+      List(scholarchain.core.model.EdgeType.Cites, scholarchain.core.model.EdgeType.Authored)
+    )
+    assertEquals(c.exposeDatasetExcerpts, true)
+    val e = services(
+      svcEnv(
+        ConfigKeys.ServicesHttpPort -> "8443",
+        ConfigKeys.ServicesGraphEdgeTypes -> " HAS_TOPIC , PUBLISHED_IN,",
+        ConfigKeys.ServicesExposeDatasetExcerpts -> "false",
+        ConfigKeys.ServicesMetricsEnabled -> "false"
+      ),
+      fromFile
+    ).orFail
+    assertEquals(e.port, 8443)
+    assertEquals(
+      e.graph.edgeTypes,
+      List(scholarchain.core.model.EdgeType.HasTopic, scholarchain.core.model.EdgeType.PublishedIn)
+    )
+    assertEquals((e.exposeDatasetExcerpts, e.metricsEnabled), (false, false))
+  }
+
+  test("services: the workflow worst case is 65 s for the default request path") {
+    import scala.concurrent.duration.DurationInt
+    assertEquals(ServicesConfig.workflowWorstCase(RequestPathConfig.Default), 65.seconds)
+    assertEquals(ServicesConfig.WorkflowStageBudget, 20.seconds)
+    assertEquals(ServicesConfig.WorkflowPostDeadlineAllowance, 1.second)
+    // B = 30 s: requested (20 + 30 + 30 + 30) dominates.
+    val rp30 = RequestPathConfig.Default.copy(totalBudget = 30.seconds)
+    assertEquals(ServicesConfig.workflowWorstCase(rp30), 110.seconds)
+    // B = 500 ms < C: derived (20 + 1 + 1 + 0.5) dominates.
+    val rpSmall = RequestPathConfig(
+      100.millis,
+      500.millis,
+      500.millis,
+      500.millis,
+      1,
+      500.millis
+    )
+    assertEquals(ServicesConfig.workflowWorstCase(rpSmall), 22500.millis)
+  }
+
+  test("services: request-timeout must exceed the workflow worst case of the loaded request path") {
+    import ConfigKeys.*
+    assertEquals(
+      svcInvalid(ServicesQueryRequestTimeout -> "65s"),
+      Set(ServicesQueryRequestTimeout.path)
+    )
+    assertEquals(
+      svcInvalid(ServicesQueryRequestTimeout -> "60s"),
+      Set(ServicesQueryRequestTimeout.path)
+    )
+    assert(services(svcEnv(ServicesQueryRequestTimeout -> "65001ms")).isRight)
+    // A larger loaded total-budget raises the worst case to 110 s, so the 75 s default fails.
+    assertEquals(
+      svcInvalid(RequestPathTotalBudget -> "30s"),
+      Set(ServicesQueryRequestTimeout.path)
+    )
+    assert(
+      services(
+        svcEnv(RequestPathTotalBudget -> "30s", ServicesQueryRequestTimeout -> "111s")
+      ).isRight
+    )
+    // An invalid request path is reported by its own section, not again here.
+    assert(services(svcEnv(RequestPathTotalBudget -> "0s")).isRight)
+    // Upper bound and positivity.
+    assertEquals(
+      svcInvalid(ServicesQueryRequestTimeout -> "11 minutes"),
+      Set(ServicesQueryRequestTimeout.path)
+    )
+    assertEquals(
+      svcInvalid(ServicesQueryRequestTimeout -> "0s"),
+      Set(ServicesQueryRequestTimeout.path)
+    )
+  }
+
+  test("services: 0 < sync-window < request-timeout, reported on sync-window") {
+    import ConfigKeys.*
+    Seq("75s", "80s", "0s", "-1s").foreach { v =>
+      assertEquals(svcInvalid(ServicesQuerySyncWindow -> v), Set(ServicesQuerySyncWindow.path), v)
+    }
+    assert(services(svcEnv(ServicesQuerySyncWindow -> "74999ms")).isRight)
+    assert(services(svcEnv(ServicesQuerySyncWindow -> "1ms")).isRight)
+  }
+
+  test("services: port in [1, 65535], body bytes in [1, 1 MiB], typed errors") {
+    import ConfigKeys.*
+    Seq("0", "-1", "65536").foreach(v =>
+      assertEquals(svcInvalid(ServicesHttpPort -> v), Set(ServicesHttpPort.path), v)
+    )
+    Seq("1", "65535").foreach(v => assert(services(svcEnv(ServicesHttpPort -> v)).isRight, v))
+    assertEquals(
+      services(svcEnv(ServicesHttpPort -> "http")),
+      Left(List(ConfigError.WrongType(ServicesHttpPort.path, "integer")))
+    )
+    Seq("0", "1048577").foreach(v =>
+      assertEquals(
+        svcInvalid(ServicesHttpMaxRequestBodyBytes -> v),
+        Set(ServicesHttpMaxRequestBodyBytes.path),
+        v
+      )
+    )
+    assert(services(svcEnv(ServicesHttpMaxRequestBodyBytes -> "1048576")).isRight)
+  }
+
+  test("services: bind host is a host name, IPv4, or IPv6 literal") {
+    import ConfigKeys.*
+    Seq("0.0.0.0", "127.0.0.1", "localhost", "api.example.internal", "::", "::1").foreach(v =>
+      assert(services(svcEnv(ServicesHttpHost -> v)).isRight, v)
+    )
+    Seq("256.0.0.1", "1.2.3", "http://x", "Host", "a b", "x:8080", "[::1]").foreach(v =>
+      assertEquals(svcInvalid(ServicesHttpHost -> v), Set(ServicesHttpHost.path), v)
+    )
+  }
+
+  test("services: api-key-secret-id is a Secrets Manager ID, never a pasted key, never echoed") {
+    import ConfigKeys.*
+    acceptedSecretIds.foreach(id =>
+      assertEquals(services(svcEnv(ServicesApiKeySecretId -> id)).map(_.apiKeySecretId), Right(id))
+    )
+    FakeKeys.all.foreach { v =>
+      val errors = services(svcEnv(ServicesApiKeySecretId -> v)).left.getOrElse(fail("accepted"))
+      assertEquals(invalidAt(errors), Set(ServicesApiKeySecretId.path))
+      val text = errors.mkString("\n")
+      assert(!text.contains(v) && !text.contains(v.drop(v.length / 2).take(12)), text)
+    }
+  }
+
+  test("services: snapshot manifest location is s3://bucket/key or an absolute path") {
+    import ConfigKeys.*
+    import SnapshotManifestLocation.*
+    def loc(v: String) = services(svcEnv(ServicesSnapshotManifestUri -> v)).map(_.snapshotManifest)
+    assertEquals(
+      loc("s3://my-bucket/graph/snapshot-manifest.json"),
+      Right(S3("my-bucket", "graph/snapshot-manifest.json"))
+    )
+    assertEquals(
+      loc("/var/scholarchain/run-1/snapshot-manifest.json"),
+      Right(LocalFile("/var/scholarchain/run-1/snapshot-manifest.json"))
+    )
+    assertEquals(S3("b-1", "k/m.json").uri, "s3://b-1/k/m.json")
+    Seq(
+      "s3://my-bucket",
+      "s3://my-bucket/",
+      "s3://my-bucket/a//b.json",
+      "s3://my-bucket/a/../b.json",
+      "s3://my-bucket/dir/",
+      "s3://My_Bucket/a.json",
+      "s3a://my-bucket/a.json",
+      "https://example.com/a.json",
+      "relative/snapshot-manifest.json",
+      "./snapshot-manifest.json",
+      "/var/../etc/passwd",
+      "/var/dir/",
+      "/var/a b.json"
+    ).foreach { v =>
+      val errors =
+        services(svcEnv(ServicesSnapshotManifestUri -> v)).left.getOrElse(fail(s"accepted $v"))
+      assertEquals(invalidAt(errors), Set(ServicesSnapshotManifestUri.path), v)
+      assert(!errors.mkString("\n").contains(v), s"error echoes $v")
+    }
+  }
+
+  test("services: graph depth, page sizes, and call timeout bounds") {
+    import ConfigKeys.*
+    Seq("0", "4").foreach(v =>
+      assertEquals(svcInvalid(ServicesGraphMaxDepth -> v), Set(ServicesGraphMaxDepth.path), v)
+    )
+    Seq("1", "3").foreach(v => assert(services(svcEnv(ServicesGraphMaxDepth -> v)).isRight, v))
+    Seq("0", "501").foreach(v =>
+      assertEquals(svcInvalid(ServicesGraphMaxPageSize -> v), Set(ServicesGraphMaxPageSize.path), v)
+    )
+    assert(services(svcEnv(ServicesGraphMaxPageSize -> "500")).isRight)
+    // A default above the max is reported on the default only.
+    assertEquals(
+      svcInvalid(ServicesGraphDefaultPageSize -> "101"),
+      Set(ServicesGraphDefaultPageSize.path)
+    )
+    assertEquals(
+      svcInvalid(ServicesGraphDefaultPageSize -> "0"),
+      Set(ServicesGraphDefaultPageSize.path)
+    )
+    assert(services(svcEnv(ServicesGraphDefaultPageSize -> "100")).isRight)
+    // An invalid max is reported once, at its own key.
+    assertEquals(
+      svcInvalid(ServicesGraphMaxPageSize -> "0", ServicesGraphDefaultPageSize -> "25"),
+      Set(ServicesGraphMaxPageSize.path)
+    )
+    Seq("75s", "80s", "0s").foreach(v =>
+      assertEquals(svcInvalid(ServicesGraphCallTimeout -> v), Set(ServicesGraphCallTimeout.path), v)
+    )
+  }
+
+  test("services: graph edge types are known, distinct, and non-empty") {
+    import ConfigKeys.*
+    Seq(",", "AUTHORED,NOT_AN_EDGE", "AUTHORED,AUTHORED", "authored").foreach(v =>
+      assertEquals(svcInvalid(ServicesGraphEdgeTypes -> v), Set(ServicesGraphEdgeTypes.path), v)
+    )
+    val all = scholarchain.core.model.EdgeType.wireNames.mkString(",")
+    assertEquals(
+      services(svcEnv(ServicesGraphEdgeTypes -> all)).map(_.graph.edgeTypes),
+      Right(scholarchain.core.model.EdgeType.all.toList)
+    )
+    // A scalar in a file is a wrong type, not a one-item list.
+    val scalar = completeExternal.stripSuffix("}") + "  services.graph.edge-types = \"CITES\"\n}"
+    assertEquals(
+      services(file = scalar),
+      Left(List(ConfigError.WrongType(ServicesGraphEdgeTypes.path, "list of strings")))
+    )
+    val empty = completeExternal.stripSuffix("}") + "  services.graph.edge-types = []\n}"
+    assertEquals(
+      services(file = empty).left.map(invalidAt),
+      Left(Set(ServicesGraphEdgeTypes.path))
+    )
+  }
+
+  test("services: circuit breaker, retry, idempotency TTL, and job executor bounds") {
+    import ConfigKeys.*
+    val cases = Seq(
+      ServicesCircuitBreakerFailureThreshold -> Seq("0", "101"),
+      ServicesCircuitBreakerOpenDuration -> Seq("0s", "11 minutes"),
+      ServicesRetryMaxAttempts -> Seq("0", "4"),
+      ServicesIdempotencyRecordTtl -> Seq("0s", "75s", "60s", "8d"),
+      ServicesJobsMaxConcurrent -> Seq("0", "65"),
+      ServicesJobsQueueCapacity -> Seq("0", "10001")
+    )
+    cases.foreach { (key, bads) =>
+      bads.foreach(v => assertEquals(svcInvalid(key -> v), Set(key.path), s"${key.path} = $v"))
+    }
+    val oks = Seq(
+      ServicesCircuitBreakerFailureThreshold -> "100",
+      ServicesCircuitBreakerOpenDuration -> "10 minutes",
+      ServicesRetryMaxAttempts -> "1",
+      ServicesRetryMaxAttempts -> "3",
+      ServicesIdempotencyRecordTtl -> "76s",
+      ServicesIdempotencyRecordTtl -> "7d",
+      ServicesJobsMaxConcurrent -> "64",
+      ServicesJobsQueueCapacity -> "10000"
+    )
+    oks.foreach((k, v) => assert(services(svcEnv(k -> v)).isRight, s"${k.path} = $v"))
+  }
+
+  test("services: flags are typed, and expose-dataset-excerpts is off unless opted in") {
+    import ConfigKeys.*
+    assertEquals(services().map(_.exposeDatasetExcerpts), Right(false))
+    assertEquals(
+      services(svcEnv(ServicesExposeDatasetExcerpts -> "true")).map(_.exposeDatasetExcerpts),
+      Right(true)
+    )
+    assertEquals(
+      services(svcEnv(ServicesMetricsEnabled -> "maybe")),
+      Left(List(ConfigError.WrongType(ServicesMetricsEnabled.path, "boolean")))
+    )
+  }
+
+  test("services: no error text contains a refused value") {
+    import ConfigKeys.*
+    val env = svcEnv(
+      ServicesHttpPort -> "77777",
+      ServicesQuerySyncWindow -> "4242s",
+      ServicesJobsQueueCapacity -> "98765",
+      ServicesHttpHost -> "Bad_Host_Zz",
+      ServicesGraphEdgeTypes -> "QQ_EDGE_ZZ"
+    )
+    val text = services(env).left.getOrElse(fail("accepted")).mkString("\n")
+    Seq("77777", "4242", "98765", "Bad_Host_Zz", "QQ_EDGE_ZZ").foreach(v =>
+      assert(!text.contains(v), s"error echoes $v: $text")
+    )
+  }
+
+  // ---- QueryAudit table name (Phase 10 fix round, 2026-11-22) ---------------------------
+
+  test("a wrong-typed text value is one WrongType error, not also a blank-value error") {
+    val wrong = completeExternal.replace("\"file-run-ledger\"", "[1, 2]")
+    assertEquals(
+      DynamoDbTables.from(merged(file = wrong)),
+      Left(List(ConfigError.WrongType(ConfigKeys.DynamoDbRunLedger.path, "string")))
+    )
+  }
+
+  test("query-audit table key: declared beside the DynamoDB tables, Text, env, placeholder") {
+    val key = ConfigKeys.DynamoDbQueryAudit
+    assertEquals(
+      key,
+      ConfigKey(
+        "scholarchain.storage.dynamodb.tables.query-audit",
+        ConfigKeyType.Text,
+        "SCHOLARCHAIN_DYNAMODB_TABLE_QUERY_AUDIT"
+      )
+    )
+    assert(ConfigKeys.all.contains(key))
+    // Same naming pattern as every sibling table key.
+    ConfigKeys.DynamoDbTables.foreach { k =>
+      assert(k.path.startsWith("scholarchain.storage.dynamodb.tables."), k.path)
+      assert(k.envVar.startsWith("SCHOLARCHAIN_DYNAMODB_TABLE_"), k.envVar)
+    }
+    // Not one of the six required tables: DynamoDbTables and the full load never read it.
+    assert(!ConfigKeys.DynamoDbTables.contains(key))
+    assert(!ConfigKeys.ServicesKeys.contains(key))
+    // Placeholder default, in the same style as the sibling table names.
+    val ref = ConfigLoader.referenceConfig()
+    assertEquals(ref.getString(key.path), ConfigLoader.Placeholder)
+    ConfigKeys.DynamoDbTables.foreach(k =>
+      assertEquals(ref.getString(k.path), ConfigLoader.Placeholder, k.path)
+    )
+  }
+
+  test("query-audit table: unset by default, so neither ServicesConfig nor v1 files are blocked") {
+    assertEquals(services().map(_.queryAuditTable), Right(None))
+    assertEquals(
+      services(Map(ConfigKeys.DynamoDbQueryAudit.envVar -> "CHANGE_ME")).map(_.queryAuditTable),
+      Right(None)
+    )
+    // A blank environment variable is unset, like every other key.
+    assertEquals(
+      services(Map(ConfigKeys.DynamoDbQueryAudit.envVar -> "  ")).map(_.queryAuditTable),
+      Right(None)
+    )
+    // The full v1 contract and DynamoDbTables load unchanged without it.
+    val full = ConfigLoader.loadAll(externalEnv, files(ExternalPath -> completeExternal))
+    assert(full.isRight)
+    assert(DynamoDbTables.from(merged()).isRight)
+  }
+
+  test("query-audit table: set from the environment or the file, env winning (feature)") {
+    val env = services(Map(ConfigKeys.DynamoDbQueryAudit.envVar -> "scholarchain-dev-query-audit"))
+    assertEquals(env.map(_.queryAuditTable), Right(Some("scholarchain-dev-query-audit")))
+    val withFile = completeExternal.replace(
+      "researcher-metric-cache = \"file-researcher-metric-cache\"",
+      "researcher-metric-cache = \"file-researcher-metric-cache\"\n" +
+        "      query-audit = \"file-query-audit\""
+    )
+    assertEquals(
+      services(file = withFile).map(_.queryAuditTable),
+      Right(Some("file-query-audit"))
+    )
+    assertEquals(
+      services(
+        Map(ConfigKeys.DynamoDbQueryAudit.envVar -> "env-query-audit"),
+        file = withFile
+      ).map(_.queryAuditTable),
+      Right(Some("env-query-audit"))
+    )
+    // A set QueryAudit name does not change what DynamoDbTables reads.
+    assertEquals(DynamoDbTables.from(merged(file = withFile)), DynamoDbTables.from(merged()))
+  }
+
+  test("query-audit table: bad names and sibling collisions are refused on its key, unechoed") {
+    val key = ConfigKeys.DynamoDbQueryAudit
+    // Values chosen so none occurs by chance in an error text (for example "ab" is in "table").
+    Seq("Qz", "has space", "bad/name", "x" * 256, "QQ:audit:ZZ").foreach { v =>
+      val errors = services(Map(key.envVar -> v)).left.getOrElse(fail(s"accepted: $v"))
+      assertEquals(invalidAt(errors), Set(key.path), v)
+      assert(!errors.mkString("\n").contains(v), s"error echoes $v")
+    }
+    // Must differ from every sibling table name that is set.
+    ConfigKeys.DynamoDbTables.foreach { sibling =>
+      val name = "file-" + sibling.path.split('.').last
+      assertEquals(
+        services(Map(key.envVar -> name)),
+        Left(List(ConfigError.InvalidValue(key.path, s"must differ from ${sibling.path}"))),
+        sibling.path
+      )
+    }
+    // An unset sibling is not compared (DynamoDbTables reports it).
+    val noLedger = completeExternal.replace("\"file-run-ledger\"", "\"CHANGE_ME\"")
+    assertEquals(
+      services(Map(key.envVar -> "CHANGE_ME_NOT"), file = noLedger).map(_.queryAuditTable),
+      Right(Some("CHANGE_ME_NOT"))
+    )
+    // A blank value in a file is invalid, not unset, and reported once.
+    val blank = completeExternal.replace(
+      "researcher-metric-cache = \"file-researcher-metric-cache\"",
+      "researcher-metric-cache = \"file-researcher-metric-cache\"\n      query-audit = \"  \""
+    )
+    assertEquals(
+      services(file = blank).left.map(_.map(_.getClass.getSimpleName)),
+      Left(List("InvalidValue"))
+    )
+    // Wrong type is a typed error.
+    val wrongType = completeExternal.replace(
+      "researcher-metric-cache = \"file-researcher-metric-cache\"",
+      "researcher-metric-cache = \"file-researcher-metric-cache\"\n      query-audit = [1, 2]"
+    )
+    assertEquals(
+      services(file = wrongType),
+      Left(List(ConfigError.WrongType(key.path, "string")))
     )
   }

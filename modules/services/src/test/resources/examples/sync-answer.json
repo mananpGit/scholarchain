@@ -1,0 +1,221 @@
+{
+  "name": "sync-answer",
+  "request": {
+    "method": "POST",
+    "path": "/v1/query",
+    "headers": {
+      "X-API-Key": "<api-key>",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "question": "How many publications does Ada Graphwell have?"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "result": {
+        "abstention": null,
+        "schemaVersion": "collab-workflow-response.v2",
+        "question": "How many publications does Ada Graphwell have?",
+        "modelId": "scripted-fixture-model",
+        "usage": {
+          "inputTokens": "<number>",
+          "outputTokens": "<number>"
+        },
+        "resolutions": [
+          {
+            "candidates": [
+              {
+                "mentionResolutions": {},
+                "sourceIdentifier": "dblp:homepages/ada",
+                "reasons": [
+                  "normalised name equals the stored display name"
+                ],
+                "inGraphSubset": true,
+                "researcherId": "<res-id>",
+                "displayName": "Ada Graphwell",
+                "confidence": 0.9,
+                "affiliations": [
+                  "Institute of Network Science"
+                ],
+                "orcid": null,
+                "coauthorContext": [
+                  "Cleo Walker",
+                  "Ben Spectral"
+                ],
+                "matchKind": "exact-name"
+              }
+            ],
+            "researcherId": "<res-id>",
+            "query": "Ada Graphwell",
+            "status": "RESOLVED"
+          }
+        ],
+        "answer": "<text>",
+        "versions": {
+          "responseSchema": "collab-workflow-response.v2",
+          "claimTemplates": "collab-claim-templates.v2",
+          "auditSchema": "collab-audit.v3",
+          "queryPlanSchema": "collab-query-plan.v1",
+          "answerDraftSchema": "collab-answer-draft.v3",
+          "plannerPrompt": "collab-planner.v1",
+          "evidenceRendering": "collab-evidence-render.v3",
+          "verifierRules": "collab-verifier.v9",
+          "evidenceBundleSchema": "collab-evidence-bundle.v3",
+          "synthesisPrompt": "collab-synthesis.v5"
+        },
+        "requestId": "<query-id>",
+        "verificationSummary": {
+          "CONFLICTING": 0,
+          "DATASET_EXCERPT_UNVERIFIED": 0,
+          "UNSUPPORTED": 0,
+          "PARTIALLY_SUPPORTED": 0,
+          "VERIFIED": 1
+        },
+        "claims": [
+          {
+            "reasons": [],
+            "verificationStatus": "VERIFIED",
+            "confidence": 0.9,
+            "evidenceIds": [
+              "<evd-id>"
+            ],
+            "text": "<text>",
+            "claimId": "<clm-id>",
+            "uncertainty": null,
+            "type": "metric",
+            "statusLabel": "verified"
+          }
+        ],
+        "auditWritten": true,
+        "latencyMillis": "<number>",
+        "plan": {
+          "venue": null,
+          "institution": null,
+          "schemaVersion": "collab-query-plan.v1",
+          "operations": [
+            "metric-lookup"
+          ],
+          "limit": 10,
+          "topic": null,
+          "rankingMetric": null,
+          "researcherNames": [
+            "Ada Graphwell"
+          ],
+          "windows": []
+        },
+        "evidenceBundle": {
+          "missingEvidence": [],
+          "schemaVersion": "collab-evidence-bundle.v3",
+          "question": "How many publications does Ada Graphwell have?",
+          "semanticContext": [],
+          "resolvedResearchers": [
+            {
+              "identityEvidenceId": "<evd-id>",
+              "researcherId": "<res-id>",
+              "displayName": "Ada Graphwell",
+              "query": "Ada Graphwell",
+              "confidence": 0.9
+            }
+          ],
+          "bundleId": "<bnd-id>",
+          "deterministicEvidence": [
+            {
+              "metricVersion": null,
+              "sourceRecordIds": [
+                "<res-id>",
+                "<run-id>"
+              ],
+              "pointer": null,
+              "kind": "identity-resolution",
+              "subjects": [
+                "<res-id>"
+              ],
+              "facts": {
+                "sourceIdentifier": "dblp:homepages/ada",
+                "displayName": "Ada Graphwell",
+                "query": "Ada Graphwell",
+                "confidence": 0.9,
+                "affiliations": "Institute of Network Science",
+                "orcid": "none",
+                "coauthorContext": "Cleo Walker; Ben Spectral",
+                "matchKind": "exact-name",
+                "candidateCount": 1
+              },
+              "score": 0.9,
+              "sourceRunId": "<run-id>",
+              "evidenceId": "<evd-id>",
+              "statement": "<text>",
+              "window": null,
+              "excerpt": null,
+              "class": "deterministic"
+            },
+            {
+              "metricVersion": 3,
+              "sourceRecordIds": [
+                "<res-id>",
+                "<run-id>"
+              ],
+              "pointer": null,
+              "kind": "metric",
+              "subjects": [
+                "<res-id>"
+              ],
+              "facts": {
+                "maximumCoauthorsOnOnePaper": 2,
+                "totalCoauthorOccurrences": 2,
+                "distinctCoauthorCount": 2,
+                "componentId": "comp-1",
+                "averageCoauthorsPerPaper": 0.5,
+                "coreness": 1,
+                "maximumTeamSize": 3,
+                "componentSize": 4,
+                "publicationCount": 4,
+                "weightedDegree": 2,
+                "communityId": "com-g",
+                "maximumTeamWorkCount": 0
+              },
+              "score": null,
+              "sourceRunId": "<run-id>",
+              "evidenceId": "<evd-id>",
+              "statement": "<text>",
+              "window": "1000-2027",
+              "excerpt": null,
+              "class": "deterministic"
+            }
+          ]
+        },
+        "status": "ANSWERED",
+        "limitations": []
+      },
+      "jobId": "<job-id>",
+      "evidenceBundleId": "<bnd-id>",
+      "schemaVersion": "scholarchain-query-response.v1",
+      "display": {
+        "storedTitlesHidden": 0,
+        "datasetExcerpts": {
+          "hiddenCount": 0,
+          "requested": false,
+          "shownCount": 0,
+          "shown": false,
+          "label": "dataset excerpt (unverified)",
+          "serverEnabled": false
+        },
+        "policy": "services-display.v1",
+        "storedNamesHidden": 0
+      },
+      "evidenceIds": [
+        "<evd-id>",
+        "<evd-id>"
+      ],
+      "links": {
+        "explain": "/v1/explain/<query-id>",
+        "result": "/v1/jobs/<job-id>/result",
+        "job": "/v1/jobs/<job-id>"
+      },
+      "state": "SUCCEEDED",
+      "queryId": "<query-id>"
+    }
+  }
+}

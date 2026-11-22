@@ -2,7 +2,7 @@
 
 Decision: ACCEPTED
 
-Accepted commit: hash recorded in commit.txt (this phase has one commit).
+Accepted commit: b353a8e61a9e0a7647bfab6bcda533764d93f8ba
 
 ## Overview
 Phase 9 is the runtime collaboration-analysis workflow: ten stages in modules/rag, with storage reads and
