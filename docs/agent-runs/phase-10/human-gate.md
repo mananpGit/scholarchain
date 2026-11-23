@@ -2,7 +2,7 @@
 
 Decision: ACCEPTED
 
-Accepted commit: hash recorded in commit.txt (this phase has one commit).
+Accepted commit: 057742189b16135b518996fbfff2d1a5da4e4d00
 
 ## Overview
 Phase 10 is the REST service layer in modules/services. All results are LOCAL/FIXTURE

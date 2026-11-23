@@ -7,13 +7,17 @@ import java.nio.charset.StandardCharsets.UTF_8
 
 /** One HTTP request, independent of the server implementation, so routes are tested without a
   * socket. Header names are lower case. `body` has already been bounded by the transport.
+  * `malformedQuery` holds one entry per query pair whose name or value had malformed
+  * percent-encoding (review CR-05): the decoded name when the name itself decodes, else `None`.
+  * Such pairs are not in `query`; the router refuses the request with 400 before any handler.
   */
 final case class ApiRequest(
     method: String,
     path: String,
     query: Map[String, Seq[String]],
     headers: Map[String, Seq[String]],
-    body: Array[Byte]
+    body: Array[Byte],
+    malformedQuery: Seq[Option[String]] = Nil
 ):
   def header(name: String): Option[String] =
     headers.get(name.toLowerCase(java.util.Locale.ROOT)).flatMap(_.headOption)
@@ -29,33 +33,43 @@ object ApiRequest:
       headers: Seq[(String, String)] = Nil,
       body: Array[Byte] = Array.emptyByteArray
   ): ApiRequest =
+    val (query, malformed) = parseQueryChecked(rawQuery.getOrElse(""))
     ApiRequest(
       method.toUpperCase(java.util.Locale.ROOT),
       path,
-      parseQuery(rawQuery.getOrElse("")),
+      query,
       headers
         .groupMap(_._1.toLowerCase(java.util.Locale.ROOT))(_._2)
         .view
         .mapValues(_.toSeq)
         .toMap,
-      body
+      body,
+      malformed
     )
 
-  /** Parses `a=1&b=x%20y`. A pair that cannot be decoded is dropped. */
-  def parseQuery(raw: String): Map[String, Seq[String]] =
-    if raw == null || raw.isEmpty then Map.empty
+  private def decode(s: String): Option[String] =
+    try Some(URLDecoder.decode(s, UTF_8))
+    catch case _: IllegalArgumentException => None
+
+  /** Parses `a=1&b=x%20y` into the decoded pairs and, separately, one entry per pair whose name
+    * or value has malformed percent-encoding (the decoded name if the name decodes, else `None`).
+    * Malformed pairs are never silently dropped: the caller must refuse them (review CR-05).
+    */
+  def parseQueryChecked(raw: String): (Map[String, Seq[String]], Seq[Option[String]]) =
+    if raw == null || raw.isEmpty then (Map.empty, Nil)
     else
-      raw
-        .split('&')
-        .toSeq
-        .filter(_.nonEmpty)
-        .flatMap { kv =>
-          val i = kv.indexOf('=')
-          val (k, v) = if i < 0 then (kv, "") else (kv.take(i), kv.drop(i + 1))
-          try Some(URLDecoder.decode(k, UTF_8) -> URLDecoder.decode(v, UTF_8))
-          catch case _: IllegalArgumentException => None
-        }
-        .groupMap(_._1)(_._2)
+      val decoded = raw.split('&').toSeq.filter(_.nonEmpty).map { kv =>
+        val i = kv.indexOf('=')
+        val (k, v) = if i < 0 then (kv, "") else (kv.take(i), kv.drop(i + 1))
+        val name = decode(k)
+        (name, name.flatMap(n => decode(v).map(n -> _)))
+      }
+      (decoded.flatMap(_._2).groupMap(_._1)(_._2), decoded.collect { case (n, None) => n })
+
+  /** The decoded pairs of [[parseQueryChecked]] only. Callers that build an [[ApiRequest]] use
+    * [[parseQueryChecked]] so a malformed pair is refused rather than dropped.
+    */
+  def parseQuery(raw: String): Map[String, Seq[String]] = parseQueryChecked(raw)._1
 
 /** One HTTP response. `json` bodies are written with ujson; `text` bodies (metrics) as UTF-8. */
 final case class ApiResponse(

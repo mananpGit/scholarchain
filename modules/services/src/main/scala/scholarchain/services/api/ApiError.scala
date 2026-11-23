@@ -15,6 +15,9 @@ enum ErrorCode(val wire: String, val status: Int, val retryable: Boolean):
   case InvalidCursor extends ErrorCode("INVALID_CURSOR", 400, false)
   case EdgeTypeNotAllowed extends ErrorCode("EDGE_TYPE_NOT_ALLOWED", 400, false)
 
+  /** The query string has malformed percent-encoding (review CR-05). */
+  case InvalidQuery extends ErrorCode("INVALID_QUERY", 400, false)
+
   // ---- 401: authentication ----
   case Unauthorized extends ErrorCode("UNAUTHORIZED", 401, false)
 

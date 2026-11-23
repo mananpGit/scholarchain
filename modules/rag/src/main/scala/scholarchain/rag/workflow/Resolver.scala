@@ -38,8 +38,15 @@ final case class Candidate(
     "matchKind" -> matchKind,
     "confidence" -> confidence,
     "inGraphSubset" -> inGraph,
-    "orcid" -> entry.orcid.fold[ujson.Value](ujson.Null)(ujson.Str(_)),
-    "sourceIdentifier" -> s"${entry.anchorSource}:${entry.anchorKey}",
+    // Gap 24: stored identifiers are screened here too (ResearcherResolver.screened*).
+    "orcid" -> entry.orcid.fold[ujson.Value](ujson.Null)(o =>
+      if o == null || o.isBlank then ujson.Str("")
+      else ujson.Str(ResearcherResolver.screenedOrcid(Some(o)))
+    ),
+    "sourceIdentifier" -> ResearcherResolver.screenedSourceIdentifier(
+      entry.anchorSource,
+      entry.anchorKey
+    ),
     "affiliations" -> ujson.Arr.from(entry.institutionNames.map(ujson.Str(_))),
     "coauthorContext" -> ujson.Arr.from(coauthorContext.map(ujson.Str(_))),
     "mentionResolutions" -> ujson.Obj.from(
@@ -286,6 +293,35 @@ object ResearcherResolver:
   /** The identity evidence of a resolved researcher: display name, source identifier, ORCID,
     * affiliations, mention resolutions, coauthor context, and confidence.
     */
+  /** The fixed value shown instead of a stored identifier that fails screening (gap 24). */
+  val IdentifierWithheld: String = "withheld"
+
+  /** A source key shown in evidence: identifier characters only, no whitespace or markup. */
+  private val SourceKeyShape = "^[A-Za-z0-9._:/~+\\-]{1,256}$".r
+
+  /** The stored `(anchorSource, anchorKey)` as `source:key`, shown only when the source is a known
+    * [[scholarchain.core.model.SourceType]], the key normalises under core's rule for that source,
+    * the key is identifier-shaped ([[SourceKeyShape]]) and the instruction screen
+    * ([[UntrustedText.looksLikeInstruction]]) passes. Otherwise the fixed [[IdentifierWithheld]].
+    */
+  def screenedSourceIdentifier(anchorSource: String, anchorKey: String): String =
+    val shown =
+      for
+        src <- scholarchain.core.model.SourceType.values.find(_.wire == anchorSource)
+        key <- Normalization.keyFor(src, anchorKey).toOption
+        if SourceKeyShape.matches(key) && !UntrustedText.looksLikeInstruction(key)
+      yield s"${src.wire}:$key"
+    shown.getOrElse(IdentifierWithheld)
+
+  /** A stored ORCID shown in evidence: the normalised iD when it has the ORCID iD format and
+    * checksum (core [[Normalization.orcid]]), `none` when absent, else [[IdentifierWithheld]].
+    */
+  def screenedOrcid(orcid: Option[String]): String =
+    orcid match
+      case None => "none"
+      case Some(o) if o == null || o.isBlank => "none"
+      case Some(o) => Normalization.orcid(o).toOption.getOrElse(IdentifierWithheld)
+
   def identityEvidence(r: Resolution): Option[Evidence] =
     r.chosen.map { c =>
       val e = c.entry
@@ -296,8 +332,11 @@ object ResearcherResolver:
           "displayName" -> FactValue.Txt(e.displayName),
           "query" -> FactValue.Txt(r.query),
           "matchKind" -> FactValue.Txt(c.matchKind),
-          "sourceIdentifier" -> FactValue.Txt(s"${e.anchorSource}:${e.anchorKey}"),
-          "orcid" -> FactValue.Txt(e.orcid.getOrElse("none")),
+          // Gap 24: stored identifiers are screened before they enter the evidence.
+          "sourceIdentifier" -> FactValue.Txt(
+            screenedSourceIdentifier(e.anchorSource, e.anchorKey)
+          ),
+          "orcid" -> FactValue.Txt(screenedOrcid(e.orcid)),
           "affiliations" -> FactValue.Txt(e.institutionNames.mkString("; ")),
           "coauthorContext" -> FactValue.Txt(c.coauthorContext.mkString("; ")),
           "candidateCount" -> FactValue.Whole(r.candidates.size.toLong),

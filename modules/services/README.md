@@ -76,3 +76,37 @@ The suite also checks two more things:
   explain link and explain body.
 - The raw, un-normalised responses and headers hold no API key, secret ID, AWS access key, ARN,
   `s3://` URI, host name, fence word or prompt text.
+
+## Known limitations
+
+### LOCAL snapshot reads: filesystem races in the run directory (NEW-02, accepted local-only limit)
+
+`LocalObjectStore` (`src/main/scala/scholarchain/services/runtime/LocalObjectStore.scala`) serves
+the snapshot files of a LOCAL run. Its `get` opens the final path component with
+`NOFOLLOW_LINKS`, and it checks that the real path of the file's parent directory lies below the
+real run root both before and after the open. The human accepted the following gaps as a
+documented local-only limit. No code change was made for them.
+
+What it does not detect:
+
+- An intermediate directory that is swapped for a symbolic link and swapped back between the two
+  real-path checks. The open can then follow the link to a file outside the run directory, and
+  both checks still pass.
+- A hard link inside the run directory that points to a file outside it. A hard link is an
+  ordinary directory entry for a regular file, so `NOFOLLOW_LINKS` and the parent-directory check
+  both accept it.
+- A FIFO (named pipe) swapped in for the file after the regular-file check and before the open.
+  Opening a FIFO for reading blocks until a writer opens it, so the request thread can hang on
+  the open. The bounded read loop and the size bound apply only after the open returns.
+
+Who it affects: only LOCAL runs, which read a snapshot from a local run directory, and only an
+attacker who already has write access to that run directory. Deployed runs do not read the
+snapshot through `LocalObjectStore`.
+
+What a full fix would need: directory-relative opens that never resolve a path from the root
+again. That means either `java.nio.file.SecureDirectoryStream` (open the run root once, then walk
+each segment with `newDirectoryStream` and `newByteChannel` relative to the opened directory, with
+`NOFOLLOW_LINKS`) or `openat`-relative opens through native code. A hard-link check would also
+compare the opened file's link count (`unix:nlink`) or its device and inode. The FIFO case needs a
+non-blocking open (`O_NONBLOCK`, which `Files.newByteChannel` does not offer) followed by an
+`fstat` file-type check on the opened descriptor, which also needs native code.

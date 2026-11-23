@@ -48,6 +48,9 @@ final case class Route(
   *   3. Authentication (authenticated routes): [[ApiKeyAuth]].
   *   4. Body size: more than `maxBodyBytes` is 413 `PAYLOAD_TOO_LARGE` (the transport also stops
   *      reading at that bound).
+  *   4a. Query string (review CR-05): a pair with malformed percent-encoding is 400, never
+  *      dropped. `INVALID_CURSOR` when every malformed pair is `cursor`, else `INVALID_QUERY`,
+  *      listing the safe names of the malformed parameters (values are never echoed).
   *   5. The handler; an exception becomes 500 `INTERNAL_ERROR` with fixed text.
   *   6. Headers on every response: `X-Request-Id`, `X-Trace-Id`, `Cache-Control: no-store`,
   *      `X-Content-Type-Options: nosniff`. No CORS headers are sent, so browsers refuse
@@ -169,6 +172,8 @@ final class Router(
               requestId,
               traceId
             )
+          case Right(_) if req.malformedQuery.nonEmpty =>
+            ApiResponse.error(Router.malformedQuery(req.malformedQuery), requestId, traceId)
           case Right(_) =>
             try route.handler(RouteContext(req, params, requestId, traceId))
             catch
@@ -180,3 +185,19 @@ final class Router(
                   traceId
                 )
         s"${route.method} ${route.pattern}" -> r
+
+object Router:
+  /** The refusal of a query string with malformed percent-encoding (review CR-05). `names` has
+    * one entry per malformed pair: its decoded name, or `None` when the name itself is malformed.
+    */
+  def malformedQuery(names: Seq[Option[String]]): ApiError =
+    val shown = names.map(_.fold("(not shown)")(ApiError.safeName)).distinct.sorted
+    val details = ujson.Obj("malformedParameters" -> ujson.Arr.from(shown.map(ujson.Str(_))))
+    if names.nonEmpty && names.forall(_.contains("cursor")) then
+      ApiError(ErrorCode.InvalidCursor, "the cursor has malformed percent-encoding", details)
+    else
+      ApiError(
+        ErrorCode.InvalidQuery,
+        "the query string has malformed percent-encoding",
+        details
+      )

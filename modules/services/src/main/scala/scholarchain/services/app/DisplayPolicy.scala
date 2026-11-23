@@ -1,6 +1,12 @@
 package scholarchain.services.app
 
-import scholarchain.rag.workflow.{AnswerComposer, ClaimStatus, EvidenceRenderer, UntrustedText}
+import scholarchain.rag.workflow.{
+  AnswerComposer,
+  ClaimStatus,
+  EvidenceRenderer,
+  ResearcherResolver,
+  UntrustedText
+}
 
 /** What the API shows of stored text (`services-display.v1`). Applied to every JSON body that
   * carries workflow output or evidence, after the workflow has run, and only to copies: the
@@ -18,7 +24,16 @@ import scholarchain.rag.workflow.{AnswerComposer, ClaimStatus, EvidenceRenderer,
   *    always identify the candidate. Stable IDs (`res:<32 hex>` and similar) pass unchanged.
   *    When a name in an evidence item is hidden, the item's `statement` (which repeats every
   *    fact) is replaced by [[HiddenStatement]]; its `evidenceId` is unchanged. Work titles are
-  *    stored text too and are hidden when they read as an instruction.
+  *    stored text too and are hidden when they read as an instruction or have a word that
+  *    mixes Latin with another script (`UntrustedText.looksLikeUnsafeTitle`).
+  *
+  * 1a. Stored identifiers (gap 24). A candidate's or an evidence item's `sourceIdentifier` and
+  *    `orcid` are screened again here with rag's own rules
+  *    (`ResearcherResolver.screenedSourceIdentifier` / `screenedOrcid`): a value that is not a
+  *    known `source:key` with an identifier-shaped key, or a checksummed ORCID iD, is replaced by
+  *    `ResearcherResolver.IdentifierWithheld`. The API does not rely on the body it renders having
+  *    passed rag's screen. As for names, an evidence item whose identifier was replaced has its
+  *    `statement` replaced by [[HiddenStatement]].
   *
   * 2. Dataset excerpts (Phase 9 M1). Excerpts are untrusted dataset text and never VERIFIED.
   *    They are hidden unless the server enables them (`services.expose-dataset-excerpts`) **and**
@@ -51,6 +66,11 @@ object DisplayPolicy:
     var titlesHidden: Int = 0
     var excerptsHidden: Int = 0
     var excerptsShown: Int = 0
+
+    /** Stored identifiers replaced by `withheld` (internal only: the `services-display.v1` wire
+      * shape is unchanged).
+      */
+    var identifiersWithheld: Int = 0
     def toJson(exposed: Boolean, requested: Boolean, enabled: Boolean): ujson.Obj = ujson.Obj(
       "policy" -> Version,
       "storedNamesHidden" -> namesHidden,
@@ -79,11 +99,37 @@ object DisplayPolicy:
       r.namesHidden += 1
       HiddenName
 
-  private def title(t: String, r: Report): String =
-    if t == null || !UntrustedText.looksLikeInstruction(t) then t
+  /** A stored work title, shown only when `UntrustedText.looksLikeUnsafeTitle` is false: it does
+    * not read as an instruction and has no word mixing Latin with another script (repair cycle 2,
+    * NEW-01: look-alike letters from scripts outside rag's look-alike table, such as Coptic). Every
+    * place the API shows a stored title (evidence facts and graph neighbours) uses this screen.
+    */
+  def title(t: String, r: Report): String =
+    if t == null || !UntrustedText.looksLikeUnsafeTitle(t) then t
     else
       r.titlesHidden += 1
       HiddenTitle
+
+  /** A stored `source:key` identifier, re-screened with rag's rule (gap 24). */
+  private def sourceIdentifier(v: String, r: Report): String =
+    if v == null || v == ResearcherResolver.IdentifierWithheld then v
+    else
+      val i = v.indexOf(':')
+      val shown =
+        if i <= 0 then ResearcherResolver.IdentifierWithheld
+        else ResearcherResolver.screenedSourceIdentifier(v.take(i), v.drop(i + 1))
+      if shown != v then r.identifiersWithheld += 1
+      shown
+
+  /** A stored ORCID, re-screened with rag's rule (gap 24). Empty and `none` mean absent. */
+  private def orcid(v: String, r: Report): String =
+    if v == null || v.isEmpty || v == "none" || v == ResearcherResolver.IdentifierWithheld then v
+    else
+      val shown = ResearcherResolver.screenedOrcid(Some(v)) match
+        case "none" => ResearcherResolver.IdentifierWithheld
+        case s => s
+      if shown != v then r.identifiersWithheld += 1
+      shown
 
   private def mapStr(v: ujson.Value)(f: String => String): ujson.Value = v match
     case ujson.Str(s) => ujson.Str(f(s))
@@ -93,8 +139,12 @@ object DisplayPolicy:
   private def joined(sep: String)(f: String => String)(s: String): String =
     if s.isEmpty then s else s.split(java.util.regex.Pattern.quote(sep), -1).map(f).mkString(sep)
 
-  /** Screens the name fields of one resolution candidate (`Candidate.toJson`). */
+  /** Screens the name and identifier fields of one resolution candidate (`Candidate.toJson`). */
   private def candidate(c: ujson.Obj, r: Report): Unit =
+    c.value
+      .get("sourceIdentifier")
+      .foreach(v => c("sourceIdentifier") = mapStr(v)(sourceIdentifier(_, r)))
+    c.value.get("orcid").foreach(v => c("orcid") = mapStr(v)(orcid(_, r)))
     c.value.get("displayName").foreach(v => c("displayName") = mapStr(v)(person(_, r)))
     c.value.get("affiliations").foreach(v => c("affiliations") = mapStr(v)(institution(_, r)))
     c.value.get("coauthorContext").foreach(v => c("coauthorContext") = mapStr(v)(person(_, r)))
@@ -111,11 +161,11 @@ object DisplayPolicy:
       }
     case _ => ()
 
-  /** Screens one evidence item (`Evidence.toJson`) in place: names, titles and, unless
-    * `exposeExcerpts`, the excerpt.
+  /** Screens one evidence item (`Evidence.toJson`) in place: names, titles, stored identifiers
+    * and, unless `exposeExcerpts`, the excerpt.
     */
   def evidenceItem(e: ujson.Obj, exposeExcerpts: Boolean, r: Report): Unit =
-    val before = r.namesHidden + r.titlesHidden
+    val before = r.namesHidden + r.titlesHidden + r.identifiersWithheld
     e.value.get("facts").foreach {
       case f: ujson.Obj =>
         def screen(key: String)(g: String => String): Unit =
@@ -126,10 +176,12 @@ object DisplayPolicy:
         screen("coauthorContext")(joined("; ")(person(_, r)))
         screen("affiliations")(joined("; ")(institution(_, r)))
         screen("title")(title(_, r))
+        screen("sourceIdentifier")(sourceIdentifier(_, r))
+        screen("orcid")(orcid(_, r))
       case _ => ()
     }
-    if r.namesHidden + r.titlesHidden > before && e.value.contains("statement") then
-      e("statement") = HiddenStatement
+    val after = r.namesHidden + r.titlesHidden + r.identifiersWithheld
+    if after > before && e.value.contains("statement") then e("statement") = HiddenStatement
     e.value.get("excerpt") match
       case Some(ujson.Str(text)) =>
         if exposeExcerpts then

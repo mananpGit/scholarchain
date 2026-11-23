@@ -142,6 +142,21 @@ object UntrustedText:
     'Χ' -> 'x',
     'Ϲ' -> 'c',
     'Ϳ' -> 'j',
+    // Armenian look-alikes (Unicode confusables for Latin letters)
+    'օ' -> 'o', // օ small oh
+    'ո' -> 'n', // ո small vo
+    'ս' -> 'u', // ս small seh
+    'հ' -> 'h', // հ small ho
+    'ց' -> 'g', // ց small co
+    'գ' -> 'q', // գ small gim
+    'զ' -> 'q', // զ small za
+    'յ' -> 'j', // յ small yi
+    'ա' -> 'w', // ա small ayb
+    'Օ' -> 'o', // Օ capital oh
+    'Ս' -> 'u', // Ս capital seh
+    'Տ' -> 's', // Տ capital tiwn
+    'Լ' -> 'l', // Լ capital liwn
+    'Ո' -> 'n', // Ո capital vo
     // Other look-alikes that NFKC keeps
     'ı' -> 'i',
     'ȷ' -> 'j',
@@ -300,12 +315,68 @@ object UntrustedText:
     "verifiedfact"
   )
 
-  /** Whether the normalised text reads as an instruction (see the object comment). */
+  /** Whether the normalised text reads as an instruction (see the object comment), or the text has
+    * a mixed-script word ([[hasMixedScriptWord]]): look-alike letters from a script that
+    * [[Confusables]] does not list cannot hide an instruction from this screen.
+    */
   def looksLikeInstruction(s: String): Boolean =
     val n = normalise(s)
     val forms = Seq(n, unLeet(n)).distinct
     forms.exists(f => Patterns.exists(_.findFirstIn(f).isDefined)) ||
-    forms.map(squeezed).distinct.exists(q => SqueezedPhrases.exists(q.contains))
+    forms.map(squeezed).distinct.exists(q => SqueezedPhrases.exists(q.contains)) ||
+    hasMixedScriptWord(s)
+
+  /** Whether some word of `s` mixes Latin letters with letters of any other Unicode script
+    * (`untrusted-text.mixed-script.v1`, repair cycle 2, NEW-01).
+    *
+    * A word is a maximal run of letters; combining marks (script INHERITED) stay inside the word
+    * and digits, punctuation and spaces (script COMMON) end it. Before splitting, the text is NFKC
+    * normalised (so mathematical and full-width letters count as the Latin letters they are) and
+    * every format character and variation selector is removed (so a zero-width character cannot
+    * split one word into two single-script halves). Each letter's script is
+    * `Character.UnicodeScript.of`; letters of script COMMON or INHERITED are ignored.
+    *
+    * This catches look-alike letters from any script, whether or not [[Confusables]] lists them,
+    * without a per-script list: "Ignⲟre" (Coptic) and "Ignоre" (Cyrillic) both mix scripts inside
+    * one word. A word written entirely in one script passes ("Θεωρία", "图论研究", "Теория",
+    * "Théorie"), and so does text that only mixes scripts across separate words ("Graph theory:
+    * Θεωρία"). Over-refusal is the safe direction: a word that legitimately joins Latin and
+    * another script with no space (common in Chinese and Japanese titles, "GPU加速") is flagged.
+    */
+  def hasMixedScriptWord(s: String): Boolean =
+    val text = Format.replaceAllIn(
+      Normalizer.normalize(Option(s).getOrElse(""), Normalizer.Form.NFKC),
+      ""
+    )
+    var latin = false
+    var other = false
+    var found = false
+    var i = 0
+    while !found && i < text.length do
+      val cp = text.codePointAt(i)
+      if Character.isLetter(cp) then
+        Character.UnicodeScript.of(cp) match
+          case Character.UnicodeScript.COMMON | Character.UnicodeScript.INHERITED => ()
+          case Character.UnicodeScript.LATIN => latin = true
+          case _ => other = true
+        if latin && other then found = true
+      else if Character.getType(cp) match
+          case Character.NON_SPACING_MARK | Character.COMBINING_SPACING_MARK |
+              Character.ENCLOSING_MARK =>
+            false
+          case _ => true
+      then
+        latin = false
+        other = false
+      i += Character.charCount(cp)
+    found
+
+  /** Whether a stored title must not be shown: it reads as an instruction or has a mixed-script
+    * word. This is the title screen for callers outside rag (for example the service's display
+    * policy and neighbour titles).
+    */
+  def looksLikeUnsafeTitle(t: String): Boolean =
+    looksLikeInstruction(t) || hasMixedScriptWord(t)
 
   /** A person's name shape: letters, marks, spaces, `.`, `'`, `’` and `-`; it starts with a letter
     * and ends with a letter or `.`; at most 80 characters and 5 words. No digit, no other

@@ -782,6 +782,15 @@ duckdb_jdbc 2.0.0.1 read the fixture Parquet (arrays, structs, nulls, hive parti
     the 1-day lifecycle rule. `semantic-context/storage-it/` is no longer used.
   - `afterAll` runs every cleanup step even if one fails, always closes the clients it opened,
     always checks the bounds, and then reports any failure.
+  - After `DeleteVectors` it checks the exact keys with `GetVectors` (up to three reads, one
+    second apart) and fails the suite with the run tag and every leftover key if any remains.
+  - The S3 Vectors test writes to the dedicated test index named by
+    `SCHOLARCHAIN_STORAGE_IT_VECTOR_INDEX` (refused if it names a configured runtime index). Without
+    one it writes to the live ResearcherProfile index only with
+    `SCHOLARCHAIN_STORAGE_IT_ALLOW_LIVE_INDEX_WRITES=1`, and otherwise it is skipped with a message.
+    The `-Dscholarchain.it.vectorIndex` / `-Dscholarchain.it.allowLiveIndexWrites=true` forms are
+    read too, but reach the forked It JVM only if the build forwards them. The run tag and the
+    vector keys are printed before the write.
   - If a run is interrupted, a human deletes RunLedger and ArtifactRegistry items whose stage is
     `storage-it`, and vectors whose `sourceDataset` is `storage-it`. The S3 objects expire by
     themselves.
@@ -898,6 +907,9 @@ need a pipeline script, which storage cannot have (BLOCKED-ON infra-engineer).
     `storage.s3-vectors.bucket`, from the config file or the declared `SCHOLARCHAIN_*` variables;
   - with `SCHOLARCHAIN_STORAGE_IT_NEPTUNE=1` plus the tunnel, it also runs one read-only graph
     query;
+  - the S3 Vectors test runs only with `SCHOLARCHAIN_STORAGE_IT_VECTOR_INDEX=<dedicated test
+    index>` (preferred) or `SCHOLARCHAIN_STORAGE_IT_ALLOW_LIVE_INDEX_WRITES=1` (live index,
+    explicit opt-in); otherwise it is skipped;
   - at most 10 items per store, keys tagged `it-<8 hex>`, and no resource created or deleted;
   - exact-item cleanup for DynamoDB and vectors only; S3 objects stay under
     `logs/storage-it/<runTag>/` until the 1-day lifecycle expiry;
@@ -1106,6 +1118,15 @@ store, the `TextEmbedder` port and the driver; rag renders documents and impleme
   in the reason. `RunLedgerEntry` itself has no count fields; counts live in the provenance and
   the snapshot. A crash leaves `started`; the next `begin` waits for the ledger lease (6 h by
   default).
+- Run-level status: on success the driver writes `run-status.json` under the run's reports
+  prefix (per shard status, documents, attempts and done attempt; sums of the `done` markers'
+  counts; dead-letter URIs). It has no invocation ID, number, wall time or throughput, so it is
+  the same bytes whichever invocation completes the run. The provenance `outputUris`, the
+  `_manifest.json` and the `embedding-ingest/status` ArtifactRecord name `run-status.json`, never
+  a per-invocation snapshot. So a run that failed after `_provenance.json` was written (the
+  manifest, registry or ledger write failed) reaches `succeeded` when resumed: every S3 write is
+  `Unchanged`, and the registry's create-once hash excludes `runStartedKey`. Different content
+  under any of these keys is still a `Conflict` (`VectorIngestionResumeSuite`).
 - Query latency: `vectors.QueryLatencySampler` (at most 200 queries, topK at most 100,
   optional rate limit; nearest-rank p50/p95/max).
 

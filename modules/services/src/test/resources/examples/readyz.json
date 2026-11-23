@@ -34,6 +34,7 @@
           "ok": true
         }
       ],
+      "degraded": [],
       "schemaVersion": "scholarchain-health.v1",
       "status": "ready"
     }

@@ -183,6 +183,12 @@ final case class IngestReport(
   * failure) once every shard is done, or `failed` with the counts in the reason. A failed or
   * paused run resumes under the same run ID: done shards are not touched.
   *
+  * Each invocation writes its own `invocations/invocation-<n>.json` snapshot (timings, this
+  * invocation's counts). The succeeded run's provenance, manifest and registry record name the
+  * run-level `run-status.json` instead, which depends only on the run's immutable markers, so a
+  * run that failed after part of the success recording (provenance written, then the manifest,
+  * registry or ledger write failed) reaches `succeeded` when resumed.
+  *
   * Exclusivity: one invocation per run at a time. The RunLedger lease refuses a second `begin` of
   * a live run, and a claim marker that already exists stops the invocation as a conflict.
   */
@@ -898,7 +904,7 @@ final class VectorIngestionDriver(
       val done = reports.count(_.status == ShardStatus.Done)
       val dead = reports.count(_.status == ShardStatus.DeadLettered)
       val pending = reports.count(_.status == ShardStatus.Pending)
-      if stop.isEmpty && dead == 0 && pending == 0 then succeed(q, states, snapshotUri)
+      if stop.isEmpty && dead == 0 && pending == 0 then succeed(q, states)
       else
         val why = stop.map(s => s"stopped: $s; ").getOrElse("") +
           s"ingest not complete: done $done/${reports.size} shards, dead-lettered $dead, pending $pending; " +
@@ -908,8 +914,7 @@ final class VectorIngestionDriver(
 
     private def succeed(
         q: RunId,
-        states: Seq[(QueueShard, ShardState)],
-        snapshotUri: String
+        states: Seq[(QueueShard, ShardState)]
     ): Either[StorageError, RunLedgerEntry] =
       for
         markers <- states.foldLeft[Either[StorageError, Vector[ujson.Value]]](Right(Vector.empty)) {
@@ -934,14 +939,19 @@ final class VectorIngestionDriver(
           .map((ix, xs) => ix -> xs.map(_._2("written").num.toLong).sum)
         dlUris = markers.flatMap(m => m("deadLetterUri").strOpt).sorted
         rejected = sum("rejected")
-        snapBytes <- objects
-          .keyOf(snapshotUri)
-          .toRight(StorageError.NotFound("s3", snapshotUri))
-          .flatMap(k => objects.get(k).flatMap(_.toRight(StorageError.NotFound("s3", k))))
+        // The run-level status: a function of the run's immutable markers only, so every
+        // invocation that completes the run writes the same bytes (CR-01). The per-invocation
+        // snapshot is not referenced by the provenance, the manifest or the registry.
+        statusKey <- layout.key(S3Area.Reports, Stage, runId, RunStatusFile)
+        statusBytes = ujson
+          .write(runStatusJson(states, markers, dlUris), indent = 2)
+          .getBytes(UTF_8)
+        _ <- objects.putImmutable(statusKey, statusBytes, "application/json")
+        statusUri = objects.uriOf(statusKey)
         facts = base.copy(
           outputUris =
             perIndex.keys.toSeq.sorted.map(ix => s"s3vectors://${vectorsConfig.bucket}/$ix") :+
-              snapshotUri,
+              statusUri,
           inputRecordCount = manifest.documents.toLong,
           outputRecordCount = sum("written") + sum("skippedUnchanged"),
           rejectedRecordCount = rejected,
@@ -969,14 +979,65 @@ final class VectorIngestionDriver(
           Seq(
             ArtifactOutput.objectOutput(
               "embedding-ingest/status",
-              snapshotUri,
+              statusUri,
               "json",
               states.size.toLong,
-              snapBytes
+              statusBytes
             )
           )
         )
       yield ledger
+
+    /** The run-level status of a run whose shards are all done: per shard its status, documents,
+      * attempts and done attempt, and the sums of the `done` markers' counts. No invocation ID,
+      * invocation number, wall time or throughput, so it does not depend on which invocation
+      * completes the run.
+      */
+    private def runStatusJson(
+        states: Seq[(QueueShard, ShardState)],
+        markers: Seq[ujson.Value],
+        dlUris: Seq[String]
+    ): ujson.Obj =
+      val countKeys = Seq(
+        "documents",
+        "embedded",
+        "embedCalls",
+        "written",
+        "skippedUnchanged",
+        "duplicatesCollapsed",
+        "rejected",
+        "replaced",
+        "metadataUpdated",
+        "reembeddedForMetadata"
+      )
+      ujson.Obj(
+        "statusVersion" -> 1,
+        "kind" -> RunStatusKind,
+        "ingestRunId" -> runId.value,
+        "queueRunId" -> manifest.queueRunId,
+        "queueManifestUri" -> manifestUri,
+        "embedding" -> ujson.Obj(
+          "provider" -> embedder.provider,
+          "modelVersion" -> embedder.modelVersion,
+          "dimension" -> embedder.dimension
+        ),
+        "shards" -> ujson.Arr.from(states.map { (s, st) =>
+          val r = st.report(s.shardId, options.maxAttemptsPerShard)
+          ujson.Obj(
+            "shardId" -> r.shardId,
+            "status" -> r.status.wire,
+            "documents" -> s.documents,
+            "doneAttempt" -> opt(st.done)(n => ujson.Num(n.toDouble)),
+            "attemptsUsed" -> r.attemptsUsed,
+            "failedAttempts" -> r.failedAttempts,
+            "lastFailure" -> opt(r.lastFailure)(ujson.Str(_))
+          )
+        }),
+        "runCounts" -> ujson.Obj.from(
+          countKeys.map(k => k -> ujson.Num(markers.map(m => m("counts")(k).num).sum))
+        ),
+        "deadLetterUris" -> strArr(dlUris)
+      )
 
     private def report(
         states: Seq[(QueueShard, ShardState)],
@@ -1021,6 +1082,12 @@ final class VectorIngestionDriver(
 object VectorIngestionDriver:
   val Stage: String = "storage-vector-ingest"
   val SnapshotKind: String = "scholarchain-embedding-ingest-status"
+
+  /** The run-level status object (`<reports run prefix>/run-status.json`) named by the provenance,
+    * the run manifest and the `embedding-ingest/status` registry record. Deterministic per run.
+    */
+  val RunStatusFile: String = "run-status.json"
+  val RunStatusKind: String = "scholarchain-embedding-ingest-run-status"
   private[ingest] val ExhaustedFile = "exhausted.json"
 
   /** Enough for every marker of the largest bounds: (99 failed + 500 aborted + 1 done) attempts,

@@ -141,12 +141,15 @@ final class JdkHttpServer(
     val headers = ex.getRequestHeaders.asScala.toSeq.flatMap((k, vs) =>
       vs.asScala.map(v => k.toLowerCase(java.util.Locale.ROOT) -> v)
     )
+    val (query, malformed) =
+      ApiRequest.parseQueryChecked(Option(ex.getRequestURI.getRawQuery).getOrElse(""))
     ApiRequest(
       ex.getRequestMethod.toUpperCase(java.util.Locale.ROOT),
       Option(ex.getRequestURI.getPath).getOrElse("/"),
-      ApiRequest.parseQuery(Option(ex.getRequestURI.getRawQuery).getOrElse("")),
+      query,
       headers.groupMap(_._1)(_._2),
-      body
+      body,
+      malformed
     )
 
   /** On the front thread: ops routes inline, everything else to the API pool. */

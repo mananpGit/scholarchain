@@ -137,8 +137,20 @@ final class SemanticContextAgent(
     metric: DistanceMetric,
     limits: SemanticLimits,
     deadline: Option[Deadline] = None,
-    calls: BoundedCall = BoundedCall.shared
+    calls: BoundedCall = BoundedCall.shared,
+    expectedModelVersion: Option[String] = None
 ):
+  /** Requirement 11: the embedding model version every semantic hit must carry. It is the version
+    * of the query embedder (`provider:modelId:dimension`, as [[scholarchain.rag.embedding.EmbeddingModelVersion]] writes it),
+    * since a query vector is comparable only with vectors from the same model. When the caller
+    * also names a configured version and it differs from the embedder's, no hit is usable.
+    */
+  val queryModelVersion: String =
+    Seq(embedder.provider, embedder.modelId, embedder.dimension.toString).mkString(":")
+
+  private def versionUsable(v: String): Boolean =
+    v == queryModelVersion && expectedModelVersion.forall(_ == queryModelVersion)
+
   /** The query embedding, waited on for at most the time left before `deadline` (fix round 2,
     * item 6) on the bounded pool `calls` (fix round 3, minor 4). `Left` holds a fixed detail: the
     * deadline has passed, the wait ran out, embedding failed, or the pool is full (refused at once,
@@ -223,9 +235,15 @@ final class SemanticContextAgent(
                 )
               case Right(hits) =>
                 var overCap = 0
+                var staleModel = 0
                 val items = hits.flatMap { h =>
                   ContextHit.fromVectorHit(h, metric).toOption.flatMap { c =>
                     if c.score < limits.minScore then None
+                    else if !versionUsable(c.embeddingModelVersion) then
+                      // Requirement 11: a hit embedded by another model is not comparable with
+                      // the query vector; it is excluded before its text is read.
+                      staleModel += 1
+                      None
                     else
                       val read = h.metadata.toOption.map(textOf)
                       val tooLarge = read.exists(_.left.toOption.contains(true))
@@ -235,14 +253,21 @@ final class SemanticContextAgent(
                 }
                 AgentOutput(
                   items,
-                  if overCap == 0 then Nil
-                  else
-                    Seq(
+                  Option
+                    .when(overCap > 0)(
                       MissingEvidence(
                         MissingCodes.SemanticUnavailable,
                         s"$overCap excerpt(s) over the ${limits.maxExcerptBytes}-byte cap not read for ${r.documentType.wire}"
                       )
                     )
+                    .toSeq ++ Option
+                    .when(staleModel > 0)(
+                      MissingEvidence(
+                        MissingCodes.SemanticUnavailable,
+                        s"$staleModel hit(s) excluded for ${r.documentType.wire}: ${SemanticContextAgent.StaleModelVersion}"
+                      )
+                    )
+                    .toSeq
                 )
 
   /** A hit with no citable stable ID in its metadata is dropped: it could never be cited. */
@@ -296,29 +321,52 @@ final class SemanticContextAgent(
     * `Institution:` line, normalised). Similarity alone never identifies an entity.
     */
   def confirmSubject(name: String, institution: Boolean): Option[String] =
-    indexes.get(VectorDocumentType.TopicInstitutionSummary).flatMap { index =>
-      embedQuery(name).toOption.flatMap { q =>
-        vectors.query(index, q, 10, None).toOption.flatMap { hits =>
-          val label = if institution then "Institution: " else "Topic: "
-          val want = PlanParser.folded(name)
-          hits
-            .flatMap(h => h.metadata.toOption)
-            .find { m =>
-              val idOk =
-                if institution then m.entityId.startsWith("inst:")
-                else TopicId.parse(m.entityId).isRight
-              idOk && textOf(m).toOption.exists { t =>
-                t.linesIterator.exists(l =>
-                  l.startsWith(label) && PlanParser.folded(l.drop(label.length)) == want
-                )
+    confirmSubjectChecked(name, institution).entityId
+
+  /** [[confirmSubject]] with the requirement 11 model-version check (repair cycle 2, NEW-03): a
+    * summary hit embedded by another model version than the query (`versionUsable`) is excluded
+    * before its text is read, so it can never confirm a topic or institution ID. The result counts
+    * the excluded hits; the caller records them as missing evidence with the fixed note
+    * [[SemanticContextAgent.StaleModelVersion]] (the stored version is never echoed).
+    */
+  def confirmSubjectChecked(name: String, institution: Boolean): SubjectConfirmation =
+    indexes.get(VectorDocumentType.TopicInstitutionSummary) match
+      case None => SubjectConfirmation(None, 0)
+      case Some(index) =>
+        embedQuery(name).toOption.flatMap(q => vectors.query(index, q, 10, None).toOption) match
+          case None => SubjectConfirmation(None, 0)
+          case Some(hits) =>
+            val label = if institution then "Institution: " else "Topic: "
+            val want = PlanParser.folded(name)
+            val (usable, stale) = hits
+              .flatMap(h => h.metadata.toOption)
+              .partition(m => versionUsable(m.embeddingModelVersion))
+            val confirmed = usable
+              .find { m =>
+                val idOk =
+                  if institution then m.entityId.startsWith("inst:")
+                  else TopicId.parse(m.entityId).isRight
+                idOk && textOf(m).toOption.exists { t =>
+                  t.linesIterator.exists(l =>
+                    l.startsWith(label) && PlanParser.folded(l.drop(label.length)) == want
+                  )
+                }
               }
-            }
-            .map(_.entityId)
-        }
-      }
-    }
+              .map(_.entityId)
+            SubjectConfirmation(confirmed, stale.size)
+
+/** The outcome of [[SemanticContextAgent.confirmSubjectChecked]]: the confirmed entity ID, if any,
+  * and how many summary hits were excluded because another embedding model version made them.
+  */
+final case class SubjectConfirmation(entityId: Option[String], staleModelHits: Int)
 
 object SemanticContextAgent:
   /** The fixed reason an excerpt over `SemanticLimits.maxExcerptBytes` is not quoted (m1). */
   val ExcerptTooLarge: String =
     "the excerpt's text object is larger than the request-path size cap, so it was not read or quoted"
+
+  /** The fixed reason a hit from another embedding model version is excluded (requirement 11).
+    * Stored version strings are never echoed.
+    */
+  val StaleModelVersion: String =
+    "embedded by a different embedding model version than the query, so not used as semantic evidence"

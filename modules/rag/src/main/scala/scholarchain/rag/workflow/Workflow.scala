@@ -756,7 +756,14 @@ final class CollaborationWorkflow(
         institution: Boolean
     ): Unit =
       name.foreach { n =>
-        semanticAgent.confirmSubject(n, institution) match
+        val confirmation = semanticAgent.confirmSubjectChecked(n, institution)
+        // Requirement 11 (NEW-03): summary hits from another model version never confirm.
+        if confirmation.staleModelHits > 0 then
+          out += AgentOutput.missing(
+            MissingCodes.SemanticUnavailable,
+            s"${confirmation.staleModelHits} hit(s) excluded for ${VectorDocumentType.TopicInstitutionSummary.wire}: ${SemanticContextAgent.StaleModelVersion}"
+          )
+        confirmation.entityId match
           case None =>
             // The name itself is not repeated: it is model-copied text (fix round, item 3d).
             out += AgentOutput.missing(

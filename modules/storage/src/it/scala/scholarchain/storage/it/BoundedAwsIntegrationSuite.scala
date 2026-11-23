@@ -15,11 +15,12 @@ import scholarchain.storage.vectors.{
   VectorBatchWriter,
   VectorDocument,
   VectorIndexCatalog,
+  VectorIndexSpec,
   VectorWriteReport
 }
 import scholarchain.storage.orThrow
 import software.amazon.awssdk.services.dynamodb.model.{AttributeValue, DeleteItemRequest}
-import software.amazon.awssdk.services.s3vectors.model.DeleteVectorsRequest
+import software.amazon.awssdk.services.s3vectors.model.{DeleteVectorsRequest, GetVectorsRequest}
 
 import scala.collection.mutable
 import scala.jdk.CollectionConverters.*
@@ -42,10 +43,24 @@ import scala.util.control.NonFatal
   *     `logs/storage-it/`.
   *   - DynamoDB: exact items deleted with `DeleteItem` on RunLedger and ArtifactRegistry, the only
   *     tables the suite writes.
-  *   - S3 Vectors: exact keys deleted with `DeleteVectors`.
+  *   - S3 Vectors: exact keys deleted with `DeleteVectors`, then checked with `GetVectors`; any key
+  *     still present fails the suite with the leftover keys and the run tag.
   * `afterAll` runs every cleanup step even if one fails, always closes the clients it opened, always
   * checks the item bounds, and then reports any cleanup failure. It never creates or deletes a
   * table, index, or bucket.
+  *
+  * Vector target (the S3 Vectors test writes 3 test vectors with model version
+  * `fake-deterministic`, which must never be served as semantic context):
+  *   - `SCHOLARCHAIN_STORAGE_IT_VECTOR_INDEX=<name>` (or `-Dscholarchain.it.vectorIndex=<name>`):
+  *     a dedicated test index, created by Terraform with the ResearcherProfile spec. Preferred. It
+  *     must not be one of the configured runtime indexes.
+  *   - otherwise `SCHOLARCHAIN_STORAGE_IT_ALLOW_LIVE_INDEX_WRITES=1` (or
+  *     `-Dscholarchain.it.allowLiveIndexWrites=true`): explicit opt-in to write into the live
+  *     runtime ResearcherProfile index.
+  *   - neither: the S3 Vectors test is skipped with a message; the other tests still run.
+  * The `-D` forms reach the forked It JVM only if the build forwards them; the environment
+  * variables are inherited by the fork. The run tag and every vector key are printed before the
+  * write, so a human can verify or remove them by hand.
   */
 class BoundedAwsIntegrationSuite extends munit.FunSuite with AwsIntegrationGuard:
   given Sleeper = Sleeper.real
@@ -160,10 +175,19 @@ class BoundedAwsIntegrationSuite extends munit.FunSuite with AwsIntegrationGuard
     "S3 Vectors: index matches its spec; 3 vectors written, skipped on replay, queried by filter"
   ) {
     assumeEnabled()
-    val spec = VectorIndexCatalog
-      .specs(vecCfg)
-      .find(_.documentType == VectorDocumentType.ResearcherProfile)
-      .get
+    val spec = vectorTarget match
+      case VectorTarget.Skip(why) =>
+        assume(false, why)
+        throw IllegalStateException("unreachable")
+      case VectorTarget.Refuse(why) => fail(why)
+      case VectorTarget.Dedicated(s) =>
+        println(s"storage-it: vectors go to the dedicated test index ${s.name}")
+        s
+      case VectorTarget.Live(s) =>
+        println(
+          s"storage-it: WARNING: explicit opt-in, vectors go to the LIVE runtime index ${s.name}"
+        )
+        s
     val store = S3VectorStore(vecClient, vecCfg.bucket, RetryPolicy.Default)
     assertEquals(VectorIndexCatalog.verify(store, spec).orThrow, Nil)
     val docs = (1 to 3).map { i =>
@@ -205,6 +229,11 @@ class BoundedAwsIntegrationSuite extends munit.FunSuite with AwsIntegrationGuard
       val rnd = java.util.Random(i.toLong)
       VectorDocument(md, Array.fill(spec.dimension)(rnd.nextFloat() - 0.5f))
     }
+    // Printed before the write, so a killed JVM still leaves the keys in the log.
+    println(
+      s"storage-it: runTag=$runTag index=${spec.name} vector keys to write: " +
+        createdVectors.map(_._2).mkString(", ")
+    )
     val writer = VectorBatchWriter(
       store,
       objects,
@@ -264,16 +293,28 @@ class BoundedAwsIntegrationSuite extends munit.FunSuite with AwsIntegrationGuard
       // Deletes exactly the vectors and DynamoDB items this run created, nothing else. Every step
       // runs even if an earlier one fails.
       createdVectors.groupBy(_._1).foreach { (index, ks) =>
+        val keys = ks.map(_._2).toSeq
         step(s"s3vectors $index") {
-          println(s"cleanup: s3vectors $index ${ks.size} keys")
+          println(s"cleanup: s3vectors $index ${keys.size} keys (runTag $runTag)")
           vecClient.deleteVectors(
             DeleteVectorsRequest
               .builder()
               .vectorBucketName(vecCfg.bucket)
               .indexName(index)
-              .keys(ks.map(_._2).asJava)
+              .keys(keys.asJava)
               .build()
           )
+        }
+        // Runs even if the delete threw: the check is what proves the index is clean.
+        step(s"s3vectors $index cleanup check") {
+          val left = remainingVectors(index, keys)
+          if left.nonEmpty then
+            val msg =
+              s"DeleteVectors left ${left.size} test vector(s) in index $index (runTag $runTag): " +
+                s"${left.mkString(", ")}; remove these exact keys by hand"
+            println(s"cleanup: FAILED: $msg")
+            throw IllegalStateException(msg)
+          else println(s"cleanup: s3vectors $index verified, no test vector left")
         }
       }
       createdItems.foreach { (table, key) =>
@@ -303,6 +344,71 @@ class BoundedAwsIntegrationSuite extends munit.FunSuite with AwsIntegrationGuard
         "every S3 object must be under the expiring test prefix"
       )
       assert(failures.isEmpty, s"cleanup failures: ${failures.mkString("; ")}")
+
+  /** The keys among `keys` still stored in `index` (GetVectors, no data, no metadata). Checked up
+    * to three times, one second apart, before leftovers are reported.
+    */
+  private def remainingVectors(index: String, keys: Seq[String]): Seq[String] =
+    def read(): Seq[String] =
+      vecClient
+        .getVectors(
+          GetVectorsRequest
+            .builder()
+            .vectorBucketName(vecCfg.bucket)
+            .indexName(index)
+            .keys(keys.asJava)
+            .returnData(false)
+            .returnMetadata(false)
+            .build()
+        )
+        .vectors()
+        .asScala
+        .map(_.key())
+        .filter(keys.contains)
+        .toSeq
+        .sorted
+    var left = read()
+    var checks = 1
+    while left.nonEmpty && checks < 3 do
+      Thread.sleep(1000L)
+      left = read()
+      checks += 1
+    left
+
+  private enum VectorTarget:
+    case Dedicated(spec: VectorIndexSpec)
+    case Live(spec: VectorIndexSpec)
+    case Skip(reason: String)
+    case Refuse(reason: String)
+
+  /** Where the S3 Vectors test may write (see the class comment). */
+  private lazy val vectorTarget: VectorTarget =
+    val specs = VectorIndexCatalog.specs(vecCfg)
+    val live = specs.find(_.documentType == VectorDocumentType.ResearcherProfile).get
+    val dedicated = sys.env
+      .get(VectorIndexEnv)
+      .orElse(sys.props.get(VectorIndexProperty))
+      .map(_.trim)
+      .filter(_.nonEmpty)
+    val allowLive = sys.env.get(AllowLiveEnv).contains("1") ||
+      sys.props.get(AllowLiveProperty).contains("true")
+    dedicated match
+      case Some(name) if specs.exists(_.name == name) =>
+        VectorTarget.Refuse(
+          s"$VectorIndexEnv names $name, a configured runtime index; give a dedicated test index"
+        )
+      case Some(name) => VectorTarget.Dedicated(live.copy(name = name))
+      case None if allowLive => VectorTarget.Live(live)
+      case None =>
+        VectorTarget.Skip(
+          s"S3 Vectors test skipped: no dedicated test index ($VectorIndexEnv) and no opt-in to " +
+            s"write the live index ${live.name} ($AllowLiveEnv=1 or -D$AllowLiveProperty=true)"
+        )
+
+  private val VectorIndexEnv = "SCHOLARCHAIN_STORAGE_IT_VECTOR_INDEX"
+  private val VectorIndexProperty = "scholarchain.it.vectorIndex"
+  private val AllowLiveEnv = "SCHOLARCHAIN_STORAGE_IT_ALLOW_LIVE_INDEX_WRITES"
+  private val AllowLiveProperty = "scholarchain.it.allowLiveIndexWrites"
 
   extension [A](e: Either[scholarchain.core.CoreError, A])
     private def orThrowCore: A = e.fold(x => throw AssertionError(x.toString), identity)

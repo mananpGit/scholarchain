@@ -120,18 +120,68 @@ class AuthAndHealthSuite extends FunSuite:
     good.shutdown()
   }
 
-  test("readiness reports an open breaker as not ready") {
+  // Review CR-03 (human-approved repair work order): this test previously asserted that an open
+  // breaker made /readyz 503. The readiness contract changed: an open breaker is reported as
+  // degraded detail with 200, so one dependency's outage does not take every route out of a load
+  // balancer or recycle tasks. The breaker is still reported, with ok = false.
+  test("CR-03: readiness reports an open breaker as degraded with 200, not as not ready") {
     val clock = ManualClock()
     val g = FixtureGraph()
     g.failWith = Some(StorageError.ServiceFailure("neptune", "SdkClientException"))
     val cfg = config(Map("SCHOLARCHAIN_SERVICES_CIRCUIT_BREAKER_FAILURE_THRESHOLD" -> "1"))
     val a = app(Some(TestRunner(workflow(world()))), cfg, graph = g, clock = clock)
     a.handle(get(s"/v1/graph/nodes/${res("ada").value}"))
+    assertEquals(a.graphBreaker.state, BreakerState.Open, "precondition: the breaker is open")
     val ready = a.handle(get("/readyz", headers = Nil))
-    assertEquals(ready.status, 503)
+    assertEquals(ready.status, 200, ujson.write(ready.obj))
+    assertEquals(ready.obj("status").str, "degraded")
     val checks = ready.obj("checks").arr.map(c => c("name").str -> c("ok").bool).toMap
     assertEquals(checks("circuit-breaker:graph"), false)
+    assertEquals(checks("circuit-breaker:query"), true)
+    assertEquals(ready.obj("degraded").arr.map(_.str).toSeq, Seq("circuit-breaker:graph"))
+    // The routes still answer the outage themselves, with a typed retryable 503.
+    val node = a.handle(get(s"/v1/graph/nodes/${res("ada").value}"))
+    assertEquals(code(node), "CIRCUIT_OPEN")
     a.shutdown()
+  }
+
+  /** Opens `b` through its public admission API (closed: every permit is admitted). */
+  private def trip(b: CircuitBreaker): Unit =
+    var n = 0
+    while b.state != BreakerState.Open && n < 1000 do
+      b.tryAcquire().foreach(_.failure())
+      n += 1
+    assertEquals(b.state, BreakerState.Open, s"breaker ${b.name} did not open")
+
+  test("CR-03: with both breakers open the instance is degraded, and still 200") {
+    val clock = ManualClock()
+    val a = app(Some(TestRunner(workflow(world()))), clock = clock)
+    Seq(a.graphBreaker, a.queryBreaker).foreach(trip)
+    val ready = a.handle(get("/readyz", headers = Nil))
+    assertEquals(ready.status, 200, ujson.write(ready.obj))
+    assertEquals(ready.obj("status").str, "degraded")
+    assertEquals(
+      ready.obj("degraded").arr.map(_.str).toSet,
+      Set("circuit-breaker:query", "circuit-breaker:graph")
+    )
+    a.shutdown()
+  }
+
+  test("CR-03: a critical failure is still 503 not-ready, whatever the breakers say") {
+    val clock = ManualClock()
+    val missing = ReadinessCheck.of("collaboration-snapshot")((false, "not loaded (not found)"))
+    val a = app(None, clock = clock, checks = Seq(missing))
+    trip(a.graphBreaker)
+    val ready = a.handle(get("/readyz", headers = Nil))
+    assertEquals(ready.status, 503)
+    assertEquals(ready.obj("status").str, "not-ready")
+    assertEquals(ready.obj("degraded").arr.map(_.str).toSeq, Seq("circuit-breaker:graph"))
+    val closed = app(None, clock = clock)
+    val notWired = closed.handle(get("/readyz", headers = Nil))
+    assertEquals(notWired.status, 503, "no workflow wired is not ready, breakers closed")
+    assertEquals(notWired.obj("degraded").arr.size, 0)
+    a.shutdown()
+    closed.shutdown()
   }
 
   test("metrics: Prometheus text with route templates only; 404 when metrics are disabled") {

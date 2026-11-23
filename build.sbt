@@ -3,11 +3,18 @@
 // ===================================================================================
 // Environment-variable input surface
 // -----------------------------------------------------------------------------------
-// This build definition (build.sbt and project/*.scala) reads exactly ONE environment
-// variable, and only inside a task (never at load time):
-//   SCHOLARCHAIN_STORAGE_IT   opt-in gate for the storage AWS integration suite
-//                             (storage/It/test). Only the value "1" enables it. See
-//                             `storageItSettings`. It carries no credentials.
+// This build definition (build.sbt and project/*.scala) reads exactly TWO environment
+// variables, and only inside a task (never at load time). Neither carries credentials:
+//   SCHOLARCHAIN_STORAGE_IT     opt-in gate for the storage AWS integration suite
+//                               (storage/It/test). Only the value "1" enables it. See
+//                               `storageItSettings`.
+//   SCHOLARCHAIN_TESTS_AWS_IT   opt-in gate for the cross-module AWS suites
+//                               (tests/It/test). Only the value "1" enables it. See
+//                               `testsItSettings`.
+// It also reads, inside the storage It javaOptions task only, two sbt JVM system
+// properties and forwards each to the forked storage It JVM only when it is set
+// (ItGate.storageForwardedProperties):
+//   scholarchain.it.vectorIndex, scholarchain.it.allowLiveIndexWrites
 // Otherwise its behaviour depends only on the files in the repository and on the JDK
 // running sbt, which must be Java 17 or newer (checked at load time).
 //
@@ -25,9 +32,13 @@
 // finds credentials through its default provider chain (AWS_PROFILE, SSO cache, etc.);
 // the build never names a profile, key, region, or endpoint.
 //
-// Opt-in storage suites (neither runs in `check`; a human runs them):
+// Opt-in suites (none runs in `check`; a human runs them):
 //   SCHOLARCHAIN_STORAGE_IT=1 AWS_PROFILE=<profile> sbt storage/It/test
 //       Bounded AWS integration suite. Sources: modules/storage/src/it/scala.
+//       Optional -Dscholarchain.it.vectorIndex=<name> and
+//       -Dscholarchain.it.allowLiveIndexWrites=true on the sbt command line are forwarded.
+//   SCHOLARCHAIN_TESTS_AWS_IT=1 AWS_PROFILE=<profile> sbt tests/It/test
+//       Cross-module AWS suites (test-engineer). Sources: tests/src/it/scala.
 //   sbt storage/DockerTest/test
 //       DynamoDB Local through Testcontainers. Sources: modules/storage/src/docker-test/scala.
 //       Suites skip themselves when no Docker daemon is reachable.
@@ -108,6 +119,10 @@ lazy val checkImagePins =
   taskKey[Unit](
     "Fail if any image pin in project/Versions.scala is not <repo>:<tag>@sha256:<64 hex>."
   )
+lazy val checkItGateSelfTest =
+  taskKey[Unit](
+    "Fail if the It gate predicate or property forwarding misbehaves, or a closed It gate has no filter."
+  )
 lazy val checkVersionLedgerSelfTest =
   taskKey[Unit]("Fail if the version-ledger scanner mis-flags timestamps or misses real versions.")
 lazy val checkVersionLedger =
@@ -116,7 +131,9 @@ lazy val checkVersionLedger =
   )
 
 // Integration tests (may need AWS or other external services). Sources: src/it/scala.
-// Not part of `check`. Run explicitly with `sbt It/test`.
+// Not part of `check` (which only compiles them). `sbt It/test` from the root runs only the
+// gated configurations whose variable is "1" (storage: SCHOLARCHAIN_STORAGE_IT,
+// tests: SCHOLARCHAIN_TESTS_AWS_IT); see `itGateSettings`.
 lazy val It = config("it").extend(Test)
 
 lazy val itSettings: Seq[Setting[_]] =
@@ -136,25 +153,42 @@ lazy val itSettings: Seq[Setting[_]] =
 //     calling AWS. The property is the shared mechanism; the filter is the backstop.
 // Credentials come only from the AWS SDK default provider chain in the inherited
 // environment (AWS_PROFILE, AWS_REGION). The build sets none of them.
-lazy val storageItEnvVar = "SCHOLARCHAIN_STORAGE_IT"
+// The storage It JVM also receives scholarchain.it.vectorIndex and
+// scholarchain.it.allowLiveIndexWrites, each only when set on the sbt command line.
 lazy val storageItProperty = "scholarchain.storage.it.enabled"
 
-def storageItEnabled: Boolean = sys.env.get(storageItEnvVar).contains("1")
+def storageItEnabled: Boolean = ItGate.enabled(sys.env, ItGate.storageEnvVar)
 
-lazy val storageItSettings: Seq[Setting[_]] = Seq(
-  It / javaOptions += s"-D$storageItProperty=$storageItEnabled",
+/** Build-level It gate: unless `envVar` is exactly "1" when the task runs, every It suite of
+  * the project is filtered out (it runs nothing and exits 0). Forked It JVMs inherit the
+  * caller's environment, so an enabled run still sees the variable and AWS_PROFILE.
+  */
+def itGateSettings(label: String, envVar: String): Seq[Setting[_]] = Seq(
   It / testOptions := {
     val base = (It / testOptions).value
     val log = streams.value.log
-    if (storageItEnabled) base
+    if (ItGate.enabled(sys.env, envVar)) base
     else {
-      log.info(
-        s"storage/It: $storageItEnvVar is not 1; skipping all AWS integration suites"
-      )
+      log.info(s"$label/It: $envVar is not 1; skipping all AWS integration suites")
       base :+ Tests.Filter(_ => false)
     }
   }
 )
+
+lazy val storageItSettings: Seq[Setting[_]] =
+  itGateSettings("storage", ItGate.storageEnvVar) ++ Seq(
+    It / javaOptions += s"-D$storageItProperty=$storageItEnabled",
+    It / javaOptions ++= ItGate.forwardedProperties(
+      sys.props,
+      ItGate.storageForwardedProperties
+    )
+  )
+
+// tests/It (cross-module AWS suites, test-engineer): gated by SCHOLARCHAIN_TESTS_AWS_IT.
+// Second layer behind the in-suite guard in
+// tests/src/test/scala/scholarchain/tests/aws/AwsGuardedSuite.scala, which reads the same
+// variable in the forked JVM.
+lazy val testsItSettings: Seq[Setting[_]] = itGateSettings("tests", ItGate.testsEnvVar)
 
 // (b) DynamoDB Local container suite: configuration DockerTest of `storage`, sources in
 // src/docker-test/scala, run with `sbt storage/DockerTest/test`. Testcontainers is on
@@ -298,7 +332,7 @@ lazy val services = module("services", "services")
 // added here in Test scope.
 lazy val tests = Project("tests", file("tests"))
   .configs(It)
-  .settings(commonSettings, jdkInternalsTestSettings)
+  .settings(commonSettings, jdkInternalsTestSettings, testsItSettings)
   .settings(
     name := "scholarchain-tests",
     publish / skip := true,
@@ -399,6 +433,31 @@ lazy val root = Project("scholarchain", file("."))
         s"checkImagePins: ${pins.map(_._1).mkString(", ")} pinned as <repo>:<tag>@sha256:<digest>"
       )
     },
+    checkItGateSelfTest := {
+      val failures = Seq.newBuilder[String]
+      failures ++= ItGate.selfTest()
+      // Wiring: with a gate closed in this sbt JVM, the project's It options must carry a
+      // filter that rejects a suite name. With the gate open, no wiring check is made.
+      val gated = Seq(
+        ("storage", ItGate.storageEnvVar, (storage / It / testOptions).value),
+        ("tests", ItGate.testsEnvVar, (tests / It / testOptions).value)
+      )
+      gated.foreach { case (p, envVar, opts) =>
+        if (!ItGate.enabled(sys.env, envVar)) {
+          val filters = opts.collect { case f: Tests.Filter => f.filterTest }
+          if (!filters.exists(f => !f("scholarchain.probe.AnyItSuite")))
+            failures += s"$p/It: $envVar is not 1 but no Tests.Filter rejects suites"
+        }
+      }
+      val all = failures.result()
+      if (all.nonEmpty)
+        throw new sbt.internal.util.MessageOnlyException(
+          s"checkItGateSelfTest: ${all.size} failure(s):\n" + all.map("  - " + _).mkString("\n")
+        )
+      streams.value.log.info(
+        "checkItGateSelfTest: predicate and forwarding hold; closed It gates filter all suites"
+      )
+    },
     checkVersionLedgerSelfTest := {
       val failures = VersionLedger.selfTest()
       if (failures.nonEmpty)
@@ -454,6 +513,7 @@ lazy val checkSteps: Seq[String] = Seq(
   "checkModuleBoundaries",
   "checkVersionLedgerSelfTest",
   "checkVersionLedger",
+  "checkItGateSelfTest",
   "checkImagePins",
   "checkRuntimeIsolationSelfTest",
   "checkRuntimeIsolation",

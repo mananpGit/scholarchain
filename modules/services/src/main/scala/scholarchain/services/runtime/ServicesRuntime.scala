@@ -144,24 +144,28 @@ object SnapshotLoader:
     try
       val manifest = Path.of(path)
       val dir = manifest.getParent
-      if dir == null || !Files.isRegularFile(manifest) then
-        fail("the local manifest file does not exist")
-      else if Files.size(manifest) > limits.maxPartBytes then fail("manifest is too large")
-      else
-        val bytes = Files.readAllBytes(manifest)
-        SnapshotManifest.parse(bytes).flatMap { m =>
-          val prefix = commonDirectory(m.parts.map(_.key))
-          if m.parts.isEmpty || !m.parts
-              .forall(p => LocalObjectStore.relativeOk(p.key.drop(prefix.length)))
-          then fail("local snapshot part keys must lie below one run directory")
-          else
-            val key = prefix + SnapshotManifest.FileName
-            SnapshotCollaboration.load(
-              LocalObjectStore(dir, prefix, key, limits.maxPartBytes),
-              key,
-              limits
-            )
-        }
+      // Gap 25: one bounded, no-follow read of the opened file, instead of a size check followed
+      // by an unbounded read of whatever the path names by then.
+      val read =
+        if dir == null then LocalObjectStore.Read.Absent
+        else LocalObjectStore.readBounded(manifest, limits.maxPartBytes)
+      read match
+        case LocalObjectStore.Read.Absent => fail("the local manifest file does not exist")
+        case LocalObjectStore.Read.Over(_) => fail("manifest is too large")
+        case LocalObjectStore.Read.Bytes(bytes) =>
+          SnapshotManifest.parse(bytes).flatMap { m =>
+            val prefix = commonDirectory(m.parts.map(_.key))
+            if m.parts.isEmpty || !m.parts
+                .forall(p => LocalObjectStore.relativeOk(p.key.drop(prefix.length)))
+            then fail("local snapshot part keys must lie below one run directory")
+            else
+              val key = prefix + SnapshotManifest.FileName
+              SnapshotCollaboration.load(
+                LocalObjectStore(dir, prefix, key, limits.maxPartBytes),
+                key,
+                limits
+              )
+          }
     catch
       case e: (java.io.IOException | java.nio.file.InvalidPathException | SecurityException |
             java.io.UncheckedIOException) =>

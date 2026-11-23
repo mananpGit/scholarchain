@@ -487,12 +487,8 @@ object GraphService:
       supportingWorksPath: Option[String]
   ):
     def toJson(r: DisplayPolicy.Report): ujson.Obj =
-      val t = title.map(x =>
-        if scholarchain.rag.workflow.UntrustedText.looksLikeInstruction(x) then
-          r.titlesHidden += 1
-          DisplayPolicy.HiddenTitle
-        else x
-      )
+      // The one title screen shared with evidence (DisplayPolicy.title: looksLikeUnsafeTitle).
+      val t = title.map(DisplayPolicy.title(_, r))
       ujson.Obj(
         "nodeId" -> nodeId,
         "kind" -> kind,

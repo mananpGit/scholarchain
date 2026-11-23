@@ -87,7 +87,8 @@ final case class StatedNumbers(cardinals: Seq[Double], ordinals: Seq[Double], un
 
 /** Number extraction for rule 3. Digits of any script (full-width, Arabic-Indic, ...) are folded to
   * ASCII first; IDs are removed. Recognised:
-  *   - numerals (`7`, `1.33`);
+  *   - numerals (`7`, `1.33`, and thousands-grouped `1,234` or `12,345,678` as one number; a
+  *     comma followed by a space, as in `1, 234`, separates two numbers);
   *   - ordinal numerals (`1st`, `2nd`, `12th`) and ordinal words (`first` to `twentieth`);
   *   - cardinal words `one` to `twenty`, tens `thirty` to `ninety`, hyphenated compounds
   *     (`twenty-one`), `a single` (1) and `dozen` (12);
@@ -97,7 +98,13 @@ final case class StatedNumbers(cardinals: Seq[Double], ordinals: Seq[Double], un
 object NumberScan:
   private val IdToken =
     "\\b(?:res|work|edge|inst|topic|ven|run|evd|bnd|clm|mnt|chk):[0-9a-f]{32}\\b".r
-  private val Numeral = "(?<![A-Za-z0-9_.:])([0-9]+(?:\\.[0-9]+)?)(?![A-Za-z0-9_]|\\.[0-9])".r
+  // Gap 22: a thousands-grouped numeral ("1,234", "12,345,678": one to three digits, then groups
+  // of exactly three digits each after a comma with no space) is one number. The grouped form is
+  // tried first; "1, 234" (a space after the comma) and "1,2345" (a group not of three digits)
+  // are not grouped and stay separate numbers.
+  private val Numeral =
+    ("(?<![A-Za-z0-9_.:])((?:[0-9]{1,3}(?:,[0-9]{3})+(?![0-9])|[0-9]+)(?:\\.[0-9]+)?)" +
+      "(?![A-Za-z0-9_]|\\.[0-9])").r
   private val OrdinalNumeral = "(?<![A-Za-z0-9_.:])([0-9]+)(?:st|nd|rd|th)\\b".r
   private val Word = "[a-z]+(?:-[a-z]+)*".r
 
@@ -184,7 +191,9 @@ object NumberScan:
   def tokens(prepared: String): Seq[NumTok] =
     val numerals = Numeral
       .findAllMatchIn(prepared)
-      .flatMap(m => m.group(1).toDoubleOption.map(NumTok(m.start, m.end, _, ordinal = false)))
+      .flatMap(m =>
+        m.group(1).replace(",", "").toDoubleOption.map(NumTok(m.start, m.end, _, ordinal = false))
+      )
     val ordinalNumerals = OrdinalNumeral
       .findAllMatchIn(prepared)
       .flatMap(m => m.group(1).toDoubleOption.map(NumTok(m.start, m.end, _, ordinal = true)))

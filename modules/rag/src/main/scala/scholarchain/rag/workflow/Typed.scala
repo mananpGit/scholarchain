@@ -473,6 +473,7 @@ object ClaimTemplates:
             .fact("nodeIds")
             .collect { case FactValue.Ids(ids) => ids }
             .toRight(NotRenderable)
+          _ <- if PathShape.wellFormed(e) then Right(()) else Left(NotRenderable)
         yield
           val notes = Seq(
             Option.when(flag(e, "shortestWithinSearch").contains(true))(
@@ -581,6 +582,30 @@ object ClaimTemplates:
             case rs => Left(s"the excerpt is not quoted: it holds ${rs.mkString(", ")}")
       }
 
+/** Gap 23: the shape check on a [[EvidenceKind.Path]] item. A path is well formed only when its
+  * `nodeIds` list
+  *   - starts at `fromId` and ends at `toId` (so it runs from fromId to toId, in that order, and
+  *     the endpoints are the first and last nodes, never in the middle);
+  *   - has exactly `pathLength + 1` nodes;
+  *   - visits no node twice;
+  *   - has distinct endpoints and `pathLength >= 1`.
+  * A missing or mistyped `fromId`, `toId`, `pathLength` or `nodeIds` is not well formed.
+  */
+object PathShape:
+  def wellFormed(e: Evidence): Boolean =
+    val parts =
+      for
+        from <- e.fact("fromId").collect { case FactValue.Txt(x) => x }
+        to <- e.fact("toId").collect { case FactValue.Txt(x) => x }
+        length <- e.fact("pathLength").collect { case FactValue.Whole(x) => x }
+        nodes <- e.fact("nodeIds").collect { case FactValue.Ids(ids) => ids }
+      yield (from, to, length, nodes)
+    parts.exists { (from, to, length, nodes) =>
+      length >= 1 && from != to && nodes.size.toLong == length + 1 &&
+      nodes.headOption.contains(from) && nodes.lastOption.contains(to) &&
+      nodes.distinct.size == nodes.size
+    }
+
 /** ClaimVerificationAgent, `collab-verifier.v8` (Phase 9 fix round 4, option (a)). Deterministic;
   * no model is consulted, and no model text is read: the model's output is typed
   * ([[TypedDraftParser]]) and the claim's text is generated from the bound evidence
@@ -601,6 +626,8 @@ object ClaimTemplates:
   *      different value is CONFLICTING.
   *   7. Template: the claim's text is the template's rendering of the item; a claim the template
   *      cannot state (an unshown stored identifier, a flagged or screened excerpt) is UNSUPPORTED.
+  *   8. Path shape (gap 23): a claim citing a path item needs a well-formed path
+  *      ([[PathShape.wellFormed]]); otherwise it is UNSUPPORTED.
   *
   * Status: a conflict gives CONFLICTING, any other failed rule UNSUPPORTED, all rules passing
   * VERIFIED. A withheld claim's text is a fixed sentence naming its type, never a rendering.
@@ -636,6 +663,9 @@ object TypedClaimVerifier:
   val WindowReason: String = "the value's window is not the window of the cited item"
   val MissingFactReason: String = "the cited item does not state this field"
   val ConflictReason: String = "the claimed value differs from the stored value"
+  val PathShapeReason: String =
+    "the cited path is malformed: its nodes must run from fromId to toId, without repeats, " +
+      "with pathLength + 1 nodes"
 
   def withheldText(t: ClaimType): String =
     s"Withheld ${t.wire} claim: it did not pass verification."
@@ -733,6 +763,9 @@ object TypedClaimVerifier:
           case None => reasons += FieldReason
           case Some(kinds) if !kinds(e.kind) => reasons += KindReason
           case Some(_) =>
+            // Gap 23: a path item is used only when its node list is a well-formed path.
+            if e.kind == EvidenceKind.Path && !PathShape.wellFormed(e) then
+              reasons += PathShapeReason
             if !subjectOk(e, v.subject) then reasons += SubjectReason
             if !e.window.contains(v.window) then reasons += WindowReason
             e.fact(v.field) match

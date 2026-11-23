@@ -108,7 +108,18 @@ object ArtifactOutput:
   *      the reports prefix), one ArtifactRecord per output, then the `succeeded` ledger entry
   *      pointing at the provenance;
   *   3. `fail`: the `failed` ledger entry with a bounded reason.
-  * Every step is idempotent, so a re-run of the same run ID repeats nothing.
+  *
+  * Every step of `succeed` is idempotent, so a run that failed part-way through it (for example
+  * the manifest put, a registry put or the ledger `finish` failed) can be resumed under the same
+  * run ID and reach `succeeded`, repeating no write with different content. This holds only if
+  * the caller passes facts and artifacts that are a deterministic function of the run (its
+  * inputs, config and outputs), never of the invocation that completes it:
+  *   - the S3 objects are written with `putImmutable`: identical bytes are `Unchanged`, different
+  *     bytes are a `Conflict` (provenance is never overwritten with different content);
+  *   - ArtifactRecords are create-once by content hash, and `runStartedKey` (the `startedAt` of
+  *     the registering invocation, which differs on a resume) is not part of that hash, so the
+  *     same record registered again by a resumed invocation is accepted; a different record is a
+  *     `Conflict`.
   */
 final class LoadRecorder(
     objects: ObjectStore,

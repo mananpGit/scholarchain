@@ -492,7 +492,12 @@ object CollabWorld:
             "text/plain"
           )
         )
-        VectorRecord(ok(pc.vectorKey(indexes(t))), v, ok(pc.metadata(RagFixtures.runId, uri)))
+        // Requirement 11: the vectors are made by `embedder`, so their metadata names its model
+        // version (the query-time check excludes hits of any other version).
+        val meta = ok(pc.metadata(RagFixtures.runId, uri)).copy(embeddingModelVersion =
+          Seq(embedder.provider, embedder.modelId, embedder.dimension.toString).mkString(":")
+        )
+        VectorRecord(ok(pc.vectorKey(indexes(t))), v, meta)
       }
       records.grouped(400).foreach(g => ok(vectors.put(indexes(t), g)))
     }
