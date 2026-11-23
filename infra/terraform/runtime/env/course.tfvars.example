@@ -1,0 +1,52 @@
+# course runtime environment: the short live window for the course demo and runbook section B.
+# Example values only. Copy to env/course.tfvars (git-ignored) and fill in real values.
+#
+# Live window, in order (each step is a human-reviewed plan and a human-run apply):
+#   1. gates off (as below), apply: VPC, IAM, ECR, QueryAudit, empty secrets, test index.
+#   2. set the three secret values (README.md, "Secrets"); push the image (deploy.sh --phase push).
+#   3. set image_tag, generation_model_id, snapshot_manifest_key, and enable_nat, enable_service,
+#      enable_ingress = true; plan, review, apply. Then deploy.sh --phase roll and smoke-test.sh.
+#   4. enable_neptune = true for runbook B1: APPROVED by the human for the live window only
+#      (about USD 0.08-0.10 per hour while it exists). EMR is DEFERRED: enable_emr and
+#      create_emr_bucket stay false.
+#   5. after the window: all gates back to false; plan, review, apply.
+#   6. end of course: cleanup_mode = true, apply (removes protection only), then
+#      infra/scripts/cleanup/cleanup.sh --env course --mode plan-destroy, review, human apply.
+
+region      = "us-east-2"
+environment = "course"
+
+# Set to true only for the final teardown (step 6). Refused for dev and staging.
+cleanup_mode = false
+
+aws_account_id = "111122223333"
+
+storage_environment  = "dev"
+artifact_bucket_name = "example-scholarchain-dev-artifacts"
+vector_bucket_name   = "example-scholarchain-dev-vectors"
+storage_kms_key_arn  = "arn:aws:kms:us-east-2:111122223333:key/00000000-0000-0000-0000-000000000000"
+
+vpc_cidr = "10.62.0.0/16"
+
+enable_nat                    = false
+enable_interface_endpoints    = false
+enable_service                = false
+enable_ingress                = false
+enable_neptune                = false
+enable_emr                    = false
+enable_pipeline_orchestration = false
+create_dashboard              = false
+# EMR work bucket (storage only). Needed by enable_emr; it survives enable_emr = false and goes
+# only with cleanup_mode. EMR is DEFERRED by the human, so both stay false.
+create_emr_bucket = false
+
+# image_tag             = "<40-hex git SHA>"
+# generation_model_id   = "<Anthropic model ID>"
+# snapshot_manifest_key = "semantic-context/collaboration-snapshot/run-<id>/snapshot-manifest.json"
+
+log_retention_days = 7
+
+deploy_trusted_principal_arns    = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+live_test_trusted_principal_arns = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+
+alarm_email_addresses = []

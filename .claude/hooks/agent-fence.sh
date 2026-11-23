@@ -19,9 +19,9 @@
 set -u
 # Claude Code treats any exit other than 2 as non-blocking, and lets the tool run after a hook
 # times out (both observed). So a crash must become a block, and the checks stop themselves
-# before the 30-second hook timeout.
+# at this deadline, well before the 90-second hook timeout in .claude/settings.json.
 trap 'rc=$?; [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || { echo "agent-fence: internal error $rc; failing closed." >&2; exit 2; }' EXIT
-HOOK_DEADLINE=25
+HOOK_DEADLINE=60
 INPUT="$(cat)"
 fail_closed() { printf 'agent-fence: %s; failing closed.\n' "$1" >&2; exit 2; }
 command -v jq >/dev/null 2>&1 || fail_closed "jq not found"
@@ -50,6 +50,8 @@ PATHCMDS="$(glist path_checked_bash)"
 TMPS="$(glist tmp_write_prefixes)"
 NEVER="$(glist never_write)"
 CREATE_ONLY="$(glist create_only)"
+SCRIPT_ENV_DENY="$(glist script_env_deny)"
+DENY_SCRIPTS="$(plist bash_deny_scripts)"
 
 deny() {
   printf 'agent-fence: BLOCKED for agent "%s" (policy %s): %s\nDecline out-of-territory work and route it through the orchestrator to the owning agent (ownership table: docs/agents.md).\n' "$AGENT" "$KEY" "$1" >&2
@@ -145,8 +147,12 @@ CMD="$(printf '%s' "$INPUT" | jq -r '.tool_input.command // ""')"
 # ---------- quote-aware scan: segments, output-redirection targets, substitutions ----------
 NL='
 '
-# A redirect target stays inside its segment, marked, so it is checked from the directory that
-# segment runs in rather than the directory the command started in.
+# The shell deletes a backslash-newline before it reads words, so ${TMP\<newline>DIR::=x} or
+# TMP\<newline>DIR=x is one word to the shell, while the scan, the segment split, and the line-based
+# checks below would read two. Refused outright, for every caller, rather than modelled.
+case "$CMD" in *"\\$NL"*) deny "a backslash-newline (line continuation) is not permitted in fenced Bash; write the command on one line" ;; esac
+# A redirect target stays inside its segment, marked, and is checked with that segment, from the
+# directory the call starts in (cd is refused, so no segment runs anywhere else).
 RM="$(printf '\2')"
 SEGS=""; SUBST=0; HEREDOC=0; ANSIQ=0
 s="$CMD"; n=${#s}; i=0; q=""; seg=""
@@ -219,6 +225,10 @@ SEGS="$SEGS$seg"
 # hide a following command from every check below.
 [ "$ANSIQ" -eq 1 ] && deny "\$'...' quoting is not permitted in fenced Bash"
 [ -n "$q" ] && deny "unterminated quote: the command cannot be read reliably"
+# ${X=v}, ${X:=v} and zsh's ${X::=v} assign while expanding, so they would set a variable (PATH,
+# TMPDIR, ...) that the assignment screen below never sees as an assignment word.
+printf '%s' "$CMD" | grep -Eq '\$\{[=^~#+]*[A-Za-z_][A-Za-z0-9_]*(\[[^]]*\])?:{0,2}=' &&
+  deny "a parameter expansion that assigns (\${X=v}, \${X:=v}, \${X::=v}) is not permitted in fenced Bash"
 
 prefix_ok() { # $1 normalised line
   local line="$1" p
@@ -226,7 +236,7 @@ prefix_ok() { # $1 normalised line
     [ -z "$p" ] && continue
     [ "$line" = "$p" ] && return 0
     case "$line" in "$p "*) return 0 ;; esac
-    # Prefixes ending in "/" (script directories) or "=" (e.g. terraform -chdir=) match raw.
+    # Prefixes ending in "/" (script directories) or "=" match raw.
     case "$p" in */|*=) case "$line" in "$p"*) return 0 ;; esac ;; esac
   done <<EOF
 $COMMON
@@ -312,7 +322,56 @@ HAS_TERRITORY=0; [ -n "$WRITE_ALLOW" ] && HAS_TERRITORY=1
 # Path-checked write commands are available only to agents that own a territory;
 # their path arguments are then checked individually below.
 TERRITORY_CMDS=""; [ "$HAS_TERRITORY" -eq 1 ] && TERRITORY_CMDS="$PATHCMDS"
+# The directory every relative path in the command is read from. cd is refused, so it never changes
+# within a command. It is the payload's cwd, the directory the call really starts in: the repository
+# root for subagents, and wherever the main session's carried-over cwd is for the orchestrator.
 SEG_CWD="$(abs_path "$CWD" "$PROJ")"
+EVD_SET=""; RUN_SCRIPT=""
+
+# bash_deny_scripts: exact scripts an agent may not run even where a raw prefix in its bash_allow
+# (infra/scripts/deploy/, ...) would match. Compared without case, because macOS ignores it.
+deny_scripts() { # $1 command word
+  local w="$1" s
+  [ -n "$DENY_SCRIPTS" ] || return 0
+  case "$w" in "$PROJ"/*) w="${w#"$PROJ"/}" ;; esac
+  w="$(abs_path "$w" "")"; w="$(lc "${w#/}")"
+  while IFS= read -r s; do
+    [ -z "$s" ] && continue
+    [ "$w" = "$(lc "$s")" ] && deny "$s is denied to this agent by bash_deny_scripts, whatever its bash_allow prefixes say. A human runs it outside Claude Code"
+  done <<EOF
+$DENY_SCRIPTS
+EOF
+  return 0
+}
+
+# Smoke scripts, for every agent: the endpoint is the one Terraform resolves for the approved
+# --env. --base-url (in any spelling) would point the checks at any host, including the course
+# environment, under a dev or staging label. Arguments built by expansion or escapes are refused
+# too, because they could spell it.
+# Terraform may act only inside infra/terraform/ (the -chdir directory, the working directory,
+# and every fmt path argument).
+tf_under() { # $1 absolute path, $2 what it is
+  # abs_path does not resolve '..', and cd accepts it, so infra/terraform/../../.. would pass the
+  # prefix test below while naming a directory above the repository.
+  case "$1" in *..*) deny "terraform: $2 contains '..', so it may resolve outside infra/terraform/: $1" ;; esac
+  case "$1" in "$PROJ/infra/terraform"|"$PROJ/infra/terraform/"*) return 0 ;; esac
+  deny "terraform: $2 must be inside infra/terraform/, not $1"
+}
+
+smoke_check() { # $1 command word, then its arguments
+  local w="$1" a
+  shift
+  case "$w" in "$PROJ"/*) w="${w#"$PROJ"/}" ;; esac
+  w="$(abs_path "$w" "")"; w="$(lc "${w#/}")"
+  case "$w" in infra/scripts/smoke/*) ;; *) return 0 ;; esac
+  for a in "$@"; do
+    has_shell_meta "$a" && deny "smoke scripts: agents may not build arguments from shell expansion or escapes: $a"
+    case "$(lc "$a")" in
+      *base*|*url*|--b*|-b*) deny "smoke scripts: --base-url is not permitted for agents; the endpoint is read from Terraform for the approved --env. A human smoke-tests any other URL" ;;
+    esac
+  done
+  return 0
+}
 
 while IFS= read -r seg; do
   [ "$SECONDS" -lt "$HOOK_DEADLINE" ] || deny "the command could not be checked before the hook deadline; split it"
@@ -341,10 +400,17 @@ while IFS= read -r seg; do
           GIT_PAGER=cat|PAGER=cat) ;;
           *)
             case "$vname" in
-              BASH_ENV|ENV|ZDOTDIR|SHELLOPTS|BASHOPTS|BASH_FUNC_*|PROMPT_COMMAND|PS4|SHELL|HOME|XDG_*|PATH|path|CDPATH|cdpath|FPATH|fpath|MANPATH|manpath|MODULE_PATH|module_path|MAILPATH|mailpath|IFS|NULLCMD|READNULLCMD|LD_*|DYLD_*|GIT_*|PAGER|MANPAGER|LESSOPEN|LESSCLOSE|EDITOR|VISUAL|PYTHON*|PERL*|RUBY*|NODE_*|RIPGREP_CONFIG_PATH|CURL_HOME|WGETRC|TAR_OPTIONS|GREP_OPTIONS|AWS_CONFIG_FILE|AWS_SHARED_CREDENTIALS_FILE)
+              BASH_ENV|ENV|ZDOTDIR|SHELLOPTS|BASHOPTS|BASH_FUNC_*|PROMPT_COMMAND|PS4|SHELL|HOME|XDG_*|PATH|path|CDPATH|cdpath|FPATH|fpath|MANPATH|manpath|MODULE_PATH|module_path|MAILPATH|mailpath|IFS|NULLCMD|READNULLCMD|LD_*|DYLD_*|GIT_*|PAGER|MANPAGER|LESSOPEN|LESSCLOSE|EDITOR|VISUAL|PYTHON*|PERL*|RUBY*|NODE_*|RIPGREP_CONFIG_PATH|CURL_HOME|WGETRC|TAR_OPTIONS|GREP_OPTIONS|AWS_CONFIG_FILE|AWS_SHARED_CREDENTIALS_FILE|TF_*|TERRAFORM_CONFIG)
+                # TF_* (TF_CLI_ARGS*, TF_DATA_DIR, TF_CLI_CONFIG_FILE, TF_WORKSPACE, TF_VAR_*, ...) and the
+                # legacy CLI-config variable TERRAFORM_CONFIG would be inherited by every terraform call
+                # inside an approved script.
                 deny "setting $vname is not permitted in fenced Bash, because it changes what runs or which config is read" ;;
             esac ;;
         esac
+        # Evidence-directory overrides (script_env_deny) are refused below if the command runs a
+        # script. Checked over the whole command: TMPDIR is already exported, so even a separate
+        # "TMPDIR=x;" segment changes what a later script in the same command inherits.
+        in_list "$vname" "$SCRIPT_ENV_DENY" && EVD_SET="$vname"
         shift ;;
       *) break ;;
     esac
@@ -369,16 +435,105 @@ while IFS= read -r seg; do
   esac
   first="${1#./}"; shift
   line="$first${*:+ $*}"
+  # A path as the command word, or an interpreter given a file, runs a script.
+  case "$first" in */*|python|python3|python3.*) RUN_SCRIPT="$first" ;; esac
 
   case "$first" in
-    cd)
-      # The fence tracks the directory from this text, so it must be able to read where cd goes.
-      for a in "$@"; do case "$a" in -|*'$'*) deny "cd $a is not permitted, because the fence cannot tell which directory it reaches" ;; esac; done
-      # A bare cd goes home; what a relative command word then names is decided below.
-      if [ $# -ge 1 ]; then SEG_CWD="$(abs_path "$1" "$SEG_CWD")"; else SEG_CWD="${HOME:-/}"; fi
-      continue ;;
+    # No fenced caller changes directory (human decision): every path is read from the directory the
+    # call starts in, which the fence takes from the payload. Modelling cd failed on braces, escapes,
+    # options, pipes, background jobs, and cd that fails, so it is refused outright. Quoted forms
+    # arrive here with the quotes stripped; escaped or brace-built command words are refused as
+    # command words in gate_modes, and ( ) groups as substitutions.
+    cd|pushd|popd|chdir|builtin)
+      deny "$first is not permitted: agents do not change directory. Run from the repository root, use paths relative to it, and use terraform -chdir=<dir>" ;;
+    command)
+      # Only the lookup forms. command cd, command -p cd, and the like would run cd.
+      case "${1:-}" in -v|-V) ;; *) deny "command ${1:-} is not permitted in fenced Bash; only command -v and -V are" ;; esac ;;
+    terraform)
+      # No agent reads Terraform state or writes outside infra/terraform/. Available forms:
+      # fmt -check, validate, and init -backend=false (each optionally after one -chdir=<dir>, and
+      # acting only inside infra/terraform/), and terraform version [-json]. Everything else (plan,
+      # show, output, graph, state, refresh, console, providers, workspace, a bare init, a write-mode
+      # fmt, init -from-module, ...) is refused here, whatever the allowlist says. The allowlist is
+      # then asked about the canonical form only.
+      tf_sub=""; tf_nb=0; tf_chdir=""; tf_nchdir=0; tf_check=0; tf_paths=""; tf_nver=0
+      for a in "$@"; do
+        has_shell_meta "$a" && deny "terraform: agents may not build arguments from shell expansion or escapes: $a"
+        if [ -z "$tf_sub" ]; then
+          case "$a" in
+            -chdir=*|--chdir=*)
+              tf_nchdir=$((tf_nchdir+1))
+              [ "$tf_nchdir" -eq 1 ] || deny "terraform: -chdir may be given only once"
+              tf_chdir="${a#*=}"
+              case "$tf_chdir" in ""|*..*) deny "terraform $a: -chdir needs a plain directory without '..'" ;; esac
+              unsafe_word "$tf_chdir" && deny "terraform $a: -chdir may contain only letters, digits, and _ . / + , @ : = -"
+              continue ;;
+            fmt|validate|init|version) tf_sub="$a"; continue ;;
+            *) deny "terraform $a is not permitted: agents run only terraform fmt -check, terraform validate, terraform init -backend=false (optionally after -chdir=<dir> inside infra/terraform/), and terraform version, and never read state. A human runs plans and reads outputs and state" ;;
+          esac
+        fi
+        case "$tf_sub" in
+          version)
+            if [ "$a" = "-json" ] && [ "$tf_nver" -eq 0 ]; then tf_nver=1; continue; fi
+            deny "terraform version takes no argument other than one -json: $a" ;;
+          init)
+            case "$(lc "$a")" in
+              -backend=false|--backend=false) tf_nb=$((tf_nb+1)) ;;
+              -backend*|--backend*) deny "terraform init $a is not permitted: agents run init with -backend=false only" ;;
+              *from-module*) deny "terraform init $a is not permitted: -from-module copies a module into the directory" ;;
+              -*) ;;
+              *) deny "terraform init takes no path argument; use -chdir=<dir> inside infra/terraform/: $a" ;;
+            esac ;;
+          validate)
+            case "$a" in -*) ;; *) deny "terraform validate takes no path argument; use -chdir=<dir> inside infra/terraform/: $a" ;; esac ;;
+          fmt)
+            case "$(lc "$a")" in
+              -check|--check) tf_check=1 ;;
+              -check=*|--check=*|-write*|--write*) deny "terraform fmt $a is not permitted: agents run terraform fmt -check, which never writes" ;;
+              -*) ;;
+              *)
+                case "$a" in *..*) deny "terraform fmt: '..' is not permitted in a path: $a" ;; esac
+                unsafe_word "$a" && deny "terraform fmt: a path may contain only letters, digits, and _ . / + , @ : = -: $a"
+                tf_paths="$tf_paths$a$NL" ;;
+            esac ;;
+        esac
+      done
+      [ -n "$tf_sub" ] || deny "terraform needs one of: fmt -check, validate, init -backend=false, version"
+      if [ "$tf_sub" = "version" ]; then
+        [ "$tf_nchdir" -eq 0 ] || deny "terraform version takes no -chdir"
+        line="terraform version"
+      else
+        tf_base="$SEG_CWD"
+        if [ -n "$tf_chdir" ]; then
+          tf_base="$(abs_path "$tf_chdir" "$SEG_CWD")"
+          tf_under "$tf_base" "the -chdir directory"
+        elif [ "$tf_sub" != "fmt" ] || [ -z "$tf_paths" ]; then
+          # Without -chdir, terraform acts on the current directory, except fmt given paths.
+          tf_under "$tf_base" "the directory terraform runs in"
+        fi
+        while IFS= read -r tf_p; do
+          [ -n "$tf_p" ] && tf_under "$(abs_path "$tf_p" "$tf_base")" "the fmt path $tf_p"
+        done <<TFEOF
+$tf_paths
+TFEOF
+        case "$tf_sub" in
+          init)
+            [ "$tf_nb" -eq 1 ] || deny "terraform init must be given -backend=false exactly once, so that no backend or state is read"
+            line="terraform init -backend=false" ;;
+          fmt)
+            [ "$tf_check" -eq 1 ] || deny "terraform fmt without -check rewrites files; agents run terraform fmt -check"
+            line="terraform fmt" ;;
+          validate) line="terraform validate" ;;
+        esac
+      fi ;;
+    export|env|declare|typeset|readonly|local|integer|float)
+      # These set variables without an assignment word. A TF_* variable would be inherited by every
+      # terraform call inside an approved script. (These commands are not in any allowlist today.)
+      for a in "$@"; do case "$a" in TF_*|TERRAFORM_CONFIG|TERRAFORM_CONFIG=*) deny "setting $a is not permitted: TF_* and TERRAFORM_CONFIG change what terraform reads, including inside approved scripts" ;; esac; done ;;
     spark-submit) for a in "$@"; do case "$a" in *yarn*|*spark://*|*k8s://*|*mesos://*|--deploy-mode*) deny "spark-submit $a reaches a cluster, and submitting to a cluster is human-only" ;; esac; done ;;
     rg) for a in "$@"; do case "$a" in --pre|--pre=*|--hostname-bin|--hostname-bin=*) deny "rg $a runs a program and is not permitted" ;; esac; done ;;
+    # printf -v NAME assigns a variable (PATH, TMPDIR, ...) without an assignment word.
+    printf) case "${1:-}" in -v*) deny "printf -v assigns a variable and is not permitted in fenced Bash" ;; esac ;;
     uniq)
       # -f, -s, and -w take a number, which is not a file.
       na=0; prev=""
@@ -444,8 +599,16 @@ while IFS= read -r seg; do
   # A relative command word only means what the allowlist thinks from the repository root:
   # cd /tmp/e; infra/scripts/pipeline/emr-hadoop-smoke.sh would run a planted copy.
   case "$first" in */*) [ "$SEG_CWD" = "$PROJ" ] || deny "a path as the command word must be run from the repository root, not $SEG_CWD: $first" ;; esac
+  # With zsh's AUTO_CD option, a directory as the command word is a cd. A raw prefix such as
+  # infra/scripts/smoke/ would otherwise match one.
+  case "$first" in
+    */) deny "a directory as the command word changes directory under zsh AUTO_CD, and agents do not change directory: $first" ;;
+    */*) [ -d "$(abs_path "$first" "$SEG_CWD")" ] && deny "a directory as the command word changes directory under zsh AUTO_CD, and agents do not change directory: $first" ;;
+  esac
 
   gate_modes "$first" "$@"
+  deny_scripts "$first"
+  smoke_check "$first" "$@"
   prefix_ok "$line" || deny "command not in this agent's Bash allowlist: $line"
 
   # Path-checked write commands.
@@ -536,19 +699,31 @@ EOF
       fi ;;
   esac
 
-  # Environment-gated scripts (deploy / rollback): --env must be an approved environment.
+  # Environment-gated scripts (env_gated_prefixes: deploy, rollback, smoke, diagnose, pipeline):
+  # --env is required, and every --env value must be an approved environment. Each occurrence is
+  # checked, so --env course --env dev is refused too.
   if [ -n "$GATED" ] && in_list "$line" "$(printf '%s\n' "$GATED" | sed 's/$/*/')"; then
-    envv=""; prev=""
+    nenv=0; prev=""
     for a in "$@"; do
-      case "$prev" in --env) envv="$a" ;; esac
-      case "$a" in --env=*) envv="${a#--env=}" ;; esac
+      envv=""; isenv=0
+      case "$prev" in --env) envv="$a"; isenv=1 ;; esac
+      case "$a" in --env=*) envv="${a#--env=}"; isenv=1 ;; esac
+      if [ "$isenv" -eq 1 ]; then
+        nenv=$((nenv+1))
+        in_list "$envv" "$ENVS" || deny "environment '$envv' is not approved for this agent (approved: $(printf '%s' "$ENVS" | tr '\n' ' ')). Production, course, and other environments are executed by a human."
+      fi
       prev="$a"
     done
-    [ -n "$envv" ] || deny "gated script requires --env <environment>: $line"
-    in_list "$envv" "$ENVS" || deny "environment '$envv' is not approved for this agent (approved: $(printf '%s' "$ENVS" | tr '\n' ' ')). Production and other environments are executed by a human."
+    [ "$prev" = "--env" ] && deny "gated script: --env needs a value: $line"
+    [ "$nenv" -gt 0 ] || deny "gated script requires --env <environment>: $line"
   fi
 done <<EOF
 $SEGS
 EOF
+
+# An evidence-directory override in a command that runs a script would move the script's output
+# outside the agent's territory (the scripts write to $SCHOLARCHAIN_EVIDENCE_DIR or $TMPDIR).
+[ -n "$EVD_SET" ] && [ -n "$RUN_SCRIPT" ] &&
+  deny "setting $EVD_SET is not permitted in a command that runs a script ($RUN_SCRIPT): it redirects where the script writes. Scripts use their default evidence directory"
 
 exit 0

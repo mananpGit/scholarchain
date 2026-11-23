@@ -15,6 +15,10 @@
 // properties and forwards each to the forked storage It JVM only when it is set
 // (ItGate.storageForwardedProperties):
 //   scholarchain.it.vectorIndex, scholarchain.it.allowLiveIndexWrites
+// Inside the services dockerBuildLocal task only (alias `dockerLocal`), it reads the sbt
+// JVM system property scholarchain.docker.platform (linux/amd64 or linux/arm64; unset
+// builds for the host) and runs `git rev-parse --verify HEAD` and
+// `git status --porcelain` to tag and label the image by commit (Packaging.dockerPlan).
 // Otherwise its behaviour depends only on the files in the repository and on the JDK
 // running sbt, which must be Java 17 or newer (checked at load time).
 //
@@ -74,7 +78,12 @@
 //   sbt fmt          format all Scala and sbt sources
 //   sbt check        definition of done (see `checkSteps` below)
 //   sbt packageJobs  fat jars for the EMR batch jobs (Hadoop and Spark are Provided)
-//   sbt dockerLocal  build the services image locally (no push, digest-pinned base)
+//   sbt dockerLocal  build the services image locally (no push, digest-pinned base).
+//                    Tags scholarchain-scholarchain-services:<version> always, plus
+//                    :<full git SHA> only for a clean tree. Labels
+//                    org.opencontainers.image.revision (<sha>, or <sha>-dirty) and
+//                    org.opencontainers.image.version. For Fargate ARM64 from any host:
+//                    sbt -Dscholarchain.docker.platform=linux/arm64 dockerLocal
 
 // ---- Build-wide settings ----------------------------------------------------------
 
@@ -122,6 +131,10 @@ lazy val checkImagePins =
 lazy val checkItGateSelfTest =
   taskKey[Unit](
     "Fail if the It gate predicate or property forwarding misbehaves, or a closed It gate has no filter."
+  )
+lazy val checkDockerPlanSelfTest =
+  taskKey[Unit](
+    "Fail if dockerLocal's SHA tag, dirty-tree, OCI label, or platform logic misbehaves."
   )
 lazy val checkVersionLedgerSelfTest =
   taskKey[Unit]("Fail if the version-ledger scanner mis-flags timestamps or misses real versions.")
@@ -458,6 +471,18 @@ lazy val root = Project("scholarchain", file("."))
         "checkItGateSelfTest: predicate and forwarding hold; closed It gates filter all suites"
       )
     },
+    checkDockerPlanSelfTest := {
+      val failures = Packaging.dockerPlanSelfTest()
+      if (failures.nonEmpty)
+        throw new sbt.internal.util.MessageOnlyException(
+          s"checkDockerPlanSelfTest: ${failures.size} failure(s):\n" +
+            failures.map("  - " + _).mkString("\n")
+        )
+      streams.value.log.info(
+        "checkDockerPlanSelfTest: clean trees get version and SHA tags; dirty trees get no " +
+          "SHA tag and a <sha>-dirty revision label; platform values are validated"
+      )
+    },
     checkVersionLedgerSelfTest := {
       val failures = VersionLedger.selfTest()
       if (failures.nonEmpty)
@@ -515,6 +540,7 @@ lazy val checkSteps: Seq[String] = Seq(
   "checkVersionLedger",
   "checkItGateSelfTest",
   "checkImagePins",
+  "checkDockerPlanSelfTest",
   "checkRuntimeIsolationSelfTest",
   "checkRuntimeIsolation",
   "checkServicesRuntimeClasspath",

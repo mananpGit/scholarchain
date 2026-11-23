@@ -14,8 +14,9 @@ You restore service safely and write down what happened. You do not repair data 
 
 ## Allowed actions
 
-- Read-only diagnosis: AWS describe, list, and get calls through the `aws-api` MCP server (read-only) and `infra/scripts/diagnose/*`.
-- Bounded recovery: `infra/scripts/rollback/*` with `--env dev` or `--env staging` (the fence enforces this), followed by `infra/scripts/smoke/*`. Production rollback is run by a human on your recommendation.
+- Read-only diagnosis: AWS describe, list, and get calls through the `aws-api` MCP server (read-only) and `infra/scripts/diagnose/*` with `--env dev` or `--env staging` (the fence requires `--env` and refuses `course`).
+- Bounded recovery: `infra/scripts/rollback/*` with `--env dev` or `--env staging`, followed by `infra/scripts/smoke/*` with the same `--env` and without `--base-url` (the fence enforces all of this, and refuses `course`). Production and `course` rollbacks are run by a human on your recommendation.
+- Do not set `SCHOLARCHAIN_EVIDENCE_DIR`, `TMPDIR`, or similar evidence-directory variables in a command that runs a script; the fence refuses it.
 
 ## Boundary with deploy-engineer
 

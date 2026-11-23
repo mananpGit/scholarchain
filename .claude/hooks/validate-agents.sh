@@ -264,6 +264,39 @@ for h in .claude/hooks/*.sh; do
   printf '%s' "$REG" | grep -q "$h" || err "hook script $h is not registered in $SETTINGS"
   [ -x "$h" ] || err "hook script $h is not executable"
 done
+# A hook that times out lets the tool run, so each hook's timeout must stay above its own
+# internal deadline with margin (15 s), or the deadline refusal never gets to fire.
+for h in agent-fence.sh dangerous-command-guard.sh; do
+  dl="$(sed -n 's/^HOOK_DEADLINE=\([0-9][0-9]*\)$/\1/p' ".claude/hooks/$h" | head -1)"
+  to="$(jq -r --arg h "/$h" '[.hooks.PreToolUse[]?.hooks[]? | select(.command | endswith($h)) | (.timeout // 60)] | min // empty' "$SETTINGS" 2>/dev/null)"
+  if [ -z "$dl" ] || [ -z "$to" ]; then
+    err "cannot compare $h's HOOK_DEADLINE (${dl:-none}) with its settings timeout (${to:-none})"
+  elif [ "$to" -lt $((dl+15)) ]; then
+    err "$h: settings timeout ${to}s is not at least 15 s above its HOOK_DEADLINE ${dl}s; a timeout lets the tool run"
+  else
+    ok "$h: settings timeout ${to}s, internal deadline ${dl}s"
+  fi
+done
+# No agent may deploy, roll back, or smoke-test the course environment (human decision, Phase 12).
+for a in $(jq -r '.agents | to_entries[] | select((.value.approved_envs // []) | map(ascii_downcase) | index("course")) | .key' "$POLICY" 2>/dev/null); do
+  err "agent $a lists course in approved_envs; no agent deploys to course"
+done
+# No agent reads Terraform state: terraform allowlist entries are limited to the three forms the
+# fence's terraform screen accepts (human decision, Phase 12 U1).
+NTFBAD=0
+while IFS="$(printf '\t')" read -r a p; do
+  [ -z "$a" ] && continue
+  case "$p" in
+    "terraform fmt"|"terraform validate"|"terraform init -backend=false"|"terraform version") ;;
+    *) NTFBAD=$((NTFBAD+1)); err "agent $a: terraform allowlist entry beyond fmt, validate, init -backend=false, version: $p" ;;
+  esac
+done <<EOF
+$(jq -r '.agents | to_entries[] | .key as $k | (.value.bash_allow // [])[] | select(test("^(terraform|tofu|terragrunt)( |$|-)")) | "\($k)\t\(.)"' "$POLICY" 2>/dev/null)
+EOF
+[ "$NTFBAD" -eq 0 ] && ok "terraform allowlist entries are limited to fmt, validate, init -backend=false, version"
+for p in $(jq -r '.agents[].bash_deny_scripts[]?' "$POLICY" 2>/dev/null); do
+  [ -f "$p" ] || warn "bash_deny_scripts names a script that does not exist (yet): $p"
+done
 
 # MCP servers used by some agent
 for s in $(jq -r '.mcpServers // {} | keys[]' "$MCP" 2>/dev/null); do
@@ -462,16 +495,19 @@ fence_probe deny deploy-engineer "$S --mode submit"
 fence_probe deny factory-engineer "$S --mode submit"
 fence_probe deny "" "$S --mode submit"
 fence_probe deny general-purpose "$S --mode submit"
-fence_probe allow "$H" "$S"
-fence_probe allow "$H" "$S --help"
-fence_probe allow "$H" "$S --mode plan"
-fence_probe allow "$H" "$S --mode verify"
-fence_probe allow "$H" "$S --mode=verify"
+# The pipeline scripts are environment-gated for hadoop-engineer: --env is required and every
+# --env must be dev or staging, so a bare or --help run is refused (deliberate over-refusal).
+fence_probe deny "$H" "$S"
+fence_probe deny "$H" "$S --help"
+fence_probe deny "$H" "$S --mode plan"
+fence_probe allow "$H" "$S --env dev --mode plan"
+fence_probe allow "$H" "$S --env staging --mode verify"
+fence_probe allow "$H" "$S --env=dev --mode=verify"
 fence_probe allow "$H" "$S --mode \"plan\" --env dev --offline"
 fence_probe allow "$H" "$S --env dev --bucket b --region us-east-1 --mode verify"
-fence_probe allow "$H" "AWS_PROFILE=x $S --mode verify"
-fence_probe allow "$H" "bash $S --mode plan"
-fence_probe allow "$H" "./$S --mode plan"
+fence_probe allow "$H" "AWS_PROFILE=x $S --env dev --mode verify"
+fence_probe allow "$H" "bash $S --env dev --mode plan"
+fence_probe allow "$H" "./$S --env dev --mode plan"
 fence_probe deny entity-resolution-engineer "$S --mode plan"
 fence_probe deny spark-engineer "$S --mode verify"
 fence_probe deny storage-engineer "$S --mode plan"
@@ -479,6 +515,70 @@ fence_probe allow factory-engineer "bash -n $S"
 fence_probe deny entity-resolution-engineer "$S --mode verify"
 fence_probe deny spark-engineer "$S --mode plan"
 fence_probe deny storage-engineer "$S --mode verify"
+# run-bounded-pipeline.sh: same gate. hadoop-engineer may run plan and verify; submit
+# (Step Functions StartExecution, which adds EMR steps) is human-only; no other agent is listed.
+B=infra/scripts/pipeline/run-bounded-pipeline.sh
+fence_probe allow "$H" "$B --env dev"
+fence_probe deny "$H" "$B --help"
+fence_probe allow "$H" "$B --env dev --mode plan"
+fence_probe allow "$H" "$B --env staging --mode verify"
+fence_probe allow "$H" "$B --env dev --mode=verify"
+fence_probe allow "$H" "bash $B --env dev --mode plan"
+fence_probe deny "$H" "$B --env dev --mode submit"
+fence_probe deny "$H" "$B --env dev --mode=submit"
+fence_probe deny "$H" "$B --env dev --MODE SUBMIT"
+fence_probe deny "$H" "$B --env dev -m submit"
+fence_probe deny "$H" "$B --env dev --mode plan --mode submit"
+fence_probe deny "$H" "$B --env dev --mode su\"\"bmit"
+fence_probe deny "$H" "$B --env dev --mode \$M"
+fence_probe deny "$H" "$B --env dev --mode other"
+fence_probe deny "$H" "bash $B --env dev --mode submit"
+fence_probe deny "$H" "cd infra/scripts/pipeline; ./run-bounded-pipeline.sh --env dev --mode plan"
+fence_probe deny "$H" "infra/scripts/pipeline/run-bounded-*.sh --env dev --mode plan"
+for a in entity-resolution-engineer spark-engineer storage-engineer infra-engineer deploy-engineer incident-responder factory-engineer "" general-purpose; do
+  fence_probe deny "$a" "$B --env dev --mode plan"
+  fence_probe deny "$a" "$B --env dev --mode verify"
+  fence_probe deny "$a" "$B --env dev --mode submit"
+done
+fence_probe allow infra-engineer "bash -n $B"
+fence_probe allow factory-engineer "bash -n $B"
+# Evidence-directory overrides (script_env_deny) in a command that runs a script are refused:
+# the scripts write wherever SCHOLARCHAIN_EVIDENCE_DIR or TMPDIR points.
+fence_probe deny "$H" "SCHOLARCHAIN_EVIDENCE_DIR=docs/x $B --env dev"
+fence_probe deny "$H" "SCHOLARCHAIN_EVIDENCE_DIR=/tmp/x $B --env dev --mode plan"
+fence_probe deny "$H" "TMPDIR=docs/x $B --env dev --mode verify"
+fence_probe deny "$H" "TMPDIR=docs/x; $B --env dev --mode plan"
+fence_probe deny "$H" "TMPDIR=docs/x bash $B --env dev --mode plan"
+fence_probe deny "$H" "$B --env dev --mode plan; TMPDIR=docs/x"
+fence_probe deny "$H" "TMPDIR+=/x $B --env dev"
+fence_probe deny "$H" "\"TMPDIR\"=docs/x $B --env dev"
+fence_probe deny "$H" "TMP=docs/x $B --env dev"
+fence_probe deny "$H" "TEMP=docs/x $B --env dev"
+fence_probe deny "$H" "TEMPDIR=docs/x $B --env dev"
+fence_probe deny "$H" "SCHOLARCHAIN_RUN_DIR=docs/x $B --env dev"
+fence_probe deny "$H" "SCHOLARCHAIN_EVIDENCE_DIR=docs/x $S --mode plan"
+fence_probe deny "$H" "printf -v TMPDIR docs/x; $B --env dev"
+fence_probe deny "$H" "true \${TMPDIR::=docs/x}; $B --env dev"
+fence_probe deny "$H" "true \${SCHOLARCHAIN_EVIDENCE_DIR:=docs/x}; $B --env dev"
+fence_probe deny "$H" "echo \"\${TMPDIR=docs/x}\"; $B --env dev"
+fence_probe deny deploy-engineer "SCHOLARCHAIN_EVIDENCE_DIR=records/x infra/scripts/deploy/deploy.sh --env dev --phase verify"
+fence_probe deny deploy-engineer "TMPDIR=docs/x infra/scripts/smoke/smoke-test.sh --env dev"
+fence_probe deny deploy-engineer "TMPDIR=docs/x infra/scripts/rollback/rollback.sh --env staging"
+fence_probe deny incident-responder "TMPDIR=docs/x infra/scripts/rollback/rollback.sh --env dev"
+fence_probe deny incident-responder "SCHOLARCHAIN_EVIDENCE_DIR=docs/x infra/scripts/diagnose/d.sh"
+fence_probe deny dataset-engineer "TMPDIR=docs/x datasets/scripts/download.sh"
+fence_probe deny dataset-engineer "TMPDIR=docs/x python3 datasets/scripts/x.py"
+fence_probe deny experiment-engineer "TMPDIR=docs/x experiments/run.sh"
+fence_probe deny factory-engineer "TMPDIR=docs/x .claude/hooks/validate-agents.sh --all"
+# The same assignment forms also set variables on the existing denylist.
+fence_probe deny "$H" "printf -v PATH /tmp/e; sbt"
+fence_probe deny "$H" "echo \${PATH::=/tmp/e}; sbt"
+fence_probe deny "$H" "echo \${PATH:=/tmp/e}; sbt"
+# Without a script in the command, or without assignment, these stay available.
+fence_probe allow "$H" "TMPDIR=/tmp/x sbt test"
+fence_probe allow "$H" "printf '%s\\n' x"
+fence_probe allow "$H" "echo \${X:-a}"
+fence_probe allow "$H" "AWS_PROFILE=x $B --env dev --mode plan"
 # default-deny: a pipeline script with no entry, for hadoop-engineer and the agents with no pipeline script
 for a in "$H" entity-resolution-engineer spark-engineer storage-engineer; do
   fence_probe deny "$a" "infra/scripts/pipeline/run-stage.sh --anything"
@@ -503,6 +603,67 @@ fence_probe deny dataset-engineer "X=../infra/scripts/pipeline/emr-hadoop-smoke.
 # those prefixes still work for their own scripts
 fence_probe allow deploy-engineer "infra/scripts/smoke/smoke.sh --env dev"
 fence_probe allow dataset-engineer "datasets/scripts/download.sh"
+# No agent deploys to, rolls back, or smoke-tests the course environment (human decision).
+for a in deploy-engineer incident-responder; do
+  for sc in infra/scripts/deploy/deploy.sh infra/scripts/rollback/rollback.sh infra/scripts/smoke/smoke-test.sh; do
+    fence_probe deny "$a" "$sc --env course"
+    fence_probe deny "$a" "$sc --env=course"
+    fence_probe deny "$a" "$sc --env COURSE"
+    fence_probe deny "$a" "$sc --env cour\"\"se"
+    fence_probe deny "$a" "$sc --env dev --env course"
+    fence_probe deny "$a" "$sc --env course --env dev"
+    fence_probe deny "$a" "bash $sc --env course"
+    fence_probe deny "$a" "./$sc --env course"
+    fence_probe deny "$a" "$sc --env \$E"
+    fence_probe deny "$a" "$sc --env"
+    fence_probe deny "$a" "$sc --env prod"
+  done
+  fence_probe deny "$a" "infra/scripts/smoke/smoke-test.sh --base-url https://x"
+  fence_probe deny "$a" "infra/scripts/deploy/deploy.sh --env course --phase verify"
+  fence_probe allow "$a" "infra/scripts/smoke/smoke-test.sh --env dev"
+  # --base-url would smoke any host under a dev or staging label: refused in every spelling.
+  SM=infra/scripts/smoke/smoke-test.sh
+  fence_probe deny "$a" "$SM --env staging --base-url https://x"
+  fence_probe deny "$a" "$SM --env dev --base-url=https://x"
+  fence_probe deny "$a" "$SM --env dev --BASE-URL https://x"
+  fence_probe deny "$a" "$SM --env dev \"--base-url\" https://x"
+  fence_probe deny "$a" "$SM --env dev --base\"\"-url https://x"
+  fence_probe deny "$a" "$SM --env dev --base\\-url https://x"
+  fence_probe deny "$a" "$SM --env dev {--base-url,https://x}"
+  fence_probe deny "$a" "X=--base-url; $SM --env dev \$X https://x"
+  fence_probe deny "$a" "bash $SM --env dev --base-url https://x"
+  fence_probe deny "$a" "./$SM --env dev --base-url https://x"
+  fence_probe deny "$a" "infra/scripts/smoke//smoke-test.sh --env dev --base-url https://x"
+  fence_probe deny "$a" "$SM --base-url https://x --env dev"
+  fence_probe allow "$a" "$SM --env staging"
+  fence_probe allow "$a" "infra/scripts/rollback/rollback.sh --env dev"
+done
+fence_probe allow deploy-engineer "infra/scripts/deploy/deploy.sh --env dev --phase verify"
+fence_probe allow deploy-engineer "infra/scripts/deploy/deploy.sh --env=staging --phase push"
+fence_probe deny incident-responder "infra/scripts/deploy/deploy.sh --env dev --phase verify"
+# plan.sh is denied to deploy-engineer although its infra/scripts/deploy/ prefix would match.
+PL=infra/scripts/deploy/plan.sh
+fence_probe deny deploy-engineer "$PL --env dev"
+fence_probe deny deploy-engineer "$PL --env staging --stack runtime"
+fence_probe deny deploy-engineer "$PL --help"
+fence_probe deny deploy-engineer "$PL"
+fence_probe deny deploy-engineer "./$PL --env dev"
+fence_probe deny deploy-engineer "bash $PL --env dev"
+fence_probe deny deploy-engineer "sh $PL --env dev"
+fence_probe deny deploy-engineer "zsh $PL --env dev"
+fence_probe deny deploy-engineer "infra/scripts/deploy//plan.sh --env dev"
+fence_probe deny deploy-engineer "infra/scripts/deploy/./plan.sh --env dev"
+fence_probe deny deploy-engineer "infra/scripts/deploy/PLAN.SH --env dev"
+fence_probe deny deploy-engineer "infra/scripts/deploy/Plan.sh --env dev"
+fence_probe deny deploy-engineer "infra/scripts/deploy/pl*.sh --env dev"
+fence_probe deny deploy-engineer "infra/scripts/deploy/pla?.sh --env dev"
+fence_probe deny deploy-engineer "infra/scripts/deploy/pl\\an.sh --env dev"
+fence_probe deny deploy-engineer "infra/scripts/smoke/../deploy/plan.sh --env dev"
+fence_probe deny deploy-engineer "cd infra/scripts/deploy; ./plan.sh --env dev"
+fence_probe deny deploy-engineer "$PROJ/$PL --env dev"
+fence_probe deny deploy-engineer "true; $PL --env dev"
+fence_probe allow infra-engineer "bash -n $PL"
+fence_probe allow infra-engineer "shellcheck $PL"
 # syntax checks on a script with no entry stay available
 fence_probe allow infra-engineer "bash -n infra/scripts/pipeline/new-script.sh"
 fence_probe allow infra-engineer "sh -n infra/scripts/pipeline/new-script.sh"
@@ -623,9 +784,11 @@ fence_probe allow "$H" "touch modules/hadoop/a-b_c.d+e,f@g:h=i"
 fence_probe deny documentation-engineer "cd .claude/hooks; echo x >README.md"
 fence_probe deny build-engineer "cd docs; echo x >build.sbt"
 fence_probe deny "$H" "cd ../..; echo x >$D"
-fence_probe allow "$H" "cd modules; echo x >hadoop/y"
-fence_probe allow "$H" "cd modules/hadoop; sbt test >target/o.txt 2>&1"
-fence_probe allow "$H" "cd docs; echo x >/dev/null"
+fence_probe deny "$H" "cd modules; echo x >hadoop/y"
+fence_probe deny "$H" "cd modules/hadoop; sbt test >target/o.txt 2>&1"
+fence_probe deny "$H" "cd docs; echo x >/dev/null"
+fence_probe allow "$H" "echo x >modules/hadoop/y"
+fence_probe allow "$H" "sbt test >modules/hadoop/target/o.txt 2>&1"
 # Destinations hidden in short-option clusters.
 fence_probe deny deploy-engineer "curl -No $D https://x"
 fence_probe deny incident-responder "curl -sNo $D https://x"
@@ -637,7 +800,7 @@ fence_probe deny "$H" "cd modules/hadoop; cd -; rm build.sbt"
 fence_probe deny "$H" "X=../..; cd modules/hadoop/\$X; rm build.sbt"
 fence_probe deny "$H" "X=../..; cd \"modules/hadoop/\$X\"; rm build.sbt"
 fence_probe deny "$H" "cd -P -; ls"
-fence_probe allow "$H" "cd modules; cd hadoop; sbt test"
+fence_probe deny "$H" "cd modules; cd hadoop; sbt test"
 fence_probe deny "$H" "sed --i s/a/b/ build.sbt"
 fence_probe deny "$H" "sed --in s/a/b/ build.sbt"
 fence_probe deny "$H" "path=/tmp/e; ls"
@@ -684,7 +847,8 @@ fence_probe deny dataset-engineer "wget -a build.sbt https://x"
 fence_probe deny dataset-engineer "wget -e output_document=build.sbt https://x"
 fence_probe allow dataset-engineer "wget -O datasets/x https://x"
 fence_probe deny "$H" "cd /tmp/e; git status"
-fence_probe allow "$H" "cd modules/hadoop; git status"
+fence_probe deny "$H" "cd modules/hadoop; git status"
+fence_probe allow "$H" "git status"
 fence_probe deny "" "git switch -f main"
 fence_probe deny "" "git switch --discard-changes main"
 fence_probe deny "" "git switch -C main"
@@ -706,6 +870,241 @@ fence_probe allow "$H" "SBT_OPTS=-Xmx2g sbt"
 fence_probe allow dataset-engineer "curl -o datasets/x https://x"
 fence_probe allow "$H" "grep -n x file"
 fence_probe allow "$H" "[ -f build.sbt ]"
+# A backslash-newline joins words for the shell but not for the scan: refused for every caller.
+fence_probe deny deploy-engineer "echo \${TMP\\
+DIR::=/elsewhere}; infra/scripts/deploy/deploy.sh --env dev --phase verify"
+fence_probe deny "$H" "true \${SCHOLARCHAIN_EVIDENCE\\
+_DIR:=docs/x}; $B --env dev --mode plan"
+fence_probe deny deploy-engineer "TMP\\
+DIR=docs/x infra/scripts/smoke/smoke-test.sh --env dev"
+fence_probe deny "$H" "echo \${PA\\
+TH::=/tmp/e}; sbt"
+fence_probe deny "$H" "sbt \\
+test"
+fence_probe deny "" "git status \\
+--short"
+fence_probe allow "$H" "echo a
+echo b"
+# Known over-refusal, pinned: the assigning-expansion check reads the whole command text, so a
+# single-quoted pattern that only looks like one is refused too.
+fence_probe deny "$H" "grep -n '\${X:=v}' file"
+# Environment-gated pipeline scripts: hadoop-engineer runs them for dev and staging only.
+for sc in "$B" "$S"; do
+  fence_probe deny "$H" "$sc --env course --mode plan"
+  fence_probe deny "$H" "$sc --env=course --mode verify"
+  fence_probe deny "$H" "$sc --env COURSE --mode plan"
+  fence_probe deny "$H" "$sc --env cour\"\"se --mode plan"
+  fence_probe deny "$H" "$sc --env dev --env course --mode plan"
+  fence_probe deny "$H" "$sc --env course --env dev --mode plan"
+  fence_probe deny "$H" "bash $sc --env course --mode plan"
+  fence_probe deny "$H" "./$sc --env course --mode verify"
+  fence_probe deny "$H" "$sc --env \$E --mode plan"
+  fence_probe deny "$H" "$sc --env prod --mode plan"
+  fence_probe deny "$H" "$sc --mode plan --env"
+done
+# diagnose scripts are environment-gated for incident-responder like smoke and rollback.
+DG=infra/scripts/diagnose/diagnose.sh
+fence_probe deny incident-responder "$DG"
+fence_probe deny incident-responder "$DG --env course"
+fence_probe deny incident-responder "$DG --env=course"
+fence_probe deny incident-responder "$DG --env dev --env course"
+fence_probe deny incident-responder "$DG --env course --env dev"
+fence_probe deny incident-responder "bash $DG --env course"
+fence_probe deny incident-responder "./$DG --env course"
+fence_probe deny incident-responder "$DG --env \$E"
+fence_probe deny incident-responder "$DG --env prod"
+fence_probe deny incident-responder "$DG --env"
+fence_probe allow incident-responder "$DG --env dev"
+fence_probe allow incident-responder "$DG --env=staging"
+fence_probe deny deploy-engineer "$DG --env dev"
+# No agent reads Terraform state: only fmt, validate, and init -backend=false, with an optional -chdir.
+TD=infra/terraform/runtime
+fence_probe allow infra-engineer "terraform -chdir=infra/terraform fmt -check -recursive"
+fence_probe allow infra-engineer "terraform -chdir=$TD validate -json"
+fence_probe allow infra-engineer "terraform -chdir=$TD fmt -check"
+fence_probe allow infra-engineer "terraform -chdir=$TD validate"
+fence_probe allow infra-engineer "terraform -chdir=$TD init -backend=false"
+fence_probe allow infra-engineer "terraform -chdir=$TD init -input=false -backend=false"
+for c in plan show output graph "state list" "state show x" "state pull" refresh console providers \
+         "workspace list" "workspace show" import "force-unlock x" "output -raw service_url" "show -json" "plan -out=p" \
+         init "init -upgrade" "init -backend=true" "init -backend=false -backend=true" "init -backend=true -backend=false" \
+         "init --backend=true" "init -backend-config=x -backend=false" "init -backend" "init -backend=false -backend=false"; do
+  fence_probe deny infra-engineer "terraform $c"
+  fence_probe deny infra-engineer "terraform -chdir=$TD $c"
+done
+fence_probe deny infra-engineer "terraform"
+fence_probe deny infra-engineer "terraform -chdir=$TD"
+fence_probe deny infra-engineer "terraform -chdir $TD validate"
+fence_probe deny infra-engineer "terraform -chdir=../x validate"
+fence_probe deny infra-engineer "terraform -chdir=\$D validate"
+fence_probe deny infra-engineer "terraform -help"
+fence_probe deny infra-engineer "terraform \"show\""
+fence_probe deny infra-engineer "terraform sh\\ow"
+fence_probe deny infra-engineer "X=show; terraform \$X"
+fence_probe deny infra-engineer "terraform init \$F -backend=false"
+fence_probe deny infra-engineer "terraform validate; terraform -chdir=$TD output"
+for a in deploy-engineer incident-responder "$H" "" general-purpose; do
+  fence_probe deny "$a" "terraform output"
+  fence_probe deny "$a" "terraform show"
+  fence_probe deny "$a" "terraform -chdir=$TD output -raw service_url"
+  fence_probe deny "$a" "terraform -chdir=$TD state pull"
+  fence_probe deny "$a" "terraform validate"
+done
+# Terraform acts only inside infra/terraform/, fmt only with -check, init never -from-module,
+# and at most one -chdir.
+fence_probe allow infra-engineer "terraform fmt -check infra/terraform/runtime"
+fence_probe allow infra-engineer "terraform -chdir=$TD fmt -check -diff main.tf"
+fence_probe allow infra-engineer "terraform -chdir=$TD fmt --check"
+fence_probe deny infra-engineer "cd $TD; terraform fmt -check"
+fence_probe deny infra-engineer "cd $TD; terraform validate"
+fence_probe allow infra-engineer "terraform -chdir=$PROJ/$TD validate"
+fence_probe allow infra-engineer "terraform -chdir=infra/terraform/ validate"
+for c in "fmt" "fmt -recursive" "fmt -check=false" "fmt --check=false" "fmt -check -write=true" "fmt -write=false" "fmt -check=true" \
+         "validate other" "init -backend=false somedir" "init -backend=false -from-module=x" "init -backend=false --from-module=x" \
+         "init -backend=false -from-module x" "init -backend=false -FROM-MODULE=x" "init -from-module=x -backend=false" \
+         "fmt -check /etc" "fmt -check $PROJ/docs" "fmt -check ../x" "fmt -check ~/x" "version"; do
+  fence_probe deny infra-engineer "terraform -chdir=$TD $c"
+done
+fence_probe deny infra-engineer "terraform fmt -check"
+fence_probe deny infra-engineer "terraform fmt -check -recursive"
+fence_probe deny infra-engineer "terraform validate"
+fence_probe deny infra-engineer "terraform validate -json"
+fence_probe deny infra-engineer "terraform init -backend=false"
+fence_probe deny infra-engineer "terraform fmt -check docs"
+fence_probe deny infra-engineer "terraform fmt -check infra/terraform-evil"
+fence_probe deny infra-engineer "terraform -chdir=docs validate"
+fence_probe deny infra-engineer "terraform -chdir=modules fmt -check"
+fence_probe deny infra-engineer "terraform -chdir=/tmp/x validate"
+fence_probe deny infra-engineer "terraform -chdir=$PROJ/docs validate"
+fence_probe deny infra-engineer "terraform -chdir=infra/terraformx validate"
+fence_probe deny infra-engineer "terraform -chdir=$TD -chdir=$TD validate"
+fence_probe deny infra-engineer "terraform -chdir=$TD --chdir=docs validate"
+fence_probe deny infra-engineer "cd docs; terraform fmt -check"
+fence_probe deny infra-engineer "cd /tmp; terraform validate"
+# terraform version reads no state: exactly "terraform version", optionally with one -json.
+fence_probe allow infra-engineer "terraform version"
+fence_probe allow infra-engineer "terraform version -json"
+fence_probe deny infra-engineer "terraform version -json -json"
+fence_probe deny infra-engineer "terraform version x"
+fence_probe deny infra-engineer "terraform version -chdir=$TD"
+fence_probe deny infra-engineer "terraform -version"
+fence_probe deny infra-engineer "terraform --version"
+fence_probe deny infra-engineer "terraform version; terraform show"
+fence_probe deny deploy-engineer "terraform version"
+fence_probe deny "$H" "terraform version"
+# TF_* variables would be inherited by every terraform call inside an approved script, so they
+# are refused as assignment words and through export, env, declare, typeset, printf -v, and ${X:=v}.
+DS="infra/scripts/deploy/deploy.sh --env dev --phase verify"
+for v in "TF_CLI_ARGS_output=-state=x" "TF_CLI_ARGS=-no-color" "TF_DATA_DIR=/tmp/x" "TF_CLI_CONFIG_FILE=/tmp/e" "TF_WORKSPACE=course" "TF_VAR_x=1"; do
+  fence_probe deny deploy-engineer "$v $DS"
+  fence_probe deny deploy-engineer "export $v; $DS"
+  fence_probe deny deploy-engineer "$v; $DS"
+  fence_probe deny incident-responder "$v infra/scripts/smoke/smoke-test.sh --env dev"
+  fence_probe deny "$H" "$v $B --env dev --mode plan"
+  fence_probe deny infra-engineer "$v terraform -chdir=$TD validate"
+done
+fence_probe deny deploy-engineer "env TF_CLI_ARGS_output=-state=x $DS"
+fence_probe deny deploy-engineer "declare -x TF_DATA_DIR=/tmp/x; $DS"
+fence_probe deny deploy-engineer "typeset -x TF_DATA_DIR=/tmp/x; $DS"
+fence_probe deny deploy-engineer "readonly TF_DATA_DIR=/tmp/x; $DS"
+fence_probe deny deploy-engineer "printf -v TF_DATA_DIR /tmp/x; $DS"
+fence_probe deny deploy-engineer "true \${TF_DATA_DIR:=/tmp/x}; $DS"
+fence_probe deny deploy-engineer "\"TF_DATA_DIR\"=/tmp/x $DS"
+fence_probe deny deploy-engineer "TF_CLI_ARGS_output+=-state=x $DS"
+fence_probe deny deploy-engineer "TF_VAR_x[1]=1 $DS"
+fence_probe deny "" "TF_LOG=trace git status"
+fence_probe deny general-purpose "TF_LOG=trace ls"
+# Shell variable names are case-sensitive and terraform reads only the TF_ spelling, so a
+# lowercase tf_ name is a different, unread variable. Pinned as allowed.
+fence_probe allow deploy-engineer "tf_data_dir=/tmp/x $DS"
+# '..' reached through cd: the prefix test alone would read infra/terraform/../../.. as inside.
+fence_probe deny infra-engineer "cd infra/terraform/../../..; terraform init -backend=false"
+fence_probe deny infra-engineer "cd infra/terraform/../../..; terraform -chdir=infra/terraform validate"
+fence_probe deny infra-engineer "cd infra/terraform/..; terraform validate"
+fence_probe deny infra-engineer "cd infra/terraform/runtime/../../..; terraform fmt -check"
+fence_probe deny infra-engineer "cd infra/terraform/../..; terraform fmt -check infra/terraform"
+fence_probe deny infra-engineer "cd infra/terraform/runtime; terraform validate"
+# TERRAFORM_CONFIG (the legacy CLI-config variable) is refused like TF_*.
+fence_probe deny deploy-engineer "TERRAFORM_CONFIG=/tmp/e $DS"
+fence_probe deny deploy-engineer "TERRAFORM_CONFIG=/tmp/e; $DS"
+fence_probe deny deploy-engineer "export TERRAFORM_CONFIG=/tmp/e; $DS"
+fence_probe deny deploy-engineer "export TERRAFORM_CONFIG; $DS"
+fence_probe deny deploy-engineer "env TERRAFORM_CONFIG=/tmp/e $DS"
+fence_probe deny deploy-engineer "declare -x TERRAFORM_CONFIG=/tmp/e; $DS"
+fence_probe deny deploy-engineer "typeset -x TERRAFORM_CONFIG=/tmp/e; $DS"
+fence_probe deny deploy-engineer "readonly TERRAFORM_CONFIG=/tmp/e; $DS"
+fence_probe deny deploy-engineer "printf -v TERRAFORM_CONFIG /tmp/e; $DS"
+fence_probe deny deploy-engineer "true \${TERRAFORM_CONFIG:=/tmp/e}; $DS"
+fence_probe deny deploy-engineer "\"TERRAFORM_CONFIG\"=/tmp/e $DS"
+fence_probe deny incident-responder "TERRAFORM_CONFIG=/tmp/e infra/scripts/smoke/smoke-test.sh --env dev"
+fence_probe deny "$H" "TERRAFORM_CONFIG=/tmp/e $B --env dev --mode plan"
+fence_probe deny infra-engineer "TERRAFORM_CONFIG=/tmp/e terraform -chdir=$TD validate"
+fence_probe deny "" "TERRAFORM_CONFIG=/tmp/e git status"
+# cd is modelled only as one plain relative or absolute path. Option words, zsh stack and tilde
+# forms, and two-argument cd would be read as a directory named by the first word, so all are refused.
+fence_probe deny infra-engineer "cd infra/terraform; cd -P ../../..; terraform init -backend=false"
+fence_probe deny "$H" "cd modules/hadoop; cd -P ../..; rm build.sbt"
+fence_probe deny "$H" "cd modules/hadoop; cd -P ../../.claude/hooks; tee agent-fence.sh"
+fence_probe deny infra-engineer "cd infra terraform"
+fence_probe deny "$H" "cd modules/hadoop; cd hadoop core; rm build.sbt"
+fence_probe deny "$H" "cd -L x"
+fence_probe deny "$H" "cd -- x"
+fence_probe deny "$H" "cd ~user"
+fence_probe deny "$H" "cd ~+"
+fence_probe deny "$H" "cd +1"
+fence_probe deny "$H" "cd modules/hadoop; cd ~-; rm build.sbt"
+fence_probe deny "$H" "cd modules/hadoop; cd +1; rm build.sbt"
+fence_probe deny "$H" "cd modules/hadoop; cd -1; rm build.sbt"
+fence_probe deny "$H" "cd \"-P\" modules"
+fence_probe deny "" "cd -P modules; git status"
+fence_probe deny "$H" "cd modules/hadoop; sbt test"
+fence_probe deny "$H" "cd modules/hadoop/; sbt test >target/o.txt 2>&1"
+fence_probe deny "$H" "cd $PROJ/modules/hadoop; sbt test"
+fence_probe deny infra-engineer "cd infra/terraform/runtime; terraform fmt -check"
+# Agents do not change directory at all (human decision): cd and its relatives are refused in every
+# segment and spelling, for every subagent, __default__, and the orchestrator.
+for a in "$H" infra-engineer deploy-engineer factory-engineer general-purpose ""; do
+  for c in "cd modules" "cd" "pushd modules" "popd" "chdir modules" "builtin cd modules" "command cd modules" \
+           "command -p cd modules" "\"cd\" modules" "'cd' modules" "c\\d modules" "{c,}d modules" "\\cd modules"; do
+    fence_probe deny "$a" "$c"
+    fence_probe deny "$a" "true; $c; ls"
+  done
+  fence_probe deny "$a" "true && cd modules && ls"
+  fence_probe deny "$a" "false || cd modules; ls"
+  fence_probe deny "$a" "ls | cd modules; ls"
+  fence_probe deny "$a" "cd modules & ls"
+  fence_probe deny "$a" "(cd modules; ls)"
+  fence_probe deny "$a" "{ cd modules; ls; }"
+  fence_probe deny "$a" "X=1 cd modules; ls"
+done
+# The reviewer's escapes: brace, backslash, pipe, background, and a cd that fails.
+fence_probe deny "$H" "cd {$PROJ/.claude/hooks,}; tee agent-fence.sh"
+fence_probe deny "$H" "cd \\-; rm build.sbt"
+fence_probe deny infra-engineer "cd infra/terraform; cd {/tmp/x,}; terraform init -backend=false"
+fence_probe deny "$H" "cd modules/hadoop | rm build.sbt"
+fence_probe deny "$H" "cd modules/hadoop & rm build.sbt"
+fence_probe deny "$H" "cd modules/hadoop/nonexistent; rm build.sbt"
+fence_probe deny "$H" "cd x || rm build.sbt"
+fence_probe deny infra-engineer "cd -P ../../..; terraform init -backend=false"
+fence_probe deny infra-engineer "cd infra terraform; terraform validate"
+fence_probe deny infra-engineer "(cd infra/terraform/runtime; terraform validate)"
+fence_probe deny "$H" "cd ../../../../tmp/e; git status"
+# A directory as the command word is a cd under zsh AUTO_CD.
+fence_probe deny deploy-engineer "infra/scripts/smoke/"
+fence_probe deny deploy-engineer "infra/scripts/smoke/; tee records/deployments/x"
+fence_probe deny deploy-engineer "infra/scripts/smoke"
+fence_probe deny dataset-engineer "datasets/"
+# The usual workflows run from the repository root without cd.
+fence_probe allow infra-engineer "terraform -chdir=infra/terraform/runtime validate"
+fence_probe allow infra-engineer "terraform fmt -check -recursive infra/terraform"
+fence_probe allow infra-engineer "terraform -chdir=infra/terraform/runtime init -backend=false"
+fence_probe allow deploy-engineer "infra/scripts/smoke/smoke-test.sh --env dev"
+fence_probe allow "$H" "infra/scripts/pipeline/emr-hadoop-smoke.sh --env dev --mode plan"
+fence_probe allow "$H" "sbt test"
+fence_probe allow "$H" "sbt"
+fence_probe allow "" ".claude/hooks/validate-agents.sh --all"
+fence_probe allow "" "command -v cd"
+fence_probe allow factory-engineer "bash -n .claude/hooks/agent-fence.sh"
 ok "fence probes evaluated: $NFENCE"
 
 # Known open: the fence allows these today and that is reported, not hidden. Each prints a WARN.
@@ -726,8 +1125,6 @@ open_probe experiment-engineer "experiments/x.sh" "only one level of shell scrip
 open_probe "$H" "sed -n 'w build.sbt' x" "sed scripts can write outside the territory"
 open_probe factory-engineer ".claude/hooks/x.sh" "factory-engineer can write and run hook scripts"
 open_probe "$H" "echo x >&12-3" "read as a descriptor duplicate, though the shell writes a file of that name"
-open_probe "$H" "cd ../../../../tmp/e; git status" "the inside-repository check reads .. literally"
-open_probe infra-engineer "TF_CLI_CONFIG_FILE=/tmp/e terraform plan" "not on the variable denylist"
 open_probe "$H" "sort -uo build.sbt file" "output option at the end of a short-option cluster"
 open_probe "$H" "tree -ao build.sbt" "output option at the end of a short-option cluster"
 open_probe "$H" "sed {-i,s/a/b/} build.sbt" "a brace hides an option from the per-command screens"
@@ -739,11 +1136,10 @@ open_probe "$H" "X=-i; sed \$X s/a/b/ build.sbt" "a variable hides an option fro
 open_probe "$H" "X=-delete; find . \$X" "a variable hides an option from the per-command screens"
 open_probe "$H" "E=.en; cat \${E}v" "a secret name built from a variable; accepted limit of the pattern guard"
 open_probe "$H" "find . -delet?" "a glob could expand to an option if a file with that name exists"
-open_probe "$H" "cd modules/hadoop; cd ~-; rm build.sbt" "a zsh directory form the fence reads literally"
-open_probe "$H" "cd modules/hadoop; cd +1; rm build.sbt" "a zsh directory-stack form the fence reads literally"
-open_probe "$H" "cd modules/hadoop; cd -1; rm build.sbt" "a zsh directory-stack form the fence reads literally"
-open_probe "$H" "cd modules/hadoop; cd hadoop core; rm build.sbt" "zsh two-argument cd substitutes in the path, and the fence reads only the first"
 open_probe "$H" "grep -r --include='.en*' x ." "a quoted pattern given to a program is not read as a glob by the guard"
+open_probe infra-engineer "terraform -chdir=infra/terraform/runtime init -backend=false -plugin-dir=infra/terraform/runtime/p" "a provider binary planted in the agent's own write area (init -plugin-dir, terraform.d/plugins, .terraform/providers) can run under init or validate; review and IAM are the backstop"
+open_probe deploy-engineer "echo \$[TF_X=1]; infra/scripts/deploy/deploy.sh --env dev --phase verify" "zsh arithmetic \$[...] assigns a variable, and the fence does not read it as an assignment"
+open_probe "$H" "T\\F_X=1 sbt" "an escaped assignment-like word is read by the fence as an assignment, while the shell runs it as a command name"
 
 # File-tool probes. macOS filenames ignore case, so docs/AGENTS.md is docs/agents.md.
 write_probe() { # $1 allow|deny, $2 agent, $3 tool, $4 repository-relative path
@@ -854,11 +1250,64 @@ guard_probe allow bash "aws emr describe-cluster --cluster-id j-X"
 guard_probe allow bash "aws --region x emr list-steps --cluster-id j-X"
 guard_probe allow mcp "aws emr list-steps --cluster-id j-X"
 guard_probe allow bash "$S --mode plan"
+guard_probe allow bash "$B --env dev --mode plan"
+guard_probe allow bash "$B --env dev --mode verify"
+# Step Functions executions of the pipeline state machine add EMR steps: human-only.
+guard_probe deny bash "aws stepfunctions start-execution --state-machine-arn a"
+guard_probe deny bash "aws --region x stepfunctions start-execution --state-machine-arn a"
+guard_probe deny bash "aws --profile p --region=x stepfunctions start-execution"
+guard_probe deny bash "AWS STEPFUNCTIONS START-EXECUTION"
+guard_probe deny bash "\"aws\" 'stepfunctions' start\\-execution"
+guard_probe deny bash "/usr/local/bin/aws stepfunctions start-execution"
+guard_probe deny bash "AWS_PROFILE=p aws stepfunctions start-execution"
+guard_probe deny bash "bash -c 'aws stepfunctions start-execution'"
+guard_probe deny bash "true; aws stepfunctions start-execution"
+guard_probe deny bash "aws stepfunctions start-sync-execution --state-machine-arn a"
+guard_probe deny bash "aws stepfunctions redrive-execution --execution-arn a"
+guard_probe deny mcp "aws stepfunctions start-execution --state-machine-arn a"
+guard_probe deny mcp "stepfunctions start-execution --state-machine-arn a"
+guard_probe deny mcp "aws --region x stepfunctions start-execution"
+guard_probe deny mcp-array "aws stepfunctions list-executions --state-machine-arn a
+aws stepfunctions start-execution --state-machine-arn a"
+guard_probe allow bash "aws stepfunctions list-executions --state-machine-arn a"
+guard_probe allow bash "aws stepfunctions describe-execution --execution-arn a"
+guard_probe allow mcp "aws stepfunctions list-executions --state-machine-arn a"
+guard_probe allow bash "grep -n start-execution modules/hadoop/x"
+# One-level wrappers outside the gated directory, on throwaway files outside the repository.
+WRAP="$(mktemp -d)"
+printf '#!/bin/bash\naws stepfunctions start-execution --state-machine-arn a\n' >"$WRAP/w-sfn.sh"
+printf '#!/bin/bash\naws --region x stepfunctions start-sync-execution --state-machine-arn a\n' >"$WRAP/w-sync.sh"
+printf '#!/bin/bash\n%s/infra/scripts/pipeline/run-bounded-pipeline.sh --env dev --mode plan\n' "$PROJ" >"$WRAP/w-rbp.sh"
+printf '#!/bin/bash\nRUN-BOUNDED-PIPELINE.SH --env dev\n' >"$WRAP/w-rbp-upper.sh"
+printf '#!/bin/bash\ninfra/scripts/pipeline/emr-hadoop-smoke.sh --mode plan\n' >"$WRAP/w-emr.sh"
+printf '#!/bin/bash\nzz-probe-gated.sh --mode plan\n' >"$WRAP/w-derived.sh"
+printf '#!/bin/bash\naws stepfunctions list-executions --state-machine-arn a\n' >"$WRAP/w-read.sh"
+guard_probe deny bash "bash $WRAP/w-sfn.sh"
+guard_probe deny bash "$WRAP/w-sfn.sh"
+guard_probe deny bash "bash $WRAP/w-sync.sh"
+guard_probe deny bash "bash $WRAP/w-rbp.sh"
+guard_probe deny bash "bash $WRAP/w-rbp-upper.sh"
+guard_probe deny bash "bash $WRAP/w-emr.sh"
+guard_probe allow bash "bash $WRAP/w-read.sh"
+# The gated names come from the mode_gated_scripts keys: a name the real policy does not list
+# passes, and the same wrapper is refused under a policy copy that lists it.
+guard_probe allow bash "bash $WRAP/w-derived.sh"
+mkdir -p "$WRAP/proj/.claude/hooks"
+jq '.mode_gated_scripts["infra/scripts/pipeline/zz-probe-gated.sh"] = {agent_modes: ["plan"], human_only_modes: ["submit"]}' "$POLICY" >"$WRAP/proj/.claude/hooks/agent-policy.json"
+jq -n --arg c "bash $WRAP/w-derived.sh" --arg d "$WRAP/proj" '{tool_name:"Bash",cwd:$d,tool_input:{command:$c}}' | CLAUDE_PROJECT_DIR="$WRAP/proj" bash .claude/hooks/dangerous-command-guard.sh >/dev/null 2>&1
+rc=$?; NGUARD=$((NGUARD+1))
+[ "$rc" -eq 2 ] && ok "guard probe: deny [bash] wrapper naming a gated script taken from the policy keys" || err "guard probe: expected deny, got exit $rc for a wrapper naming a gated script taken from the policy keys"
+rm -rf "$WRAP"
 # floor invariants, as behaviour
 guard_probe deny bash "terraform apply"
 guard_probe deny bash "terraform -chdir=infra/terraform apply -auto-approve"
 guard_probe deny bash "terraform destroy"
 guard_probe deny bash "make apply"
+guard_probe deny bash "terraform refresh"
+guard_probe deny bash "terraform -chdir=infra/terraform/runtime refresh -var x=y"
+guard_probe deny bash "tofu refresh"
+guard_probe deny mcp "terraform refresh"
+guard_probe allow bash "terraform plan -refresh=false"
 guard_probe deny bash "git push --force"
 guard_probe deny bash "git push -f origin main"
 guard_probe deny bash "git push --force-with-lease"
@@ -977,9 +1426,10 @@ fi
 
 # Scripts that can submit to EMR must have a mode_gated_scripts entry. Reads the text only:
 # it misses a script that reaches the verb through another file or a built-up string.
+# Step Functions StartExecution counts, because a pipeline state machine adds the EMR steps.
 NEMR=0
 for f in $(find infra/scripts -type f 2>/dev/null | sort); do
-  grep -Eiq 'add-steps|run-job-flow|add_job_flow_steps|run_job_flow|addjobflowsteps|runjobflow|emr[[:space:]].*create-cluster' "$f" || continue
+  grep -Eiq 'add-steps|run-job-flow|add_job_flow_steps|run_job_flow|addjobflowsteps|runjobflow|emr[[:space:]].*create-cluster|stepfunctions[[:space:]].*start-execution|start_execution|startexecution' "$f" || continue
   NEMR=$((NEMR+1))
   jq -e --arg f "$f" '(.mode_gated_scripts // {})[$f].human_only_modes | length > 0' "$POLICY" >/dev/null 2>&1 || err "$f can submit to EMR but has no mode_gated_scripts entry with human_only_modes in $POLICY (infra-engineer reports it; factory-engineer adds the entry)"
 done

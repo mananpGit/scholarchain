@@ -1,0 +1,33 @@
+# staging runtime environment. Example values only. Copy to env/staging.tfvars (git-ignored).
+# Persistent: deletion protection stays on (cleanup_mode is refused outside course).
+# Note: the storage stack has only been applied for dev, so staging points at the dev storage
+# resources until a staging storage stack exists.
+
+region      = "us-east-2"
+environment = "staging"
+
+aws_account_id = "111122223333"
+
+storage_environment  = "dev"
+artifact_bucket_name = "example-scholarchain-dev-artifacts"
+vector_bucket_name   = "example-scholarchain-dev-vectors"
+storage_kms_key_arn  = "arn:aws:kms:us-east-2:111122223333:key/00000000-0000-0000-0000-000000000000"
+
+enable_nat                    = false
+enable_interface_endpoints    = false
+enable_service                = false
+enable_ingress                = false
+enable_neptune                = false
+enable_emr                    = false
+enable_pipeline_orchestration = false
+create_dashboard              = false
+# EMR work bucket (storage only). Needed by enable_emr; it survives enable_emr = false and goes
+# only with cleanup_mode. EMR is DEFERRED by the human, so both stay false.
+create_emr_bucket = false
+
+vpc_cidr = "10.61.0.0/16"
+
+deploy_trusted_principal_arns    = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+live_test_trusted_principal_arns = []
+
+alarm_email_addresses = []

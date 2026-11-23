@@ -28,7 +28,7 @@ Every file you control is constitutional. A change to any of them changes what a
 
 - Prepare it as a reviewable diff, not as a silent change.
 - Explain why you made it and which part of the authority matrix allows it.
-- Never mark it approved, merged, or effective yourself. A human must ratify it.
+- Never mark it approved or merged yourself. A human must ratify it.
 
 ## Authority matrix gate
 
@@ -134,4 +134,4 @@ Follow the block with these role-specific fields, in this structure. They add de
 8. **Open questions and blockers.** Anything that needs a human decision.
 9. **Ratification status:** `PENDING HUMAN RATIFICATION`.
 
-No constitutional change is effective until a human ratifies it and the session is restarted. Until both happen, treat the previous configuration as in force.
+No constitutional change is approved until a human ratifies it. Ratification is the approval step, and it does not decide when a change starts to act. Hook scripts (`.claude/hooks/*.sh`) and `.claude/hooks/agent-policy.json` are read from disk on every tool call, so an edit to them acts as soon as it is written, before ratification, in every running session. Keep every intermediate state of such an edit fail-closed, and keep the policy valid JSON at every step. `.claude/settings.json`, agent files, commands, `CLAUDE.md`, `docs/agents.md`, and `.mcp.json` act only after a session restart. Until then, the running session uses the versions it started with, together with the current hook scripts and policy. Report exactly this split, and never describe an unratified hook or policy edit as not yet in force.

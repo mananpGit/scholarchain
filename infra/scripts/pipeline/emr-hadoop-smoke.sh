@@ -61,10 +61,13 @@
 # removes its own working directories (enrichment-pending, _consolidate) inside an unfinished job, and
 # verify treats any left in a finished one as a failure.
 #
-# Assumed, and not yet provisioned (infra/terraform has no EMR definitions): an emr-7.x cluster tagged
-# Project=scholarchain, Environment=<env>, ManagedBy=terraform; a bucket tagged Project and Environment
-# with default SSE-KMS; an instance profile that can read and write smoke/<env>/* in that bucket, use its
-# key, and delete the driver's working directories (security-relevant: needs human approval). Credentials
+# Assumed (now defined, gated off, in infra/terraform/runtime: enable_emr, create_emr_bucket): an emr-7.x
+# cluster tagged Project=scholarchain, Environment=<env>, ManagedBy=terraform; a bucket tagged Project and
+# Environment with default SSE-KMS; an instance profile that can read the bucket, use its key, and write
+# and delete only under smoke/<env>/hadoop/ (the output root and the driver's working directories). This
+# script's uploads (smoke/<env>/artifacts/, manifests/, inputs/) are read-only for nodes: the node role
+# does not grant writes there and the bucket policy denies them, and existing uploads are checked by S3
+# SHA-256 checksums, not user metadata (security-relevant: needs human approval). Credentials
 # agents can reach must not allow elasticmapreduce:AddJobFlowSteps, elasticmapreduce:RunJobFlow, or S3
 # delete. Credentials come from the operator's environment (AWS_PROFILE and so on), never from here.
 #
@@ -238,7 +241,7 @@ require_tools() {
     command -v aws >/dev/null 2>&1 || die "$EXIT_REFUSED" "required tool not found: the AWS CLI"
   fi
   if [ "$MODE" = "submit" ]; then
-    for tool in sbt unzip; do
+    for tool in sbt unzip openssl; do
       command -v "$tool" >/dev/null 2>&1 || die "$EXIT_REFUSED" "required tool not found: $tool"
     done
   fi
@@ -256,6 +259,9 @@ sha256_stdin() {
 }
 
 sha256_file() { sha256_stdin <"$1"; }
+
+# Base64 of the raw SHA-256 digest: the form S3 uses for ChecksumSHA256 (x-amz-checksum-sha256).
+sha256_b64_file() { openssl dgst -sha256 -binary <"$1" | openssl base64 -A; }
 
 byte_size() { wc -c <"$1" | tr -d ' '; }
 
@@ -552,32 +558,43 @@ build_jar() {
 
 check_existing_object() {
   # An object at a content-addressed key must already hold those bytes. It is never replaced.
-  local key="$1" sha="$2" head="$3" got
-  got="$(jq -r '.Metadata.sha256 // "none"' "$head")"
-  [ "$got" = "$sha" ] ||
-    die "$EXIT_REFUSED" "s3://$BUCKET/$key exists with sha256 metadata '$got', expected '$sha'. Not overwriting it; a human must inspect it"
-  log "exists, not uploading:   s3://$BUCKET/$key"
+  # The check uses the S3 object checksum, not user metadata: S3 computes and verifies
+  # ChecksumSHA256 from the bytes it stored, so a writer cannot keep the checksum while
+  # changing the content (user metadata such as x-amz-meta-sha256 can be copied onto any bytes).
+  # An object without a full-object SHA-256 checksum is refused, never trusted.
+  local key="$1" b64="$2" head="$3" got kind
+  got="$(jq -r '.ChecksumSHA256 // "none"' "$head")"
+  kind="$(jq -r '.ChecksumType // "FULL_OBJECT"' "$head")"
+  [ "$got" = "$b64" ] && [ "$kind" = "FULL_OBJECT" ] ||
+    die "$EXIT_REFUSED" "s3://$BUCKET/$key exists with S3 SHA-256 checksum '$got' ($kind), expected '$b64' (FULL_OBJECT). Not overwriting it; a human must inspect it"
+  log "exists, checksum verified, not uploading: s3://$BUCKET/$key"
 }
 
 put_create_only() {
-  local key="$1" file="$2" sha head="$WORK/head.json" err="$WORK/aws.err"
+  local key="$1" file="$2" sha b64 head="$WORK/head.json" err="$WORK/aws.err"
   sha="$(sha256_file "$file")"
-  if aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" --output json >"$head" 2>"$err"; then
-    check_existing_object "$key" "$sha" "$head"
+  b64="$(sha256_b64_file "$file")"
+  if aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" --checksum-mode ENABLED \
+    --output json >"$head" 2>"$err"; then
+    check_existing_object "$key" "$b64" "$head"
     return 0
   fi
   grep -Eq '\(404\)|Not Found|NoSuchKey' "$err" ||
     die "$EXIT_REFUSED" "could not check s3://$BUCKET/$key: $(cat "$err")"
+  # S3 rejects the upload if the received bytes do not match --checksum-sha256. The sha256 user
+  # metadata is kept for humans reading the object; nothing trusts it.
   if aws s3api put-object --region "$REGION" --bucket "$BUCKET" --key "$key" --body "$file" \
-    --if-none-match '*' --metadata "sha256=$sha" --output json >/dev/null 2>"$err"; then
+    --if-none-match '*' --checksum-algorithm SHA256 --checksum-sha256 "$b64" \
+    --metadata "sha256=$sha" --output json >/dev/null 2>"$err"; then
     log "uploaded:                s3://$BUCKET/$key"
     return 0
   fi
   # Lost a race with another writer of the same key: the precondition protected the object.
   if grep -Eq 'PreconditionFailed|\(412\)' "$err"; then
-    aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" --output json >"$head" ||
+    aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" --checksum-mode ENABLED \
+      --output json >"$head" ||
       die "$EXIT_REFUSED" "could not read s3://$BUCKET/$key after a create-only conflict"
-    check_existing_object "$key" "$sha" "$head"
+    check_existing_object "$key" "$b64" "$head"
     return 0
   fi
   die "$EXIT_REFUSED" "create-only upload of s3://$BUCKET/$key failed: $(cat "$err")"
@@ -685,6 +702,7 @@ verify_outputs() {
   # 1. Independent of the chain report: every job and every output directory holds a sidecar. stats/ is
   # exempt: it is the driver's internal per-reducer metrics, which it never gives a sidecar.
   report_interrupted_runs >>"$failures" || true
+  # shellcheck disable=SC2129 # style only: separate appends keep each numbered check readable
   jq -r '
     . as $keys
     | [$keys[]

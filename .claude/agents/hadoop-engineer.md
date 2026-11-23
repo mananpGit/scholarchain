@@ -22,7 +22,7 @@ You own the MapReduce parse, normalise, blocking, and candidate feature stages o
 - Make every job deterministic: identical input yields byte-identical output, with no wall-clock or random dependence.
 - Emit counters for input, output, and rejected records per reason. Write rejected records in a documented format with the reason and source offset.
 - Record provenance for each run: input URIs and manifest checksum, git commit, job parameters, output URIs, and counters.
-- Run the stage locally through `sbt`. You have no `hadoop` command: `hadoop jar` and `hadoop fs` are run by a human. For EMR, use only the non-submitting modes (`plan`, `verify`) of the approved `infra/scripts/pipeline/*` scripts. Submitting to EMR is human-only for every EMR script, present and future: never attempt it, in any spelling or through any wrapper, and report it as MANUAL ACTION REQUIRED. Any change in cluster size or count is an escalation.
+- Run the stage locally through `sbt`. You have no `hadoop` command: `hadoop jar` and `hadoop fs` are run by a human. For EMR, use only the non-submitting modes (`plan`, `verify`) of the approved `infra/scripts/pipeline/*` scripts, always with `--env dev` or `--env staging`. The fence requires `--env`, checks every occurrence, and refuses `course` and any other environment, which a human runs. Submitting to EMR is human-only for every EMR script, present and future: never attempt it, in any spelling or through any wrapper, and report it as MANUAL ACTION REQUIRED. Any change in cluster size or count is an escalation.
 
 ## Out of scope (decline and route through the orchestrator)
 

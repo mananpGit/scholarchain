@@ -1,5 +1,5 @@
 ---
-description: Run the ScholarChain batch pipeline (Hadoop parse, entity resolution, Spark graph build, storage load) on a sample locally, stage by stage, with provenance checks. On an existing EMR cluster only the Hadoop stage has a script, and a human submits it.
+description: Run the ScholarChain batch pipeline (Hadoop parse, entity resolution, Spark graph build, storage load) on a sample locally, stage by stage, with provenance checks. On an existing EMR cluster agents run only the plan and verify modes of the pipeline scripts, and a human submits.
 argument-hint: <local|emr> <dataset-manifest-version> [sample-name] [emr-cluster-id]
 disable-model-invocation: true
 ---
@@ -23,7 +23,7 @@ Arguments: `$ARGUMENTS`
 2. **Per-stage tests.** `sbt check` passes for the tree before any run.
 3. **Provenance.** Each stage reports its input URIs and checksums, commit, parameters, output URIs, and record counts (input, output, rejected). The next stage starts only if the previous stage's provenance is complete.
 4. **Determinism and invariants.** hadoop-engineer gives a deterministic output check, entity-resolution-engineer a match-policy version and the core `MatchDecision` schema version used, spark-engineer output invariants, and storage-engineer idempotent load counts.
-5. **EMR and scale.** EMR runs use only an existing Terraform-provisioned cluster, through `infra/scripts/pipeline/*`. Creating or resizing clusters, or exceeding the documented sample size, needs human approval first (an expensive scale change). Submitting to EMR is human-only for every EMR script, present and future: a human runs it outside Claude Code. Today only `hadoop-engineer` has a script in that directory (`emr-hadoop-smoke.sh`, modes `plan` and `verify`). The entity-resolution, Spark, and storage stages have none: they run locally, and in `emr` mode they stop and report BLOCKED-ON infra-engineer until a script with its own fence entry exists.
+5. **EMR and scale.** EMR runs use only an existing Terraform-provisioned cluster, through `infra/scripts/pipeline/*`. Creating or resizing clusters, or exceeding the documented sample size, needs human approval first (an expensive scale change). Submitting to EMR is human-only for every EMR script, present and future: a human runs it outside Claude Code. Today only `hadoop-engineer` is listed for scripts in that directory: `emr-hadoop-smoke.sh` and `run-bounded-pipeline.sh` (the Hadoop-then-Spark state machine run), modes `plan` and `verify` in both, with `--env dev` or `--env staging` only. The fence requires `--env` and refuses `course`, which a human runs. The entity-resolution, Spark, and storage stages are listed for none: they run locally, and in `emr` mode they stop and report BLOCKED-ON infra-engineer (no script for the stage) or BLOCKED-ON factory-engineer (a script exists but the stage owner is not listed) until a script and fence listing exist.
 6. **Storage load is non-destructive.** No truncation or deletion.
 
 ## Procedure

@@ -20,6 +20,11 @@ Replace `<env>` with `dev` or `staging`, and `<profile>` with your admin profile
 1. The burst stack is already destroyed, and its post-destroy verification passed
    (`infra/scripts/cleanup/neptune-burst-destroy-checklist.md`). Burst first, storage last,
    always.
+   The same holds for every runtime stack workspace (`infra/terraform/runtime`, Phase 12): its
+   QueryAudit table, secrets, ECR repository, EMR bucket, runtime Neptune cluster and A5 test
+   index are encrypted with, or stored under, the storage CMK and vector bucket, and it attaches
+   inline policies to the storage integration-test and loader roles. Remove each runtime
+   environment first (`infra/scripts/cleanup/cleanup.sh`), then this stack.
 2. Anything worth keeping (reports, run manifests, provenance) has been copied out by the
    human. Nothing in this stack is recoverable after step 4: no final snapshot or backup is
    kept, and PITR backups are deleted with their tables.

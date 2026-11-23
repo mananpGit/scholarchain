@@ -158,9 +158,12 @@ data "aws_iam_policy_document" "loader" {
     resources = local.all_index_arns
   }
 
+  # Phase 12: ListVectors added (read-only, index-scoped) so the loader can audit a whole index
+  # for stale model versions and duplicate keys; Phase 8 found it missing. In-place update of
+  # aws_iam_role_policy.loader only.
   statement {
     sid       = "S3VectorsLoad"
-    actions   = ["s3vectors:QueryVectors", "s3vectors:GetVectors", "s3vectors:GetIndex", "s3vectors:PutVectors"]
+    actions   = ["s3vectors:QueryVectors", "s3vectors:GetVectors", "s3vectors:GetIndex", "s3vectors:PutVectors", "s3vectors:ListVectors"]
     resources = local.vector_idx_arns
   }
 

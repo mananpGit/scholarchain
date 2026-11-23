@@ -15,7 +15,7 @@
       "Bash(sbt -batch check)",
       "Bash(sbt test)",
       "Bash(sbt -batch test)",
-      "Bash(terraform fmt:*)",
+      "Bash(terraform fmt -check:*)",
       "Bash(terraform validate:*)",
       "Bash(bash -n:*)",
       "Bash(sh -n:*)",
@@ -150,6 +150,9 @@
       "Bash(aws emr add-steps:*)",
       "Bash(aws emr create-cluster:*)",
       "Bash(aws emr run-job-flow:*)",
+      "Bash(aws stepfunctions start-execution:*)",
+      "Bash(aws stepfunctions start-sync-execution:*)",
+      "Bash(aws stepfunctions redrive-execution:*)",
       "Bash(aws ec2 terminate-instances:*)",
       "Bash(aws iam attach-user-policy:*)",
       "Bash(aws iam attach-role-policy:*)",
@@ -186,13 +189,13 @@
       {
         "matcher": "Bash|mcp__aws-api__call_aws",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/dangerous-command-guard.sh", "timeout": 30 }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/dangerous-command-guard.sh", "timeout": 90 }
         ]
       },
       {
         "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/agent-fence.sh", "timeout": 30 }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/agent-fence.sh", "timeout": 90 }
         ]
       },
       {

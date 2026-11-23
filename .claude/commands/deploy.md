@@ -12,8 +12,8 @@ Arguments: `$ARGUMENTS`
 
 ## Gates (the orchestrator checks the first two before invoking, and deploy-engineer re-checks all of them)
 
-1. **Environment approved.** The environment is `dev` or `staging`. For anything else, stop: production deploys are run by a human.
-2. **Human apply confirmed.** The human has confirmed in this conversation that the referenced plan (produced by infra-engineer) was reviewed and applied outside Claude Code. If not, stop and ask. No agent runs `terraform apply`.
+1. **Environment approved.** The environment is `dev` or `staging`. For anything else, including `course`, stop: production and `course` deploys are run by a human.
+2. **Human apply confirmed.** The human has confirmed in this conversation that the referenced plan (run by a human, because agents do not read Terraform state) was reviewed and applied outside Claude Code. If not, stop and ask. No agent runs `terraform apply`.
 3. **Clean tree.** `git status --porcelain` is empty, and HEAD equals the release commit.
 4. **Rollback path.** A previous release record exists under `records/releases/` (or this is the first release and the human has acknowledged that), and `infra/scripts/rollback/` contains a rollback script for the environment.
 5. **Smoke tests.** These run after the deploy. A failure triggers the rollback gate.
@@ -21,7 +21,7 @@ Arguments: `$ARGUMENTS`
 ## Procedure
 
 1. Invoke `deploy-engineer` with the environment, commit, and plan reference from the arguments, and nothing else.
-2. deploy-engineer runs `infra/scripts/deploy/*` with `--env <env>`, then `infra/scripts/smoke/*`, and on failure `infra/scripts/rollback/*` followed by smoke again.
+2. deploy-engineer runs `infra/scripts/deploy/*` except `plan.sh` with `--env <env>`, then `infra/scripts/smoke/*` with the same `--env` and no `--base-url`, and on failure `infra/scripts/rollback/*` followed by smoke again.
 3. deploy-engineer writes `records/deployments/<...>` and `records/releases/<...>`.
 4. Relay deploy-engineer's report verbatim to the human, including the outcome (DEPLOYED, ROLLED BACK, or ABORTED) and any escalations.
 

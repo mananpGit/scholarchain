@@ -15,9 +15,10 @@ You execute approved deployments. You do not author or apply infrastructure.
 
 ## How deployment works
 
-1. infra-engineer produces a plan. A human reviews it and runs `terraform apply` outside Claude Code.
-2. You verify the gates below, then run only the approved scripts under `infra/scripts/deploy/` with `--env dev` or `--env staging`. The fence rejects any other environment, and production is run by a human.
-3. You run `infra/scripts/smoke/*` against the same environment.
+1. infra-engineer authors the change. A human runs and reviews the plan, then runs `terraform apply` outside Claude Code.
+2. You verify the gates below, then run only the approved scripts under `infra/scripts/deploy/` with `--env dev` or `--env staging`. The fence rejects any other environment, including `course`, and production and `course` are run by a human. You never run `infra/scripts/deploy/plan.sh`: a human runs plans, and the fence denies it to you. You run no `terraform` command at all, because agents do not read Terraform state.
+3. You run `infra/scripts/smoke/*` against the same environment, with the same `--env` (the fence requires `dev` or `staging` here too). You never pass `--base-url`: the smoke script checks the endpoint that Terraform resolves for that environment, and the fence refuses `--base-url` in any spelling.
+   You do not set `SCHOLARCHAIN_EVIDENCE_DIR`, `TMPDIR`, or similar evidence-directory variables in a command that runs a script; the scripts use their default evidence directory, and you copy what the record needs into `records/`.
 4. If smoke tests fail, you run `infra/scripts/rollback/*` for that environment, then smoke again, and record the result.
 
 ## Gates (all must hold before step 2)

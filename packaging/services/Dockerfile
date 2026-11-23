@@ -5,6 +5,12 @@
 # passes the base image from project/Versions.scala (Versions.javaRuntimeImage).
 # The build refuses to run unless that value is pinned as <repo>:<tag>@sha256:<digest>.
 #
+# The image is tagged and labelled outside this file, by `docker build --tag/--label`
+# arguments computed in Packaging.dockerPlan: <image>:<version> always, <image>:<git SHA>
+# only for a clean tree, and the OCI labels org.opencontainers.image.revision (<sha> or
+# <sha>-dirty) and org.opencontainers.image.version. The target platform is the host's
+# unless -Dscholarchain.docker.platform is given.
+#
 # No default base image is given on purpose, so an unpinned base can never be used.
 # Contains no secrets, endpoints, or registry names. Runtime secrets come from AWS
 # Secrets Manager (CLAUDE.md), and pushing/deploying belongs to infra and deploy agents.

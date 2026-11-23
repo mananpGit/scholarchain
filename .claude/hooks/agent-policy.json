@@ -5,7 +5,7 @@
   "never_write": [".git", ".git/*", "*/.git", "*/.git/*"],
   "create_only": ["experiments/results/raw/*"],
   "common_bash": [
-    "ls", "pwd", "cd", "cat", "head", "tail", "wc", "grep", "egrep", "rg", "find", "tree", "stat", "file",
+    "ls", "pwd", "cat", "head", "tail", "wc", "grep", "egrep", "rg", "find", "tree", "stat", "file",
     "diff", "cmp", "sort", "uniq", "cut", "tr", "sed", "jq", "echo", "printf", "true", "false", "test", "[",
     "which", "command -v", "type", "date", "basename", "dirname", "realpath", "readlink", "du", "df",
     "comm", "column", "nl", "paste", "shasum", "sha256sum",
@@ -14,8 +14,13 @@
   ],
   "path_checked_bash": ["mkdir", "touch", "rm", "chmod", "mv", "cp", "tee"],
   "gated_script_dirs": ["infra/scripts/pipeline"],
+  "script_env_deny": ["SCHOLARCHAIN_EVIDENCE_DIR", "SCHOLARCHAIN_*_DIR", "TMPDIR", "TMP", "TEMP", "TEMPDIR"],
   "mode_gated_scripts": {
     "infra/scripts/pipeline/emr-hadoop-smoke.sh": {
+      "agent_modes": ["plan", "verify"],
+      "human_only_modes": ["submit"]
+    },
+    "infra/scripts/pipeline/run-bounded-pipeline.sh": {
       "agent_modes": ["plan", "verify"],
       "human_only_modes": ["submit"]
     }
@@ -54,7 +59,9 @@
     "hadoop-engineer": {
       "write_allow": ["modules/hadoop/*"],
       "write_deny": [],
-      "bash_allow": ["sbt", "scalafmt", "infra/scripts/pipeline/emr-hadoop-smoke.sh"]
+      "bash_allow": ["sbt", "scalafmt", "infra/scripts/pipeline/emr-hadoop-smoke.sh", "infra/scripts/pipeline/run-bounded-pipeline.sh"],
+      "env_gated_prefixes": ["infra/scripts/pipeline/"],
+      "approved_envs": ["dev", "staging"]
     },
     "entity-resolution-engineer": {
       "write_allow": ["modules/entity-resolution/*"],
@@ -94,13 +101,14 @@
     "infra-engineer": {
       "write_allow": ["infra/terraform/*", "infra/scripts/*", ".github/workflows/*"],
       "write_deny": [],
-      "bash_allow": ["terraform fmt", "terraform validate", "terraform init", "terraform plan", "terraform providers", "terraform version", "terraform show", "terraform output", "terraform graph", "terraform state list", "terraform state show", "terraform -chdir=", "tflint", "tfsec", "checkov", "trivy config", "shellcheck", "bash -n", "sh -n", "aws sts get-caller-identity"]
+      "bash_allow": ["terraform fmt", "terraform validate", "terraform init -backend=false", "terraform version", "tflint", "tfsec", "checkov", "trivy config", "shellcheck", "bash -n", "sh -n", "aws sts get-caller-identity"]
     },
     "deploy-engineer": {
       "write_allow": ["records/deployments/*", "records/releases/*"],
       "write_deny": [],
-      "bash_allow": ["infra/scripts/deploy/", "infra/scripts/smoke/", "infra/scripts/rollback/", "terraform show", "terraform output", "curl"],
-      "env_gated_prefixes": ["infra/scripts/deploy/", "infra/scripts/rollback/"],
+      "bash_allow": ["infra/scripts/deploy/", "infra/scripts/smoke/", "infra/scripts/rollback/", "curl"],
+      "bash_deny_scripts": ["infra/scripts/deploy/plan.sh"],
+      "env_gated_prefixes": ["infra/scripts/deploy/", "infra/scripts/rollback/", "infra/scripts/smoke/"],
       "approved_envs": ["dev", "staging"]
     },
     "experiment-engineer": {
@@ -117,7 +125,7 @@
       "write_allow": ["docs/incidents/*"],
       "write_deny": [],
       "bash_allow": ["infra/scripts/rollback/", "infra/scripts/smoke/", "infra/scripts/diagnose/", "curl"],
-      "env_gated_prefixes": ["infra/scripts/rollback/"],
+      "env_gated_prefixes": ["infra/scripts/rollback/", "infra/scripts/smoke/", "infra/scripts/diagnose/"],
       "approved_envs": ["dev", "staging"]
     },
     "dependency-updater": {

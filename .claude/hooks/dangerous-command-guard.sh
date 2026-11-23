@@ -8,13 +8,16 @@
 #   - disk wipes (mkfs, dd of=/dev/*, diskutil erase*, wipefs, shred), sudo/doas
 #   - terraform/tofu/terragrunt apply and destroy in every form and via wrappers
 #     (bash -c, docker images, make/just/task targets, scripts it can read),
-#     plus state-mutating terraform verbs and -auto-approve
+#     plus state-mutating terraform verbs (state rm/mv/push, import, taint,
+#     refresh, ...) and -auto-approve
 #   - git push --force / -f / --force-with-lease / --force-if-includes / --mirror /
 #     --delete / +refspec / :refspec
 #   - destructive or access-opening AWS CLI operations (S3, DynamoDB, Neptune,
 #     neptunedata, S3 Vectors, ECR, KMS, EMR, IAM, EC2 ...)
 #   - direct EMR step submission and cluster creation (add-steps, run-job-flow,
-#     create-cluster; human-only)
+#     create-cluster; human-only), and starting a Step Functions execution
+#     (start-execution, start-sync-execution, redrive-execution), because the
+#     pipeline state machine adds EMR steps
 #   - secret reads through the shell (.env*, credentials, keys, tfstate,
 #     Secrets Manager / SSM / KMS decrypt, credential helpers)
 #   - direct AWS infrastructure mutation outside Terraform (policy rule; scripts
@@ -25,9 +28,9 @@
 set -u
 # Claude Code treats any exit other than 2 as non-blocking, and lets the tool run after a hook
 # times out (both observed). So a crash must become a block, and the checks stop themselves
-# before the 30-second hook timeout.
+# at this deadline, well before the 90-second hook timeout in .claude/settings.json.
 trap 'rc=$?; [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || { echo "dangerous-command-guard: internal error $rc; failing closed." >&2; exit 2; }' EXIT
-HOOK_DEADLINE=25
+HOOK_DEADLINE=60
 
 INPUT="$(cat)"
 if ! command -v jq >/dev/null 2>&1; then
@@ -202,7 +205,7 @@ check_terraform() {
   if printf '%s' "$s" | grep -Eq '(^| )-auto-approve( |=|$)'; then
     block "terraform-apply-destroy" "-auto-approve is never permitted: $s"
   fi
-  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(terraform|tofu|terragrunt)[^ ]*( [^ ]+)* (state (rm|mv|push|replace-provider)|force-unlock|import|taint|untaint|workspace delete)( |$)'; then
+  if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(terraform|tofu|terragrunt)[^ ]*( [^ ]+)* (state (rm|mv|push|replace-provider)|force-unlock|import|taint|untaint|workspace delete|refresh)( |$)'; then
     block "terraform-apply-destroy" "State-mutating terraform verb (deployment-equivalent): $s"
   fi
   if printf '%s' "$s" | grep -Eq '(^|[^a-z0-9_-])(cdktf (deploy|destroy)|pulumi (up|destroy|update))( |$)'; then
@@ -276,7 +279,7 @@ check_aws() {
     # ---- policy: AWS infrastructure only through Terraform ----
     case "$INFRA_SERVICES" in *" $svc "*)
       case "$svc:$op" in
-        dynamodb:put-item|dynamodb:update-item|s3vectors:put-vectors|s3api:put-object|s3api:create-multipart-upload|s3api:upload-part|s3api:complete-multipart-upload|logs:start-query|athena:start-query-execution|stepfunctions:start-execution|glue:start-job-run) ;;
+        dynamodb:put-item|dynamodb:update-item|s3vectors:put-vectors|s3api:put-object|s3api:create-multipart-upload|s3api:upload-part|s3api:complete-multipart-upload|logs:start-query|athena:start-query-execution|glue:start-job-run) ;;
         *) case "$op" in create-*|modify-*|update-*|put-*|attach-*|associate-*|authorize-*|enable-*|run-*|start-*|import-*|register-*|restore-*|copy-*|replace-*|set-*|deploy|package|tag-*|untag-*|tag-resource|untag-resource)
              printf 'POLICY|terraform-only|direct AWS infrastructure mutation must go through Terraform (infra-engineer authors, human applies)|aws %s %s\n' "$svc" "$op" ;;
            esac ;;
@@ -294,6 +297,10 @@ check_emr_human_only() {
   if printf '%s' "$s" | grep -Eq "(^|[^a-z0-9_-])aws( [^ ]+)* (add-steps|run-job-flow)$end" ||
      printf '%s' "$s" | grep -Eq "(^|[^a-z0-9_-])aws( [^ ]+)* emr( [^ ]+)* create-cluster$end"; then
     block "emr-human-only" "EMR step submission and cluster creation are run by a human outside Claude Code. Command: $s"
+  fi
+  # The pipeline state machine adds EMR steps, so starting or redriving an execution is a submit.
+  if printf '%s' "$s" | grep -Eq "(^|[^a-z0-9_-])aws( [^ ]+)* stepfunctions( [^ ]+)* (start-execution|start-sync-execution|redrive-execution)$end"; then
+    block "emr-human-only" "Starting a Step Functions execution submits the pipeline's EMR steps and is run by a human outside Claude Code. Command: $s"
   fi
 }
 
@@ -436,6 +443,10 @@ run_checks "$NCMD" direct
 
 # Wrapper coverage: scan scripts that the command executes (one level deep).
 if [ "$TOOL" = "Bash" ]; then
+  # Names of the human-only-mode scripts, from the mode_gated_scripts keys, plus the two known
+  # today in case the policy cannot be read. A wrapper that names one is refused below.
+  GATED_NAMES="$( { jq -r '.mode_gated_scripts // {} | keys[] | split("/") | last | sub("\\.(sh|bash|zsh)$"; "") | ascii_downcase' "$PROJ/.claude/hooks/agent-policy.json" 2>/dev/null; printf 'emr-hadoop-smoke\nrun-bounded-pipeline\n'; } | grep -E '^[a-z0-9_.+-]+$' | sed 's/[.+]/\\&/g' | sort -u | tr '\n' '|')"
+  GATED_NAMES="${GATED_NAMES%|}"
   set -f
   # shellcheck disable=SC2086
   set -- $(printf '%s' "$CMD" | tr -d "\"'" | tr ';&|()`<>' '        ')
@@ -463,7 +474,7 @@ if [ "$TOOL" = "Bash" ]; then
     rel="${f#"$PROJ"/}"
     case "$rel" in infra/scripts/pipeline/*) ;; *)
       if ! jq -e --arg f "$rel" '.mode_gated_scripts // {} | has($f)' "$PROJ/.claude/hooks/agent-policy.json" >/dev/null 2>&1; then
-        if printf '%s' "$(norm "$content")" | grep -Eq '(^|[^a-z0-9_-])(add-steps|run-job-flow)( |$)|emr( [^ ]+)* create-cluster( |$)|emr-hadoop-smoke'; then
+        if printf '%s' "$(norm "$content")" | grep -Eq "(^|[^a-z0-9_-])(add-steps|run-job-flow|start-execution|start-sync-execution|redrive-execution)( |\$)|emr( [^ ]+)* create-cluster( |\$)|($GATED_NAMES)"; then
           block "emr-human-only" "$rel is not a listed script but can submit to EMR or calls one that can."
         fi
       fi ;;

@@ -12,8 +12,8 @@ Arguments: `$ARGUMENTS`
 
 ## Gates
 
-1. **Read-only first.** Diagnosis uses only read-only AWS inspection (`aws-api` MCP server with `READ_OPERATIONS_ONLY=true`), logs, and `infra/scripts/diagnose/*`.
-2. **Bounded recovery only.** Recovery is limited to `infra/scripts/rollback/*` and `infra/scripts/smoke/*` in `dev` or `staging`. Production recovery is executed by a human.
+1. **Read-only first.** Diagnosis uses only read-only AWS inspection (`aws-api` MCP server with `READ_OPERATIONS_ONLY=true`), logs, and `infra/scripts/diagnose/*` with `--env dev` or `--env staging`.
+2. **Bounded recovery only.** Recovery is limited to `infra/scripts/rollback/*` and `infra/scripts/smoke/*` (no `--base-url`) in `dev` or `staging`. The fence enforces the environment on diagnose, rollback, and smoke scripts. Production and `course` recovery are executed by a human.
 3. **Human escalation.** Any data repair, deletion, or restore, schema change, security action (credentials, IAM, KMS, policies, network), destructive operation, or scale change stops and goes to the human with a recommendation.
 4. **Report.** The incident report is written to `docs/incidents/<incident-id>`.
 

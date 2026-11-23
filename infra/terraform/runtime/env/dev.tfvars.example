@@ -1,0 +1,39 @@
+# dev runtime environment. Example values only. Copy to env/dev.tfvars (git-ignored by *.tfvars)
+# and fill in real values there. Never commit real account IDs, ARNs, bucket names or e-mails.
+# Every cost gate below is false: with these values the stack costs about USD 0 per hour beyond
+# the three empty secrets (see README.md, "Cost").
+
+region      = "us-east-2"
+environment = "dev"
+
+aws_account_id = "111122223333"
+
+# ---- storage stack references (from `terraform output` in ../storage) ----
+storage_environment  = "dev"
+artifact_bucket_name = "example-scholarchain-dev-artifacts"
+vector_bucket_name   = "example-scholarchain-dev-vectors"
+storage_kms_key_arn  = "arn:aws:kms:us-east-2:111122223333:key/00000000-0000-0000-0000-000000000000"
+
+# ---- cost gates: all off outside a live window ----
+enable_nat                    = false
+enable_interface_endpoints    = false
+enable_service                = false
+enable_ingress                = false
+enable_neptune                = false
+enable_emr                    = false
+enable_pipeline_orchestration = false
+create_dashboard              = false
+# EMR work bucket (storage only). Needed by enable_emr; it survives enable_emr = false and goes
+# only with cleanup_mode. EMR is DEFERRED by the human, so both stay false.
+create_emr_bucket = false
+
+# ---- service (needed only when enable_service = true) ----
+# image_tag             = "<40-hex git SHA pushed by infra/scripts/deploy/deploy.sh --phase push>"
+# generation_model_id   = "<Anthropic model ID>"
+# snapshot_manifest_key = "semantic-context/collaboration-snapshot/run-<id>/snapshot-manifest.json"
+
+# ---- principals ----
+deploy_trusted_principal_arns    = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+live_test_trusted_principal_arns = ["arn:aws:iam::111122223333:role/ExampleHumanSsoRole"]
+
+alarm_email_addresses = []

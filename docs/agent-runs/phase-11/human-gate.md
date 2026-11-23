@@ -2,7 +2,7 @@
 
 Decision: ACCEPTED
 
-Accepted commit: recorded in the first commit of Phase 12 (full hash, as in earlier phases)
+Accepted commit: b6f35cef433a480bd55048f1114d5e9f97a16026
 
 ## Overview
 Phase 11 is the adversarial testing and review phase. prompt.md holds the work orders given to the session. The
