@@ -228,6 +228,10 @@ data "aws_iam_policy_document" "deploy" {
       "ecr:CompleteLayerUpload",
       "ecr:PutImage",
       "ecr:BatchGetImage",
+      # SECURITY-RELEVANT (Phase 13, review 4 N4): read-only. deploy.sh downloads the image
+      # config blob of an already-pushed SHA tag to check its OCI revision and dirty labels
+      # before trusting it. Same single repository; no write is added.
+      "ecr:GetDownloadUrlForLayer",
       "ecr:DescribeImages",
       "ecr:DescribeImageScanFindings",
     ]

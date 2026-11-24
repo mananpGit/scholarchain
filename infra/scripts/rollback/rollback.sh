@@ -139,12 +139,15 @@ waited=0
 while :; do
   aws ecs describe-services --region "$REGION" --cluster "$CLUSTER" --services "$SERVICE" --output json >"$EVIDENCE/service-after.json" ||
     die "$EXIT_FAILED" "DescribeServices failed"
-  rollout="$(jq -r '.services[0].deployments[] | select(.status == "PRIMARY") | .rolloutState' "$EVIDENCE/service-after.json")"
-  log "rolloutState=$rollout waited=${waited}s"
+  rollout="$(jq -r '[.services[0].deployments[]? | select(.status == "PRIMARY") | .rolloutState] | first // empty' "$EVIDENCE/service-after.json")"
+  log "rolloutState=${rollout:-<no PRIMARY deployment>} waited=${waited}s"
   case "$rollout" in
     COMPLETED) break ;;
+    '')
+      jq -r '.services[0].events[0:10][]? | "  event: \(.message)"' "$EVIDENCE/service-after.json" >&2 || true
+      die "$EXIT_FAILED" "service $SERVICE has no PRIMARY deployment after the roll (see service-after.json); escalate to a human" ;;
     FAILED)
-      jq -r '.services[0].events[0:10][] | "  event: \(.message)"' "$EVIDENCE/service-after.json" >&2
+      jq -r '.services[0].events[0:10][]? | "  event: \(.message)"' "$EVIDENCE/service-after.json" >&2 || true
       die "$EXIT_FAILED" "rollback deployment FAILED; escalate to a human" ;;
   esac
   [ "$waited" -lt "$STABLE_WAIT_SECONDS" ] || die "$EXIT_FAILED" "service not stable after ${STABLE_WAIT_SECONDS}s"
@@ -153,7 +156,8 @@ while :; do
 done
 
 step "verify"
-PRIMARY="$(jq -r '.services[0].deployments[] | select(.status == "PRIMARY") | .taskDefinition' "$EVIDENCE/service-after.json")"
+PRIMARY="$(jq -r '[.services[0].deployments[]? | select(.status == "PRIMARY") | .taskDefinition] | first // empty' "$EVIDENCE/service-after.json")"
+[ -n "$PRIMARY" ] || die "$EXIT_VERIFY" "service $SERVICE has no PRIMARY deployment (see service-after.json)"
 RUNNING="$(jq -r '.services[0].runningCount' "$EVIDENCE/service-after.json")"
 DESIRED="$(jq -r '.services[0].desiredCount' "$EVIDENCE/service-after.json")"
 MAXPCT="$(jq -r '.services[0].deploymentConfiguration.maximumPercent' "$EVIDENCE/service-after.json")"

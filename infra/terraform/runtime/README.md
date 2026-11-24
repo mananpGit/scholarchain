@@ -54,8 +54,12 @@ shell history, plans, or state.
      - A REST API with usage plans and API keys would need an NLB behind its VPC link (hourly
        cost).
    - Mitigations:
-     - route throttling, with `POST /v1/query` (the only route that spends model budget) limited
-       below the stage default;
+     - route throttling: `$default` carries `POST /v1/query` (the only handler that spends model
+       budget) and every route-key variant of it at the query limits, and only the read-only GET
+       routes are explicit, at the higher general limits (Phase 13 fix for review 2 F5; design
+       note in `ingress.tf`). Each throttle is one token bucket shared by all clients of that
+       route, not a per-client limit. This caps model spend but not query availability (see
+       the residual risk under "Accepted risks");
      - the `api-request-spike` (Count) and `api-4xx-spike` alarms, plus the 5xx and latency
        alarms;
      - spend caps on the LLM and embedding provider accounts, set by the human at the providers;
@@ -88,8 +92,17 @@ shell history, plans, or state.
 - API Gateway to the task is plain HTTP inside the private app subnets (VPC link ENIs to the
   task); the public side is HTTPS only.
 - `/healthz` and `/readyz` stay public and unauthenticated at the edge (Phase 10 decision);
-  `infra/scripts/smoke/smoke-test.sh` checks both through the API. They are throttled at the
-  stage default; `POST /v1/query` has a lower route limit.
+  `infra/scripts/smoke/smoke-test.sh` checks both through the API. They are explicit routes at
+  the general limits; `POST /v1/query` and anything else that falls to `$default` gets the
+  lower query limits.
+- **Query availability under a flood: RESIDUAL RISK, pending human acceptance (Phase 13).**
+  API Gateway stage and route throttles are shared buckets per route across all clients, not
+  per client, key or IP. Every request that matches no explicit route spends the same
+  `$default` allowance as `POST /v1/query`: 404 scans, `HEAD`, `OPTIONS`, GET path variants
+  (case, trailing slash) and unauthenticated requests, which API Gateway counts before the
+  service checks `X-API-Key`. Anyone can therefore keep `$default` at 429 and keep legitimate
+  queries throttled. The design bounds model spend, not availability. Per-client limits would
+  need one of the authorizer or usage-plan alternatives listed under edge authentication.
 
 ## Check on the first EMR run (unverified without AWS)
 
@@ -122,13 +135,20 @@ EMR is deferred. Before it is first enabled, and on that first run, check these:
 | --- | --- | --- | --- |
 | A. empty state -> all defaults (no principals) | 48 | 0 | 0 |
 | B. empty state -> `dev.tfvars.example` (deploy and live-test principals) | 52 | 0 | 0 |
-| C. empty state -> every gate on* | 141 | 0 | 0 |
-| D. B -> every gate on* | 89 | 2 | 0 |
-| E. D -> gates off, but `image_tag` and `create_emr_bucket = true` kept | 0 | 2 | 80 |
-| F. D -> literally back to `dev.tfvars.example` | 0 | 2 | 89 |
-| G. B -> approved live window (NAT, service, ingress, Neptune, `image_tag`) | 34 | 1 | 0 |
-| H. G -> back off, `image_tag` kept | 0 | 1 | 33 |
-| I. G -> back off, `image_tag` removed | 0 | 1 | 34 |
+| C. empty state -> every gate on* | 147 | 0 | 0 |
+| D. B -> every gate on* | 95 | 2 | 0 |
+| E. D -> gates off, but `image_tag` and `create_emr_bucket = true` kept | 0 | 2 | 86 |
+| F. D -> literally back to `dev.tfvars.example` | 0 | 2 | 95 |
+| G. B -> approved live window (NAT, service, ingress, Neptune, `image_tag`) | 40 | 1 | 0 |
+| H. G -> back off, `image_tag` kept | 0 | 1 | 39 |
+| I. G -> back off, `image_tag` removed | 0 | 1 | 40 |
+
+Phase 13 changed every row that turns ingress on or off by 6: the throttle fix (review 2 F5)
+removed the explicit `POST /v1/query` route and added 7 read-only GET routes, so the ingress
+gate now manages 10 routes instead of 4 (`aws_apigatewayv2_route.default` plus 9
+`aws_apigatewayv2_route.throttled`). A and B are unchanged. Against a state that already holds
+B, the Phase 13 source adds one in-place change, `aws_iam_role_policy.deploy` (it gains the
+read-only `ecr:GetDownloadUrlForLayer`, review 4 N4).
 
 \* "Every gate on" means all `enable_*` (including `enable_flow_logs`, which adds 4 resources,
 and `enable_container_insights`, which only changes a cluster setting and so counts as an in-place
@@ -179,7 +199,7 @@ Inline skips (`#checkov:skip=<ID>:<reason>` on the resource):
 | Check | Resource | Reason |
 | --- | --- | --- |
 | CKV_AWS_309 | `aws_apigatewayv2_route.default` | Accepted human decision on edge auth: the service enforces `X-API-Key`; API Gateway provides TLS and throttling |
-| CKV_AWS_309 | `aws_apigatewayv2_route.throttled` | Same decision; these routes exist for per-route throttling |
+| CKV_AWS_309 | `aws_apigatewayv2_route.throttled` | Same decision; these read-only GET routes exist for per-route throttling |
 | CKV_AWS_283 | `data.aws_iam_policy_document.s3_endpoint` | Gateway endpoint policy. Any-principal statements are restricted by `aws:PrincipalAccount` and `aws:ResourceAccount`, or limited to read-only GetObject on named AWS-owned buckets |
 | CKV_AWS_283 | `data.aws_iam_policy_document.dynamodb_endpoint` | Gateway endpoint policy, restricted by `aws:PrincipalAccount` and to this account's tables |
 | CKV_AWS_283 | `data.aws_iam_policy_document.emr_key` | Any-principal statements are restricted by `aws:PrincipalArn` (two AWS service-linked roles) and `kms:CallerAccount`. Gated with EMR, which is deferred. This reason is infra-engineer's, not one of the human's listed reasons, so it needs review |

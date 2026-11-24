@@ -11,7 +11,8 @@
 #   - Cloud Map as the integration target removes the load balancer entirely: ECS registers the
 #     task's IP and port (SRV record), API Gateway calls DiscoverInstances and connects through
 #     the VPC link ENIs, and the service SG admits only the VPC link SG.
-#   - Stage throttling caps abuse cost in front of the LLM calls.
+#   - Stage throttling caps abuse cost in front of the LLM calls ($default carries the query
+#     limits; see the throttle design note above the routes).
 # Limits accepted: HTTP API integration timeout is at most 30 s (the service answers within its
 # 5 s sync window or returns 202 with a job ID, so this holds); traffic from the VPC link to the
 # task is plain HTTP inside the private subnet; no WAF on HTTP APIs.
@@ -82,6 +83,31 @@ resource "aws_apigatewayv2_integration" "services" {
 # One catch-all route: the service owns routing, authentication and 404s. Explicit routes exist
 # only so the stage can throttle them separately (route_settings below); they go to the same
 # integration, and the path reaches the service unchanged ($default stage, no prefix).
+#
+# Throttle design (Phase 12 review 2 F5, human-gate open item 1). The service's router splits the
+# path on "/" and drops empty segments, and upper-cases the method, so "POST /v1/query/",
+# "POST //v1//query" and similar variants all reach the query handler. API Gateway matches route
+# keys exactly, so each such variant falls to $default. Therefore:
+#   - There is NO explicit "POST /v1/query" route. Every request that can reach the query
+#     handler (the only handler that starts an LLM and embedding workflow) goes through
+#     $default, and $default is throttled at the query limits. One shared bucket covers the
+#     canonical path and all of its variants, so a variant can neither avoid the query limit
+#     nor add a second query-sized bucket.
+#   - Explicit GET routes exist only for the read-only, non-LLM handlers (health, readiness,
+#     metrics, jobs, results, evidence, graph, explain) and get the general limits, so result
+#     polling on the canonical paths does not spend the query allowance. A GET route cannot
+#     reach the POST-only query handler.
+# Stage and route throttles are shared token buckets for the whole route across ALL clients;
+# they are not per client, per key or per source IP. So the $default bucket is spent by every
+# request that matches no explicit route: queries and their variants, but also 404 scans, HEAD
+# and OPTIONS requests, GET path variants (case, trailing slash), and unauthenticated requests
+# (the service checks X-API-Key only after API Gateway has counted them). Anyone on the internet
+# can therefore keep $default throttled (429) and starve legitimate POST /v1/query calls, and a
+# variant of a GET path is throttled together with the queries.
+# RESIDUAL RISK for human acceptance: this design caps model spend (the goal of F5) but does not
+# protect query availability against a cheap flood. Per-client limits would need an authorizer
+# or a REST API with usage plans (alternatives listed in the README, edge authentication).
+# No behaviour change in Phase 13 repair; text only.
 resource "aws_apigatewayv2_route" "default" {
   #checkov:skip=CKV_AWS_309:Accepted human decision (README, edge auth): the service enforces X-API-Key; API Gateway provides TLS and throttling.
   count = local.ingress_on ? 1 : 0
@@ -92,12 +118,26 @@ resource "aws_apigatewayv2_route" "default" {
 }
 
 locals {
-  # POST /v1/query is the only route that starts a workflow (LLM and embedding spend) and is
-  # the only POST that creates a job. Health routes get the stage defaults.
+  # Read-only GET routes of modules/services (ServicesApp.routes). Path parameters use the API
+  # Gateway {name} form and match one segment. None of these handlers calls a model. POST
+  # /v1/query is deliberately absent: it goes through $default at the query limits (see above).
+  general_limit_routes = [
+    "GET /healthz",
+    "GET /readyz",
+    "GET /metrics",
+    "GET /v1/jobs/{jobId}",
+    "GET /v1/jobs/{jobId}/result",
+    "GET /v1/evidence/{evidenceId}",
+    "GET /v1/graph/nodes/{nodeId}",
+    "GET /v1/graph/nodes/{nodeId}/neighbors",
+    "GET /v1/explain/{queryId}",
+  ]
+
   throttled_routes = local.ingress_on ? {
-    "POST /v1/query" = { rate = var.api_query_throttle_rate_limit, burst = var.api_query_throttle_burst_limit }
-    "GET /healthz"   = { rate = var.api_throttle_rate_limit, burst = var.api_throttle_burst_limit }
-    "GET /readyz"    = { rate = var.api_throttle_rate_limit, burst = var.api_throttle_burst_limit }
+    for k in local.general_limit_routes : k => {
+      rate  = var.api_throttle_rate_limit
+      burst = var.api_throttle_burst_limit
+    }
   } : {}
 }
 
@@ -127,9 +167,14 @@ resource "aws_apigatewayv2_stage" "default" {
   name        = "$default"
   auto_deploy = true
 
+  # $default carries POST /v1/query, every route-key variant of it, and all other unmatched
+  # traffic (404s, HEAD, OPTIONS, GET variants), so it gets the query limits. The explicit
+  # read-only routes override it with the general limits below. Each limit is one bucket
+  # shared by all clients of that route, not a per-client limit (residual risk noted above the
+  # routes).
   default_route_settings {
-    throttling_rate_limit  = var.api_throttle_rate_limit
-    throttling_burst_limit = var.api_throttle_burst_limit
+    throttling_rate_limit  = var.api_query_throttle_rate_limit
+    throttling_burst_limit = var.api_query_throttle_burst_limit
   }
 
   dynamic "route_settings" {

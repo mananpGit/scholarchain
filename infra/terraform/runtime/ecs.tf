@@ -168,7 +168,7 @@ resource "aws_ecs_service" "services" {
   count = local.service_on ? 1 : 0
 
   # one() gives null instead of an "Invalid index" error when image_tag is empty, so the image_tag
-  # variable validation and the precondition below report the cause.
+  # variable validation (variables.tf: enable_service needs image_tag) reports the cause.
   name             = local.service_name
   cluster          = aws_ecs_cluster.this.id
   task_definition  = one(aws_ecs_task_definition.services[*].arn)
@@ -209,10 +209,9 @@ resource "aws_ecs_service" "services" {
     # Terraform-defined revision and infra/scripts/rollback/rollback.sh back to an earlier one.
     ignore_changes = [task_definition]
 
-    precondition {
-      condition     = var.image_tag != ""
-      error_message = "enable_service needs image_tag (the git SHA of an image already pushed to ECR)."
-    }
+    # No image_tag precondition here (Phase 12 review 4 N3): the image_tag variable validation
+    # in variables.tf already refuses enable_service = true with an empty image_tag, so a
+    # precondition on the same condition could never fail.
 
     precondition {
       condition     = var.enable_nat

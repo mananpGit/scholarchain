@@ -360,7 +360,7 @@ variable "log_retention_days" {
 # ==================================================================== ingress
 
 variable "api_throttle_rate_limit" {
-  description = "Steady-state requests per second for the stage default and the health routes."
+  description = "Steady-state requests per second for the explicit read-only GET routes (health, readiness, metrics, jobs, results, evidence, graph, explain)."
   type        = number
   default     = 5
 
@@ -371,7 +371,7 @@ variable "api_throttle_rate_limit" {
 }
 
 variable "api_throttle_burst_limit" {
-  description = "Burst requests for the stage default and the health routes."
+  description = "Burst requests for the explicit read-only GET routes."
   type        = number
   default     = 10
 
@@ -382,7 +382,7 @@ variable "api_throttle_burst_limit" {
 }
 
 variable "api_query_throttle_rate_limit" {
-  description = "Steady-state requests per second for POST /v1/query (each may start an LLM workflow). Must not exceed the stage default."
+  description = "Steady-state requests per second for the $default route, which carries POST /v1/query and every route-key variant of it (each may start an LLM workflow). Must not exceed api_throttle_rate_limit."
   type        = number
   default     = 1
 
@@ -393,7 +393,7 @@ variable "api_query_throttle_rate_limit" {
 }
 
 variable "api_query_throttle_burst_limit" {
-  description = "Burst requests for POST /v1/query. Must not exceed the stage default burst."
+  description = "Burst requests for the $default route (POST /v1/query and its variants). Must not exceed api_throttle_burst_limit."
   type        = number
   default     = 3
 
