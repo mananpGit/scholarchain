@@ -60,7 +60,7 @@ sc_init smoke "${BASH_SOURCE[0]}"
 readonly DELEGATE_TIMEOUT=600
 readonly CURL_MAX_SECONDS=35
 readonly ZERO_JOB="job_00000000000000000000000000000000"
-readonly DEFAULT_QUESTION="Name one researcher in the loaded snapshot and one paper they authored, citing the evidence."
+readonly DEFAULT_QUESTION="Which two researchers in the loaded snapshot have co-authored a paper together? Name both and the paper, citing the evidence."
 
 ENV_NAME=""
 WITH_LLM=0
