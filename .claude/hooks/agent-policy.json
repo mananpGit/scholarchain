@@ -99,7 +99,7 @@
       "bash_allow": []
     },
     "infra-engineer": {
-      "write_allow": ["infra/terraform/*", "infra/scripts/*", ".github/workflows/*"],
+      "write_allow": ["infra/terraform/*", "infra/scripts/*", "scripts/*", ".github/workflows/*"],
       "write_deny": [],
       "bash_allow": ["terraform fmt", "terraform validate", "terraform init -backend=false", "terraform version", "tflint", "tfsec", "checkov", "trivy config", "shellcheck", "bash -n", "sh -n", "aws sts get-caller-identity"]
     },
