@@ -43,8 +43,14 @@ resource "aws_service_discovery_service" "services" {
     }
   }
 
-  # ECS reports task health to Cloud Map.
+  # ECS reports task health to Cloud Map. The provider does not store the empty block, so
+  # without ignore_changes every plan proposes replacing a service that has registered
+  # instances. ignore_changes does not affect first creation, only later diffs.
   health_check_custom_config {}
+
+  lifecycle {
+    ignore_changes = [health_check_custom_config]
+  }
 
   # Lets a human-run destroy remove the service while ECS-registered instances remain.
   force_destroy = true
