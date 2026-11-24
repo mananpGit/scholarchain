@@ -262,10 +262,24 @@ object JdkLlmTransport:
 /** [[LlmClient]] on the Anthropic Messages API.
   *
   * Request: `POST /v1/messages` with headers `x-api-key`, `anthropic-version`, `content-type`, and
-  * body `{"model", "max_tokens", "temperature": 0, "system", "messages": [{"role": "user",
-  * "content": ...}]}`. No extended-thinking parameter is sent, so no reasoning is requested.
+  * body `{"model", "max_tokens", "system", "messages": [{"role": "user", "content": ...}]}`. No
+  * sampling parameter is sent: `temperature` is not sent because the Messages API rejects it for
+  * the generation model (HTTP 400 "`temperature` is deprecated for this model", seen in the dev
+  * smoke run), so the provider's default sampling applies. Model output is therefore not
+  * guaranteed to be deterministic; reproducibility rests on the recorded prompt template label,
+  * the model ID and the audit, and every claim is checked by the verifier whatever the model
+  * wrote. No extended-thinking parameter is sent, so no reasoning is requested.
   * Response: the concatenated `text` blocks of `content` (any other block type is ignored and
   * never returned), `usage.input_tokens`, `usage.output_tokens`, `stop_reason`, `model`.
+  *
+  * Rejections: every non-retryable rejection carries the provider's known `error.type` only (else
+  * `unknown_error`), so the provider's message never reaches the error, its summary, an
+  * abstention, the response or the audit. Every rejection is logged at WARN through `warn` with
+  * the model ID; for an HTTP 400 that log line, and only it, adds the provider's `error.message`
+  * ([[AnthropicMessagesClient.badRequestLogDetail]]): sanitized, with the key and `sk-ant-`
+  * shaped text redacted, and bounded to [[LlmError.MaxDetailChars]] characters. The adapter
+  * itself puts no request body, header or key into the log line, but the message is
+  * provider-authored and may quote request content, so the log is for operators only.
   *
   * ASSUMPTION: field names and the version header as documented in Anthropic's public API
   * reference; not exercised against the live API in Phase 9 (no spend). The live check is
@@ -278,7 +292,8 @@ final class AnthropicMessagesClient(
     sleeper: Sleeper = Sleeper.Thread,
     clock: () => Long = () => System.nanoTime() / 1000000L,
     keyCalls: scholarchain.rag.workflow.BoundedCall =
-      scholarchain.rag.workflow.BoundedCall(2, threadName = "scholarchain-key-lookup")
+      scholarchain.rag.workflow.BoundedCall(2, threadName = "scholarchain-key-lookup"),
+    warn: String => Unit = AnthropicMessagesClient.logWarn
 ) extends LlmClient:
   def modelId: String = settings.modelId
   override def toString: String = s"AnthropicMessagesClient(${settings.modelId})"
@@ -288,7 +303,6 @@ final class AnthropicMessagesClient(
       ujson.Obj(
         "model" -> settings.modelId,
         "max_tokens" -> r.maxOutputTokens,
-        "temperature" -> 0,
         "system" -> r.system,
         "messages" -> ujson.Arr(ujson.Obj("role" -> "user", "content" -> r.user))
       )
@@ -402,10 +416,32 @@ final class AnthropicMessagesClient(
       case Right(reply) if reply.status != 200 =>
         // A rejected key (for example after rotation) is dropped, so the next call re-fetches it.
         if reply.status == 401 then cachedKey.set(None)
-        Left(LlmError.Rejected(reply.status, AnthropicMessagesClient.errorType(reply.body)))
+        // The error carries the known error type only, so `describe` (and through it
+        // StructuredFailure.reasons) never holds the provider's message.
+        val err = LlmError.Rejected(reply.status, AnthropicMessagesClient.errorType(reply.body))
+        // The provider's message goes to this local log line only (HTTP 400).
+        val logged =
+          if reply.status == 400 then
+            s"${err.summary}: " +
+              AnthropicMessagesClient.badRequestLogDetail(reply.body, Seq(key.reveal))
+          else err.describe
+        warn(s"${settings.modelId}: $logged")
+        Left(err)
       case Right(reply) => AnthropicMessagesClient.parse(reply.body)
 
 object AnthropicMessagesClient:
+  private val log = org.slf4j.LoggerFactory.getLogger(classOf[AnthropicMessagesClient])
+
+  /** The default rejection log: an slf4j WARN line (see the class doc for what it holds). */
+  val logWarn: String => Unit = m => log.warn(m)
+
+  /** Key-shaped text, never repeated in a detail even if a provider echoes it. */
+  private val KeyShaped = "sk-ant-[A-Za-z0-9_-]+".r
+
+  /** The fixed log text of a 400 whose body is not the documented error JSON. No body text. */
+  val MalformedBadRequest: String =
+    "unknown_error: the provider error body is not the documented JSON (body not shown)"
+
   /** Error types of the Messages API that may be reported. */
   val KnownErrorTypes: Set[String] = Set(
     "invalid_request_error",
@@ -420,12 +456,47 @@ object AnthropicMessagesClient:
 
   /** The detail of a rejected request (fix round 2, item 4): the provider's `error.type` when it
     * is one of [[KnownErrorTypes]], else `unknown_error`. The provider's free-text message is never
-    * kept, so it cannot reach an error, a log or an answer.
+    * kept, so it cannot reach an error or an answer (an HTTP 400 message is logged only, through
+    * [[badRequestLogDetail]]).
     */
   def errorType(body: String): String =
     Try(ujson.read(body)("error")("type").str).toOption
       .filter(KnownErrorTypes)
       .getOrElse("unknown_error")
+
+  /** The WARN-log text of an HTTP 400 (operator-only log; never put into an [[LlmError]]):
+    * `"<type>: <message>"` from the body's `error.type` (a known type, else `unknown_error`) and
+    * `error.message`, or the type alone when there is no message. The message is provider-authored
+    * text and may quote request content (for example part of the prompt); it is not filtered for
+    * that. It is processed in this order: [[LlmError.sanitize]] (whitespace to spaces, other
+    * control characters and Unicode format and bidi characters such as U+200B, U+202E and U+FEFF
+    * removed); redaction (every occurrence of `secrets`, the API key, and any `sk-ant-` shaped
+    * text becomes `<redacted>`); and [[LlmError.bounded]] (at most [[LlmError.MaxDetailChars]]
+    * characters in total). This method adds no request body, header or key of its own. A body
+    * that is not a JSON object with an `error` object gives [[MalformedBadRequest]] and no body
+    * text at all.
+    */
+  def badRequestLogDetail(body: String, secrets: Seq[String] = Nil): String =
+    Try(ujson.read(body)).toOption
+      .flatMap(_.objOpt)
+      .flatMap(_.get("error"))
+      .flatMap(_.objOpt) match
+      case None => MalformedBadRequest
+      case Some(err) =>
+        val tpe = err
+          .get("type")
+          .flatMap(_.strOpt)
+          .filter(KnownErrorTypes)
+          .getOrElse("unknown_error")
+        err.get("message").flatMap(_.strOpt).map(redact(_, secrets)).filter(_.nonEmpty) match
+          case None => tpe
+          case Some(m) => LlmError.bounded(s"$tpe: $m")
+
+  /** Sanitize first, then redact, so a control or format character cannot split a key. */
+  private def redact(message: String, secrets: Seq[String]): String =
+    val clean = LlmError.sanitize(message)
+    val unkeyed = secrets.filter(_.nonEmpty).foldLeft(clean)(_.replace(_, "<redacted>"))
+    KeyShaped.replaceAllIn(unkeyed, "<redacted>")
 
   def parse(body: String): Either[LlmError, LlmReply] =
     Try(ujson.read(body)).toOption match

@@ -148,6 +148,55 @@ class FixRound2Suite extends FunSuite:
     assertNoSentinel(r)
   }
 
+  test("HTTP 400: the provider message reaches the WARN log only, never the public response") {
+    val providerMsg = s"`temperature` is deprecated for this model. $Sentinel"
+    val body = ujson.write(
+      ujson.Obj("error" -> ujson.Obj("type" -> "invalid_request_error", "message" -> providerMsg))
+    )
+    val sent = collection.mutable.ArrayBuffer.empty[String]
+    val log = collection.mutable.ArrayBuffer.empty[String]
+    val transport: LlmTransport = (_: URI, _: Seq[(String, String)], b: String, _: Duration) =>
+      sent += b
+      Right(HttpReply(400, Map.empty, body))
+    val client = AnthropicMessagesClient(
+      AnthropicSettings("claude-test-model", Some("scholarchain/test/llm-api-key")),
+      LlmKeySource.fromSecretSource(
+        InMemorySecretSource(Map("scholarchain/test/llm-api-key" -> "test-placeholder-llm-key"))
+      ),
+      transport,
+      _ => (),
+      warn = m => log += m
+    )
+    // The error value: summary and describe (describe feeds StructuredFailure.reasons).
+    val e = client.complete(LlmRequest("collab-planner.v1", "s", "u", 10)).left.toOption.get
+    assertEquals(e, LlmError.Rejected(400, "invalid_request_error"))
+    Seq(e.summary, e.describe).foreach { s =>
+      assert(!s.contains(Sentinel) && !s.contains("deprecated for this model"), s)
+    }
+    sent.clear()
+    log.clear()
+    val r = workflow(CollabWorld.stores().ports, client)
+      .run(WorkflowRequest("llm-400-log-only-1", Question))
+    assertEquals(r.abstention.map(_.reason), Some(AbstentionReason.PlanInvalid))
+    assertEquals(
+      r.abstention.get.detail,
+      "no valid plan after 1 attempt(s): model request rejected with HTTP 400"
+    )
+    // Public surfaces: abstention detail, answer, response JSON and audit (assertNoSentinel).
+    assertNoSentinel(r)
+    Seq(r.abstention.get.detail, r.answer, ujson.write(r.toJson), ujson.write(r.audit.toJson))
+      .foreach(s => assert(!s.contains("deprecated for this model"), s))
+    // The log holds the provider's type and message. The adapter adds no key and no request
+    // text of its own (this provider message quotes none; a quoting provider message would be
+    // logged as is, see AnthropicMessagesClientSuite).
+    assertEquals(sent.size, 1)
+    assertEquals(log.size, 1)
+    assert(log.head.contains(s"invalid_request_error: $providerMsg"), log.head)
+    assert(!log.head.contains("test-placeholder-llm-key"), log.head)
+    assert(!log.head.contains(sent.head) && !log.head.contains("\"messages\""), log.head)
+    assert(!log.head.contains(Question), log.head)
+  }
+
   test("item 4: an insufficient-evidence abstention lists codes, never details") {
     val r = workflow(
       CollabWorld.stores().ports,

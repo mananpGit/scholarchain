@@ -1,7 +1,9 @@
 package scholarchain.rag.workflow
 
 /** One model call: a system prompt, one user message, and an output-token cap. `promptLabel` is
-  * the versioned template label (for the audit). Temperature is fixed at 0 for reproducibility.
+  * the versioned template label (for the audit). No sampling setting is sent, so model output is
+  * not guaranteed to be deterministic: reproducibility rests on the recorded prompt template label,
+  * the model ID and the audit, and claim verification checks every claim whatever the model wrote.
   */
 final case class LlmRequest(
     promptLabel: String,
@@ -59,6 +61,36 @@ enum LlmError:
     case Rejected(s, d) => s"model request rejected with HTTP $s: $d"
     case Transport(r) => s"model transport failure: $r"
     case InvalidResponse(r) => s"invalid model response: $r"
+
+object LlmError:
+  /** The longest provider detail written to the adapter's rejection log (the only place the
+    * provider's message may appear; it never reaches an error, a summary or an abstention).
+    */
+  val MaxDetailChars: Int = 300
+
+  /** Whitespace (including tab, newline and other space separators) becomes a space; every other
+    * control character and every Unicode format character (for example U+200B, U+202E, U+FEFF)
+    * is removed, so text either side of it joins; space runs collapse to one; ends are trimmed.
+    * Works on code points, so a supplementary format character is removed whole.
+    */
+  def sanitize(s: String): String =
+    val out = new java.lang.StringBuilder
+    Option(s).getOrElse("").codePoints.forEach { cp =>
+      if Character.isWhitespace(cp) || Character.isSpaceChar(cp) then out.append(' ')
+      else if Character.isISOControl(cp) || Character.getType(cp) == Character.FORMAT then ()
+      else out.appendCodePoint(cp)
+    }
+    out.toString.replaceAll(" +", " ").trim
+
+  /** At most [[MaxDetailChars]] characters: a longer text is cut and ends with `...`. A cut never
+    * leaves a lone high surrogate.
+    */
+  def bounded(s: String): String =
+    if s.length <= MaxDetailChars then s
+    else
+      val cut = s.take(MaxDetailChars - 3)
+      val safe = if cut.nonEmpty && Character.isHighSurrogate(cut.last) then cut.init else cut
+      safe + "..."
 
 /** Port: a text-generation model. The production adapter is
   * [[scholarchain.rag.llm.AnthropicMessagesClient]]; tests and the offline benchmark use

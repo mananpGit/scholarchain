@@ -36,7 +36,7 @@ class AnthropicMessagesClientSuite extends FunSuite:
   )
   private val noSleep: Sleeper = _ => ()
 
-  test("request: version header, key header, temperature 0, no thinking parameter") {
+  test("request: version header, key header, no temperature, no thinking parameter") {
     val t = Canned(Seq(Right(HttpReply(200, Map.empty, okBody))))
     val c = AnthropicMessagesClient(settings, keys, t, noSleep)
     val r = c.complete(req).toOption.get
@@ -46,7 +46,7 @@ class AnthropicMessagesClientSuite extends FunSuite:
     val j = ujson.read(body)
     assertEquals(j("model").str, "claude-test-model")
     assertEquals(j("max_tokens").num, 300.0)
-    assertEquals(j("temperature").num, 0.0)
+    assert(!j.obj.contains("temperature"), s"temperature must not be sent: $body")
     assert(!j.obj.contains("thinking"))
     assertEquals(j("messages")(0)("content").str, "user text")
     assertEquals(r.text, "{\"a\":1}")
@@ -197,6 +197,147 @@ class AnthropicMessagesClientSuite extends FunSuite:
       val e = r.left.toOption.get
       assert(!e.describe.contains(sentinel) && !e.summary.contains(sentinel), e)
     }
+  }
+
+  private def badRequest(
+      body: String,
+      log: collection.mutable.ArrayBuffer[String],
+      request: LlmRequest = req
+  ) =
+    val t = Canned(Seq(Right(HttpReply(400, Map.empty, body))))
+    val c = AnthropicMessagesClient(settings, keys, t, noSleep, warn = m => log += m)
+    (c.complete(request), t)
+
+  private val Prefix400 = "claude-test-model: model request rejected with HTTP 400: "
+
+  test("HTTP 400: the provider's error type and message are logged at WARN, once") {
+    val log = collection.mutable.ArrayBuffer.empty[String]
+    val msg = "`temperature` is deprecated for this model."
+    val body = ujson.write(
+      ujson.Obj(
+        "type" -> "error",
+        "error" -> ujson.Obj("type" -> "invalid_request_error", "message" -> msg)
+      )
+    )
+    val (out, t) = badRequest(body, log)
+    assertEquals(out, Left(LlmError.Rejected(400, "invalid_request_error")))
+    assertEquals(t.sent.size, 1, "a 400 is not retried")
+    assertEquals(log.toSeq, Seq(s"${Prefix400}invalid_request_error: $msg"))
+  }
+
+  test("HTTP 400: the public error never holds the provider message; only the log does") {
+    val log = collection.mutable.ArrayBuffer.empty[String]
+    val marker = "PROVIDER_MSG_MARKER_3c9e"
+    val body = ujson.write(
+      ujson.Obj("error" -> ujson.Obj("type" -> "invalid_request_error", "message" -> marker))
+    )
+    val e = badRequest(body, log)._1.left.toOption.get
+    assertEquals(e, LlmError.Rejected(400, "invalid_request_error"))
+    assertEquals(e.summary, "model request rejected with HTTP 400")
+    assert(!e.summary.contains(marker) && !e.describe.contains(marker), e)
+    assert(log.exists(_.contains(marker)), log)
+  }
+
+  test("HTTP 400 log: sanitized, then redacted, then bounded to 300; no key or headers added") {
+    val log = collection.mutable.ArrayBuffer.empty[String]
+    val sysMarker = "SYSTEM_MARKER_5be1"
+    val userMarker = "USER_MARKER_0d77"
+    val request = LlmRequest("collab-planner.v1", sysMarker, userMarker, 300)
+    // Format and bidi characters, built from code points so the source holds no invisible text.
+    val zwsp = Character.toString(0x200b)
+    val rlo = Character.toString(0x202e)
+    val bom = Character.toString(0xfeff)
+    val nul = Character.toString(0)
+    // The provider message holds the key, key-shaped strings (one split by a NUL, m4), control
+    // and format characters (m3), and a long tail. It quotes no request text.
+    val msg = s"bad${nul}request\n\tkey=$Placeholder other=sk-ant-api03-AbC_d-9 " +
+      s"split=sk-ant-abc${nul}def zw=a${zwsp}b rlo=${rlo}q bom=${bom}r " + ("x" * 1000)
+    assertEquals(msg.count(c => Character.getType(c) == Character.FORMAT), 3)
+    val body = ujson.write(
+      ujson.Obj("error" -> ujson.Obj("type" -> "invalid_request_error", "message" -> msg))
+    )
+    val (out, t) = badRequest(body, log, request)
+    val e = out.left.toOption.get
+    assertEquals(log.size, 1)
+    val line = log.head
+    assert(line.startsWith(Prefix400), line)
+    val detail = line.stripPrefix(Prefix400)
+    assert(detail.length <= LlmError.MaxDetailChars, detail.length)
+    assert(
+      detail.startsWith(
+        "invalid_request_error: badrequest key=<redacted> other=<redacted> " +
+          "split=<redacted> zw=ab rlo=q bom=r x"
+      ),
+      detail
+    )
+    assert(!detail.contains("def"), "a NUL inside a key must not leave its tail visible")
+    assert(detail.endsWith("..."), detail)
+    val (headers, sentBody) = t.sent.head
+    (Seq(e.summary, e.describe) ++ log).foreach { s =>
+      assert(!s.exists(Character.isISOControl), s)
+      assert(!s.exists(c => Character.getType(c) == Character.FORMAT), s)
+      assert(!s.contains(Placeholder), s)
+      assert(!s.contains("sk-ant-"), s)
+      // The adapter adds no request text of its own (this provider message quotes none).
+      assert(!s.contains(sysMarker) && !s.contains(userMarker), s)
+      assert(!s.contains(sentBody), s)
+      assert(!s.contains("x-api-key") && !s.contains("anthropic-version"), s)
+    }
+    assert(headers.exists(_._2 == Placeholder), "the key was sent, so absence above is meaningful")
+  }
+
+  test("HTTP 400 log: a non-JSON or malformed body logs a fixed text and no body content") {
+    val raw = "<html>RAW_BODY_MARKER_aa41 upstream proxy error</html>"
+    Seq(
+      raw,
+      "",
+      "[1,2]",
+      ujson.write(ujson.Obj("error" -> "RAW_BODY_MARKER_aa41")),
+      ujson.write(ujson.Obj("message" -> "RAW_BODY_MARKER_aa41"))
+    ).foreach { body =>
+      val log = collection.mutable.ArrayBuffer.empty[String]
+      val (out, _) = badRequest(body, log)
+      assertEquals(out, Left(LlmError.Rejected(400, "unknown_error")))
+      assertEquals(log.toSeq, Seq(Prefix400 + AnthropicMessagesClient.MalformedBadRequest))
+      val e = out.left.toOption.get
+      (Seq(e.summary, e.describe) ++ log).foreach(s => assert(!s.contains("RAW_BODY_MARKER"), s))
+    }
+    // An error object without a message logs the known type only.
+    val log = collection.mutable.ArrayBuffer.empty[String]
+    val typeOnly = ujson.write(ujson.Obj("error" -> ujson.Obj("type" -> "invalid_request_error")))
+    badRequest(typeOnly, log)
+    assertEquals(log.toSeq, Seq(Prefix400 + "invalid_request_error"))
+  }
+
+  test(
+    "HTTP 400: a provider message quoting request content is logged (operator-only), not public"
+  ) {
+    // Documents accepted behaviour: the log is not filtered for echoes of the request.
+    val userMarker = "ECHOED_USER_MARKER_e5d1"
+    val request = LlmRequest("collab-planner.v1", "system text", s"question\n$userMarker", 300)
+    val log = collection.mutable.ArrayBuffer.empty[String]
+    val echo = s"could not process: question\n$userMarker " + ("q" * 1000)
+    val body = ujson.write(
+      ujson.Obj("error" -> ujson.Obj("type" -> "invalid_request_error", "message" -> echo))
+    )
+    val (out, _) = badRequest(body, log, request)
+    val e = out.left.toOption.get
+    assertEquals(e, LlmError.Rejected(400, "invalid_request_error"))
+    // In the log: sanitized (newline to space) and capped.
+    assertEquals(log.size, 1)
+    val detail = log.head.stripPrefix(Prefix400)
+    assert(
+      detail.startsWith(s"invalid_request_error: could not process: question $userMarker q"),
+      detail
+    )
+    assert(detail.length <= LlmError.MaxDetailChars && detail.endsWith("..."), detail)
+    // Never in the public error text.
+    Seq(e.summary, e.describe).foreach(s => assert(!s.contains(userMarker), s))
+  }
+
+  test("summary ignores a Rejected detail, whatever it holds") {
+    val e = LlmError.Rejected(400, "a\u0007b PROVIDER_TEXT " + ("y" * 2000))
+    assertEquals(e.summary, "model request rejected with HTTP 400")
   }
 
   test("item 7: the JDK transport's body subscriber refuses more than its cap and cancels") {
