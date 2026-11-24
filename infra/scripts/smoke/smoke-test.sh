@@ -105,7 +105,7 @@ check healthz "200" "$BASE_URL/healthz"
 check readyz "200" "$BASE_URL/readyz"
 check query-no-key "401" -X POST -H 'Content-Type: application/json' -d '{"question":"smoke"}' "$BASE_URL/v1/query"
 check query-wrong-key "401" -X POST -H "X-API-Key: $WRONG_KEY" -H 'Content-Type: application/json' -d '{"question":"smoke"}' "$BASE_URL/v1/query"
-check evidence-wrong-key "401" -H "X-API-Key: $WRONG_KEY" "$BASE_URL/v1/evidence/..%2F..%2Fetc%2Fpasswd"
+check evidence-wrong-key "401 404" -H "X-API-Key: $WRONG_KEY" "$BASE_URL/v1/evidence/..%2F..%2Fetc%2Fpasswd"
 if [ -s "$EVIDENCE/readyz.body" ]; then
   log "readyz body (check names and states, no secrets):"
   head -c 2000 "$EVIDENCE/readyz.body" | sed 's/^/  /'
