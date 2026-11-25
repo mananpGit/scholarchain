@@ -1,4 +1,6 @@
-# The ScholarChain service: ONE ECS Fargate service with desired_count 1 and no autoscaling.
+# The ScholarChain service: ONE ECS Fargate service, created with desired_count 1. Phase 15 adds
+# CPU target-tracking autoscaling (1..ecs_service_max_capacity, end of this file); the
+# single-process reasoning below still holds and is why scaling above 1 is a human decision.
 #
 # Justified consolidation. Query planning, graph access, vector retrieval, ranking, synthesis,
 # claim verification and the job workers run in one JVM (modules/services ServicesRuntime). The
@@ -6,8 +8,10 @@
 # index, the circuit breakers and the loaded collaboration snapshot (ServicesApp, StateLimits).
 # A second task would answer GET /v1/jobs/{id}, Idempotency-Key replays and /v1/evidence/{id}
 # from a different memory and return wrong 404s or duplicate workflow runs. So there is exactly
-# one service, it never scales past 1, and deployments stop the old task before starting the new
-# one (maximum_percent 100, minimum_healthy_percent 0): a short gap instead of two live states.
+# one service, it is kept at one task by holding ecs_service_max_capacity at 1 (a human decision,
+# because of this in-memory state; desired_count = 1 is only the value at creation), and
+# deployments stop the old task before starting the new one (maximum_percent 100,
+# minimum_healthy_percent 0): a short gap instead of two live states.
 # No separate query/graph/vector/ranking/synthesis/verification/worker services are created.
 
 locals {
@@ -175,7 +179,9 @@ resource "aws_ecs_service" "services" {
   launch_type      = "FARGATE"
   platform_version = "LATEST"
 
-  # One process with in-memory state: exactly one task, never two at once (see the header).
+  # One process with in-memory state (see the header). desired_count = 1 is only the value at
+  # creation; one task is kept by holding ecs_service_max_capacity at 1 (a human decision).
+  # maximum_percent 100 keeps a deployment from running two tasks at once.
   desired_count                      = 1
   deployment_minimum_healthy_percent = 0
   deployment_maximum_percent         = 100
@@ -207,7 +213,9 @@ resource "aws_ecs_service" "services" {
   lifecycle {
     # Terraform registers revisions; infra/scripts/deploy/deploy.sh rolls the service to the
     # Terraform-defined revision and infra/scripts/rollback/rollback.sh back to an earlier one.
-    ignore_changes = [task_definition]
+    # desired_count is owned by Application Auto Scaling once the scalable target below exists
+    # (Phase 15), so Terraform sets it only at creation and never resets a scaled count.
+    ignore_changes = [task_definition, desired_count]
 
     # No image_tag precondition here (Phase 12 review 4 N3): the image_tag variable validation
     # in variables.tf already refuses enable_service = true with an empty image_tag, so a
@@ -220,4 +228,49 @@ resource "aws_ecs_service" "services" {
   }
 
   depends_on = [aws_iam_role_policy.ecs_task, aws_iam_role_policy.ecs_execution]
+}
+
+# ------------------------------------------------------------------ service autoscaling (Phase 15)
+# Target tracking on the service's average CPU (predefined ECSServiceAverageCPUUtilization):
+# Application Auto Scaling keeps average CPU near var.ecs_cpu_target_percent (default 60, 10..80)
+# by changing desired_count between 1 and var.ecs_service_max_capacity (default 1, validated
+# 1..4, so Fargate cost is bounded at 4 tasks). Scale-out waits 60 s between steps and
+# scale-in 300 s, so a short burst does not flap. Created only with the service (same
+# local.service_on gate), so nothing exists while the service is off.
+# ecs_service_max_capacity = 1 keeps the single-task model of the header.
+# Target tracking also creates two AWS-managed CloudWatch alarms (AlarmHigh, AlarmLow) outside
+# Terraform, with no SNS action, billed as standard alarms; with max 1, AlarmHigh may sit in
+# ALARM with no effect.
+#
+# HUMAN DECISION (see the header): above 1 task, requests are spread across processes with
+# separate in-memory state (jobs, idempotency, evidence index), and deploy.sh and rollback.sh
+# verify desiredCount = 1 and runningCount = 1, so they fail verify while scaled out.
+resource "aws_appautoscaling_target" "services" {
+  count = local.service_on ? 1 : 0
+
+  service_namespace  = "ecs"
+  scalable_dimension = "ecs:service:DesiredCount"
+  resource_id        = "service/${aws_ecs_cluster.this.name}/${aws_ecs_service.services[0].name}"
+  min_capacity       = 1
+  max_capacity       = var.ecs_service_max_capacity
+}
+
+resource "aws_appautoscaling_policy" "services_cpu" {
+  count = local.service_on ? 1 : 0
+
+  name               = "${local.service_name}-cpu-target-tracking"
+  policy_type        = "TargetTrackingScaling"
+  service_namespace  = aws_appautoscaling_target.services[0].service_namespace
+  scalable_dimension = aws_appautoscaling_target.services[0].scalable_dimension
+  resource_id        = aws_appautoscaling_target.services[0].resource_id
+
+  target_tracking_scaling_policy_configuration {
+    target_value       = var.ecs_cpu_target_percent
+    scale_out_cooldown = 60
+    scale_in_cooldown  = 300
+
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+  }
 }

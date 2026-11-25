@@ -1,0 +1,189 @@
+{
+  "schema": "scholarchain-experiment-manifest.v1",
+  "id": "d1-query-load-1task-dev",
+  "hypothesis": "With exactly one ECS task (autoscaling max capacity 1) and the API Gateway $default throttle at 1 request/s (burst 3) shared by all clients, admitted query throughput stays at or below about 1.1 requests/s at every concurrency level from 1 to 64 closed-loop virtual users; the fraction of attempts answered 429 by the gateway rises with concurrency; latency from admission rises with concurrency because admitted jobs wait behind jobs.max-concurrent = 4 workers (queue-capacity 32); DynamoDB on-demand tables record zero throttle events. Any of these may be refuted; the result is reported either way.",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "cloud",
+  "region": "us-east-2",
+  "command": [
+    "load-tests/query-load/run.py",
+    "--manifest",
+    "experiments/manifests/d1-query-load-1task-dev.json"
+  ],
+  "parameters": {
+    "env": "dev",
+    "require_neptune": true,
+    "require_single_task_at_start": true,
+    "expect_autoscaling": {
+      "max_capacity": 1,
+      "cpu_target_percent": null
+    },
+    "expect_autoscaling_note": "Preflight refuses the run unless the deployed scalable target has max 1, or no scalable target exists (the committed single-task model). The CPU target is irrelevant at max 1 and is not checked.",
+    "precheck_node_id": "res:fa538e035c343c75ca6998db03dd2589",
+    "precheck_node_id_note": "Anchor LS01 of modules/rag/src/main/resources/scholarchain/rag/smoke/live-smoke-queries.conf. Whether it is in the loaded Neptune subset is not shown by repository evidence; the human confirms it (or replaces it with an ID that is) BEFORE approval. A non-200 graph read stops the run before any paid query.",
+    "concurrency_levels": [
+      1,
+      4,
+      16,
+      64
+    ],
+    "paid_cap_per_level": 15,
+    "level_max_seconds": 300,
+    "max_attempts_per_level": 2000,
+    "backoff_429_seconds": 1.0,
+    "start_jitter_seconds": 2.0,
+    "poll_interval_seconds": 2.0,
+    "poll_max_seconds": 120,
+    "get_429_retries": 5,
+    "http_timeout_seconds": 35,
+    "abort_after_admitted": 5,
+    "cooldown_seconds": 90,
+    "ecs_poll_seconds": 15,
+    "cloudwatch_settle_seconds": 240,
+    "cloudwatch_period_seconds": 60,
+    "query_mode": "auto",
+    "questions": [
+      "Which two researchers in the loaded snapshot have co-authored a paper together? Name both and the paper, citing the evidence."
+    ],
+    "questions_note": "The bounded default question of scripts/smoke-test.sh (DEFAULT_QUESTION), unchanged, so the workload is the one already smoke-tested. One question: latency differences between levels are not confounded by question mix.",
+    "notes_rule": "Never put host names, IP addresses, account IDs or other identifiers in notes written during a run (any hand-written note added to the raw run directory).",
+    "reredaction_route": "Supervised re-redaction, if publish_raw.py reports a leak: never edit the originals, the earlier redacted copies or SHA256SUMS. The human runs python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>], which writes a NEW run <run>-rr1 (or the next free number) next to it with the redacted copies, its own SHA256SUMS and REREDACTION.json (source run, the HMAC of the source's SHA256SUMS under the data-root key, reason, rules and literal HMACs, the source's late files, per-file source HMAC and new sha256; the source is first verified against its SHA256SUMS and a mismatch refuses). publish_raw.py publishes it only with --accept-reredacted, verifies the chain and does not copy the superseded source (which stays in the data root). Every re-redaction is reported with the run."
+  },
+  "seed": 4411,
+  "metrics": [
+    "per level: POST attempts, gateway 429 count and fraction, throttled-and-abandoned requests",
+    "per level: admitted, answered, error rate and error codes (HTTP status and service error code)",
+    "per level: admitted and answered throughput (requests/s)",
+    "per level: latency from admission and from first attempt, p50/p95/p99 (nearest rank) with seeded bootstrap 95% CIs for p50/p95; p99 flagged not estimable below 100 samples",
+    "per level: job queue wait and run time (service timestamps), server-reported workflow latency",
+    "per level and stage: plan, resolve, retrieve, bundle, synthesize, verify latency from GET /v1/explain (LLM latency is inside plan and synthesize; Neptune and S3 Vectors latency are inside resolve and retrieve, not separable)",
+    "abstention count, token usage per answered query",
+    "ECS desired/running/pending task count every 15 s (expected constant 1); ECS CPUUtilization and MemoryUtilization (CloudWatch, 60 s)",
+    "DynamoDB ConsumedRead/WriteCapacityUnits and Read/WriteThrottleEvents for every table in the running task definition",
+    "Neptune CPUUtilization, TotalRequestsPerSec, MainRequestQueuePendingRequests, client and server error rates (server-side; Neptune publishes no per-query latency metric)",
+    "API Gateway Count, 4xx, 5xx, Latency, IntegrationLatency",
+    "service /metrics (Prometheus text) before and after the load"
+  ],
+  "stopping_rule": "Preflight must pass first (deployed image_tag is a commit with the same modules/, project/, build.sbt and packaging/ as the commit under test; service, ingress and neptune gates on; autoscaling max capacity 1 or no scalable target; desired = running = 1; /readyz 200; graph read of precheck_node_id 200), otherwise the run stops with exit 3 before any paid query. Each level stops when its 15 paid slots are used, or 300 s pass, or 2000 attempts are made, whichever is first; in-flight requests then finish (polls bounded at 120 s). The run aborts, recording the remaining levels as NOT RUN, if the first 5 admitted requests of a level all end in 5xx or transport errors. No parameter is changed during a run. Every run, including failed and aborted runs, is kept and reported.",
+  "resource_limits": {
+    "max_wall_seconds": 3600,
+    "max_paid_queries": 60,
+    "max_paid_queries_note": "Hard cap in code: a request is sent only while holding a paid slot; every non-429 response or transport error counts as paid (upper bound).",
+    "max_concurrency": 64,
+    "max_attempts_total": 8000,
+    "max_ecs_tasks": 1,
+    "est_model_cost_cap_usd": 1.2,
+    "est_aws_cost_cap_usd": 2.0,
+    "est_aws_cost_note": "Estimate, not a measurement: incremental AWS cost is dominated by Neptune instance hours (db.t4g.medium, about 0.10 USD/h assumed) for the run window; one Fargate task (about 0.04 USD per task-hour, assumed) and NAT already run for dev; API Gateway, DynamoDB on-demand, S3 Vectors queries and CloudWatch reads are cents."
+  },
+  "metric_locations": [
+    "<data root>/experiments/d1-query-load-1task-dev/<stamp>/output/raw/d1-query-load-1task-dev/<UTC stamp>-<hex>/ during the run window; published after it to experiments/results/raw/d1-query-load-1task-dev/<UTC stamp>-<hex>/ by experiments/collectors/publish_raw.py with SHA256SUMS. Contents: (run-meta.json, preflight.json, ecs.jsonl, attempts.jsonl, requests.jsonl, results.jsonl, metrics-before.prom, metrics-after.prom, cloudwatch.json, outcome.json, redaction-manifest.json; every file, the answer bodies in results.jsonl and the Prometheus text included, is a copy redacted with the run's rules and any run-time literal)",
+    "<data root>/experiments/d1-query-load-1task-dev/<stamp>/output/originals/d1-query-load-1task-dev/<run>/ (UNREDACTED originals of every file the command writes; outside the repository, never committed)",
+    "<data root>/.scholarchain-redaction.key (HMAC key for keyed redaction records, mode 600, created by the first run; never published; losing it makes the keyed records unverifiable and publish_raw.py refuses those runs; no recovery)",
+    "CloudWatch namespaces AWS/ECS, AWS/DynamoDB, AWS/Neptune, AWS/ApiGateway (copied into cloudwatch.json for the load window)",
+    "<data root>/experiments/d1-query-load-1task-dev/<UTC stamp>/run.json and stdout.log (written by scripts/run-experiment.sh, outside the repository)"
+  ],
+  "derivation": [
+    "python3 -I experiments/analysis/derive_query_load.py --raw <raw run dir: data root during the window, experiments/results/raw/d1-query-load-1task-dev/<run> after publish>",
+    "outputs (create-only), next to the raw run: <data root>/.../output/derived/<id>/<run>/ during the window, after publish experiments/results/derived/; plus provenance.json (analysis-code commit, dirty flag, sha256 of every output); for example experiments/results/derived/d1-query-load-1task-dev/<run>/levels.csv, stages.csv, summary.json, tables.md, latency.png (or latency.png.skipped)"
+  ],
+  "reproduction": {
+    "plan": "Run the manifest twice with the same parameters and seed (120 paid queries at most over both runs). Compare the derived summaries with compare_runs.py. LLM latency varies run to run, so the tolerances are declared here, before any run, and are not adjusted afterwards.",
+    "command": "python3 -I experiments/analysis/compare_runs.py --manifest experiments/manifests/d1-query-load-1task-dev.json --a <derived dir of run 1>/summary.json --b <derived dir of run 2>/summary.json --out <data root>/experiments/d1-query-load-1task-dev/<stamp of run 2>/output/derived/d1-query-load-1task-dev/reproduction-<run1>-<run2>.json (during the window the derived dirs are <data root>/.../output/derived/d1-query-load-1task-dev/<run>/; after the publish, re-derive into experiments/results/derived/ and compare there). compare_runs.py refuses an --out inside the repository while its inputs are in the data root.",
+    "tolerances": [
+      {
+        "path": "levels.*.latency_from_admit_ms.p50",
+        "relative": 0.35
+      },
+      {
+        "path": "levels.*.admitted_rps",
+        "relative": 0.3
+      },
+      {
+        "path": "levels.*.throttled_fraction",
+        "absolute": 0.15
+      },
+      {
+        "path": "levels.*.error_rate",
+        "absolute": 0.1
+      }
+    ]
+  },
+  "preconditions": [
+    "Window runbook: docs/operations/neptune-window-runbook.md (to be written by documentation-engineer from an infra-engineer draft; it does not exist yet). Neptune, NAT and the service together have a ceiling of 5 USD for the window, shared with D2 and F, and are torn down the same day.",
+    "The git tree is clean (the runner refuses a dirty tree). During the run window nothing is written into the tree: raw runs and derived outputs stay in the runner's data root until the post-window publish.",
+    "modules/, project/ and build.sbt are unchanged between git_commit_under_test and HEAD (checked by the runner); packaging/ (the Dockerfile and assembly config) is unchanged too (checked against the deployed image by preflight, see the next line; the runner's HEAD check does not cover packaging/).",
+    "Image identity (human decision B2, F8): the deployed image_tag is a commit whose modules/, project/, build.sbt and packaging/ equal git_commit_under_test's (the approval commit Z, built after the content commit X, so it cannot be named here); preflight checks it with read-only git and the running task definition, and the run records the deployed image_tag in preflight.json.",
+    "Autoscaling max capacity is 1 in dev, or the autoscaling change is not applied. The working-tree variable ecs_service_max_capacity defaults to 1 (infra/terraform/runtime/variables.tf, validated 1..4), so an apply without a dev.tfvars override keeps the single-task model; a leftover override from a D2 window (2) must be restored to 1 first. Preflight checks the deployed value.",
+    "Neptune is ON for dev (enable_neptune = true through the normal infra-engineer change and a human plan/apply) AND holds the loaded graph (a human-run storage load). Without it, name resolution and graph reads fail and the run stops in preflight.",
+    "EMR, pipeline orchestration and interface endpoints are NOT needed and may stay off.",
+    "The human exports AWS_PROFILE (read-only ECS, Application Auto Scaling and CloudWatch describe/get permissions, plus terraform output access), AWS_REGION=us-east-2, and SCHOLARCHAIN_EXPERIMENT_API_KEY (the dev API key from Secrets Manager; the command never writes it anywhere).",
+    "python3 (3.9 or later), aws CLI v2, terraform, jq, git and shasum are installed.",
+    "No other load is sent to the dev API during the run, and D2 is not running at the same time: the throttle bucket is shared by all clients, so other traffic changes the 429 fraction."
+  ],
+  "operator_commands": [
+    {
+      "step": "0 approval and image (once, for all six manifests)",
+      "run_by": "human",
+      "command": "Commit X with everything; then ONE approval commit Z approving A, B, H, D1, D2 and F together (approved = true, approved_by, approved_commit = X, cost_approved = true); then the turn-on at Z (run_window step 1; README 'Phase 15 run-window applies, dev' row P1): push the image built at Z, set image_tag = Z, plan, apply, roll, verify and smoke, with EMR and Neptune (and its loader host) OFF. No commit after this until the post-window publish (run_window)."
+    },
+    {
+      "step": "review",
+      "run_by": "human",
+      "command": "after the content commit X: git diff 77d33763eb9982d3ad972d59fb4a02738989756b <X> -- experiments/manifests/d1-query-load-1task-dev.json load-tests/query-load/ experiments/collectors/ experiments/analysis/ (every change since the commit under test, up to X), or read the files at X with git show <X>:<path>"
+    },
+    {
+      "step": "offline self-test (no network)",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/collectors/offline_selftest.py && python3 -I experiments/analysis/derive_query_load.py --self-test && python3 -I experiments/analysis/compare_runs.py --self-test"
+    },
+    {
+      "step": "enable Neptune and load the graph; confirm max capacity 1",
+      "run_by": "human (Terraform change authored by infra-engineer; load by the storage owner's tooling)",
+      "command": "Not at Z: Neptune stays off at the turn-on. After A, B and H and the go/no-go check (run_window steps 4-5), the Neptune-on apply with the loader host (run_window step 6; infra/terraform/runtime/README.md 'Phase 15 run-window applies, dev' row P6: enable_neptune = true, enable_neptune_loader_host = true; ecs_service_max_capacity stays 1), then roll to the Neptune revision and verify; then upload, load, counts and smoke (run_window step 7; docs/operations/neptune-window-runbook.md). D1 runs next (step 8), the same day."
+    },
+    {
+      "step": "check",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/d1-query-load-1task-dev.json --mode check"
+    },
+    {
+      "step": "run 1",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/d1-query-load-1task-dev.json --mode run"
+    },
+    {
+      "step": "derive run 1",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/analysis/derive_query_load.py --raw <raw run dir printed by the command: <data root>/experiments/d1-query-load-1task-dev/<stamp>/output/raw/d1-query-load-1task-dev/<run1>>"
+    },
+    {
+      "step": "run 2 (reproduction)",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/d1-query-load-1task-dev.json --mode run, then derive as for run 1 (no commit inside the window)"
+    },
+    {
+      "step": "compare",
+      "run_by": "human or experiment-engineer",
+      "command": "see reproduction.command"
+    },
+    {
+      "step": "disable Neptune",
+      "run_by": "human",
+      "command": "Not after D1: D2 and F follow in the same Neptune window. Neptune is turned off only in the window's teardown, two applies (run_window step 12; README rows P9 neptune_deletion_protection = false, then P10 enable_neptune = false with the service, ingress and NAT off), then the drift check (P11)."
+    },
+    {
+      "step": "post-window publish (one commit for all experiments)",
+      "run_by": "human",
+      "command": "Only after the whole window (run_window steps 1-12: A, B, H, the Neptune window with D1, D2 and F, the teardown and its drift check): python3 -I experiments/collectors/publish_raw.py --output <data root>/experiments/d1-query-load-1task-dev/<stamp>/output (repeat --output for every run of every experiment), which copies the raw runs into experiments/results/raw/d1-query-load-1task-dev/<run>/ create-only (through a temporary sibling renamed atomically), verifies every sha256, refuses a malformed or escaping SHA256SUMS or a destination that git ignores, and refuses on any leak in a file's content or name, and on any hex string of 32 or more characters that experiments/collectors/hex_allowlist.py does not allow (unless the human, after review, names its label with --accept-hex); on a leak follow parameters.reredaction_route (never edit anything); then review `git status` and commit experiments/results/raw/ in ONE commit. If derived outputs are to be committed: re-run the derivations against the published copies (they write under experiments/results/derived/), then run python3 -I experiments/collectors/publish_raw.py --check-derived experiments/results/derived (the same hex check on every derived file; a listed sha256 must be that of a published raw or derived file) and commit the derived outputs only if it exits 0. Run --check-derived with --raw-root pointing at experiments/results/raw (published) or a data-root .../output/raw folder, never at an .../output folder, which also holds originals/ (KNOWN OPEN K1, experiments/collectors/KNOWN-OPEN.md). No --accept-hex for any checksums-run*.txt or log place without a reviewed acceptance entry (run, path, pos, hmac, count). A hex acceptance (--accept-hex) covers one value at one place in one run, with its count; the refusal prints the exact acceptance to copy."
+    }
+  ],
+  "approval": {
+    "approved": false,
+    "approved_by": "",
+    "approved_commit": "",
+    "cost_approved": false
+  },
+  "run_window": "NO-COMMIT RUN WINDOW (human decision, option i; window order decided in Phase 15). Before the window: one commit X with everything (manifests, scripts, infrastructure), then ONE approval commit Z approving A, B, H, D1, D2 and F together (approval.approved = true, approved_by, approved_commit = X, cost_approved = true for cloud; the runner compares each manifest outside its approval block with X). From Z to the end of step (13) nothing is committed and nothing may dirty the tree or move HEAD. Order (apply rows P1-P11: infra/terraform/runtime/README.md 'Phase 15 run-window applies, dev'): (1) turn-on at Z: push the image built at Z, image_tag = Z, plan/apply (P1), roll, verify, smoke; EMR and Neptune stay OFF at Z, and Neptune and its loader host are not part of this apply; (2) A: its own EMR-on apply (P2), the run, then in this order the EMR-created service VPC endpoint deleted by hand, EMR-off (P3), drift check (P11); (3) B: the same with a fresh EMR-on (P4), the run, endpoint deleted by hand, EMR-off (P5), drift check (P11); A and B never share a cluster; (4) H (local, no cloud change); (5) go/no-go check: the rest of the Neptune window, steps (6) to (12), must fit in the same day; (6) the Neptune-on apply with the loader host (P6), then roll to the Neptune revision and verify; Neptune and the loader host are never on overnight and never during the EMR runs; (7) upload, load, counts, smoke (docs/operations/neptune-window-runbook.md); (8) D1; (9) D2: the scaling apply that also turns the loader host off (P7), the D2 runs, then the restore (P8); (10) F; (11) the demo video (its placement is a human decision); (12) teardown in two applies (P9, P10), then the drift check (P11); (13) the post-window publish and its ONE commit. During the window every raw run, every redacted copy and every derived output is written into the runner's data root (<data root>/experiments/<id>/<stamp>/output/raw/ and .../derived/), never into experiments/results/, so the runner's clean-tree check holds between runs and the approval pin is untouched. (13) After the teardown and its drift check (step 12), ONE post-window publish: python3 -I experiments/collectors/publish_raw.py --output <each run's output dir> copies the raw runs into experiments/results/raw/<id>/<run>/ (create-only, never overwriting), verifies every sha256 against SHA256SUMS, records late hand-written notes in SHA256SUMS.late, and refuses on any leak (account ID, host name, IP address, user path); the human then commits them in ONE commit. Derivations read either location (data root before the publish, the repository after) and write next to it."
+}

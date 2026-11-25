@@ -604,14 +604,20 @@ data "aws_iam_policy_document" "emr_instance" {
   #   logs/                    EMR log pusher (log_uri), put only
   #   smoke/<env>/hadoop/      emr-hadoop-smoke.sh output root (ROOT_KEY), put and delete (the
   #                            Hadoop driver removes its own working directories there)
-  #   pipeline/<env>/          run-bounded-pipeline.sh output root, put only
+  #   pipeline/<env>/          output root of the Spark rounds (human add-steps) and of
+  #                            run-bounded-pipeline.sh: put, delete, and multipart abort/list
   # Everything a step EXECUTES or TRUSTS stays read-only for nodes: bootstrap/, jars/, and the
   # smoke script's uploads smoke/<env>/artifacts/ (step jar), smoke/<env>/manifests/ (dataset
   # manifest) and smoke/<env>/inputs/ (verified inputs). The bucket policy (emr.tf) also denies
   # node writes there (review S3 and F1). SECURITY-RELEVANT.
-  # OPEN ITEM F2 (Phase 15, first live EMR run): whether committing output under pipeline/<env>/
-  # needs s3:DeleteObject (_temporary/ cleanup). No AWS document found states it, so no
-  # speculative grant is made; README "Check on the first EMR run".
+  # F2 CLOSED (Phase 15, human decision): the Spark rounds write under pipeline/<env>/ with the
+  # S3A magic committer, partitionOverwriteMode=dynamic and checkpoint directories under the
+  # output URI (modules/spark/PHASE6-EMR-RUNBOOK.md, sections 3.1, 3.4 and 6.1). Dynamic
+  # overwrite deletes the partitions it replaces, the committer deletes its __magic staging
+  # objects and aborts pending multipart uploads it finds under the destination, so the prefix
+  # needs DeleteObject, AbortMultipartUpload, ListMultipartUploadParts, and
+  # ListBucketMultipartUploads on the bucket. Delete stays scoped to pipeline/<env>/ and
+  # smoke/<env>/hadoop/; nothing a step executes or trusts gains it.
   statement {
     sid       = "EmrBucketRead"
     actions   = ["s3:GetObject"]
@@ -636,13 +642,39 @@ data "aws_iam_policy_document" "emr_instance" {
     resources = ["${local.emr_bucket_arn}/smoke/${var.environment}/hadoop/*"]
   }
 
-  # AWS-owned buckets EMR 7 nodes read while bootstrapping (EMR release repository, AL2023
-  # packages). A signed request needs an identity-policy allow as well as the bucket's own
-  # policy; the S3 gateway endpoint policy (network.tf) lists the same buckets.
+  statement {
+    sid       = "EmrBucketPipelineOutputLifecycle"
+    actions   = ["s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"]
+    resources = ["${local.emr_bucket_arn}/pipeline/${var.environment}/*"]
+  }
+
+  # Bucket-level, because the action applies to the bucket ARN. It reveals only the keys of
+  # in-progress uploads, which EmrBucketList (ListBucket on the whole bucket) already exceeds.
+  statement {
+    sid       = "EmrBucketListMultipartUploads"
+    actions   = ["s3:ListBucketMultipartUploads"]
+    resources = [local.emr_bucket_arn]
+  }
+
+  # AWS-owned buckets EMR nodes use (network.tf locals; private-subnet-iampolicy.html). A signed
+  # request needs an identity-policy allow as well as the bucket's own policy; the S3 gateway
+  # endpoint policy (network.tf) lists the same buckets with the same actions.
   statement {
     sid       = "AwsOwnedEmrRepositoriesRead"
     actions   = ["s3:GetObject"]
-    resources = local.emr_aws_owned_bucket_objects
+    resources = local.emr_aws_owned_read_objects
+  }
+
+  statement {
+    sid       = "AwsOwnedEmrSystemLogsWrite"
+    actions   = ["s3:PutObject"]
+    resources = local.emr_system_log_objects
+  }
+
+  statement {
+    sid       = "AwsOwnedEmrPersistentAppUi"
+    actions   = local.emr_appinfo_actions
+    resources = local.emr_appinfo_objects
   }
 
   statement {

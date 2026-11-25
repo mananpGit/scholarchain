@@ -1,23 +1,38 @@
-# Bounded EMR cluster for the Hadoop + Spark pipeline (gated by enable_emr, default off).
+# Bounded EMR cluster (gated by enable_emr, default off). Default release emr-spark-8.1.0
+# (Spark only; the Phase 6 Spark rounds ran on it). emr-7.x stays accepted for the Hadoop smoke
+# path, with Hadoop and Spark installed.
 # COSTS MONEY while it exists; creating it is an expensive scale change that the human approves
 # before apply (docs/agents.md section 4). Terraform only creates the cluster. Submitting steps
 # (aws emr add-steps, the Step Functions execution, emr-hadoop-smoke.sh --mode submit) is
 # human-only, outside Claude Code.
 #
 # Bounds and failure handling:
-#   - primary: 1 On-Demand node; core: 1 On-Demand node (HDFS and YARN application masters
-#     live only on On-Demand capacity, via the EMR 7 ON_DEMAND node label);
-#   - task: a Spot fleet of diversified types, 0 units at start, at most emr_max_task_spot_units,
-#     price-capacity-optimized; if Spot is not provisioned within 10 minutes the fleet switches
-#     to On-Demand, capped by emr_ondemand_fallback_units in the managed scaling policy;
-#   - losing a Spot node loses only executors: Spark decommissioning, task retries and MapReduce
-#     attempt retries are raised below, and the AM never runs on Spot;
-#   - managed scaling cannot exceed 2 + max(task spot, on-demand fallback) units;
-#   - auto-termination after emr_idle_timeout_seconds idle; no termination protection, so an
-#     idle cluster always goes away; steps use ActionOnFailure=CONTINUE (state machine).
+#   - primary: 1 On-Demand node (emr_primary_instance_type); core: emr_core_instance_count
+#     On-Demand nodes (emr_core_instance_type), one fleet unit each. Defaults are the Phase 6
+#     shape: 1 x m5.xlarge primary, 2 x m5.2xlarge core.
+#   - task: an On-Demand fleet, 0 units at start, at most emr_max_task_units, added only by
+#     managed scaling. No Spot: a lost executor would lose the localCheckpoint blocks the
+#     iterative Spark rounds keep on executors.
+#   - managed scaling counts core and task units only (the primary is outside the limits):
+#     minimum = core units (no idle task node), maximum = core + emr_max_task_units, all On-Demand.
+#   - auto-termination after emr_idle_timeout_seconds idle. Idle detection does not fire while a
+#     step hangs, so the bootstrap action also schedules a HARD power-off of every node
+#     emr_max_lifetime_minutes after it bootstraps (files/emr-bootstrap.sh); the cluster fails to
+#     start if that timer cannot be scheduled. No termination protection.
 #   - logs to the EMR work bucket, expired by lifecycle.
 #   - EMR auto-termination removes the cluster outside Terraform. The next plan with enable_emr
-#     still true would CREATE A NEW CLUSTER; set enable_emr = false after a run.
+#     still true would CREATE A NEW CLUSTER; set enable_emr = false after a run. The NAT gateway
+#     (enable_nat) keeps billing until it is turned off as well.
+
+locals {
+  emr_is_spark8 = startswith(var.emr_release_label, "emr-spark-")
+  # emr-spark-8.x offers no "Hadoop" application (emr-spark810-release.html); YARN and HDFS
+  # come with Spark.
+  emr_applications = local.emr_is_spark8 ? ["Spark"] : ["Hadoop", "Spark"]
+  # Fleet units: every core and task instance type has weighted_capacity 1.
+  emr_core_units = var.emr_core_instance_count
+  emr_max_units  = var.emr_core_instance_count + var.emr_max_task_units
+}
 
 # ------------------------------------------------------------------ EMR work bucket
 
@@ -30,9 +45,9 @@ locals {
 }
 
 resource "aws_s3_bucket" "emr" {
-  #checkov:skip=CKV_AWS_144:EMR work bucket is gated (create_emr_bucket=false) and EMR is deferred; logs and smoke outputs are rebuildable, no cross-region replica needed.
-  #checkov:skip=CKV_AWS_18:EMR work bucket is gated and deferred; access logging would need a separate log bucket for a bucket that does not exist yet.
-  #checkov:skip=CKV2_AWS_62:EMR work bucket is gated and deferred; nothing consumes object-created events.
+  #checkov:skip=CKV_AWS_144:Re-justified Phase 15 (bucket kept on from EMR run sequence step 1). Every object class is rebuildable: jars from git, inputs are uploaded copies of artifacts kept elsewhere, run outputs re-run from inputs and jar, logs are diagnostic. Versioning is on. A cross-region replica would need a second-region bucket, KMS key and replication role and double storage for no recovery need.
+  #checkov:skip=CKV_AWS_18:Accepted, human decision Phase 15. Public, rebuildable data; versioning on with 7-day recovery of noncurrent versions (lifecycle below), and the node role has DeleteObject but not DeleteObjectVersion, so the 7-day recovery covers the node role; in this stack the only s3:DeleteObject grants are the EMR node role's (under pipeline/<env>/ and smoke/<env>/hadoop/); administrator identities outside the stack (the organisation-provided full-access role and the human's CLI admin user, detached at project end) also hold DeleteObjectVersion and sit outside that recovery (accepted risk, README); EMR step logs and run manifests record what each run wrote. Revisit before non-public data or a longer-lived bucket. Access logging to an SSE-S3 log bucket stays a follow-up, separately reviewed change (README).
+  #checkov:skip=CKV2_AWS_62:Re-justified Phase 15 (bucket kept on). Nothing consumes object events: runs are tracked by EMR step status and run manifests, and uploads are made by the human. A notification without a consumer adds a target to secure and no information.
   count = local.emr_bucket_on ? 1 : 0
 
   bucket        = local.emr_bucket_name
@@ -129,18 +144,30 @@ data "aws_iam_policy_document" "emr_bucket" {
     }
   }
 
-  # Defence in depth for review S3 and F1: the EMR node role can never write or delete what
-  # nodes execute or trust, whatever its IAM policy says: the bootstrap script, the pipeline
-  # jars, and emr-hadoop-smoke.sh's uploads (step jar under artifacts/, dataset manifest under
-  # manifests/, verified inputs under inputs/ and allowlisted-inputs/). Matched by
-  # aws:PrincipalArn so the bucket policy is valid while the role does not exist (EMR off).
+  # Defence in depth for review S3 and F1 (extended in Phase 15, review M3): the EMR node role can
+  # never write, delete or abort uploads of what nodes execute or trust, whatever its IAM policy
+  # says. Layout (README "EMR bucket layout"):
+  #   bootstrap/                 the bootstrap script (Terraform)
+  #   jars/<git-sha>/            step jars, uploaded by a human
+  #   inputs/<input-id>/         run inputs (uploaded Phase 5 ER and Hadoop J09 outputs), by a human
+  #   smoke/...                  emr-hadoop-smoke.sh uploads (artifacts/, manifests/, inputs/,
+  #                              allowlisted-inputs/)
+  #   pipeline/<env>/<experiment-id>/<run-id>/   run outputs, the only node-writable data prefix
+  # pipeline/*/jars/* and pipeline/*/inputs/* are denied as well, so a jar or an input misplaced
+  # under pipeline/ still cannot be replaced by a node. The S3 wildcard spans "/", so these two
+  # also match any deeper key with a /jars/ or /inputs/ segment: no Spark output table or
+  # partition may be named jars or inputs. Matched by aws:PrincipalArn so the bucket policy is
+  # valid while the role does not exist (EMR off). SECURITY-RELEVANT.
   statement {
     sid     = "DenyNodeWritesToExecutables"
     effect  = "Deny"
-    actions = ["s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion"]
+    actions = ["s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion", "s3:AbortMultipartUpload"]
     resources = [
       "${aws_s3_bucket.emr[0].arn}/bootstrap/*",
       "${aws_s3_bucket.emr[0].arn}/jars/*",
+      "${aws_s3_bucket.emr[0].arn}/inputs/*",
+      "${aws_s3_bucket.emr[0].arn}/pipeline/*/jars/*",
+      "${aws_s3_bucket.emr[0].arn}/pipeline/*/inputs/*",
       "${aws_s3_bucket.emr[0].arn}/smoke/*/artifacts/*",
       "${aws_s3_bucket.emr[0].arn}/smoke/*/manifests/*",
       "${aws_s3_bucket.emr[0].arn}/smoke/*/inputs/*",
@@ -172,17 +199,30 @@ resource "aws_s3_object" "emr_bootstrap" {
   bucket = aws_s3_bucket.emr[0].id
   key    = "bootstrap/emr-bootstrap.sh"
   source = "${path.module}/files/emr-bootstrap.sh"
-  etag   = filemd5("${path.module}/files/emr-bootstrap.sh")
+  # source_hash, not etag (review F4): the bucket encrypts with SSE-KMS, so the object's ETag is not
+  # an MD5 digest and an etag argument would show a change on every plan. source_hash is kept only
+  # in state (provider docs, aws_s3_object), so the object is re-uploaded only when the file changes.
+  source_hash = filemd5("${path.module}/files/emr-bootstrap.sh")
 }
 
 # ------------------------------------------------------------------ security configuration
 
 resource "aws_emr_security_configuration" "this" {
+  #checkov:skip=CKV_AWS_351:Accepted risk, Phase 12 review nit N7 (README "Accepted risks"; trivy AWS-0138). In-transit encryption covers node-to-node traffic only; public CC0 and Crossref-facts data; private subnets with no inbound path; about 2-hour clusters under the hard lifetime; S3 traffic is TLS by the DenyInsecureTransport bucket policies; enabling it needs a certificate bundle and provider and would change the Phase 6 recipe. Revisit before non-public data.
   count = local.emr_on ? 1 : 0
 
   name = "${local.name}-emr"
   configuration = jsonencode({
     EncryptionConfiguration = {
+      # ACCEPTED RISK (Phase 12 review nit N7; README "Accepted risks"; trivy AWS-0138). This
+      # setting covers node-to-node traffic only (shuffle, RPC, HDFS). The data is public
+      # bibliographic data (CC0 and Crossref metadata facts, datasets/dataset-manifest.yaml); the
+      # nodes sit in private subnets with no inbound path; a cluster lives about 2 hours under the
+      # hard lifetime (emr_max_lifetime_minutes, 150 for runs A and B). S3 traffic is TLS anyway:
+      # the EMR bucket and artifact bucket policies deny aws:SecureTransport = false
+      # (DenyInsecureTransport, above and in ../storage/s3.tf). Turning it on needs a TLS
+      # certificate bundle in S3 and a certificate provider, and would change the Phase 6 recipe
+      # that A and B reproduce. Revisit before any non-public data runs on EMR.
       EnableInTransitEncryption = false
       EnableAtRestEncryption    = true
       AtRestEncryptionConfiguration = {
@@ -207,7 +247,7 @@ resource "aws_emr_cluster" "this" {
 
   name          = "${local.name}-pipeline"
   release_label = var.emr_release_label
-  applications  = ["Hadoop", "Spark"]
+  applications  = local.emr_applications
   service_role  = aws_iam_role.emr_service[0].arn
   log_uri       = "s3://${local.emr_bucket_name}/logs/"
 
@@ -234,57 +274,82 @@ resource "aws_emr_cluster" "this" {
     target_on_demand_capacity = 1
 
     instance_type_configs {
-      instance_type = var.emr_instance_type
+      instance_type = var.emr_primary_instance_type
     }
   }
 
   core_instance_fleet {
     name                      = "core"
-    target_on_demand_capacity = 1
+    target_on_demand_capacity = local.emr_core_units
 
     instance_type_configs {
-      instance_type     = var.emr_instance_type
+      instance_type     = var.emr_core_instance_type
       weighted_capacity = 1
 
       ebs_config {
-        size                 = 64
+        size                 = var.emr_worker_ebs_size_gb
         type                 = "gp3"
         volumes_per_instance = 1
       }
     }
+
+    launch_specifications {
+      on_demand_specification {
+        allocation_strategy = "lowest-price"
+      }
+    }
   }
 
+  # Args: <environment> <git-sha-or-unset> <hard lifetime minutes>. The script exits non-zero,
+  # failing cluster start, if it cannot schedule the hard power-off.
   bootstrap_action {
-    name = "scholarchain-node-provenance"
+    name = "scholarchain-node-provenance-and-hard-lifetime"
     path = "s3://${local.emr_bucket_name}/bootstrap/emr-bootstrap.sh"
-    args = [var.environment, var.image_tag == "" ? "unset" : var.image_tag]
+    args = [var.environment, var.image_tag == "" ? "unset" : var.image_tag, tostring(var.emr_max_lifetime_minutes)]
   }
 
-  configurations_json = jsonencode([
-    {
-      # EMR 7.x: application masters only on On-Demand nodes (emr-master-core-task-nodes.html).
-      Classification = "yarn-site"
-      Properties = {
-        "yarn.node-labels.enabled"                          = "true"
-        "yarn.node-labels.am.default-node-label-expression" = "ON_DEMAND"
-      }
-    },
-    {
-      Classification = "spark-defaults"
-      Properties = {
-        "spark.decommission.enabled" = "true"
-        "spark.task.maxFailures"     = "8"
-        "spark.yarn.maxAppAttempts"  = "2"
-      }
-    },
-    {
-      Classification = "mapred-site"
-      Properties = {
-        "mapreduce.map.maxattempts"    = "4"
-        "mapreduce.reduce.maxattempts" = "4"
-      }
-    },
-  ])
+  configurations_json = jsonencode(concat(
+    var.emr_yarn_am_on_demand_label ? [
+      {
+        # EMR 7.x only: application masters only on On-Demand nodes (emr-master-core-task-nodes.html).
+        Classification = "yarn-site"
+        Properties = {
+          "yarn.node-labels.enabled"                          = "true"
+          "yarn.node-labels.am.default-node-label-expression" = "ON_DEMAND"
+        }
+      },
+    ] : [],
+    [
+      {
+        # S3A is the S3 connector on emr-spark-8.x (no EMRFS) and the default from EMR 7.10.
+        # Request SSE-KMS with the storage CMK on every S3A write explicitly, so encryption does
+        # not depend on the security configuration's EMRFS-era S3 setting being mapped to S3A.
+        # The bucket default encryption (above) is the second layer.
+        Classification = "core-site"
+        Properties = {
+          "fs.s3a.encryption.algorithm" = "SSE-KMS"
+          "fs.s3a.encryption.key"       = var.storage_kms_key_arn
+        }
+      },
+      {
+        Classification = "spark-defaults"
+        Properties = {
+          "spark.decommission.enabled" = "true"
+          "spark.task.maxFailures"     = "8"
+          "spark.yarn.maxAppAttempts"  = "2"
+        }
+      },
+    ],
+    local.emr_is_spark8 ? [] : [
+      {
+        Classification = "mapred-site"
+        Properties = {
+          "mapreduce.map.maxattempts"    = "4"
+          "mapreduce.reduce.maxattempts" = "4"
+        }
+      },
+    ],
+  ))
 
   lifecycle {
     precondition {
@@ -295,6 +360,11 @@ resource "aws_emr_cluster" "this" {
     precondition {
       condition     = var.create_emr_bucket
       error_message = "enable_emr needs create_emr_bucket = true (logs, bootstrap script, smoke runs)."
+    }
+
+    precondition {
+      condition     = !(local.emr_is_spark8 && var.emr_yarn_am_on_demand_label)
+      error_message = "emr_yarn_am_on_demand_label is documented for EMR 7.x only; it is refused on emr-spark-8.x, where an unassigned ON_DEMAND label would leave application masters pending."
     }
   }
 
@@ -311,37 +381,47 @@ resource "aws_emr_cluster" "this" {
     aws_vpc_security_group_egress_rule.emr_service_access,
     aws_vpc_security_group_egress_rule.emr_primary_to_service_access,
     aws_vpc_security_group_ingress_rule.emr_service_access_from_primary,
+    aws_vpc_security_group_ingress_rule.emr_service_access_https_from_vpc,
     aws_kms_key.emr,
   ]
 }
 
-# Spot task fleet, starting at 0 units; managed scaling adds capacity up to the bound.
+# On-Demand task fleet, starting at 0 units; only managed scaling adds capacity, up to
+# emr_max_task_units. No Spot (localCheckpoint blocks live on executors).
 resource "aws_emr_instance_fleet" "task" {
-  count = local.emr_on && var.emr_max_task_spot_units > 0 ? 1 : 0
+  count = local.emr_on && var.emr_max_task_units > 0 ? 1 : 0
 
   cluster_id                = aws_emr_cluster.this[0].id
-  name                      = "task-spot"
+  name                      = "task-on-demand"
   target_on_demand_capacity = 0
   target_spot_capacity      = 0
 
-  dynamic "instance_type_configs" {
-    for_each = toset(var.emr_task_instance_types)
-    content {
-      instance_type                              = instance_type_configs.value
-      weighted_capacity                          = 1
-      bid_price_as_percentage_of_on_demand_price = 100
+  instance_type_configs {
+    instance_type     = var.emr_task_instance_type
+    weighted_capacity = 1
+
+    ebs_config {
+      size                 = var.emr_worker_ebs_size_gb
+      type                 = "gp3"
+      volumes_per_instance = 1
     }
   }
 
   launch_specifications {
-    spot_specification {
-      allocation_strategy      = "price-capacity-optimized"
-      timeout_action           = "SWITCH_TO_ON_DEMAND"
-      timeout_duration_minutes = 10
+    on_demand_specification {
+      allocation_strategy = "lowest-price"
     }
+  }
+
+  lifecycle {
+    # Managed scaling moves the target while the cluster runs; a later plan must not reset it.
+    ignore_changes = [target_on_demand_capacity, target_spot_capacity]
   }
 }
 
+# Managed scaling limits apply to core and task nodes only; the primary node is outside them
+# (emr-managed-scaling.html, "Managed scaling parameters"). Minimum = core units, so no task
+# node idles. Every unit is On-Demand (MaximumOnDemandCapacityUnits = MaximumCapacityUnits).
 resource "aws_emr_managed_scaling_policy" "this" {
   count = local.emr_on ? 1 : 0
 
@@ -349,9 +429,12 @@ resource "aws_emr_managed_scaling_policy" "this" {
 
   compute_limits {
     unit_type                       = "InstanceFleetUnits"
-    minimum_capacity_units          = 2
-    maximum_capacity_units          = 2 + max(var.emr_max_task_spot_units, var.emr_ondemand_fallback_units)
-    maximum_ondemand_capacity_units = 2 + var.emr_ondemand_fallback_units
-    maximum_core_capacity_units     = 1
+    minimum_capacity_units          = local.emr_core_units
+    maximum_capacity_units          = local.emr_max_units
+    maximum_ondemand_capacity_units = local.emr_max_units
+    maximum_core_capacity_units     = local.emr_core_units
   }
+
+  # The task fleet exists before scaling may add task units to it.
+  depends_on = [aws_emr_instance_fleet.task]
 }

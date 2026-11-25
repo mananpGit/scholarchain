@@ -34,6 +34,8 @@ is_secret() {
     *.pem|*.p12|*.pfx|*.jks|*.keystore|*.key|*.tfstate|*.tfstate.*|*.tfstate\*) return 0 ;;
     id_rsa*|id_dsa*|id_ecdsa*|id_ed25519*) return 0 ;;
     credentials|credentials.*|.netrc|.pgpass|.git-credentials|*.secret|*.secrets|secrets.auto.tfvars|*.secret.tfvars) return 0 ;;
+    # Terraform variable files and plans (not *.tfvars.example, which stays readable and editable).
+    *.tfvars|*.tfvars.json|*.tfplan|*.tfplan.log) return 0 ;;
   esac
   case "/$lc" in
     */.aws/*|*/.ssh/*|*/.gnupg/*|*/.docker/config.json|*/.kube/config|*/.secrets/*|*/.secrets) return 0 ;;
@@ -44,6 +46,50 @@ is_secret() {
   esac
   return 1
 }
+
+# The Grep tool is ripgrep, and a positive glob overrides .gitignore, so it could include an
+# ignored secret, state, or tfvars file. Its glob is tested as a pattern against sample names,
+# with simple comma braces expanded ({ts,tsx}); a !-prefixed (excluding) glob is not.
+if [ "$TOOL" = "Grep" ]; then
+  G="$(printf '%s' "$INPUT" | jq -r '.tool_input.glob // ""' 2>/dev/null)" || { echo "secret-guard: unparseable glob; failing closed." >&2; exit 2; }
+  G="$(printf '%s' "$G" | tr '[:upper:]' '[:lower:]')"
+  case "$G" in ""|'!'*) ;; *)
+    NL='
+'
+    todo="$G$NL"; vars=""; n=0
+    while [ -n "$todo" ]; do
+      v="${todo%%"$NL"*}"; todo="${todo#*"$NL"}"
+      case "$v" in *'{'*','*'}'*)
+        pre="${v%%\{*}"; rest="${v#*\{}"; grp="${rest%%\}*}"; post="${rest#*\}}"
+        case "$grp" in *'{'*) echo "secret-guard: BLOCKED. The Grep glob \"$G\" has nested braces and cannot be checked." >&2; exit 2 ;; esac
+        while :; do
+          n=$((n+1)); [ "$n" -le 64 ] || { echo "secret-guard: BLOCKED. The Grep glob \"$G\" expands too far to check." >&2; exit 2; }
+          todo="$todo$pre${grp%%,*}$post$NL"
+          case "$grp" in *,*) grp="${grp#*,}" ;; *) break ;; esac
+        done ;;
+      *) vars="$vars$v$NL" ;;
+      esac
+    done
+    while IFS= read -r v; do
+      [ -z "$v" ] && continue
+      # A brace group left after expansion (no comma, such as {*} or {*.tfvars}) could produce
+      # anything, so it counts as *, as in the guard's sg_token.
+      case "$v" in *'{'*) v="$(printf '%s' "$v" | sed 's/{[^}]*}/*/g')" ;; esac
+      last="${v##*/}"
+      # One sample per name class that is_secret refuses.
+      for s in .env .env.local .envrc .netrc .pgpass .git-credentials credentials credentials.json id_rsa id_dsa id_ecdsa id_ed25519 server.pem server.key server.p12 server.pfx server.jks server.keystore app.secret app.secrets secrets.auto.tfvars local.secret.tfvars terraform.tfstate terraform.tfstate.backup terraform.tfvars dev.tfvars.json dev.tfplan dev.tfplan.log; do
+        # shellcheck disable=SC2254
+        case "$s" in $last)
+          printf 'secret-guard: BLOCKED by floor invariant [secret-read]. The Grep glob "%s" could include %s, and a positive glob overrides .gitignore. Use a narrower glob such as *.scala or *.tf.\n' "$G" "$s" >&2
+          exit 2 ;;
+        esac
+      done
+    done <<EOF
+$vars
+EOF
+  ;;
+  esac
+fi
 
 while IFS= read -r p; do
   [ -z "$p" ] && continue

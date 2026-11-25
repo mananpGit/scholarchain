@@ -1,0 +1,152 @@
+{
+  "schema": "scholarchain-experiment-manifest.v1",
+  "id": "f-task-recovery-dev",
+  "hypothesis": "When the single dev API task is stopped once, the ECS service scheduler (desired count 1) starts a replacement and GET /readyz returns 200 again within 600 s; while no task serves, clients get non-200 responses or transport errors; an Idempotency-Key replay before the stop is recognised (same jobId, no new workflow), but after the replacement the pre-stop job is 404 and the same key starts a new job, because the job registry and idempotency store live in process memory (infra/terraform/runtime/ecs.tf header). There is no queue, DLQ or client/gateway retry on this path; the only recovery mechanism is task replacement. Any of these may be refuted; the result is reported either way.",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "cloud",
+  "region": "us-east-2",
+  "command": [
+    "experiments/failure-recovery/run.py",
+    "--manifest",
+    "experiments/manifests/f-task-recovery-dev.json"
+  ],
+  "parameters": {
+    "env": "dev",
+    "require_neptune": false,
+    "require_single_task_at_start": true,
+    "expect_autoscaling": {
+      "max_capacity": 1,
+      "cpu_target_percent": null
+    },
+    "expect_autoscaling_note": "Preflight refuses the run unless the deployed scalable target has max 1 or none exists: with max above 1, target tracking could add a task during the outage and hide it.",
+    "repetitions": 3,
+    "question": "Which two researchers in the loaded snapshot have co-authored a paper together? Name both and the paper, citing the evidence.",
+    "probe_interval_seconds": 1.0,
+    "baseline_seconds": 60,
+    "inject_wait_seconds": 900,
+    "recovery_max_seconds": 600,
+    "recovered_consecutive": 5,
+    "poll_interval_seconds": 2.0,
+    "poll_max_seconds": 120,
+    "cooldown_seconds": 300,
+    "ecs_poll_seconds": 5,
+    "http_timeout_seconds": 35,
+    "injection": "ECS StopTask of the one running API task, performed by the human when the command prints READY FOR INJECTION (operator_commands step 'inject'). The command itself makes only read-only AWS calls.",
+    "notes_rule": "Never put host names, IP addresses, account IDs or other identifiers in notes written during a run (any hand-written note added to the raw run directory, for example about an injection).",
+    "reredaction_route": "Supervised re-redaction, if publish_raw.py reports a leak: never edit the originals, the earlier redacted copies or SHA256SUMS. The human runs python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>], which writes a NEW run <run>-rr1 (or the next free number) next to it with the redacted copies, its own SHA256SUMS and REREDACTION.json (source run, the HMAC of the source's SHA256SUMS under the data-root key, reason, rules and literal HMACs, the source's late files, per-file source HMAC and new sha256; the source is first verified against its SHA256SUMS and a mismatch refuses). publish_raw.py publishes it only with --accept-reredacted, verifies the chain and does not copy the superseded source (which stays in the data root). Every re-redaction is reported with the run."
+  },
+  "seed": 4412,
+  "metrics": [
+    "per repetition: outage window measured by /healthz probes at 1 s (first non-200 to first 200)",
+    "per repetition: victim task stoppedAt to first healthy probe, and to the replacement task's startedAt (ECS timestamps)",
+    "per repetition: histogram of probe status codes during the outage (API Gateway 5xx, transport errors)",
+    "per repetition: Idempotency-Key replay recognised before the stop (Idempotent-Replayed header and same jobId)",
+    "per repetition: after recovery, GET /v1/jobs/{pre-stop jobId} and GET /v1/explain/{pre-stop queryId} status, and whether the same key is recognised",
+    "ECS desired/running counts, task lifecycle states, stop codes, service events every 5 s (ARNs, account IDs and AWS host names redacted)",
+    "aggregate over repetitions: n, mean, sd, min, max of the three recovery durations"
+  ],
+  "stopping_rule": "Preflight must pass (deployed image_tag is a commit with the same modules/, project/, build.sbt and packaging/ as the commit under test, service and ingress gates on, /readyz 200) or the run stops with exit 3 before any paid query. A repetition starts only when ECS shows desired = running = 1. The run stops (exit 4, remaining repetitions recorded as NOT RUN) if a stop is not observed within 900 s of READY FOR INJECTION, or the service has not recovered (5 consecutive /readyz 200 with a different task RUNNING) within 600 s of the stop. At most 3 repetitions and 3 task stops. No parameter is changed during a run; every run, including failed runs, is kept and reported.",
+  "resource_limits": {
+    "max_wall_seconds": 7200,
+    "max_paid_queries": 9,
+    "max_paid_queries_note": "At most 3 per repetition: the first query, a replay that was not recognised, and the post-recovery replay. A recognised replay starts no workflow and is not counted.",
+    "max_task_stops": 3,
+    "est_model_cost_cap_usd": 0.18,
+    "est_aws_cost_cap_usd": 1.0,
+    "est_aws_cost_note": "Estimate, not a measurement: a replacement Fargate task and a few hundred API Gateway, ECS and CloudWatch read calls; NAT and the service are already running. Neptune is not required."
+  },
+  "metric_locations": [
+    "<data root>/experiments/f-task-recovery-dev/<stamp>/output/raw/f-task-recovery-dev/<UTC stamp>-<hex>/ during the run window; published after it to experiments/results/raw/f-task-recovery-dev/<UTC stamp>-<hex>/ by experiments/collectors/publish_raw.py with SHA256SUMS. Contents: (run-meta.json, preflight.json, ecs.jsonl, probes.jsonl, steps.jsonl, outcome.json, redaction-manifest.json; every file is a copy redacted with the run's rules and any run-time literal)",
+    "<data root>/experiments/f-task-recovery-dev/<stamp>/output/originals/f-task-recovery-dev/<run>/ (UNREDACTED originals of every file the command writes; outside the repository, never committed)",
+    "<data root>/.scholarchain-redaction.key (HMAC key for keyed redaction records, mode 600, created by the first run; never published; losing it makes the keyed records unverifiable and publish_raw.py refuses those runs; no recovery)",
+    "<data root>/experiments/f-task-recovery-dev/<UTC stamp>/run.json and stdout.log (written by scripts/run-experiment.sh, outside the repository)"
+  ],
+  "derivation": [
+    "python3 -I experiments/analysis/derive_task_recovery.py --raw <raw run dir: data root during the window, experiments/results/raw/f-task-recovery-dev/<run> after publish>",
+    "outputs (create-only), next to the raw run: <data root>/.../output/derived/<id>/<run>/ during the window, after publish experiments/results/derived/; plus provenance.json (analysis-code commit, dirty flag, sha256 of every output); for example experiments/results/derived/f-task-recovery-dev/<run>/reps.csv, summary.json, tables.md"
+  ],
+  "reproduction": {
+    "plan": "Run the manifest twice (6 stops, 18 paid queries at most). Compare the derived summaries. Tolerances are declared before any run.",
+    "command": "python3 -I experiments/analysis/compare_runs.py --manifest experiments/manifests/f-task-recovery-dev.json --a <derived dir of run 1>/summary.json --b <derived dir of run 2>/summary.json --out <data root>/experiments/f-task-recovery-dev/<stamp of run 2>/output/derived/f-task-recovery-dev/reproduction-<run1>-<run2>.json (during the window the derived dirs are <data root>/.../output/derived/f-task-recovery-dev/<run>/; after the publish, re-derive into experiments/results/derived/ and compare there). compare_runs.py refuses an --out inside the repository while its inputs are in the data root.",
+    "tolerances": [
+      {
+        "path": "aggregate.stop_to_healthy_s.mean",
+        "relative": 0.5
+      },
+      {
+        "path": "aggregate.stop_to_replacement_started_s.mean",
+        "relative": 0.5
+      },
+      {
+        "path": "aggregate.outage_by_probes_s.mean",
+        "relative": 0.5
+      }
+    ],
+    "categorical_expectation": "idempotency_before, idempotency_after and job_lookup_after must take the same values in every repetition of both runs; any difference is reported as NOT REPRODUCIBLE for that property."
+  },
+  "preconditions": [
+    "Window runbook: docs/operations/neptune-window-runbook.md (to be written by documentation-engineer from an infra-engineer draft; it does not exist yet). F needs no Neptune, but it runs inside the same service and NAT window: Neptune, NAT and the service together have a ceiling of 5 USD for the window, shared with D1 and D2, and are torn down the same day.",
+    "The git tree is clean; modules/, project/ and build.sbt unchanged between git_commit_under_test and HEAD (runner checks); packaging/ unchanged too (checked against the deployed image by preflight, see the next line; the runner's HEAD check does not cover packaging/).",
+    "Image identity (human decision B2, F8): the deployed image_tag is a commit whose modules/, project/, build.sbt and packaging/ (the Dockerfile and assembly config) equal git_commit_under_test's (the approval commit Z, built after the content commit X, so it cannot be named here); preflight checks it with read-only git and the running task definition, and the run records the deployed image_tag in preflight.json.",
+    "The service runs exactly one task (desired = running = 1). If the CPU target-tracking policy is applied and has scaled out, the repetition is refused and recorded; the human waits for scale-in.",
+    "Neptune is not required. EMR, pipeline orchestration and interface endpoints are not needed.",
+    "The human exports AWS_PROFILE (read-only ECS and terraform output access for the command; ecs:StopTask only for the human's separate inject step), AWS_REGION=us-east-2 and SCHOLARCHAIN_EXPERIMENT_API_KEY.",
+    "Nobody else depends on the dev API during the run window (each stop is a real outage of dev, expected a few minutes).",
+    "Not run during a deployment: deploy.sh and rollback.sh expect desired = running = 1 and the deployment circuit breaker is not what is measured here."
+  ],
+  "operator_commands": [
+    {
+      "step": "0 approval and image (once, for all six manifests)",
+      "run_by": "human",
+      "command": "Commit X with everything; then ONE approval commit Z approving A, B, H, D1, D2 and F together (approved = true, approved_by, approved_commit = X, cost_approved = true); then the turn-on at Z (run_window step 1; README 'Phase 15 run-window applies, dev' row P1): push the image built at Z, set image_tag = Z, plan, apply, roll, verify and smoke, with EMR and Neptune (and its loader host) OFF. No commit after this until the post-window publish (run_window)."
+    },
+    {
+      "step": "review",
+      "run_by": "human",
+      "command": "after the content commit X: git diff 77d33763eb9982d3ad972d59fb4a02738989756b <X> -- experiments/manifests/f-task-recovery-dev.json experiments/failure-recovery/ experiments/collectors/ experiments/analysis/ (every change since the commit under test, up to X), or read the files at X with git show <X>:<path>"
+    },
+    {
+      "step": "offline self-test (no network)",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/collectors/offline_selftest.py && python3 -I experiments/analysis/derive_task_recovery.py --self-test"
+    },
+    {
+      "step": "check",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/f-task-recovery-dev.json --mode check"
+    },
+    {
+      "step": "run",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/f-task-recovery-dev.json --mode run"
+    },
+    {
+      "step": "inject (once per repetition, in a second terminal, only after READY FOR INJECTION is printed)",
+      "run_by": "human only",
+      "command": "aws ecs stop-task --region us-east-2 --cluster \"$(TF_WORKSPACE=dev terraform -chdir=infra/terraform/runtime output -raw ecs_cluster_name)\" --task <task ID printed by the command> --reason scholarchain-experiment-f"
+    },
+    {
+      "step": "derive",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/analysis/derive_task_recovery.py --raw <raw run dir: data root during the window, experiments/results/raw/f-task-recovery-dev/<run> after publish>"
+    },
+    {
+      "step": "reproduction",
+      "run_by": "human",
+      "command": "repeat run, inject, derive (no commit inside the window); then reproduction.command"
+    },
+    {
+      "step": "post-window publish (one commit for all experiments)",
+      "run_by": "human",
+      "command": "Only after the whole window (run_window steps 1-12: A, B, H, the Neptune window with D1, D2 and F, the teardown and its drift check): python3 -I experiments/collectors/publish_raw.py --output <data root>/experiments/f-task-recovery-dev/<stamp>/output (repeat --output for every run of every experiment), which copies the raw runs into experiments/results/raw/f-task-recovery-dev/<run>/ create-only (through a temporary sibling renamed atomically), verifies every sha256, refuses a malformed or escaping SHA256SUMS or a destination that git ignores, and refuses on any leak in a file's content or name, and on any hex string of 32 or more characters that experiments/collectors/hex_allowlist.py does not allow (unless the human, after review, names its label with --accept-hex); on a leak follow parameters.reredaction_route (never edit anything); then review `git status` and commit experiments/results/raw/ in ONE commit. If derived outputs are to be committed: re-run the derivations against the published copies (they write under experiments/results/derived/), then run python3 -I experiments/collectors/publish_raw.py --check-derived experiments/results/derived (the same hex check on every derived file; a listed sha256 must be that of a published raw or derived file) and commit the derived outputs only if it exits 0. Run --check-derived with --raw-root pointing at experiments/results/raw (published) or a data-root .../output/raw folder, never at an .../output folder, which also holds originals/ (KNOWN OPEN K1, experiments/collectors/KNOWN-OPEN.md). No --accept-hex for any checksums-run*.txt or log place without a reviewed acceptance entry (run, path, pos, hmac, count). A hex acceptance (--accept-hex) covers one value at one place in one run, with its count; the refusal prints the exact acceptance to copy."
+    }
+  ],
+  "approval": {
+    "approved": false,
+    "approved_by": "",
+    "approved_commit": "",
+    "cost_approved": false
+  },
+  "run_window": "NO-COMMIT RUN WINDOW (human decision, option i; window order decided in Phase 15). Before the window: one commit X with everything (manifests, scripts, infrastructure), then ONE approval commit Z approving A, B, H, D1, D2 and F together (approval.approved = true, approved_by, approved_commit = X, cost_approved = true for cloud; the runner compares each manifest outside its approval block with X). From Z to the end of step (13) nothing is committed and nothing may dirty the tree or move HEAD. Order (apply rows P1-P11: infra/terraform/runtime/README.md 'Phase 15 run-window applies, dev'): (1) turn-on at Z: push the image built at Z, image_tag = Z, plan/apply (P1), roll, verify, smoke; EMR and Neptune stay OFF at Z, and Neptune and its loader host are not part of this apply; (2) A: its own EMR-on apply (P2), the run, then in this order the EMR-created service VPC endpoint deleted by hand, EMR-off (P3), drift check (P11); (3) B: the same with a fresh EMR-on (P4), the run, endpoint deleted by hand, EMR-off (P5), drift check (P11); A and B never share a cluster; (4) H (local, no cloud change); (5) go/no-go check: the rest of the Neptune window, steps (6) to (12), must fit in the same day; (6) the Neptune-on apply with the loader host (P6), then roll to the Neptune revision and verify; Neptune and the loader host are never on overnight and never during the EMR runs; (7) upload, load, counts, smoke (docs/operations/neptune-window-runbook.md); (8) D1; (9) D2: the scaling apply that also turns the loader host off (P7), the D2 runs, then the restore (P8); (10) F; (11) the demo video (its placement is a human decision); (12) teardown in two applies (P9, P10), then the drift check (P11); (13) the post-window publish and its ONE commit. During the window every raw run, every redacted copy and every derived output is written into the runner's data root (<data root>/experiments/<id>/<stamp>/output/raw/ and .../derived/), never into experiments/results/, so the runner's clean-tree check holds between runs and the approval pin is untouched. (13) After the teardown and its drift check (step 12), ONE post-window publish: python3 -I experiments/collectors/publish_raw.py --output <each run's output dir> copies the raw runs into experiments/results/raw/<id>/<run>/ (create-only, never overwriting), verifies every sha256 against SHA256SUMS, records late hand-written notes in SHA256SUMS.late, and refuses on any leak (account ID, host name, IP address, user path); the human then commits them in ONE commit. Derivations read either location (data root before the publish, the repository after) and write next to it."
+}

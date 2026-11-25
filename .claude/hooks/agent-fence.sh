@@ -490,6 +490,8 @@ while IFS= read -r seg; do
             case "$(lc "$a")" in
               -check|--check) tf_check=1 ;;
               -check=*|--check=*|-write*|--write*) deny "terraform fmt $a is not permitted: agents run terraform fmt -check, which never writes" ;;
+              # -diff prints file contents, including any tfvars file in the directory (human decision).
+              -diff*|--diff*) deny "terraform fmt $a is not permitted: -diff prints file contents, including tfvars files. Run terraform fmt -check without -diff" ;;
               -*) ;;
               *)
                 case "$a" in *..*) deny "terraform fmt: '..' is not permitted in a path: $a" ;; esac

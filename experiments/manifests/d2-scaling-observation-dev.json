@@ -1,0 +1,174 @@
+{
+  "schema": "scholarchain-experiment-manifest.v1",
+  "id": "d2-scaling-observation-dev",
+  "hypothesis": "With autoscaling max capacity 2 and the CPU target lowered to 20 percent, a sustained 20-minute open-loop load on the four stateless routes (healthz, readyz, graph node, graph neighbors without cursor; at most 5 requests/s each, the API Gateway per-route limit) either (a) raises the service's average CPU to the target, after which target tracking sets desired count 2 within about 3-5 minutes of the first 1-minute datapoint at the target and the second task runs about 1-2 minutes later, and after the load stops the service scales back to 1 task within about 15-25 minutes (scale-in alarm plus the 300 s cooldown); or (b) does not reach the target, so no scale-out happens (a null result, reported as such). The no-load baseline also tests whether idle CPU is already at or above the lowered target. Prediction: uncertain between (a) and (b), because the gateway caps the stateless load at about 20 requests/s.",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "cloud",
+  "region": "us-east-2",
+  "command": [
+    "load-tests/scaling-observation/run.py",
+    "--manifest",
+    "experiments/manifests/d2-scaling-observation-dev.json"
+  ],
+  "parameters": {
+    "env": "dev",
+    "require_neptune": true,
+    "require_single_task_at_start": true,
+    "expect_autoscaling": {
+      "max_capacity": 2,
+      "cpu_target_percent": 20
+    },
+    "autoscaling_config_note": "Set by the human in infra/terraform/runtime/env/dev.tfvars before the run: ecs_service_max_capacity = 2 and ecs_cpu_target_percent = 20 (the lowered target; default 60, allowed 10..80). Cooldowns are fixed in Terraform: scale-out 60 s, scale-in 300 s. Preflight refuses the run unless the deployed scalable target has max 2 and the CPU target-tracking policy targets 20. 20 rather than the minimum 10 so that idle CPU is less likely to trigger a scale-out without load; the baseline phase records whether it does.",
+    "node_id": "res:fa538e035c343c75ca6998db03dd2589",
+    "precheck_node_id": "res:fa538e035c343c75ca6998db03dd2589",
+    "node_id_note": "Same anchor as D1. The human confirms it is in the loaded Neptune subset before approval; a non-200 graph read stops the run in preflight.",
+    "routes": [
+      "healthz",
+      "readyz",
+      "graph_node",
+      "graph_neighbors"
+    ],
+    "routes_note": "Stateless only: no POST /v1/query, no /v1/jobs, /v1/evidence or /v1/explain, no Idempotency-Key, no neighbour cursor (the cursor HMAC key is per process, modules/services/.../GraphService.scala:27-33). None of these routes calls a model. The graph routes read Neptune through a per-task circuit breaker, which is in-memory state but changes only refusal behaviour, not answers.",
+    "route_rate_rps": 5,
+    "max_inflight_per_route": 16,
+    "baseline_seconds": 600,
+    "load_seconds": 1200,
+    "post_load_max_seconds": 2700,
+    "post_load_settle_seconds": 300,
+    "post_load_no_scaleout_seconds": 600,
+    "ecs_poll_seconds": 5,
+    "http_timeout_seconds": 15,
+    "cloudwatch_settle_seconds": 240,
+    "cloudwatch_period_seconds": 60,
+    "notes_rule": "Never put host names, IP addresses, account IDs or other identifiers in notes written during a run (any hand-written note added to the raw run directory).",
+    "reredaction_route": "Supervised re-redaction, if publish_raw.py reports a leak: never edit the originals, the earlier redacted copies or SHA256SUMS. The human runs python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>], which writes a NEW run <run>-rr1 (or the next free number) next to it with the redacted copies, its own SHA256SUMS and REREDACTION.json (source run, the HMAC of the source's SHA256SUMS under the data-root key, reason, rules and literal HMACs, the source's late files, per-file source HMAC and new sha256; the source is first verified against its SHA256SUMS and a mismatch refuses). publish_raw.py publishes it only with --accept-reredacted, verifies the chain and does not copy the superseded source (which stays in the data root). Every re-redaction is reported with the run."
+  },
+  "seed": 4413,
+  "metrics": [
+    "ECS desiredCount, runningCount and pendingCount every 5 s for the whole run, plus task lifecycle (createdAt, startedAt, stoppedAt, stop code)",
+    "ECS CPUUtilization and MemoryUtilization (CloudWatch, 1-minute Average and Maximum) for baseline, load and post-load",
+    "scale-out decision delay (first CPU datapoint at the target to desiredCount 2) and scale-out delay (to runningCount 2)",
+    "scale-in delay after load end and after CPU falls below the target (to desiredCount 1 and runningCount 1)",
+    "whether a scale-out happened during the no-load baseline",
+    "Application Auto Scaling activities (start, end, status, cause; redacted)",
+    "per route: requests sent, 200s, gateway 429s, other statuses, achieved 200 rate, latency p50/p95/p99",
+    "Neptune CPU and request rate; API Gateway Count, 4xx, 5xx, Latency"
+  ],
+  "stopping_rule": "Preflight must pass (deployed image_tag is a commit with the same modules/, project/, build.sbt and packaging/ as the commit under test; service, ingress and neptune gates on; deployed autoscaling max 2 and CPU target 20; desired = running = 1 at start; /readyz 200; graph read 200) or the run stops with exit 3. Fixed phases: 600 s baseline without load, 1200 s load, then post-load observation that ends at 2700 s, or earlier once desired = running = 1 has held for 300 s after a scale-in, or after 600 s if no scale-out ever happened. No parameter is changed during a run. Every run is kept and reported, including runs with no scale-out.",
+  "resource_limits": {
+    "max_wall_seconds": 6000,
+    "max_paid_queries": 0,
+    "max_ecs_tasks": 2,
+    "max_request_rate_rps": 25,
+    "max_requests_total": 30000,
+    "est_model_cost_cap_usd": 0,
+    "est_aws_cost_cap_usd": 1.0,
+    "est_aws_cost_note": "Estimate, not a measurement: Neptune about 0.10 USD/h for about 1.5 h; a second Fargate task at about 0.04 USD per task-hour for at most about 0.75 h; about 24,000 API Gateway requests (cents); CloudWatch and Application Auto Scaling reads (cents). About 0.2-0.3 USD per run."
+  },
+  "metric_locations": [
+    "<data root>/experiments/d2-scaling-observation-dev/<stamp>/output/raw/d2-scaling-observation-dev/<UTC stamp>-<hex>/ during the run window; published after it to experiments/results/raw/d2-scaling-observation-dev/<UTC stamp>-<hex>/ by experiments/collectors/publish_raw.py with SHA256SUMS. Contents: (run-meta.json, preflight.json, phases.json, ecs.jsonl, requests.jsonl, scaling-activities.json, cloudwatch.json, outcome.json, redaction-manifest.json; every file is a copy redacted with the run's rules and any run-time literal)",
+    "<data root>/experiments/d2-scaling-observation-dev/<stamp>/output/originals/d2-scaling-observation-dev/<run>/ (UNREDACTED originals of every file the command writes; outside the repository, never committed)",
+    "<data root>/.scholarchain-redaction.key (HMAC key for keyed redaction records, mode 600, created by the first run; never published; losing it makes the keyed records unverifiable and publish_raw.py refuses those runs; no recovery)",
+    "CloudWatch namespaces AWS/ECS, AWS/Neptune, AWS/ApiGateway (copied into cloudwatch.json)",
+    "<data root>/experiments/d2-scaling-observation-dev/<UTC stamp>/run.json and stdout.log (written by scripts/run-experiment.sh, outside the repository)"
+  ],
+  "derivation": [
+    "python3 -I experiments/analysis/derive_scaling.py --raw <raw run dir: data root during the window, experiments/results/raw/d2-scaling-observation-dev/<run> after publish>",
+    "outputs (create-only), next to the raw run: <data root>/.../output/derived/<id>/<run>/ during the window, after publish experiments/results/derived/; plus provenance.json (analysis-code commit, dirty flag, sha256 of every output); for example experiments/results/derived/d2-scaling-observation-dev/<run>/timeline.csv, routes.csv, summary.json, tables.md, timeline.png (or timeline.png.skipped)"
+  ],
+  "reproduction": {
+    "plan": "Run twice in the same scaling window (max capacity 2, target 20), with at least 30 minutes at 1 task between the runs. Tolerances are declared before any run.",
+    "command": "python3 -I experiments/analysis/compare_runs.py --manifest experiments/manifests/d2-scaling-observation-dev.json --a <derived dir of run 1>/summary.json --b <derived dir of run 2>/summary.json --out <data root>/experiments/d2-scaling-observation-dev/<stamp of run 2>/output/derived/d2-scaling-observation-dev/reproduction-<run1>-<run2>.json (during the window the derived dirs are <data root>/.../output/derived/d2-scaling-observation-dev/<run>/; after the publish, re-derive into experiments/results/derived/ and compare there). compare_runs.py refuses an --out inside the repository while its inputs are in the data root.",
+    "tolerances": [
+      {
+        "path": "events.scale_out_delay_s",
+        "relative": 0.5
+      },
+      {
+        "path": "events.scale_in_desired_after_load_s",
+        "relative": 0.35
+      },
+      {
+        "path": "events.max_running",
+        "absolute": 0
+      }
+    ],
+    "categorical_expectation": "scale_out_observed and scaled_out_during_baseline must be equal in both runs. If neither run scales out, the delay comparisons are NOT COMPARABLE, and the verdict rests on the null result repeating."
+  },
+  "preconditions": [
+    "Window runbook: docs/operations/neptune-window-runbook.md (to be written by documentation-engineer from an infra-engineer draft; it does not exist yet). Neptune, NAT and the service together have a ceiling of 5 USD for the window, shared with D1 and F, and are torn down the same day.",
+    "Image identity (human decision B2, F8): the deployed image_tag is a commit whose modules/, project/, build.sbt and packaging/ (the Dockerfile and assembly config) equal git_commit_under_test's (the approval commit Z, built after the content commit X, so it cannot be named here); preflight checks it with read-only git and the running task definition, and the run records the deployed image_tag in preflight.json.",
+    "The git tree is clean, and the autoscaling change (aws_appautoscaling_target, CPU target-tracking policy, ecs_service_max_capacity, ecs_cpu_target_percent) is part of the content commit X and applied by the human before the window.",
+    "The human sets, in infra/terraform/runtime/env/dev.tfvars: ecs_service_max_capacity = 2 and ecs_cpu_target_percent = 20, then runs the normal plan/apply. This is a scale change above 1 task: the human approves the cost (est_aws_cost_cap_usd) before the apply.",
+    "Nobody uses the stateful endpoints of dev while it may run 2 tasks: no queries, job or evidence lookups, smoke tests with --with-llm-query, deploy, rollback or deploy verify. deploy.sh and rollback.sh verify desiredCount = 1 and runningCount = 1 and would fail.",
+    "D1 and F never run while D2's scaling configuration is applied (between README rows P7 and P8): both assume a single task. In the decided window order D1 runs before P7 and F after P8 (run_window steps 8-10).",
+    "Neptune is ON for dev and the graph is loaded (as for D1).",
+    "The human exports AWS_PROFILE (read-only ECS, Application Auto Scaling and CloudWatch, plus terraform output access), AWS_REGION=us-east-2, and SCHOLARCHAIN_EXPERIMENT_API_KEY (the graph routes are authenticated)."
+  ],
+  "restore_after_run": [
+    "Edit infra/terraform/runtime/env/dev.tfvars: ecs_service_max_capacity = 1, and remove ecs_cpu_target_percent (back to the default 60) or set it to 60 (README 'Phase 15 run-window applies, dev' row P8). The loader host stays off (P7 turned it off).",
+    "Human plan/apply of the runtime stack for dev (P8).",
+    "Confirm desired = running = 1 with a read-only check: aws ecs describe-services --region us-east-2 --cluster <ecs_cluster_name> --services <ecs_service_name> --query 'services[0].[desiredCount,runningCount]' (and application-autoscaling describe-scalable-targets shows max 1).",
+    "Only after that may anyone run deploy, rollback, deploy verify, smoke tests with queries, D1 or F."
+  ],
+  "operator_commands": [
+    {
+      "step": "0 approval and image (once, for all six manifests)",
+      "run_by": "human",
+      "command": "Commit X with everything; then ONE approval commit Z approving A, B, H, D1, D2 and F together (approved = true, approved_by, approved_commit = X, cost_approved = true); then the turn-on at Z (run_window step 1; README 'Phase 15 run-window applies, dev' row P1): push the image built at Z, set image_tag = Z, plan, apply, roll, verify and smoke, with EMR and Neptune (and its loader host) OFF. No commit after this until the post-window publish (run_window)."
+    },
+    {
+      "step": "review",
+      "run_by": "human",
+      "command": "after the content commit X: git diff 77d33763eb9982d3ad972d59fb4a02738989756b <X> -- experiments/manifests/d2-scaling-observation-dev.json load-tests/scaling-observation/ experiments/collectors/ experiments/analysis/ (every change since the commit under test, up to X), or read the files at X with git show <X>:<path>"
+    },
+    {
+      "step": "offline self-test (no network)",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/collectors/offline_selftest.py && python3 -I experiments/analysis/derive_scaling.py --self-test"
+    },
+    {
+      "step": "set scaling config",
+      "run_by": "human",
+      "command": "After D1 (run_window step 9): dev.tfvars ecs_service_max_capacity = 2, ecs_cpu_target_percent = 20 and enable_neptune_loader_host = false, in ONE plan/apply (infra/terraform/runtime/README.md 'Phase 15 run-window applies, dev' row P7; the load is done by then, so the loader host goes off here)"
+    },
+    {
+      "step": "check",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/d2-scaling-observation-dev.json --mode check"
+    },
+    {
+      "step": "run",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/d2-scaling-observation-dev.json --mode run"
+    },
+    {
+      "step": "restore (after the last D2 run of the window; always, even if a run failed)",
+      "run_by": "human",
+      "command": "see restore_after_run"
+    },
+    {
+      "step": "derive",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/analysis/derive_scaling.py --raw <raw run dir: data root during the window, experiments/results/raw/d2-scaling-observation-dev/<run> after publish>"
+    },
+    {
+      "step": "reproduction",
+      "run_by": "human",
+      "command": "second run in the same window (before restore), then reproduction.command"
+    },
+    {
+      "step": "post-window publish (one commit for all experiments)",
+      "run_by": "human",
+      "command": "Only after the whole window (run_window steps 1-12: A, B, H, the Neptune window with D1, D2 and F, the teardown and its drift check): python3 -I experiments/collectors/publish_raw.py --output <data root>/experiments/d2-scaling-observation-dev/<stamp>/output (repeat --output for every run of every experiment), which copies the raw runs into experiments/results/raw/d2-scaling-observation-dev/<run>/ create-only (through a temporary sibling renamed atomically), verifies every sha256, refuses a malformed or escaping SHA256SUMS or a destination that git ignores, and refuses on any leak in a file's content or name, and on any hex string of 32 or more characters that experiments/collectors/hex_allowlist.py does not allow (unless the human, after review, names its label with --accept-hex); on a leak follow parameters.reredaction_route (never edit anything); then review `git status` and commit experiments/results/raw/ in ONE commit. If derived outputs are to be committed: re-run the derivations against the published copies (they write under experiments/results/derived/), then run python3 -I experiments/collectors/publish_raw.py --check-derived experiments/results/derived (the same hex check on every derived file; a listed sha256 must be that of a published raw or derived file) and commit the derived outputs only if it exits 0. Run --check-derived with --raw-root pointing at experiments/results/raw (published) or a data-root .../output/raw folder, never at an .../output folder, which also holds originals/ (KNOWN OPEN K1, experiments/collectors/KNOWN-OPEN.md). No --accept-hex for any checksums-run*.txt or log place without a reviewed acceptance entry (run, path, pos, hmac, count). A hex acceptance (--accept-hex) covers one value at one place in one run, with its count; the refusal prints the exact acceptance to copy."
+    }
+  ],
+  "approval": {
+    "approved": false,
+    "approved_by": "",
+    "approved_commit": "",
+    "cost_approved": false
+  },
+  "run_window": "NO-COMMIT RUN WINDOW (human decision, option i; window order decided in Phase 15). Before the window: one commit X with everything (manifests, scripts, infrastructure), then ONE approval commit Z approving A, B, H, D1, D2 and F together (approval.approved = true, approved_by, approved_commit = X, cost_approved = true for cloud; the runner compares each manifest outside its approval block with X). From Z to the end of step (13) nothing is committed and nothing may dirty the tree or move HEAD. Order (apply rows P1-P11: infra/terraform/runtime/README.md 'Phase 15 run-window applies, dev'): (1) turn-on at Z: push the image built at Z, image_tag = Z, plan/apply (P1), roll, verify, smoke; EMR and Neptune stay OFF at Z, and Neptune and its loader host are not part of this apply; (2) A: its own EMR-on apply (P2), the run, then in this order the EMR-created service VPC endpoint deleted by hand, EMR-off (P3), drift check (P11); (3) B: the same with a fresh EMR-on (P4), the run, endpoint deleted by hand, EMR-off (P5), drift check (P11); A and B never share a cluster; (4) H (local, no cloud change); (5) go/no-go check: the rest of the Neptune window, steps (6) to (12), must fit in the same day; (6) the Neptune-on apply with the loader host (P6), then roll to the Neptune revision and verify; Neptune and the loader host are never on overnight and never during the EMR runs; (7) upload, load, counts, smoke (docs/operations/neptune-window-runbook.md); (8) D1; (9) D2: the scaling apply that also turns the loader host off (P7), the D2 runs, then the restore (P8); (10) F; (11) the demo video (its placement is a human decision); (12) teardown in two applies (P9, P10), then the drift check (P11); (13) the post-window publish and its ONE commit. During the window every raw run, every redacted copy and every derived output is written into the runner's data root (<data root>/experiments/<id>/<stamp>/output/raw/ and .../derived/), never into experiments/results/, so the runner's clean-tree check holds between runs and the approval pin is untouched. (13) After the teardown and its drift check (step 12), ONE post-window publish: python3 -I experiments/collectors/publish_raw.py --output <each run's output dir> copies the raw runs into experiments/results/raw/<id>/<run>/ (create-only, never overwriting), verifies every sha256 against SHA256SUMS, records late hand-written notes in SHA256SUMS.late, and refuses on any leak (account ID, host name, IP address, user path); the human then commits them in ONE commit. Derivations read either location (data root before the publish, the repository after) and write next to it."
+}

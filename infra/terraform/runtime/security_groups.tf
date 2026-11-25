@@ -5,6 +5,10 @@
 #                                       service SG  --443--->  interface endpoints SG
 #                                       service SG  --443--->  0.0.0.0/0 (egress only: Anthropic,
 #                                                              Voyage, AWS APIs through NAT)
+#   (no ingress)                    loader-host SG  --8182-->  Neptune SG   (only while
+#                                   loader-host SG  --443--->  0.0.0.0/0     enable_neptune_loader_host;
+#                                                              Session Manager through NAT;
+#                                                              neptune_loader_host.tf)
 #
 # Groups are created even with every gate off (no charge) so the chain is stable across live
 # windows; rules that point at a gated group exist only with that gate.
@@ -25,6 +29,10 @@ resource "aws_security_group" "service" {
   tags = { Name = "${local.name}-service" }
 }
 
+# The description below is STALE (it predates the loader host, which also reaches 8182 through
+# neptune_from_loader_host in neptune_loader_host.tf). It is deliberately left unchanged: changing
+# a security group's description forces Terraform to replace the group, and with it every rule
+# that references it (review finding 5). The README records this.
 resource "aws_security_group" "neptune" {
   name        = "${local.name}-rt-neptune"
   description = "Runtime Neptune: 8182 only from the service SG"
@@ -230,6 +238,23 @@ resource "aws_vpc_security_group_ingress_rule" "emr_service_access_from_primary"
   from_port                    = 9443
   to_port                      = 9443
   referenced_security_group_id = aws_security_group.emr_primary[0].id
+}
+
+# EMR 8.x and emr-spark-8.x in private subnets: EMR creates an interface VPC endpoint for the EMR
+# service (aws.api.<region>.emr-service-cell01) and attaches the service-access group to it. That
+# group must admit HTTPS (443) from the cluster's VPC CIDR (emr-man-sec-groups.html, "Amazon
+# EMR-managed security group for service access (private subnets)"). The 8443/9443 rules above are
+# kept on 8.x as well: the auto-termination considerations still require 9443 when the primary
+# group has no allow-all egress (emr-auto-termination-policy.html). SECURITY-RELEVANT.
+resource "aws_vpc_security_group_ingress_rule" "emr_service_access_https_from_vpc" {
+  count = local.emr_on && local.emr_is_spark8 ? 1 : 0
+
+  security_group_id = aws_security_group.emr_service_access[0].id
+  description       = "HTTPS from the VPC to the EMR service endpoint (emr-spark-8.x)"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = var.vpc_cidr
 }
 
 # Interface endpoints admit EMR nodes when both gates are on (review risk e).

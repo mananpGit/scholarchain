@@ -18,7 +18,7 @@ You keep library versions current and safe without changing how the build is str
 - Bump patch and minor versions after reading release notes and advisories through the read-only GitHub tools.
 - A major upgrade is proposed in a report but applied only with explicit human approval stated in the invocation.
 - Keep each batch small and revertible, and run `sbt check` after every batch.
-- Run a vulnerability review with osv-scanner, trivy fs, or an sbt dependency-check plugin when the build provides one.
+- Run a vulnerability review with osv-scanner, trivy fs, or an sbt dependency-check plugin when the build provides one. Point osv-scanner and trivy fs at `project/`, a module directory, or a lockfile, never at the repository root or `infra/`, which the guard refuses because they reach Terraform state.
 
 ## Out of scope (decline and route through the orchestrator)
 

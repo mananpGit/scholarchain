@@ -15,7 +15,15 @@ resource "aws_vpc" "this" {
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  tags = { Name = "${local.name}-runtime" }
+  # emr-spark-8.x: AmazonEMRServicePolicy_v2 lets the EMR service role create and modify its
+  # service VPC endpoint only on a VPC tagged for-use-with-amazon-emr-managed-policies=true
+  # (statement CreateAndModifyEmrServiceVPCEndpoint). The same tag also lets that role create
+  # EMR-tagged security groups in this VPC. Tagged only while an emr-spark-8.x cluster is enabled.
+  # SECURITY-RELEVANT.
+  tags = merge(
+    { Name = "${local.name}-runtime" },
+    local.emr_on && local.emr_is_spark8 ? { for-use-with-amazon-emr-managed-policies = "true" } : {},
+  )
 
   lifecycle {
     # One local state per environment through workspaces (README.md, "State"). Applying the
@@ -161,26 +169,47 @@ resource "aws_route_table_association" "data" {
 # ------------------------------------------------------------------ gateway endpoints (free)
 
 locals {
-  # AWS-owned buckets EMR nodes read during bootstrap (EMR Management Guide, "Minimum Amazon S3
-  # policy for private subnet"), plus the AL2023 package repository for EMR 7.x (bucket name from
-  # the AL2023 documentation). Used by the endpoint policy and the node role (iam.tf).
-  # CHECK ON FIRST EMR RUN: bootstrap failures with 403 from S3 mean a bucket is missing here.
-  emr_aws_owned_bucket_objects = [
+  # AWS-owned buckets EMR needs from private subnets (EMR Management Guide,
+  # private-subnet-iampolicy.html, "Sample policies for private subnets that access Amazon S3"),
+  # split by the access the page lists. Used by the endpoint policy (below) and the node role
+  # (iam.tf). CHECK ON FIRST EMR RUN: a 403 from S3 during bootstrap means a bucket is missing.
+  #
+  # Read only: the EMR repository, the regional elasticmapreduce bucket, the AL2023 package
+  # repository (EMR 7.0.0 and later), and the EMR instance data buckets (EMR 8.0.0 and later,
+  # emr-spark-8.0.0 and later; named differently in ap-southeast-2).
+  emr_instance_data_bucket_names = var.region == "ap-southeast-2" ? [
+    "aws157-instance-data-bucket-0-prod-ap-southeast-2",
+    "aws157-instance-data-bucket-1-prod-ap-southeast-2",
+    ] : [
+    "aws157-instance-data-0-prod-${var.region}",
+    "aws157-instance-data-1-prod-${var.region}",
+  ]
+  emr_aws_owned_read_objects = concat([
     "arn:${local.partition}:s3:::repo.${var.region}.emr.amazonaws.com/*",
     "arn:${local.partition}:s3:::${var.region}.elasticmapreduce/*",
-    "arn:${local.partition}:s3:::prod.${var.region}.appinfo.src/*",
-    "arn:${local.partition}:s3:::aws157-logs-prod-${var.region}/*",
     "arn:${local.partition}:s3:::al2023-repos-${var.region}-de612dc2/*",
+  ], [for b in local.emr_instance_data_bucket_names : "arn:${local.partition}:s3:::${b}/*"])
+
+  # The EMR system logs bucket, written when cluster logging is on (log_uri is set): PUT only.
+  # In us-east-1 it has no region suffix.
+  emr_system_log_objects = [
+    var.region == "us-east-1" ? "arn:${local.partition}:s3:::aws157-logs-prod/*" : "arn:${local.partition}:s3:::aws157-logs-prod-${var.region}/*",
   ]
+
+  # The persistent application UI bucket (EMR 5.25.0 and later): the page lists Put, Get, Create,
+  # Abort and List; narrowed here to the object-level actions those cover.
+  emr_appinfo_objects = ["arn:${local.partition}:s3:::prod.${var.region}.appinfo.src/*"]
+  emr_appinfo_actions = ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"]
 }
 
 # S3 gateway endpoint: the service's artifact reads, EMR's S3 traffic, and the Neptune bulk loader
 # stay off the NAT path. Policy: this account's principals only. SECURITY-RELEVANT.
 data "aws_iam_policy_document" "s3_endpoint" {
-  #checkov:skip=CKV_AWS_283:Gateway endpoint policy; the any-principal statements are restricted by aws:PrincipalAccount and aws:ResourceAccount, or to read-only GetObject on named AWS-owned buckets.
+  #checkov:skip=CKV_AWS_283:Gateway endpoint policy; the any-principal statements are restricted by aws:PrincipalAccount and aws:ResourceAccount, or to named AWS-owned buckets: read-only, plus the EMR system log and app-UI buckets while EMR is on, as in the EMR private-subnet sample policy.
   # This account's principals, to this account's buckets only: the endpoint cannot be used to
-  # copy data into a bucket owned by another account (review N3). The AWS-owned buckets that
-  # EMR and ECR need are allowed read-only by the statements below.
+  # copy data into a bucket owned by another account (review N3), except the two AWS-owned EMR
+  # system buckets below, which only EMR can read. The other AWS-owned buckets that EMR and ECR
+  # need are allowed read-only.
   statement {
     sid       = "ThisAccountPrincipalsToThisAccountBuckets"
     actions   = ["s3:*"]
@@ -205,15 +234,48 @@ data "aws_iam_policy_document" "s3_endpoint" {
   }
 
   # EMR nodes read the EMR release repositories and AWS-owned buckets during bootstrap
-  # (emr-plan-vpc-subnet.html, "Minimum Amazon S3 policy for private subnet").
+  # (private-subnet-iampolicy.html, "Required buckets").
   statement {
     sid       = "EmrReleaseRepositories"
     actions   = ["s3:GetObject"]
-    resources = local.emr_aws_owned_bucket_objects
+    resources = local.emr_aws_owned_read_objects
 
     principals {
       type        = "AWS"
       identifiers = ["*"]
+    }
+  }
+
+  # Writes to the two AWS-owned EMR system buckets, only while EMR is enabled, as the sample
+  # policy on private-subnet-iampolicy.html lists them (any principal, no account condition).
+  # Which credentials EMR's on-node log and UI agents sign with is not documented, so an
+  # aws:PrincipalAccount condition could silently stop log delivery. The buckets are AWS-owned;
+  # their own policies decide who may write, and nobody here can read the log bucket.
+  dynamic "statement" {
+    for_each = local.emr_on ? [1] : []
+    content {
+      sid       = "EmrSystemLogsWrite"
+      actions   = ["s3:PutObject"]
+      resources = local.emr_system_log_objects
+
+      principals {
+        type        = "AWS"
+        identifiers = ["*"]
+      }
+    }
+  }
+
+  dynamic "statement" {
+    for_each = local.emr_on ? [1] : []
+    content {
+      sid       = "EmrPersistentAppUi"
+      actions   = local.emr_appinfo_actions
+      resources = local.emr_appinfo_objects
+
+      principals {
+        type        = "AWS"
+        identifiers = ["*"]
+      }
     }
   }
 

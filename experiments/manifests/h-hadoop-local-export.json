@@ -1,0 +1,126 @@
+{
+  "schema": "scholarchain-experiment-manifest.v1",
+  "id": "h-hadoop-local-export",
+  "hypothesis": "The existing local entry point of the MapReduce chain J01-J09 (LocalBoundedRun, mode raw-dblp-prefix-spread, LocalJobRunner) produces the J09 Spark export from the committed dataset inputs at the commit under test, with every job's _provenance.json stating input, output and rejected record counts, and with the two runs it makes (run1, run2) identical in every output checksum and counter. Either may be refuted, and the counts are reported as found. This is a LOCAL run: it says nothing about Hadoop on EMR.",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "local",
+  "region": "",
+  "command": [
+    "experiments/hadoop-local/run.py",
+    "--manifest",
+    "experiments/manifests/h-hadoop-local-export.json"
+  ],
+  "parameters": {
+    "mode": "raw-dblp-prefix-spread",
+    "sbt_command": [
+      "sbt",
+      "-batch",
+      "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix-spread"
+    ],
+    "entry_point": "modules/hadoop/README.md 'The local bounded run' (sbt \"hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix-spread\"); modules/hadoop/src/test/scala/scholarchain/hadoop/pipeline/LocalBoundedRun.scala (main at :51, deletes target/bounded-run/<mode> at :55, runs run1 and run2 at :152-153, writes counters-run*.tsv and checksums-run*.txt at :163-173, exits 1 on a difference at :185). Hadoop is Provided, so the local driver lives in src/test.",
+    "mode_note": "raw-dblp-prefix-spread is the mode whose J09 export fed Phase 6 Spark Round 1 (PHASE6-EMR-RUNBOOK.md section 2, the J09 local root). Because the commit and inputs differ from that run, the new run IDs, and so the output paths, will differ from the Phase 6 export; the counts are what this manifest records.",
+    "deleted_directory": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread",
+    "deleted_directory_source": "LocalBoundedRun.scala:44-48 (outputDir = <repo>/modules/hadoop/target/bounded-run/<mode>) and :55 (LocalHadoop.deleteTree(base)), with mode raw-dblp-prefix-spread. The Phase 6 J09 export is inside it, at run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=.../run=7604eeb3714c447fa4d9246095cd5804 (PHASE6-EMR-RUNBOOK.md:105, the J09 local root). The whole mode directory (run1, run2, scratch-run1, scratch-run2, counters and checksums) would be deleted.",
+    "move_aside_target": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread-phase6-of-record",
+    "min_free_gib": 150,
+    "min_free_gib_note": "Derived from a measurement of the previous run of this mode: du -sk of modules/hadoop/target/bounded-run/raw-dblp-prefix-spread = 111,183,920 KiB (about 106 GiB: run1 55,591,736 KiB, run2 55,591,728 KiB, scratch directories 0 after the run). Moving the old directory aside on the same filesystem frees nothing, so a new run needs about 106 GiB more, plus margin for LocalJobRunner scratch and spill while it runs (the scratch directories are emptied at the end, so their peak is not measured): 106 x 1.4 = about 150 GiB. An estimate; the run refuses below it.",
+    "data_loss_guard": "LocalBoundedRun deletes modules/hadoop/target/bounded-run/raw-dblp-prefix-spread before it starts. That directory holds the Phase 6 J09 export of record (the A and B upload source and Phase 6 evidence). The command refuses while it exists, and never deletes anything itself. Moving it aside is a human decision, made only after the A and B inputs are uploaded (operator_commands step 2).",
+    "notes_rule": "Never put host names, IP addresses, account IDs or other identifiers in notes written during a run (any hand-written note added to the raw run directory).",
+    "reredaction_route": "Supervised re-redaction, if publish_raw.py reports a leak: never edit the originals, the earlier redacted copies or SHA256SUMS. The human runs python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>], which writes a NEW run <run>-rr1 (or the next free number) next to it with the redacted copies, its own SHA256SUMS and REREDACTION.json (source run, the HMAC of the source's SHA256SUMS under the data-root key, reason, rules and literal HMACs, the source's late files, per-file source HMAC and new sha256; the source is first verified against its SHA256SUMS and a mismatch refuses). publish_raw.py publishes it only with --accept-reredacted, verifies the chain and does not copy the superseded source (which stays in the data root). Every re-redaction is reported with the run."
+  },
+  "seed": 4601,
+  "metrics": [
+    "per job and dataset, run1 and run2: inputRecordCount, outputRecordCount, rejectedRecordCount (from _provenance.json), and whether run1 equals run2",
+    "Hadoop counters per job (counters-run1.tsv and counters-run2.tsv: scholarchain INPUT, ACCEPTED, REJECTED, REJECTED_FIELD, DUPLICATE, CONFLICT, the scholarchain.rejected group, and the framework counters), and every counter that differs between the runs",
+    "INPUT - (ACCEPTED + REJECTED) per job (reported; the README's balance rule differs for some jobs)",
+    "line count of every rejected-record file named by a sidecar",
+    "wall-clock seconds, sbt exit code, and LocalBoundedRun's own summary lines (files differing, counters identical)"
+  ],
+  "stopping_rule": "Refuses to start (exit 3, recorded) if the mode's output directory exists, free disk is below min_free_gib, or sbt is missing. Otherwise runs LocalBoundedRun once, to completion or to the wall-clock limit. LocalBoundedRun itself runs the chain twice and fails on any difference. No parameter is changed during the run, and there is no retry inside the run. Failed runs are kept and reported.",
+  "resource_limits": {
+    "max_wall_seconds": 21600,
+    "min_free_gib": 150,
+    "cloud_cost_usd": 0,
+    "paid_model_queries": 0,
+    "network": "none (LocalJobRunner over committed and local files); sbt may resolve dependencies from its cache"
+  },
+  "metric_locations": [
+    "<data root>/experiments/h-hadoop-local-export/<stamp>/output/raw/h-hadoop-local-export/<UTC stamp>-<hex>/ during the run window; published after it to experiments/results/raw/h-hadoop-local-export/<UTC stamp>-<hex>/ by experiments/collectors/publish_raw.py with SHA256SUMS. Contents: (REDACTED copies, under the run's rules including any run-time literal, of run-meta.json, preflight.json, rejected-lines.json, outcome.json, sbt.txt (the sbt console output; .txt because .gitignore ignores the .log suffix and publish_raw.py refuses an ignored name), counters-run1.tsv, counters-run2.tsv, checksums-run1.txt, checksums-run2.txt and sidecars/<run>/<job path>/_provenance.json and _job-parameters.json (the sidecars hold absolute file:// paths with the OS user name), plus redaction-manifest.json listing every file with the HMAC of its original under the data-root key (never a plain hash of an original) and the sha256 of its redacted copy; run IDs (runId, run=<hex> path segments, also in the sidecars/ directory names) become run:hmac-<32 hex> / run=hmac-<32 hex>, configHash values become hmac-sha256:<hex>, and every value of checksums-run1.txt and checksums-run2.txt becomes hmac-sha256:<hex>, deterministically, so the run1-versus-run2 comparison (derive_hadoop_local.py checksums_run1_vs_run2) still holds; their inputs include the home path; only redacted material is in the repository)",
+    "<data root>/experiments/h-hadoop-local-export/<UTC stamp>/output/originals/h-hadoop-local-export/<run>/ (UNREDACTED originals: the live sbt.txt, the copied files and every record the wrapper writes; outside the repository, never committed)",
+    "<data root>/.scholarchain-redaction.key (the HMAC key for keyed redaction records; mode 600, created on first use, never published or committed; losing it makes the keyed records of every run unverifiable and publish_raw.py then refuses those runs; there is no recovery, so back it up with the data root)",
+    "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/ (the export data itself; not copied into the repository)",
+    "<data root>/experiments/h-hadoop-local-export/<UTC stamp>/run.json and stdout.log (scripts/run-experiment.sh)"
+  ],
+  "derivation": [
+    "python3 -I experiments/analysis/derive_hadoop_local.py --raw <raw run dir: data root during the window, experiments/results/raw/h-hadoop-local-export/<run> after publish>",
+    "outputs (create-only), next to the raw run: <data root>/.../output/derived/<id>/<run>/ during the window, after publish experiments/results/derived/; plus provenance.json (analysis-code commit, dirty flag, sha256 of every output); for example experiments/results/derived/h-hadoop-local-export/<run>/jobs.csv, counters.csv, summary.json, tables.md"
+  ],
+  "reproduction": {
+    "plan": "LocalBoundedRun already runs the chain twice in one run and requires identical checksums and counters (its own determinism gate). A second manifest run at the same commit should reproduce every count exactly.",
+    "tolerances": [
+      {
+        "metric": "every record count and counter",
+        "rule": "exactly equal between run1 and run2 and between manifest runs"
+      }
+    ]
+  },
+  "notes": [
+    "No Hadoop job runs on EMR in this project's experiments. The driver refuses s3:// inputs (InputVerification.scala:124-129), and MapReduce on emr-spark-8.1.0 is unverified. This manifest records the local export only."
+  ],
+  "preconditions": [
+    "The A and B inputs are uploaded to the EMR work bucket (A operator_commands step 4), or the human has decided that the local Phase 6 J09 directory may be moved aside anyway (the Phase 6 bucket also holds a copy).",
+    "The human has moved modules/hadoop/target/bounded-run/raw-dblp-prefix-spread aside to modules/hadoop/target/bounded-run/raw-dblp-prefix-spread-phase6-of-record (operator_commands step 2). Nobody deletes it; this command refuses while the source exists.",
+    "The git tree is clean (the runner checks; LocalBoundedRun records the HEAD commit and the dirty flag itself).",
+    "sbt and a JDK are installed; at least 150 GiB free disk."
+  ],
+  "operator_commands": [
+    {
+      "step": "0 approval and image (once, for all six manifests)",
+      "run_by": "human",
+      "command": "Commit X with everything; then ONE approval commit Z approving A, B, H, D1, D2 and F together (approved = true, approved_by, approved_commit = X, cost_approved = true); then the turn-on at Z (run_window step 1; README 'Phase 15 run-window applies, dev' row P1): push the image built at Z, set image_tag = Z, plan, apply, roll, verify and smoke, with EMR and Neptune (and its loader host) OFF. No commit after this until the post-window publish (run_window)."
+    },
+    {
+      "step": "1 validate",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/collectors/validate_manifest.py experiments/manifests/h-hadoop-local-export.json"
+    },
+    {
+      "step": "2 move the Phase 6 export aside (human decision; nobody deletes it)",
+      "run_by": "human only",
+      "command": "Only after the A and B inputs are uploaded. From the repository root: SRC=modules/hadoop/target/bounded-run/raw-dblp-prefix-spread; DST=modules/hadoop/target/bounded-run/raw-dblp-prefix-spread-phase6-of-record; if [ -d \"$SRC\" ] && [ ! -e \"$DST\" ]; then mv -n \"$SRC\" \"$DST\" && [ -d \"$DST\" ] && [ ! -e \"$SRC\" ] && echo MOVED || echo 'MOVE FAILED: check both paths'; else echo 'REFUSED: source missing or target exists; nothing moved'; fi. The explicit [ ! -e \"$DST\" ] check matters: if DST already existed as a directory, mv would move SRC inside it instead of renaming. mv -n is a second guard against overwriting. The same filesystem, so the move is a rename. If the A/B inputs ever need re-uploading, the J09 local root is then under DST instead of SRC."
+    },
+    {
+      "step": "2b disk-space check (threshold 150 GiB)",
+      "run_by": "human",
+      "command": "df -k . | awk 'NR==2 { gib = int($4 / 1048576); print gib \" GiB free\"; exit !($4 >= 157286400) }' && echo 'OK: at least 150 GiB free' || echo 'BELOW 150 GiB: do not run'. 157,286,400 KiB = 150 GiB; derivation in parameters.min_free_gib_note. The run command checks the same threshold and refuses below it."
+    },
+    {
+      "step": "3 check",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/h-hadoop-local-export.json --mode check"
+    },
+    {
+      "step": "4 run",
+      "run_by": "human",
+      "command": "scripts/run-experiment.sh --manifest experiments/manifests/h-hadoop-local-export.json --mode run"
+    },
+    {
+      "step": "6 derive",
+      "run_by": "human or experiment-engineer",
+      "command": "python3 -I experiments/analysis/derive_hadoop_local.py --raw <raw run dir: data root during the window, experiments/results/raw/h-hadoop-local-export/<run> after publish>"
+    },
+    {
+      "step": "post-window publish (one commit for all experiments)",
+      "run_by": "human",
+      "command": "Only after the whole window (run_window steps 1-12: A, B, H, the Neptune window with D1, D2 and F, the teardown and its drift check): python3 -I experiments/collectors/publish_raw.py --output <data root>/experiments/h-hadoop-local-export/<stamp>/output (repeat --output for every run of every experiment), which copies the raw runs into experiments/results/raw/h-hadoop-local-export/<run>/ create-only (through a temporary sibling renamed atomically), verifies every sha256, refuses a malformed or escaping SHA256SUMS or a destination that git ignores (the sbt output is sbt.txt for that reason), and refuses on any leak in a file's content or name, and on any hex string of 32 or more characters that experiments/collectors/hex_allowlist.py does not allow (unless the human, after review, names its label with --accept-hex); on a leak follow parameters.reredaction_route (never edit anything); then review `git status` and commit experiments/results/raw/ in ONE commit. If derived outputs are to be committed: re-run the derivations against the published copies (they write under experiments/results/derived/), then run python3 -I experiments/collectors/publish_raw.py --check-derived experiments/results/derived (the same hex check on every derived file; a listed sha256 must be that of a published raw or derived file) and commit the derived outputs only if it exits 0. Run --check-derived with --raw-root pointing at experiments/results/raw (published) or a data-root .../output/raw folder, never at an .../output folder, which also holds originals/ (KNOWN OPEN K1, experiments/collectors/KNOWN-OPEN.md). No --accept-hex for any checksums-run*.txt or log place without a reviewed acceptance entry (run, path, pos, hmac, count). A hex acceptance (--accept-hex) covers one value at one place in one run, with its count; the refusal prints the exact acceptance to copy."
+    }
+  ],
+  "approval": {
+    "approved": false,
+    "approved_by": "",
+    "approved_commit": "",
+    "cost_approved": false
+  },
+  "run_window": "NO-COMMIT RUN WINDOW (human decision, option i; window order decided in Phase 15). Before the window: one commit X with everything (manifests, scripts, infrastructure), then ONE approval commit Z approving A, B, H, D1, D2 and F together (approval.approved = true, approved_by, approved_commit = X, cost_approved = true for cloud; the runner compares each manifest outside its approval block with X). From Z to the end of step (13) nothing is committed and nothing may dirty the tree or move HEAD. Order (apply rows P1-P11: infra/terraform/runtime/README.md 'Phase 15 run-window applies, dev'): (1) turn-on at Z: push the image built at Z, image_tag = Z, plan/apply (P1), roll, verify, smoke; EMR and Neptune stay OFF at Z, and Neptune and its loader host are not part of this apply; (2) A: its own EMR-on apply (P2), the run, then in this order the EMR-created service VPC endpoint deleted by hand, EMR-off (P3), drift check (P11); (3) B: the same with a fresh EMR-on (P4), the run, endpoint deleted by hand, EMR-off (P5), drift check (P11); A and B never share a cluster; (4) H (local, no cloud change; it writes only to git-ignored paths and the data root); (5) go/no-go check: the rest of the Neptune window, steps (6) to (12), must fit in the same day; (6) the Neptune-on apply with the loader host (P6), then roll to the Neptune revision and verify; Neptune and the loader host are never on overnight and never during the EMR runs; (7) upload, load, counts, smoke (docs/operations/neptune-window-runbook.md); (8) D1; (9) D2: the scaling apply that also turns the loader host off (P7), the D2 runs, then the restore (P8); (10) F; (11) the demo video (its placement is a human decision); (12) teardown in two applies (P9, P10), then the drift check (P11); (13) the post-window publish and its ONE commit. During the window every raw run, every redacted copy and every derived output is written into the runner's data root (<data root>/experiments/<id>/<stamp>/output/raw/ and .../derived/), never into experiments/results/, so the runner's clean-tree check holds between runs and the approval pin is untouched. (13) After the teardown and its drift check (step 12), ONE post-window publish: python3 -I experiments/collectors/publish_raw.py --output <each run's output dir> copies the raw runs into experiments/results/raw/<id>/<run>/ (create-only, never overwriting), verifies every sha256 against SHA256SUMS, records late hand-written notes in SHA256SUMS.late, and refuses on any leak (account ID, host name, IP address, user path); the human then commits them in ONE commit. Derivations read either location (data root before the publish, the repository after) and write next to it."
+}

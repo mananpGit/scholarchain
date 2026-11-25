@@ -23,6 +23,10 @@
     "infra/scripts/pipeline/run-bounded-pipeline.sh": {
       "agent_modes": ["plan", "verify"],
       "human_only_modes": ["submit"]
+    },
+    "scripts/run-bounded-pipeline.sh": {
+      "agent_modes": ["plan", "verify"],
+      "human_only_modes": ["submit"]
     }
   },
   "agents": {
@@ -101,7 +105,7 @@
     "infra-engineer": {
       "write_allow": ["infra/terraform/*", "infra/scripts/*", "scripts/*", ".github/workflows/*"],
       "write_deny": [],
-      "bash_allow": ["terraform fmt", "terraform validate", "terraform init -backend=false", "terraform version", "tflint", "tfsec", "checkov", "trivy config", "shellcheck", "bash -n", "sh -n", "aws sts get-caller-identity"]
+      "bash_allow": ["terraform fmt", "terraform validate", "terraform init -backend=false", "terraform version", "tfsec", "checkov", "trivy config", "shellcheck", "bash -n", "sh -n", "aws sts get-caller-identity"]
     },
     "deploy-engineer": {
       "write_allow": ["records/deployments/*", "records/releases/*"],

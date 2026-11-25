@@ -142,6 +142,43 @@ if [ "${1:-}" = "--probe-file" ]; then
   done < "$2"
   exit 0
 fi
+# --evidence-file FILE: JSON lines {"a":"agent","c":"command"}. For each, runs agent-fence.sh and
+# dangerous-command-guard.sh (both, always) with that agent_type and prints the input, each hook's
+# exit code, and each hook's decision text. The commands are judged, never run. Saved evidence.
+if [ "${1:-}" = "--evidence-file" ]; then
+  cd "$PROJ" || exit 2
+  ERRF="$(mktemp)"
+  while IFS= read -r l; do
+    [ -z "$l" ] && continue
+    p="$(printf '%s' "$l" | jq -c --arg d "$PROJ" '{tool_name:"Bash",cwd:(.cwd // $d),tool_input:{command:.c}} + (if (.a // "") == "" then {} else {agent_type:.a} end)')"
+    printf 'input: agent_type=%s command=%s\n' "$(printf '%s' "$l" | jq -r '.a // "(orchestrator)"')" "$(printf '%s' "$l" | jq -r '.c')"
+    printf '%s' "$p" | CLAUDE_PROJECT_DIR="$PROJ" bash .claude/hooks/agent-fence.sh >/dev/null 2>"$ERRF"; fr=$?
+    printf '  agent-fence.sh rc=%s decision=%s\n' "$fr" "$( [ -s "$ERRF" ] && tr '\n' ' ' <"$ERRF" || printf 'allowed (no output)')"
+    printf '%s' "$p" | CLAUDE_PROJECT_DIR="$PROJ" bash .claude/hooks/dangerous-command-guard.sh >/dev/null 2>"$ERRF"; gr=$?
+    printf '  dangerous-command-guard.sh rc=%s decision=%s\n' "$gr" "$( [ -s "$ERRF" ] && tr '\n' ' ' <"$ERRF" || printf 'allowed (no output)')"
+  done < "$2"
+  rm -f "$ERRF"
+  exit 0
+fi
+# --guard-probe-file FILE: JSON lines {"c":"command"} or {"t":"Grep","i":{...tool_input}}. Prints
+# what the guard alone (Bash) or secret-guard (file tools) decides, whatever the fence would say.
+# The commands are judged, never run. Evidence tool for floor-hook changes.
+if [ "${1:-}" = "--guard-probe-file" ]; then
+  cd "$PROJ" || exit 2
+  while IFS= read -r l; do
+    [ -z "$l" ] && continue
+    t="$(printf '%s' "$l" | jq -r '.t // "Bash"')"
+    if [ "$t" = "Bash" ]; then
+      p="$(printf '%s' "$l" | jq -c --arg d "$PROJ" '{tool_name:"Bash",cwd:(.cwd // $d),tool_input:{command:.c}}')"
+      printf '%s' "$p" | CLAUDE_PROJECT_DIR="$PROJ" bash .claude/hooks/dangerous-command-guard.sh >/dev/null 2>&1; gr=$?
+    else
+      p="$(printf '%s' "$l" | jq -c --arg d "$PROJ" '{tool_name:.t,cwd:$d,tool_input:.i}')"
+      printf '%s' "$p" | CLAUDE_PROJECT_DIR="$PROJ" bash .claude/hooks/secret-guard.sh >/dev/null 2>&1; gr=$?
+    fi
+    printf 'guard=%s %s\n' "$gr" "$(printf '%s' "$l" | jq -c '[.t // "Bash", (.c // .i)]')"
+  done < "$2"
+  exit 0
+fi
 MODE="manual"
 if [ "${1:-}" != "--all" ] && [ ! -t 0 ]; then
   MODE="hook"
@@ -294,6 +331,16 @@ done <<EOF
 $(jq -r '.agents | to_entries[] | .key as $k | (.value.bash_allow // [])[] | select(test("^(terraform|tofu|terragrunt)( |$|-)")) | "\($k)\t\(.)"' "$POLICY" 2>/dev/null)
 EOF
 [ "$NTFBAD" -eq 0 ] && ok "terraform allowlist entries are limited to fmt, validate, init -backend=false, version"
+# Terraform state, variable files, and plans are denied to the Read and Edit tools (Edit rules
+# also cover Write). *.tfvars.example stays readable and editable, so no deny rule may name it.
+NTFDENY=0
+for k in Read Edit; do
+  for pat in '**/*.tfstate' '**/*.tfstate.*' '**/*.tfvars' '**/*.tfvars.json' '**/*.tfplan' '**/*.tfplan.log'; do
+    jq -e --arg r "$k($pat)" '.permissions.deny // [] | index($r)' "$SETTINGS" >/dev/null 2>&1 || { NTFDENY=$((NTFDENY+1)); err "$SETTINGS has no deny rule $k($pat)"; }
+  done
+done
+jq -e '.permissions.deny // [] | map(select(test("example"; "i"))) | length == 0' "$SETTINGS" >/dev/null 2>&1 || { NTFDENY=$((NTFDENY+1)); err "$SETTINGS has a deny rule naming *.example, but *.tfvars.example must stay readable"; }
+[ "$NTFDENY" -eq 0 ] && ok "settings deny Read and Edit on tfstate, tfvars, tfvars.json, tfplan, tfplan.log; tfvars.example is not denied"
 for p in $(jq -r '.agents[].bash_deny_scripts[]?' "$POLICY" 2>/dev/null); do
   [ -f "$p" ] || warn "bash_deny_scripts names a script that does not exist (yet): $p"
 done
@@ -366,6 +413,9 @@ infra/scripts/smoke/smoke.sh=infra-engineer
 infra/scripts/rollback/rollback.sh=infra-engineer
 infra/scripts/pipeline/run-stage.sh=infra-engineer
 infra/scripts/cleanup/cleanup.sh=infra-engineer
+scripts/run-experiment.sh=infra-engineer
+scripts/lib/common.sh=infra-engineer
+scripts/tests/run-experiment-approval-test.sh=infra-engineer
 .github/workflows/ci.yml=infra-engineer
 records/deployments/example.md=deploy-engineer
 records/releases/example.md=deploy-engineer
@@ -542,6 +592,21 @@ for a in entity-resolution-engineer spark-engineer storage-engineer infra-engine
 done
 fence_probe allow infra-engineer "bash -n $B"
 fence_probe allow factory-engineer "bash -n $B"
+# scripts/run-bounded-pipeline.sh delegates to $B and has its own mode_gated_scripts entry
+# (plan, verify; submit human-only). No agent has a bash_allow line for it, so no agent and not
+# the orchestrator may run it in any mode. Reading and syntax checks stay available.
+W=scripts/run-bounded-pipeline.sh
+for a in "$H" entity-resolution-engineer spark-engineer storage-engineer infra-engineer deploy-engineer incident-responder experiment-engineer factory-engineer "" general-purpose; do
+  fence_probe deny "$a" "$W --env dev --mode plan"
+  fence_probe deny "$a" "$W --env dev --mode verify"
+  fence_probe deny "$a" "$W --env dev --mode submit --confirm-human-submit"
+done
+fence_probe deny "$H" "bash $W --env dev --mode plan"
+fence_probe deny "$H" "./$W --env dev --mode verify"
+fence_probe allow infra-engineer "bash -n $W"
+fence_probe allow infra-engineer "shellcheck $W"
+fence_probe allow "$H" "sed -n 1,20p $W"
+fence_probe allow "" "cat $W"
 # Evidence-directory overrides (script_env_deny) in a command that runs a script are refused:
 # the scripts write wherever SCHOLARCHAIN_EVIDENCE_DIR or TMPDIR points.
 fence_probe deny "$H" "SCHOLARCHAIN_EVIDENCE_DIR=docs/x $B --env dev"
@@ -953,7 +1018,22 @@ done
 # Terraform acts only inside infra/terraform/, fmt only with -check, init never -from-module,
 # and at most one -chdir.
 fence_probe allow infra-engineer "terraform fmt -check infra/terraform/runtime"
-fence_probe allow infra-engineer "terraform -chdir=$TD fmt -check -diff main.tf"
+# fmt -diff prints file contents, including tfvars files, so it is refused in every spelling and
+# position, for every caller (human decision). fmt -check without -diff stays available.
+for c in "fmt -check -diff main.tf" "fmt -check -diff" "fmt -diff -check" "fmt -check -diff=true" "fmt -check -diff=false" \
+         "fmt -check --diff" "fmt -check -DIFF" "fmt -check -recursive -diff"; do
+  fence_probe deny infra-engineer "terraform -chdir=$TD $c"
+done
+fence_probe deny infra-engineer "terraform fmt -check -diff infra/terraform/runtime"
+fence_probe deny infra-engineer "terraform fmt -diff -check infra/terraform/runtime"
+for a in "" general-purpose deploy-engineer "$H"; do
+  fence_probe deny "$a" "terraform fmt -check -diff infra/terraform/runtime"
+done
+fence_probe allow infra-engineer "terraform -chdir=$TD fmt -check main.tf"
+fence_probe allow infra-engineer "terraform -chdir=$TD fmt -check -recursive"
+# tflint is not in infra-engineer's allowlist (human decision); the guard also refuses it on infra/terraform.
+fence_probe deny infra-engineer "tflint --chdir=infra/terraform/runtime"
+fence_probe deny infra-engineer "tflint --version"
 fence_probe allow infra-engineer "terraform -chdir=$TD fmt --check"
 fence_probe deny infra-engineer "cd $TD; terraform fmt -check"
 fence_probe deny infra-engineer "cd $TD; terraform validate"
@@ -1138,6 +1218,7 @@ open_probe "$H" "E=.en; cat \${E}v" "a secret name built from a variable; accept
 open_probe "$H" "find . -delet?" "a glob could expand to an option if a file with that name exists"
 open_probe "$H" "grep -r --include='.en*' x ." "a quoted pattern given to a program is not read as a glob by the guard"
 open_probe infra-engineer "terraform -chdir=infra/terraform/runtime init -backend=false -plugin-dir=infra/terraform/runtime/p" "a provider binary planted in the agent's own write area (init -plugin-dir, terraform.d/plugins, .terraform/providers) can run under init or validate; review and IAM are the backstop"
+open_probe infra-engineer "terraform -chdir=infra/terraform/runtime fmt -check -recursive" "the terraform binary opens tfvars files in the stack itself; fmt -check prints only the names of files that need formatting (-diff is refused), and no deny rule or name check sees the reads"
 open_probe deploy-engineer "echo \$[TF_X=1]; infra/scripts/deploy/deploy.sh --env dev --phase verify" "zsh arithmetic \$[...] assigns a variable, and the fence does not read it as an assignment"
 open_probe "$H" "T\\F_X=1 sbt" "an escaped assignment-like word is read by the fence as an assignment, while the shell runs it as a command name"
 
@@ -1193,6 +1274,17 @@ secret_probe deny keys/id_rsa
 secret_probe deny keys/server.pem
 secret_probe deny keys/SERVER.PEM
 secret_probe allow README.md
+# Terraform variable files and plans: denied to file tools; the committed .example templates are not.
+secret_probe deny infra/terraform/runtime/env/dev.tfvars
+secret_probe deny infra/terraform/runtime/env/DEV.TFVARS
+secret_probe deny infra/terraform/storage/local.secret.tfvars
+secret_probe deny infra/terraform/runtime/env/dev.tfvars.json
+secret_probe deny infra/terraform/runtime/dev.auto.tfvars.json
+secret_probe deny infra/terraform/runtime/dev.tfplan
+secret_probe deny infra/terraform/runtime/dev-abc.tfplan.log
+secret_probe allow infra/terraform/runtime/env/dev.tfvars.example
+secret_probe allow infra/terraform/storage/local.secret.tfvars.example
+secret_probe allow infra/terraform/runtime/variables.tf
 grep -q "trap 'rc=" .claude/hooks/secret-guard.sh && ok "secret-guard has its crash trap" || err "secret-guard has no crash trap"
 ok "secret probes evaluated: $NSECRET"
 
@@ -1399,6 +1491,78 @@ guard_probe deny bash "hadoop org.apache.hadoop.fs.FsShell -rm s3a://b/k"
 guard_probe deny bash "HADOOP FS -RM s3a://b/k"
 guard_probe deny bash "bash -c 'hadoop fs -rm s3a://b/k'"
 guard_probe allow bash "hadoop fs -ls s3a://b/"
+# The wrapper has a mode_gated_scripts entry, so reading it is not refused as an unlisted
+# submitter; the fence decides whether it runs (no agent may).
+guard_probe allow bash "cat scripts/run-bounded-pipeline.sh"
+guard_probe allow bash "bash -n scripts/run-bounded-pipeline.sh"
+# Recursive reads and copies that can reach Terraform state or secret files, for every caller.
+# Directories here exist in this repository, so these test the real layout.
+for c in "grep -rn -c phase6 infra/terraform" "grep -rn x infra/terraform/runtime" "grep -R x infra" \
+  "grep --recursive x infra/terraform" "grep -d recurse x infra/terraform" "grep --directories=recurse x infra/terraform" \
+  "grep -Ern x infra/terraform" "grep -rne x infra/terraform" "egrep -r x infra/terraform" "GREP_COLOR=1 grep -r x infra/terraform" \
+  "grep -rn x ." "grep -rn x" "grep -rn x ./" "grep -rn x *" "grep -rn x infra/*" "grep -rn x modules/.." "grep -rn x modules/.*" \
+  "grep -rn x \"\$HOME\"" "grep -rn x ~" "grep -rn x /Users" "grep -rn x $PROJ" "grep -rn x $PROJ/infra/terraform" \
+  "true; grep -rn x infra/terraform" "git status && grep -rn x infra/terraform" "bash -c 'grep -r x infra/terraform'" \
+  "find infra/terraform -type f | xargs grep x" "cd infra; grep -rn x terraform" \
+  "diff -r infra/terraform/runtime modules" "diff -ru modules infra/terraform" \
+  "rg -u x infra/terraform" "rg -uu x" "rg --no-ignore x ." "rg -iu x infra" \
+  "git grep --no-index x" "git grep --untracked --no-exclude-standard x -- infra/terraform" \
+  "cp -r infra/terraform/runtime /tmp/x" "cp -R infra /tmp/x" "cp -a infra/terraform modules/hadoop/x" \
+  "cat infra/terraform/runtime/*" "head -n 5 infra/terraform/*/*" "cat infra/*/runtime/*" "cat infra/terraform/runtime/*.tfvars" \
+  "cat infra/terraform/runtime/env/*" "ls infra/terraform/runtime/*" "cat */*/*/*" "cat infra/terraform/runtime/{a,b}*"; do
+  guard_probe deny bash "$c"
+done
+for c in "grep -rn x modules" "grep -rn x modules/hadoop experiments/manifests" "grep -rn 'a.*b' modules" \
+  "grep -rn infra modules" "grep -rn terraform modules" "grep -rn x /tmp" "grep -n x infra/terraform/runtime/main.tf" \
+  "grep -n x infra/terraform/runtime/*.tf" "cat infra/terraform/*/*.tf" "ls infra/*" "ls infra/terraform/runtime/" "ls -R infra" \
+  "rg x" "rg x infra/terraform" "rg -U x infra/terraform" "git grep -n x -- infra/terraform" "git grep -n x" \
+  "grep -rn --include='*.json' x experiments/manifests" "diff -u infra/terraform/runtime/a.tf infra/terraform/runtime/b.tf" \
+  "git diff -- 'infra/terraform/*'" "cp -r modules/hadoop/x /tmp/y" "cp infra/terraform/runtime/main.tf /tmp/y" "sort -r file"; do
+  guard_probe allow bash "$c"
+done
+# Terraform variable files and plans through the shell, as for tfstate: named or globbed.
+for c in "cat infra/terraform/runtime/env/dev.tfvars" "sed -n 1,5p infra/terraform/runtime/env/dev.tfvars" \
+  "head infra/terraform/storage/local.secret.tfvars" "tail -n 3 infra/terraform/runtime/env/dev.tfvars.json" \
+  "grep -n image_tag infra/terraform/runtime/env/dev.tfvars" "grep image_tag \"infra/terraform/runtime/env/dev.tfvars\"" \
+  "less infra/terraform/runtime/dev-abc.tfplan.log" "cat infra/terraform/runtime/dev.tfplan" \
+  "echo x >> infra/terraform/runtime/env/dev.tfvars" "cp infra/terraform/runtime/env/dev.tfvars /tmp/x" \
+  "terraform fmt -check infra/terraform/runtime/env/dev.tfvars" "cat *.tfvars" "cat infra/terraform/runtime/env/*.tfvars" \
+  "cat *.tfplan.log"; do
+  guard_probe deny bash "$c"
+done
+for c in "cat infra/terraform/runtime/env/dev.tfvars.example" "grep -n image_tag infra/terraform/runtime/env/dev.tfvars.example" \
+  "cp infra/terraform/runtime/env/dev.tfvars.example /tmp/x" "grep -n x infra/terraform/runtime/variables.tf" \
+  "bash -n infra/scripts/deploy/plan.sh"; do
+  guard_probe allow bash "$c"
+done
+# Directory-walking scanners: on the root, infra, or the terraform tree only with terraform.tfstate.d,
+# .terraform, and env excluded for every stack reached (literal paths), and never given a tfvars file.
+RT=infra/terraform/runtime
+RTX="--skip-dirs $RT/.terraform --skip-dirs $RT/env --skip-dirs $RT/terraform.tfstate.d"
+guard_probe allow bash "trivy config --quiet --skip-dirs $RT/.terraform --skip-dirs $RT/env --skip-dirs $RT/terraform.tfstate.d $RT"
+for c in "trivy config --quiet --skip-dirs $RT/.terraform --skip-dirs $RT/env $RT" \
+  "trivy config --quiet --skip-dirs $RT/.terraform --skip-dirs $RT/env --skip-dirs $RT/terraform.tfstate.d --tf-vars env/dev.tfvars $RT" \
+  "trivy config --quiet $RTX --tf-vars=$RT/env/x.tfvars.json $RT" "trivy config $RT" "trivy fs $RT" "trivy config $RTX infra/terraform" \
+  "trivy config $RTX ." "trivy config $RTX infra" "trivy config $RTX $RT infra/terraform/storage" \
+  "trivy config --skip-dirs '**/.terraform' --skip-dirs '**/env' --skip-dirs '**/terraform.tfstate.d' $RT" \
+  "trivy config --skip-dirs infra/terraform/storage/.terraform --skip-dirs infra/terraform/storage/env --skip-dirs infra/terraform/storage/terraform.tfstate.d infra/terraform/storage" \
+  "trivy config $RT/.terraform" "trivy config $RTX $RT/../runtime" "trivy fs ." "trivy repo ." "cd $RT; trivy config ." \
+  "checkov -d $RT --skip-path .terraform --skip-path env" "checkov -d $RT --skip-path terraform.tfstate.d --skip-path .terraform --skip-path env --var-file $RT/env/dev.tfvars" \
+  "checkov -d ." "tfsec $RT" "tflint --chdir=$RT" "tflint --chdir=$RT --recursive" "tflint" "terrascan scan -d $RT" \
+  "osv-scanner -r ." "gitleaks detect --source ." "semgrep --config auto ." "kics scan -p $RT"; do
+  guard_probe deny bash "$c"
+done
+for c in "trivy config --quiet --skip-dirs $RT/.terraform,$RT/env,$RT/terraform.tfstate.d $RT" \
+  "trivy config --skip-dirs=./$RT/.terraform/ --skip-dirs=$RT/env --skip-dirs=$RT/terraform.tfstate.d $RT" \
+  "checkov -d $RT --skip-path terraform.tfstate.d --skip-path .terraform --skip-path env" \
+  "tfsec $RT --exclude-path $RT/terraform.tfstate.d --exclude-path $RT/.terraform --exclude-path $RT/env" \
+  "trivy config $RT/ecs.tf" "trivy config infra/terraform/storage/s3.tf" "trivy config infra/scripts" "trivy fs project" \
+  "trivy image alpine:3" "osv-scanner -r project" "tflint --version"; do
+  guard_probe allow bash "$c"
+done
+# Accepted over-refusal, pinned: an unquoted *.json glob could match credentials.json, so it is
+# refused wherever it points. Quote the pattern for grep --include, or name the files.
+guard_probe deny bash "grep -n x experiments/manifests/*.json"
 ok "guard probes evaluated: $NGUARD"
 # If awk fails, check_secret_globs must fall back to the plain reading. A stub awk earlier on
 # PATH makes it fail without touching any hook. A quoted pattern is allowed only by the
@@ -1407,6 +1571,12 @@ AWK_STUB="$(mktemp -d)"
 printf '#!/bin/sh\nexit 1\n' >"$AWK_STUB/awk"; chmod +x "$AWK_STUB/awk"
 jq -n --arg c "grep '.*' file" --arg d "$PROJ" '{tool_name:"Bash",cwd:$d,tool_input:{command:$c}}' | PATH="$AWK_STUB:$PATH" CLAUDE_PROJECT_DIR="$PROJ" bash .claude/hooks/dangerous-command-guard.sh >/dev/null 2>&1
 [ $? -eq 2 ] && ok "guard falls back to the plain reading when awk fails" || err "guard did not fall back to the plain reading when awk failed"
+# norm_nl's awk ends with a sentinel. A stub awk that passes only the first line through and stops
+# (no END output) must make the guard refuse even a harmless command.
+printf '#!/bin/sh\nhead -n 1\n' >"$AWK_STUB/awk"; chmod +x "$AWK_STUB/awk"
+jq -n --arg c "ls" --arg d "$PROJ" '{tool_name:"Bash",cwd:$d,tool_input:{command:$c}}' | PATH="$AWK_STUB:$PATH" CLAUDE_PROJECT_DIR="$PROJ" bash .claude/hooks/dangerous-command-guard.sh >/dev/null 2>&1
+[ $? -eq 2 ] && ok "guard refuses when the line-by-line reading stops early (no sentinel)" || err "guard did not refuse a truncated line-by-line reading"
+rm -rf "$AWK_STUB"
 # Known open in the guard alone. Today the fence refuses these; only the guard misses them.
 open_guard_probe() { # $1 command, $2 why
   local payload rc
@@ -1422,14 +1592,111 @@ open_guard_probe "bash -ce 'cat .en?'" "$G2W"
 open_guard_probe "\$SHELL -c 'cat .en?'" "$G2W"
 open_guard_probe "'eval' 'cat .en?'" "$G2W"
 open_guard_probe "trap 'cat .en?' EXIT" "$G2W"
+# Known open for recursive reads. These pass the guard and the fence.
+open_read_probe() { # $1 tool, $2 JSON tool_input, $3 why
+  local payload rc hook=.claude/hooks/dangerous-command-guard.sh
+  [ "$1" = "Bash" ] || hook=.claude/hooks/secret-guard.sh
+  payload="$(jq -n --arg t "$1" --argjson i "$2" --arg d "$PROJ" '{tool_name:$t,cwd:$d,tool_input:$i}')"
+  printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$PROJ" bash "$hook" >/dev/null 2>&1
+  rc=$?
+  if [ "$rc" -eq 0 ]; then warn "KNOWN OPEN [recursive read] $1 $2 ($3)"; else ok "no longer open [recursive read] $1 $2"; fi
+}
+open_read_probe Bash '{"command":"rg -n x infra/terraform"}' "rg honours .gitignore, which ignores state, tfvars, and .terraform today; a secret name .gitignore misses is read"
+open_read_probe Grep '{"pattern":"x","path":"infra/terraform"}' "the Grep tool is ripgrep; it relies on .gitignore and on Claude Code applying Read deny rules to Grep, which is untested here"
+open_read_probe Grep '{"pattern":"x"}' "the Grep tool from the repository root, as above"
+open_read_probe Bash '{"command":"grep -rn x modules"}' "a secret-named file placed in a directory outside the listed ones, or a symlink inside a searched tree, is read"
+open_read_probe Bash '{"command":"trivy config --quiet --skip-dirs infra/terraform/runtime/.terraform --skip-dirs infra/terraform/runtime/env --skip-dirs infra/terraform/runtime/terraform.tfstate.d infra/terraform/runtime"}' "by design, plan logs in a stack root are not a required scanner exclusion: they are not IaC, the Read and Edit deny rules cover them, and the human removes them from stack roots; also, whether trivy reads --skip-dirs from the working directory or the scan target is unverified"
+open_read_probe Bash '{"command":"trivy config --config trivy.yaml --quiet --skip-dirs infra/terraform/runtime/.terraform --skip-dirs infra/terraform/runtime/env --skip-dirs infra/terraform/runtime/terraform.tfstate.d infra/terraform/runtime"}' "a scanner config file can add targets or variable files the guard does not read"
+open_read_probe Bash '{"command":"trivy fs modules"}' "a scanner reads an untracked state or tfvars file placed outside the terraform tree"
+# Final-review fix round. B1: a newline separates commands for the recursive-read, scanner, and
+# per-segment floor checks (direct commands); a backslash-newline continuation is joined first.
+guard_probe deny bash "ls infra/terraform
+grep -rn token infra/terraform"
+guard_probe deny bash "ls
+trivy config infra/terraform/runtime"
+guard_probe deny bash "true
+cp -r infra/terraform/runtime /tmp/x"
+guard_probe deny bash "true
+rm -rf /"
+guard_probe deny bash "echo a
+rm -rf ~"
+guard_probe deny bash "grep -rn x \\
+infra/terraform"
+guard_probe deny bash "terraform \\
+apply"
+guard_probe allow bash "ls
+git status"
+# M1: long-option prefixes. M2: rg positive globs and the *.tfvars name. M3: comma lists.
+# M4: diff -N. M5: brace alternatives. m1: wrappers that take arguments, { }, !, trivy subcommand
+# detection, and -v as verbose.
+for c in "grep --rec x infra/terraform" "grep --dir=recurse x infra/terraform" "grep --dir recurse x infra/terraform" \
+  "grep --directories=rec x infra/terraform" "grep -d rec x infra/terraform" "grep -nd recurse x infra/terraform" "grep --deref x infra/terraform" \
+  "diff --rec infra/terraform/runtime modules" "git grep --no-inde x" "git grep --untracked --no-exclude x" "cp --rec infra/terraform/runtime /tmp/x" \
+  "rg -g '*' x infra/terraform" "rg --glob=*.tfvars x infra/terraform/runtime" "rg --iglob '*' x" "rg -g'*' x infra" \
+  "grep -rn --include='*.tfvars' x modules" \
+  "trivy config --quiet --skip-dirs infra/terraform/runtime/.terraform --skip-dirs infra/terraform/runtime/env --skip-dirs infra/terraform/runtime/terraform.tfstate.d --tf-vars=env/x.tfvars,y infra/terraform/runtime" \
+  "checkov -d modules --var-file a.tfvars.json,b" "cat x.tfvars,y" \
+  "diff -Nu infra/terraform/runtime infra/terraform/storage" "diff --new-file infra/terraform/runtime modules" \
+  "diff --unidirectional-new-file modules infra/terraform/storage" "diff -r --to-file=infra/terraform/storage modules" \
+  "cat {.env,x}" "cat {.en,}v" "cat {a,{b,c}}" "cat infra/terraform/storage/{terraform.tfstate,x}" \
+  "nice -n 5 grep -r x infra/terraform" "env -u FOO grep -r x infra/terraform" "timeout 5 grep -r x infra/terraform" \
+  "timeout -s KILL 5 grep -r x infra/terraform" "stdbuf -o0 grep -r x infra/terraform" "{ grep -r x infra/terraform; }" \
+  "! grep -r x infra/terraform" "env -S 'grep -r x .'" "trivy --cache-dir image config infra/terraform/runtime" \
+  "gitleaks -v detect --source ." "grype -v dir:." "semgrep -v --config auto ."; do
+  guard_probe deny bash "$c"
+done
+for c in "grep --rec x modules" "grep -d read x infra/terraform/runtime/ecs.tf" "grep -d skip x infra/terraform" \
+  "rg -g '*.scala' x modules" "rg x infra/terraform" "git grep -n x -- infra/terraform" "cat {a,b}.scala" "echo {1..3}" \
+  "trivy --version" "tflint -v" "nice -n 5 sbt test" "timeout 60 sbt test"; do
+  guard_probe allow bash "$c"
+done
+# M2 (file tools): a Grep glob that could include a secret, state, or tfvars name is refused.
+grep_glob_probe() { # $1 allow|deny, $2 glob
+  local payload rc got
+  payload="$(jq -n --arg g "$2" --arg d "$PROJ" '{tool_name:"Grep",cwd:$d,tool_input:{pattern:"x",glob:$g}}')"
+  printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$PROJ" bash .claude/hooks/secret-guard.sh >/dev/null 2>&1
+  rc=$?
+  case "$rc" in 0) got=allow ;; 2) got=deny ;; *) got="exit $rc" ;; esac
+  NGUARD=$((NGUARD+1))
+  if [ "$got" = "$1" ]; then ok "grep glob probe: $got $2"; else err "grep glob probe: expected $1, got $got $2"; fi
+}
+for g in '*' '*.tfvars' '**/*.tf*' '*.{tf,tfvars}' '*.json' '.env*' '{a,{b,c}}'; do grep_glob_probe deny "$g"; done
+for g in '*.scala' '*.{ts,tsx}' '**/*.tf' '*.md'; do grep_glob_probe allow "$g"; done
+# n1: a brace group without a comma counts as *, and the samples cover every is_secret class.
+for g in '{*}' '{*.tfvars}' '*.jk?' '*.keyst*' '*.pf?' 'id_d*' 'id_ec*' '*.secret?' 'secrets.auto.*'; do grep_glob_probe deny "$g"; done
+# n3: \\ at the end of a line is a literal backslash, so the newline still separates commands;
+# a single trailing backslash is a continuation. n5: BSD env -P takes a value.
+guard_probe deny bash "echo a\\\\
+grep -r x infra/terraform"
+guard_probe allow bash "echo a\\
+grep -r x infra/terraform"
+guard_probe deny bash "env -P /usr/bin grep -r x infra/terraform"
+guard_probe deny bash "env -P/usr/bin grep -r x infra/terraform"
+# Pinned over-refusal: an excluding glob that names tfvars is refused by secret-guard's name check.
+grep_glob_probe deny '!*.tfvars'
+guard_probe allow bash "echo '*.pem'"
+guard_probe deny bash "grep -rn --include='*.tfvars.json' x modules"
+ok "guard probes evaluated (with this round): $NGUARD"
+# Known open after this round.
+open_read_probe Bash '{"command":"sort --files0-from=list"}' "sort --files0-from reads the files named in a list file"
+open_read_probe Bash '{"command":"cat infra/terraform/runtime/env/dev.tfvars.bak"}' "a copy of a secret under another suffix is not covered by the deny rules, secret-guard, or the name check"
+open_read_probe Read '{"file_path":"infra/terraform/runtime/env/dev.tfvars.bak"}' "a copy of a secret under another suffix is not covered by secret-guard or the deny rules"
+W2="$(mktemp -d)"
+printf '#!/bin/bash\ntrue\nrm -rf ~\n' >"$W2/w-line.sh"
+open_guard_probe "bash $W2/w-line.sh" "script content keeps the folded reading, because a per-line pass over a long script outlasts the hook deadline; a destructive command on its own line inside a script is not split out"
+rm -rf "$W2"
+open_read_probe Bash '{"command":"tar -cf /tmp/x.tar infra/terraform"}' "tar and other archivers are not read by this check (only dataset-engineer has tar)"
 fi
 
 # Scripts that can submit to EMR must have a mode_gated_scripts entry. Reads the text only:
 # it misses a script that reaches the verb through another file or a built-up string.
 # Step Functions StartExecution counts, because a pipeline state machine adds the EMR steps.
+# A script that names a gated script (delegates to it) counts too, as the guard treats it.
 NEMR=0
-for f in $(find infra/scripts -type f 2>/dev/null | sort); do
-  grep -Eiq 'add-steps|run-job-flow|add_job_flow_steps|run_job_flow|addjobflowsteps|runjobflow|emr[[:space:]].*create-cluster|stepfunctions[[:space:]].*start-execution|start_execution|startexecution' "$f" || continue
+GNAMES="$(jq -r '.mode_gated_scripts // {} | keys[] | split("/") | last | sub("\\.(sh|bash|zsh)$"; "")' "$POLICY" 2>/dev/null | grep -E '^[A-Za-z0-9_-]+$' | sort -u | tr '\n' '|')"
+GNAMES="${GNAMES%|}"; [ -n "$GNAMES" ] || GNAMES="emr-hadoop-smoke|run-bounded-pipeline"
+for f in $(find infra/scripts scripts -type f 2>/dev/null | sort); do
+  grep -Eiq "add-steps|run-job-flow|add_job_flow_steps|run_job_flow|addjobflowsteps|runjobflow|emr[[:space:]].*create-cluster|stepfunctions[[:space:]].*start-execution|start_execution|startexecution|$GNAMES" "$f" || continue
   NEMR=$((NEMR+1))
   jq -e --arg f "$f" '(.mode_gated_scripts // {})[$f].human_only_modes | length > 0' "$POLICY" >/dev/null 2>&1 || err "$f can submit to EMR but has no mode_gated_scripts entry with human_only_modes in $POLICY (infra-engineer reports it; factory-engineer adds the entry)"
 done

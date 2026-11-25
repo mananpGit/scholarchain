@@ -57,9 +57,17 @@ variable "owner" {
 }
 
 variable "extra_tags" {
-  description = "Additional tags merged into the provider default tags."
+  description = "Additional tags merged into the provider default tags. May not carry (case-insensitive) for-use-with-amazon-emr-managed-policies, Project or Environment. The EMR tag widens what the EMR service role may do to a resource, so it is set only on the VPC (while emr-spark-8.x EMR is on), the two app subnets and the three EMR security groups. Project and Environment come from var.project and var.environment and must not be overridden: IAM conditions on aws:ResourceTag/Project and aws:ResourceTag/Environment (iam.tf: Step Functions EMR steps, EMR DescribeCluster) decide which clusters those roles may act on."
   type        = map(string)
   default     = {}
+
+  validation {
+    condition = length(setintersection(
+      toset([for k in keys(var.extra_tags) : lower(k)]),
+      toset(["for-use-with-amazon-emr-managed-policies", "project", "environment"]),
+    )) == 0
+    error_message = "extra_tags must not contain for-use-with-amazon-emr-managed-policies, Project or Environment (any letter case): the first would reach every resource through default_tags, and the other two would override the tags that IAM tag conditions depend on."
+  }
 }
 
 # ==================================================================== storage-stack references
@@ -197,7 +205,7 @@ variable "enable_neptune" {
 }
 
 variable "enable_emr" {
-  description = "COSTS MONEY. A bounded EMR cluster (Hadoop + Spark) with managed scaling, auto-termination and a Spot task fleet. Requires enable_nat. Expensive scale change: the human approves cost before apply. Submitting steps is human-only."
+  description = "COSTS MONEY. A bounded EMR cluster (default emr-spark-8.1.0, Spark only; emr-7.x for Hadoop + Spark) with On-Demand core and task fleets, managed scaling, idle auto-termination and a hard lifetime limit. Requires enable_nat and create_emr_bucket. Expensive scale change: the human approves cost before apply. Submitting steps is human-only."
   type        = bool
   default     = false
 }
@@ -277,6 +285,28 @@ variable "image_tag" {
   validation {
     condition     = !var.enable_service || var.image_tag != ""
     error_message = "enable_service = true needs image_tag (the full git SHA of an image already pushed to ECR)."
+  }
+}
+
+variable "ecs_service_max_capacity" {
+  description = "COSTS MONEY above 1. Upper bound for ECS service target-tracking autoscaling (min is fixed at 1). Default 1 keeps the single in-memory-state task (human decision); raise it only for a recorded scaling run and set it back to 1 before any deploy, rollback or verify. Bounded to 1..4 so Fargate cost is capped at 4 tasks."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.ecs_service_max_capacity >= 1 && var.ecs_service_max_capacity <= 4 && floor(var.ecs_service_max_capacity) == var.ecs_service_max_capacity
+    error_message = "ecs_service_max_capacity must be a whole number from 1 to 4."
+  }
+}
+
+variable "ecs_cpu_target_percent" {
+  description = "Average service CPU percent that ECS target-tracking autoscaling holds. May be lowered for a recorded scaling experiment. Capped at 80 so the target stays below the existing 85 percent ecs-cpu-high alarm."
+  type        = number
+  default     = 60
+
+  validation {
+    condition     = var.ecs_cpu_target_percent >= 10 && var.ecs_cpu_target_percent <= 80
+    error_message = "ecs_cpu_target_percent must be from 10 to 80."
   }
 }
 
@@ -450,61 +480,118 @@ variable "neptune_load_source_prefix" {
   }
 }
 
-# ==================================================================== EMR (gated)
+variable "enable_neptune_loader_host" {
+  description = "COSTS MONEY; security-relevant. A temporary EC2 host in a private app subnet, reached only through SSM Session Manager (no SSH, no inbound rule, no public IP), from which a human starts and polls Neptune bulk-load jobs with the host role (neptune_loader_host.tf). Requires enable_neptune and enable_nat (SSM through the NAT). Turn it off after the load."
+  type        = bool
+  default     = false
 
-variable "emr_release_label" {
-  description = "EMR release (7.x: Hadoop and Spark). Confirm availability in the region before apply."
-  type        = string
-  default     = "emr-7.9.0"
-
+  # Cross-variable check (Terraform >= 1.9), so a missing gate is reported before any plan math.
   validation {
-    condition     = can(regex("^emr-7\\.[0-9]+\\.[0-9]+$", var.emr_release_label))
-    error_message = "emr_release_label must be an emr-7.x.y release."
+    condition     = !var.enable_neptune_loader_host || (var.enable_neptune && var.enable_nat)
+    error_message = "enable_neptune_loader_host needs enable_neptune (the cluster to load) and enable_nat (SSM and AWS API traffic leave through the NAT; no interface endpoints are used)."
   }
 }
 
-variable "emr_instance_type" {
-  description = "Instance type of the primary and core nodes."
+variable "neptune_loader_host_instance_type" {
+  description = "Instance type of the Neptune loader host. arm64 Graviton burstable only, because the AMI is the AL2023 arm64 image."
+  type        = string
+  default     = "t4g.nano"
+
+  validation {
+    condition     = can(regex("^t4g\\.(nano|micro|small)$", var.neptune_loader_host_instance_type))
+    error_message = "neptune_loader_host_instance_type must be t4g.nano, t4g.micro or t4g.small."
+  }
+}
+
+# ==================================================================== EMR (gated)
+
+variable "emr_release_label" {
+  description = "EMR release. Default emr-spark-8.1.0 (Spark 4.1.1, Scala 2.13.17, Java 17): the release the Phase 6 Spark rounds ran on, and the Spark version in project/Versions.scala. emr-spark-8.x installs Spark only (no MapReduce application). emr-7.x.y stays accepted for the Hadoop smoke path (Hadoop + Spark 3.5). Other emr-spark-8 releases are refused until reviewed, because the jar is built against Spark 4.1.1."
+  type        = string
+  default     = "emr-spark-8.1.0"
+
+  validation {
+    condition     = can(regex("^(emr-7\\.[0-9]+\\.[0-9]+|emr-spark-8\\.1\\.0)$", var.emr_release_label))
+    error_message = "emr_release_label must be emr-spark-8.1.0 or an emr-7.x.y release."
+  }
+}
+
+variable "emr_yarn_am_on_demand_label" {
+  description = "Enable YARN node labels and pin application masters to the ON_DEMAND label. Documented for EMR 7.x only; on emr-spark-8.x it is unverified, and an unassigned label would leave application masters pending, so it is refused there. Default false: every node in this stack is On-Demand, so the label protects nothing."
+  type        = bool
+  default     = false
+}
+
+variable "emr_primary_instance_type" {
+  description = "Instance type of the single primary node (runs the client-mode Spark driver, 8g heap in the Phase 6 runbook). Phase 6 shape: m5.xlarge."
   type        = string
   default     = "m5.xlarge"
 }
 
-variable "emr_task_instance_types" {
-  description = "Spot task fleet instance types (diversified for Spot capacity)."
-  type        = list(string)
-  default     = ["m5.xlarge", "m5a.xlarge", "m6i.xlarge"]
+variable "emr_core_instance_type" {
+  description = "Instance type of the core nodes (HDFS, YARN, executors). Phase 6 shape: m5.2xlarge."
+  type        = string
+  default     = "m5.2xlarge"
 }
 
-variable "emr_max_task_spot_units" {
-  description = "Upper bound of Spot task capacity (instance fleet units) managed scaling may add."
+variable "emr_core_instance_count" {
+  description = "COSTS MONEY. On-Demand core nodes, one instance fleet unit each. Also the managed-scaling minimum. Phase 6 shape: 2."
   type        = number
   default     = 2
 
   validation {
-    condition     = var.emr_max_task_spot_units >= 0 && var.emr_max_task_spot_units <= 4
-    error_message = "emr_max_task_spot_units must be in [0, 4]; more is an expensive scale change for the human."
+    condition     = var.emr_core_instance_count >= 1 && var.emr_core_instance_count <= 3 && floor(var.emr_core_instance_count) == var.emr_core_instance_count
+    error_message = "emr_core_instance_count must be a whole number in [1, 3]; more is an expensive scale change for the human."
   }
 }
 
-variable "emr_ondemand_fallback_units" {
-  description = "On-Demand units managed scaling may add when Spot is unavailable (beyond the 1 primary + 1 core)."
+variable "emr_worker_ebs_size_gb" {
+  description = "gp3 data volume per core and task node, in GiB. Holds YARN local dirs (shuffle and spill) and HDFS. Phase 6 rounds wrote 21-59 GB of shuffle per round across the cluster (measured), and shuffle files live until the round ends; 128 GiB per node keeps a 2-core cluster at about 4x headroom."
+  type        = number
+  default     = 128
+
+  validation {
+    condition     = var.emr_worker_ebs_size_gb >= 64 && var.emr_worker_ebs_size_gb <= 512
+    error_message = "emr_worker_ebs_size_gb must be in [64, 512]."
+  }
+}
+
+variable "emr_task_instance_type" {
+  description = "Instance type of the On-Demand task nodes that managed scaling may add. One instance is one unit. Same type as core by default, so an added node holds the same executor shape."
+  type        = string
+  default     = "m5.2xlarge"
+}
+
+variable "emr_max_task_units" {
+  description = "COSTS MONEY. Upper bound of On-Demand task nodes managed scaling may add on top of the core nodes (no Spot: a lost node would lose localCheckpoint blocks). 0 removes the task fleet. Default 1 (about 0.48 USD per hour at m5.2xlarge, estimate)."
   type        = number
   default     = 1
 
   validation {
-    condition     = var.emr_ondemand_fallback_units >= 0 && var.emr_ondemand_fallback_units <= 2
-    error_message = "emr_ondemand_fallback_units must be in [0, 2]."
+    condition     = var.emr_max_task_units >= 0 && var.emr_max_task_units <= 2 && floor(var.emr_max_task_units) == var.emr_max_task_units
+    error_message = "emr_max_task_units must be a whole number in [0, 2]; more is an expensive scale change for the human."
   }
 }
 
 variable "emr_idle_timeout_seconds" {
-  description = "Auto-termination after this many idle seconds."
+  description = "Auto-termination after this many idle seconds (no running step or YARN application). Does not fire while a step hangs; emr_max_lifetime_minutes covers that. Phase 6 used 15 minutes."
   type        = number
-  default     = 3600
+  default     = 900
 
   validation {
     condition     = var.emr_idle_timeout_seconds >= 60 && var.emr_idle_timeout_seconds <= 7200
     error_message = "emr_idle_timeout_seconds must be in [60, 7200]."
+  }
+}
+
+variable "emr_max_lifetime_minutes" {
+  description = "HARD cluster lifetime. The bootstrap action schedules a power-off of every node this many minutes after that node bootstraps, so a hung step or a forgotten cluster cannot run overnight. Cluster creation fails if the timer cannot be scheduled. Default 130: about 2.9 USD for the Phase 6 shape and about 3.9 USD with one task node held the whole time (estimates). Experiments A and B set 150 in tfvars (human decision, Phase 15), with cost ceilings of 4.0 USD for A and 5.5 USD for B."
+  type        = number
+  default     = 130
+
+  validation {
+    condition     = var.emr_max_lifetime_minutes >= 30 && var.emr_max_lifetime_minutes <= 360 && floor(var.emr_max_lifetime_minutes) == var.emr_max_lifetime_minutes
+    error_message = "emr_max_lifetime_minutes must be a whole number in [30, 360]."
   }
 }
 

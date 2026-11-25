@@ -31,6 +31,21 @@ output "ecs_service_name" {
   value       = local.service_on ? aws_ecs_service.services[0].name : ""
 }
 
+output "ecs_autoscaling_min_capacity" {
+  description = "Autoscaling lower bound. null when enable_service is false."
+  value       = local.service_on ? aws_appautoscaling_target.services[0].min_capacity : null
+}
+
+output "ecs_autoscaling_max_capacity" {
+  description = "Autoscaling upper bound (ecs_service_max_capacity). null when enable_service is false."
+  value       = local.service_on ? aws_appautoscaling_target.services[0].max_capacity : null
+}
+
+output "ecs_autoscaling_cpu_target_percent" {
+  description = "Target-tracking average CPU percent. null when enable_service is false."
+  value       = local.service_on ? aws_appautoscaling_policy.services_cpu[0].target_tracking_scaling_policy_configuration[0].target_value : null
+}
+
 output "task_definition_arn" {
   description = "The Terraform-defined revision that deploy.sh rolls the service to. Empty without image_tag."
   value       = var.image_tag == "" ? "" : aws_ecs_task_definition.services[0].arn
@@ -87,6 +102,17 @@ output "ecs_task_role_arn" {
 
 output "neptune_endpoint" {
   value = local.neptune_on ? aws_neptune_cluster.this[0].endpoint : ""
+}
+
+# The role Neptune assumes to read the load files (the iamRoleArn of a loader job). null when
+# Neptune is off.
+output "neptune_bulk_load_role_arn" {
+  value = local.neptune_on ? aws_iam_role.neptune_load[0].arn : null
+}
+
+# The instance to open a Session Manager session on (neptune_loader_host.tf). null when off.
+output "neptune_loader_host_instance_id" {
+  value = local.loader_host_on ? aws_instance.neptune_loader_host[0].id : null
 }
 
 output "emr_cluster_id" {

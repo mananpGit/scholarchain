@@ -71,7 +71,11 @@ sc_die() {
 }
 
 # Unexpected failures under set -e print a FAIL marker for the current step before exiting.
+# Inside a subshell or command substitution (set -E passes the trap down) it prints nothing: the
+# parent sees the failure and reports it, often as a guarded `|| sc_die` with a clear message, so
+# printing here would add a second, spurious FAIL line.
 sc_on_err() {
+  if [ "${BASH_SUBSHELL:-0}" -gt 0 ]; then return 0; fi
   local rc="$1" line="$2"
   sc_fail "$SC_CURRENT_STEP" "$rc"
   printf '[%s] ERROR: unexpected failure at line %s (exit %s)\n' "$SC_NAME" "$line" "$rc" >&2
@@ -192,7 +196,14 @@ sc_retry_to() {
   done
 }
 
-sc_is_dirty() { [ -n "$(git -C "$SC_REPO" status --porcelain)" ]; }
+# --untracked-files=normal overrides a repository's status.showUntrackedFiles=no, so untracked
+# files always count. A failing git status refuses (exit 3) instead of reading as "clean".
+sc_is_dirty() {
+  local out
+  out="$(git -C "$SC_REPO" status --porcelain --untracked-files=normal)" ||
+    sc_die "$SC_EXIT_REFUSED" "git status failed; cannot tell whether the tree is clean"
+  [ -n "$out" ]
+}
 
 sc_require_clean_tree() {
   if sc_is_dirty; then
