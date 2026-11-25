@@ -165,10 +165,10 @@
     }
   ],
   "approval": {
-    "approved": false,
-    "approved_by": "",
-    "approved_commit": "",
-    "cost_approved": false
+    "approved": true,
+    "approved_by": "Manan Patel",
+    "approved_commit": "4329cd92a6ca01b740bd0fa778c8a79bb4812269",
+    "cost_approved": true
   },
   "run_window": "NO-COMMIT RUN WINDOW (human decision, option i; window order decided in Phase 15). Before the window: one commit X with everything (manifests, scripts, infrastructure), then ONE approval commit Z approving A, B, H, D1, D2 and F together (approval.approved = true, approved_by, approved_commit = X, cost_approved = true for cloud; the runner compares each manifest outside its approval block with X). From Z to the end of step (13) nothing is committed and nothing may dirty the tree or move HEAD. Order (apply rows P1-P11: infra/terraform/runtime/README.md 'Phase 15 run-window applies, dev'): (1) turn-on at Z: push the image built at Z, image_tag = Z, plan/apply (P1), roll, verify, smoke; EMR and Neptune stay OFF at Z, and Neptune and its loader host are not part of this apply; (2) A: its own EMR-on apply (P2), the run, then in this order the EMR-created service VPC endpoint deleted by hand, EMR-off (P3), drift check (P11); (3) B: the same with a fresh EMR-on (P4), the run, endpoint deleted by hand, EMR-off (P5), drift check (P11); A and B never share a cluster; (4) H (local, no cloud change); (5) go/no-go check: the rest of the Neptune window, steps (6) to (12), must fit in the same day; (6) the Neptune-on apply with the loader host (P6), then roll to the Neptune revision and verify; Neptune and the loader host are never on overnight and never during the EMR runs; (7) upload, load, counts, smoke (docs/operations/neptune-window-runbook.md); (8) D1; (9) D2: the scaling apply that also turns the loader host off (P7), the D2 runs, then the restore (P8); (10) F; (11) the demo video (its placement is a human decision); (12) teardown in two applies (P9, P10), then the drift check (P11); (13) the post-window publish and its ONE commit. During the window every raw run, every redacted copy and every derived output is written into the runner's data root (<data root>/experiments/<id>/<stamp>/output/raw/ and .../derived/), never into experiments/results/, so the runner's clean-tree check holds between runs and the approval pin is untouched. (13) After the teardown and its drift check (step 12), ONE post-window publish: python3 -I experiments/collectors/publish_raw.py --output <each run's output dir> copies the raw runs into experiments/results/raw/<id>/<run>/ (create-only, never overwriting), verifies every sha256 against SHA256SUMS, records late hand-written notes in SHA256SUMS.late, and refuses on any leak (account ID, host name, IP address, user path); the human then commits them in ONE commit. Derivations read either location (data root before the publish, the repository after) and write next to it."
 }
