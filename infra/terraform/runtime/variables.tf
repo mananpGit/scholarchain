@@ -205,7 +205,7 @@ variable "enable_neptune" {
 }
 
 variable "enable_emr" {
-  description = "COSTS MONEY. A bounded EMR cluster (default emr-spark-8.1.0, Spark only; emr-7.x for Hadoop + Spark) with On-Demand core and task fleets, managed scaling, idle auto-termination and a hard lifetime limit. Requires enable_nat and create_emr_bucket. Expensive scale change: the human approves cost before apply. Submitting steps is human-only."
+  description = "COSTS MONEY. A bounded EMR cluster (default emr-spark-8.1.0, Spark only; emr-7.x for Hadoop + Spark) with an On-Demand core fleet (plus an On-Demand task fleet and managed scaling only when emr_max_task_units > 0), idle auto-termination and a hard lifetime limit. Requires enable_nat and create_emr_bucket. Expensive scale change: the human approves cost before apply. Submitting steps is human-only."
   type        = bool
   default     = false
 }
@@ -535,7 +535,7 @@ variable "emr_core_instance_type" {
 }
 
 variable "emr_core_instance_count" {
-  description = "COSTS MONEY. On-Demand core nodes, one instance fleet unit each. Also the managed-scaling minimum. Phase 6 shape: 2."
+  description = "COSTS MONEY. On-Demand core nodes, one instance fleet unit each. Also the managed-scaling minimum when emr_max_task_units > 0. Phase 6 shape: 2."
   type        = number
   default     = 2
 
@@ -563,7 +563,7 @@ variable "emr_task_instance_type" {
 }
 
 variable "emr_max_task_units" {
-  description = "COSTS MONEY. Upper bound of On-Demand task nodes managed scaling may add on top of the core nodes (no Spot: a lost node would lose localCheckpoint blocks). 0 removes the task fleet. Default 1 (about 0.48 USD per hour at m5.2xlarge, estimate)."
+  description = "COSTS MONEY. Upper bound of On-Demand task nodes managed scaling may add on top of the core nodes (no Spot: a lost node would lose localCheckpoint blocks). 0 removes the task fleet and the managed scaling policy (EMR refuses a maximum equal to the minimum). Default 1 (about 0.48 USD per hour at m5.2xlarge, estimate)."
   type        = number
   default     = 1
 

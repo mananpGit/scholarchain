@@ -22,7 +22,8 @@ Human decisions applied:
   host").
 - B2 (b): one content commit X with everything; one approval commit Z approving A, B, H, D1, D2
   and F together (approved_commit = X); the image is built and pushed at Z, image_tag = Z, and the
-  service is rolled with `deploy.sh --phase roll` (image_tag == HEAD == Z).
+  service is rolled with `deploy.sh --phase roll` (image_tag == HEAD == Z at turn-on; HEAD has
+  since moved, see option (i)).
 - Neptune timing (Phase 15): Neptune and the loader host go on in their own apply AFTER A, B and
   H, immediately before the Neptune window, and are torn down the same day. Never overnight and
   never during the EMR runs. They are not part of the turn-on apply at Z.
@@ -31,6 +32,8 @@ Human decisions applied:
   (restore max capacity 1 and CPU target 60, confirm running = 1), then F; demo video; teardown.
 - Option (i): no commit from the image build at Z to the end of the whole run window. Raw and
   redacted results stay in the data root; one publish commit follows the window (section 10).
+  Amended by human decision (Phase 15): the human accepted fix commits during the window
+  (67ae57a, the EMR service-role fix, and the A fix), so HEAD is no longer Z (steps 1.2 and 4.1a).
 - After each EMR run only enable_emr is turned off; Neptune, the loader host (if still on), the
   service, ingress and NAT are switched off at teardown (section 7). create_emr_bucket stays true.
 
@@ -54,7 +57,10 @@ D1 (d1-query-load-1task-dev), D2 (d2-scaling-observation-dev), F (f-task-recover
   comparison, `scripts/run-experiment.sh` about lines 182-190).
 
 **1.2** No-commit rule (option (i)): no commit between the image build at Z and the end of the
-whole window. HEAD stays Z, which `deploy.sh --phase roll` requires (`deploy.sh:315`). The runner
+whole window, amended by human decision (Phase 15): the human accepted fix commits during the
+window (67ae57a, the EMR service-role fix, and the A fix), so HEAD is no longer Z.
+`deploy.sh --phase roll` requires image_tag == HEAD (`deploy.sh:315`), so the Neptune window first
+pushes an image at the then-current HEAD (step 4.1a). The runner
 keeps raw results in the data root (`scripts/run-experiment.sh:62-69`), so the tree stays clean
 for every run and every in-window plan (`plan.sh:93-95`).
 
@@ -64,7 +70,7 @@ editing it does not dirty the tree; `.gitignore:40`):
 - Already set for the running dev service: image_tag, generation_model_id,
   snapshot_manifest_key, enable_nat = true, enable_service = true, enable_ingress = true.
   UNKNOWN: current values; the human checks them.
-- Window keys: image_tag (Z, step 2.2), create_emr_bucket (true from step 2.2), enable_emr and
+- Window keys: image_tag (Z at step 2.2, then HEAD at step 4.2, step 4.1a), create_emr_bucket (true from step 2.2), enable_emr and
   the A/B EMR keys (A and B only; their manifests' parameters.tfvars), enable_neptune and
   enable_neptune_loader_host (step 4.2), neptune_deletion_protection (true until teardown),
   ecs_service_max_capacity, ecs_cpu_target_percent.
@@ -127,7 +133,7 @@ operator_commands (A: steps 5b, 7, 18 and 19; B: steps 3b, 5, 11 and 12). Plan e
 README "Phase 15 run-window applies, dev", rows P2 and P3 (A), P4 and P5 (B), and P11 (drift
 check after each EMR-off). Neptune and the loader host stay off throughout.
 
-All configured and documented writes to the EMR bucket use the storage key (infra/terraform/runtime/emr.tf:92, :231, :341-342); `aws_kms_key.emr` encrypts only cluster disks (emr.tf:235). A step that explicitly names another KMS key could still write under it, so never set an explicit KMS key on a write to the EMR bucket (human decision Phase 15). EMR-off puts the EMR key into a 7-day pending deletion (infra/terraform/runtime/kms.tf:140); CancelKeyDeletion within that window recovers it.
+All configured and documented writes to the EMR bucket use the storage key (infra/terraform/runtime/emr.tf:96, :235, :345-346); `aws_kms_key.emr` encrypts only cluster disks (emr.tf:239). A step that explicitly names another KMS key could still write under it, so never set an explicit KMS key on a write to the EMR bucket (human decision Phase 15). EMR-off puts the EMR key into a 7-day pending deletion (infra/terraform/runtime/kms.tf:140); CancelKeyDeletion within that window recovers it.
 
 Spend limit (human decision Phase 15): each of A's and B's EMR-on and EMR-off pairs raises the project spend limit and restores it to 25 USD inside the pair (A operator steps 5 and 20b, B operator steps 3 and 13b; README "Project spend limit"), so the limit is 25 USD whenever no cluster is being watched. If raising and restoring turns out slow on the day, one raise covering both runs is allowed only when A and B are done in the same sitting.
 
@@ -139,8 +145,22 @@ Spend limit (human decision Phase 15): each of A's and B's EMR-on and EMR-off pa
 Neptune window (load, D1, D2, F, video and teardown; section 8 hours) fits in the same day.
 Otherwise do not turn Neptune on that day. Neptune never runs overnight.
 
-**4.2** dev.tfvars: enable_neptune = true and enable_neptune_loader_host = true (enable_nat is
-already true; image_tag stays Z).
+**4.1a** Image at the current HEAD (human decision, Phase 15): on the morning of the Neptune
+window, push the image at the then-current HEAD:
+`infra/scripts/deploy/deploy.sh --env dev --phase push`. The tree must be clean at HEAD for
+`--phase push` (`deploy.sh:8-13`). The scan wait may exit 4 (the known issue); then run the
+by-digest scan check (form from `records/deployments/phase14-dev-77d3376.md:176`, which also
+gives the repository name):
+
+```
+aws ecr describe-image-scan-findings --region us-east-2 --repository-name <ECR repository> --image-id imageDigest=<linux/arm64 image manifest digest printed by the push>
+```
+
+It must show COMPLETE with 0 CRITICAL (the deploy.sh rule, `infra/scripts/deploy/deploy.sh:296-297`).
+Set image_tag = HEAD in the same tfvars edit as enable_neptune and the loader host (step 4.2).
+
+**4.2** dev.tfvars: image_tag = HEAD (step 4.1a), enable_neptune = true and
+enable_neptune_loader_host = true, in one edit (enable_nat is already true).
 
 **4.3** Plan: `infra/scripts/deploy/plan.sh --env dev`. Expected: README "Phase 15 run-window
 applies, dev", row P6:
@@ -156,8 +176,8 @@ applies, dev", row P6:
   aws_vpc_security_group_egress_rule.loader_host_to_neptune[0],
   aws_vpc_security_group_ingress_rule.neptune_from_loader_host[0],
   aws_instance.neptune_loader_host[0];
-- replace: aws_ecs_task_definition.services[0] (the Neptune endpoint in the environment; image
-  stays Z). Only this replacement shows as a destroy (1 add + 1 destroy, even with
+- replace: aws_ecs_task_definition.services[0] (the Neptune endpoint in the environment, and
+  the image at HEAD from step 4.1a). Only this replacement shows as a destroy (1 add + 1 destroy, even with
   skip_destroy); nothing else is destroyed;
 - so about 16 adds and 1 destroy;
 - change in place: aws_iam_role_policy.ecs_task; the CloudWatch dashboard if create_dashboard is on;
@@ -165,10 +185,15 @@ applies, dev", row P6:
   false in dev.tfvars, human decision Phase 15; the human states that dev Neptune has not been on
   in the runtime stack, to their knowledge), any EMR resource, any stateful destroy.
 
+Any row may also show the known perpetual task-definition replacement (README "Known issue:
+perpetual task-definition replacement"). `deploy.sh --phase verify` fails after any apply that is
+not followed by a roll, because Terraform's task-definition revision moves ahead of the running
+one. So after P7, P8 and P9 use smoke (`scripts/smoke-test.sh --env dev`), not verify.
+
 **4.4** Apply the saved plan (human).
 
 **4.5** Roll to the Neptune revision: `infra/scripts/deploy/deploy.sh --env dev --phase roll`
-(image_tag == HEAD == Z still holds), then `--phase verify` (1 desired and 1 running task).
+(image_tag == HEAD), then `--phase verify` (1 desired and 1 running task).
 
 ## 5. Loading the graph into Neptune (loader host)
 

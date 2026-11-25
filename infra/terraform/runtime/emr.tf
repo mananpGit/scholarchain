@@ -13,8 +13,12 @@
 #   - task: an On-Demand fleet, 0 units at start, at most emr_max_task_units, added only by
 #     managed scaling. No Spot: a lost executor would lose the localCheckpoint blocks the
 #     iterative Spark rounds keep on executors.
-#   - managed scaling counts core and task units only (the primary is outside the limits):
-#     minimum = core units (no idle task node), maximum = core + emr_max_task_units, all On-Demand.
+#   - managed scaling exists only when emr_max_task_units > 0. It counts core and task units only
+#     (the primary is outside the limits): minimum = core units (no idle task node), maximum =
+#     core + emr_max_task_units, all On-Demand. EMR refuses a policy whose maximum is not above
+#     its minimum (PutManagedScalingPolicy ValidationException "max capacity must be greater than
+#     min capacity", Phase 15 A attempt 2), so with emr_max_task_units = 0 there is no policy and
+#     no task fleet: the cluster stays at its fixed core size.
 #   - auto-termination after emr_idle_timeout_seconds idle. Idle detection does not fire while a
 #     step hangs, so the bootstrap action also schedules a HARD power-off of every node
 #     emr_max_lifetime_minutes after it bootstraps (files/emr-bootstrap.sh); the cluster fails to
@@ -434,8 +438,10 @@ resource "aws_emr_instance_fleet" "task" {
 # Managed scaling limits apply to core and task nodes only; the primary node is outside them
 # (emr-managed-scaling.html, "Managed scaling parameters"). Minimum = core units, so no task
 # node idles. Every unit is On-Demand (MaximumOnDemandCapacityUnits = MaximumCapacityUnits).
+# Only with task units: with emr_max_task_units = 0 the maximum would equal the minimum, which
+# EMR refuses (PutManagedScalingPolicy ValidationException, Phase 15 A attempt 2).
 resource "aws_emr_managed_scaling_policy" "this" {
-  count = local.emr_on ? 1 : 0
+  count = local.emr_on && var.emr_max_task_units > 0 ? 1 : 0
 
   cluster_id = aws_emr_cluster.this[0].id
 
@@ -445,6 +451,15 @@ resource "aws_emr_managed_scaling_policy" "this" {
     maximum_capacity_units          = local.emr_max_units
     maximum_ondemand_capacity_units = local.emr_max_units
     maximum_core_capacity_units     = local.emr_core_units
+  }
+
+  lifecycle {
+    # Guards the count above against a later edit of the unit locals: refused at plan time
+    # instead of by EMR after the cluster already exists.
+    precondition {
+      condition     = local.emr_max_units > local.emr_core_units
+      error_message = "EMR managed scaling needs maximum_capacity_units greater than minimum_capacity_units (EMR refuses equal values: \"max capacity must be greater than min capacity\"). Set emr_max_task_units > 0, or have no scaling policy."
+    }
   }
 
   # The task fleet exists before scaling may add task units to it.
