@@ -57,7 +57,7 @@ variable "owner" {
 }
 
 variable "extra_tags" {
-  description = "Additional tags merged into the provider default tags. May not carry (case-insensitive) for-use-with-amazon-emr-managed-policies, Project or Environment. The EMR tag widens what the EMR service role may do to a resource, so it is set only on the VPC (while emr-spark-8.x EMR is on), the two app subnets and the three EMR security groups. Project and Environment come from var.project and var.environment and must not be overridden: IAM conditions on aws:ResourceTag/Project and aws:ResourceTag/Environment (iam.tf: Step Functions EMR steps, EMR DescribeCluster) decide which clusters those roles may act on."
+  description = "Additional tags merged into the provider default tags. May not carry (case-insensitive) for-use-with-amazon-emr-managed-policies, Project or Environment. The EMR tag widens what the EMR service role may do to a resource, so it is set only on the VPC (while emr-spark-8.x EMR is on), the two app subnets, the three EMR security groups and the EMR cluster (which AmazonEMRServicePolicy_v2 requires; EMR propagates it to the instances, EBS volumes, ENIs and launch templates it creates). Project and Environment come from var.project and var.environment and must not be overridden: IAM conditions on aws:ResourceTag/Project and aws:ResourceTag/Environment (iam.tf: Step Functions EMR steps, EMR DescribeCluster) decide which clusters those roles may act on."
   type        = map(string)
   default     = {}
 

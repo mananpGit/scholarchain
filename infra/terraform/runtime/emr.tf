@@ -251,6 +251,17 @@ resource "aws_emr_cluster" "this" {
   service_role  = aws_iam_role.emr_service[0].arn
   log_uri       = "s3://${local.emr_bucket_name}/logs/"
 
+  # AmazonEMRServicePolicy_v2 needs this user tag on the cluster itself: EMR propagates it to the
+  # launch templates, instances, EBS volumes and ENIs it creates, and the policy's create
+  # statements check it as aws:RequestTag (EMR Management Guide, emr-iam-role.html, and
+  # emr-managed-iam-policies.html, "Tagging resources to use managed policies"). Without it
+  # ec2:CreateLaunchTemplate was denied (Phase 15, A's first EMR-on). Merged with default_tags,
+  # so Project and Environment stay on the cluster. SECURITY-RELEVANT: it lets the EMR service
+  # role manage the EC2 resources EMR creates for this cluster, as the policy intends.
+  tags = {
+    for-use-with-amazon-emr-managed-policies = "true"
+  }
+
   security_configuration            = aws_emr_security_configuration.this[0].name
   termination_protection            = false
   keep_job_flow_alive_when_no_steps = true
@@ -371,6 +382,7 @@ resource "aws_emr_cluster" "this" {
   depends_on = [
     aws_iam_role_policy_attachment.emr_service,
     aws_iam_role_policy.emr_service_pass,
+    aws_iam_role_policy.emr_service_ec2_read,
     aws_iam_role_policy.emr_instance,
     aws_s3_bucket_policy.emr,
     aws_s3_object.emr_bootstrap,

@@ -127,7 +127,7 @@ operator_commands (A: steps 5b, 7, 18 and 19; B: steps 3b, 5, 11 and 12). Plan e
 README "Phase 15 run-window applies, dev", rows P2 and P3 (A), P4 and P5 (B), and P11 (drift
 check after each EMR-off). Neptune and the loader host stay off throughout.
 
-All configured and documented writes to the EMR bucket use the storage key (infra/terraform/runtime/emr.tf:92, :231, :330-331); `aws_kms_key.emr` encrypts only cluster disks (emr.tf:235). A step that explicitly names another KMS key could still write under it, so never set an explicit KMS key on a write to the EMR bucket (human decision Phase 15). EMR-off puts the EMR key into a 7-day pending deletion (infra/terraform/runtime/kms.tf:140); CancelKeyDeletion within that window recovers it.
+All configured and documented writes to the EMR bucket use the storage key (infra/terraform/runtime/emr.tf:92, :231, :341-342); `aws_kms_key.emr` encrypts only cluster disks (emr.tf:235). A step that explicitly names another KMS key could still write under it, so never set an explicit KMS key on a write to the EMR bucket (human decision Phase 15). EMR-off puts the EMR key into a 7-day pending deletion (infra/terraform/runtime/kms.tf:140); CancelKeyDeletion within that window recovers it.
 
 Spend limit (human decision Phase 15): each of A's and B's EMR-on and EMR-off pairs raises the project spend limit and restores it to 25 USD inside the pair (A operator steps 5 and 20b, B operator steps 3 and 13b; README "Project spend limit"), so the limit is 25 USD whenever no cluster is being watched. If raising and restoring turns out slow on the day, one raise covering both runs is allowed only when A and B are done in the same sitting.
 

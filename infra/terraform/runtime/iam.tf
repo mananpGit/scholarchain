@@ -529,7 +529,8 @@ resource "aws_iam_role" "emr_service" {
 
 # AWS managed policy: EMR's own control-plane permissions. v2 is the scoped version that requires
 # the for-use-with-amazon-emr-managed-policies tag on subnets and security groups (network.tf,
-# security_groups.tf). SECURITY-RELEVANT: broad EC2 actions on tagged resources.
+# security_groups.tf) and on the cluster itself (emr.tf), from which EMR propagates it to the
+# EC2 resources it creates. SECURITY-RELEVANT: broad EC2 actions on tagged resources.
 resource "aws_iam_role_policy_attachment" "emr_service" {
   count = local.emr_on ? 1 : 0
 
@@ -559,6 +560,62 @@ resource "aws_iam_role_policy" "emr_service_pass" {
   name   = "emr-pass-instance-role"
   role   = aws_iam_role.emr_service[0].id
   policy = data.aws_iam_policy_document.emr_service_pass[0].json
+}
+
+# Read-only EC2 calls that AmazonEMRServicePolicy_v2 does not grant. CloudTrail showed the service
+# role denied ec2:DescribePrefixLists while creating an emr-spark-8.1.0 cluster in the private app
+# subnets (Phase 15, A's first EMR-on); the likely caller is EMR's check of the S3 gateway
+# endpoint route, whose destination is a prefix list (UNVERIFIED; no AWS page names it). EC2
+# Describe actions take no resource-level permissions, so Resource is "*" (IAM User Guide,
+# troubleshoot_policies.html; EC2 User Guide, ExamplePolicies_EC2.html). No write action.
+# SECURITY-RELEVANT.
+data "aws_iam_policy_document" "emr_service_ec2_read" {
+  count = local.emr_on ? 1 : 0
+
+  statement {
+    sid       = "DescribePrefixListsForPrivateSubnetChecks"
+    actions   = ["ec2:DescribePrefixLists"]
+    resources = ["*"]
+  }
+
+  # Optional hunk (d), pre-emptive: read-only calls not in AmazonEMRServicePolicy_v2 that an
+  # emr-spark-8.x cluster plausibly makes. None was seen denied in CloudTrail (UNVERIFIED that
+  # EMR calls them). Describe actions take no resource-level permissions, so "*".
+  statement {
+    sid = "OtherEc2DescribeForClusterChecks"
+    actions = [
+      "ec2:DescribeInstanceTypes",
+      "ec2:DescribeManagedPrefixLists",
+    ]
+    resources = ["*"]
+  }
+
+  # DescribeLaunchTemplateVersions returns LaunchTemplateData, including UserData, for every
+  # launch template in the account and region. Low exposure: only elasticmapreduce can assume
+  # this role, limited by aws:SourceAccount and aws:SourceArn (trust_emr_service above), and this
+  # stack defines no non-EMR launch templates. Revisit if one is added. SECURITY-RELEVANT.
+  statement {
+    sid       = "DescribeLaunchTemplateVersionsForClusterChecks"
+    actions   = ["ec2:DescribeLaunchTemplateVersions"]
+    resources = ["*"]
+  }
+
+  # GetManagedPrefixListEntries takes the prefix-list resource (VPC User Guide,
+  # managed-prefix-lists.html, "Identity and access management for prefix lists"). Any owner,
+  # because the S3 gateway endpoint's prefix list is AWS-owned; this region only.
+  statement {
+    sid       = "ReadPrefixListEntriesInRegion"
+    actions   = ["ec2:GetManagedPrefixListEntries"]
+    resources = ["arn:${local.partition}:ec2:${var.region}:*:prefix-list/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "emr_service_ec2_read" {
+  count = local.emr_on ? 1 : 0
+
+  name   = "emr-service-ec2-read"
+  role   = aws_iam_role.emr_service[0].id
+  policy = data.aws_iam_policy_document.emr_service_ec2_read[0].json
 }
 
 data "aws_iam_policy_document" "trust_ec2" {

@@ -177,7 +177,11 @@ check these:
   - **Where the EMR managed-policy tag is (review M2).** `for-use-with-amazon-emr-managed-policies
     = "true"` is on exactly: the VPC (`network.tf`, only while EMR is on with an emr-spark-8.x
     release), the two private app subnets (`network.tf`, ALWAYS, because EMR launches nodes
-    there), and the three EMR security groups (`security_groups.tf`). It is not on the S3 gateway
+    there), the three EMR security groups (`security_groups.tf`), and the EMR cluster itself
+    (`emr.tf`, `aws_emr_cluster.this`). The cluster tag is required by AmazonEMRServicePolicy_v2
+    (EMR Management Guide, `emr-iam-role.html`): EMR propagates it to the launch templates,
+    instances, EBS volumes and ENIs it creates, and without it `ec2:CreateLaunchTemplate` is
+    denied (Phase 15, A's first EMR-on). It is not on the S3 gateway
     endpoint, not in `default_tags`, and `extra_tags` refuses it (`variables.tf`). Note: the ECS
     task and the API Gateway VPC link ENIs also run in those app subnets; the tag lets the EMR
     service role launch EMR-tagged instances and ENIs there, not act on the ECS resources, which
@@ -297,7 +301,7 @@ apply (see "Neptune loader host" and the Neptune window runbook,
      with the same alias name (the alias is removed with this apply). UNKNOWN: whether a key
      pending deletion is billed during the waiting period (check the KMS pricing page).
    - All configured and documented writes to the EMR bucket use the storage key (emr.tf:92, :231,
-     :330-331); `aws_kms_key.emr` encrypts only cluster disks (emr.tf:235). A step that explicitly
+     :341-342); `aws_kms_key.emr` encrypts only cluster disks (emr.tf:235). A step that explicitly
      names another KMS key could still write under it, so never set an explicit KMS key on a write
      to the EMR bucket (human decision Phase 15). EMR-off puts the EMR key into a 7-day pending
      deletion (kms.tf:140); CancelKeyDeletion within that window recovers it.
@@ -580,10 +584,11 @@ arguments listed.
 | # | Apply | tfvars keys changed | Add / change / destroy | `--accept-destroy` |
 | --- | --- | --- | --- | --- |
 | P1 | Turn-on at Z (EMR off, Neptune off) | `image_tag = Z`; `create_emr_bucket = true` if not yet applied | 1-11 / 0-2 / 1 (UNKNOWN which earlier changes are still pending) | none |
-| P2 | A: EMR on | `enable_emr = true`, `emr_max_task_units = 0`, `emr_max_lifetime_minutes = 150` (A manifest `parameters.tfvars`) | 27 / 2-3 / 0 | none |
-| P3 | A: EMR off | `enable_emr = false` | 0 / 2-3 / 25-27 (UNKNOWN: refresh of the terminated cluster) | `aws_kms_key.emr[0]` |
-| P4 | B: EMR on | `enable_emr = true`, `emr_max_task_units = 1`, `emr_max_lifetime_minutes = 150` (B manifest `parameters.tfvars`) | 28 / 2-3 / 0 | none |
-| P5 | B: EMR off | `enable_emr = false` | 0 / 2-3 / 25-28 (UNKNOWN, as P3) | `aws_kms_key.emr[0]` |
+| P2 | A: EMR on | `enable_emr = true`, `emr_max_task_units = 0`, `emr_max_lifetime_minutes = 150` (A manifest `parameters.tfvars`) | 28 / 2-3 / 0 | none |
+| P2r | A: retry after the failed first EMR-on (see "A retry from the failed first attempt" below) | none (`image_tag` stays Z) | 5 / 0-1 / 0-1 (UNKNOWN: how refresh treats the failed cluster) | none |
+| P3 | A: EMR off | `enable_emr = false` | 0 / 2-3 / 26-28 (UNKNOWN: refresh of the terminated cluster) | `aws_kms_key.emr[0]` |
+| P4 | B: EMR on | `enable_emr = true`, `emr_max_task_units = 1`, `emr_max_lifetime_minutes = 150` (B manifest `parameters.tfvars`) | 29 / 2-3 / 0 | none |
+| P5 | B: EMR off | `enable_emr = false` | 0 / 2-3 / 26-29 (UNKNOWN, as P3) | `aws_kms_key.emr[0]` |
 | P6 | Neptune on (after A, B and H) | `enable_neptune = true`, `enable_neptune_loader_host = true` | 16 / 1-2 / 1 | none |
 | P7 | D2 scaling | `ecs_service_max_capacity = 2`, `ecs_cpu_target_percent = 20`, `enable_neptune_loader_host = false` | 0 / 2 / 8 | none |
 | P8 | D2 restore | `ecs_service_max_capacity = 1`, `ecs_cpu_target_percent = 60` | 0 / 2 / 0 | none |
@@ -605,13 +610,14 @@ Addresses and what must NOT appear:
 - **P2, P4.** Add `aws_emr_security_configuration.this[0]`, `aws_emr_cluster.this[0]`,
   `aws_emr_managed_scaling_policy.this[0]`, `aws_kms_key.emr[0]`, `aws_kms_alias.emr[0]`,
   `aws_iam_role.emr_service[0]`, `aws_iam_role_policy_attachment.emr_service[0]`,
-  `aws_iam_role_policy.emr_service_pass[0]`, `aws_iam_role.emr_instance[0]`,
+  `aws_iam_role_policy.emr_service_pass[0]`, `aws_iam_role_policy.emr_service_ec2_read[0]`,
+  `aws_iam_role.emr_instance[0]`,
   `aws_iam_role_policy.emr_instance[0]`, `aws_iam_instance_profile.emr_instance[0]`, the three
   EMR security groups, `aws_vpc_security_group_egress_rule.emr_intra_cluster` (4), `.emr_https`
   (2), `.emr_service_access` (2), `.emr_primary_to_service_access[0]`,
   `aws_vpc_security_group_ingress_rule.emr_service_access_from_primary[0]`,
   `.emr_service_access_https_from_vpc[0]`, `aws_cloudwatch_metric_alarm.emr_apps_failed[0]` and
-  `.emr_idle[0]` (27), plus `aws_emr_instance_fleet.task[0]` only in P4 (28). Change in place:
+  `.emr_idle[0]` (28), plus `aws_emr_instance_fleet.task[0]` only in P4 (29). Change in place:
   `aws_vpc.this` (EMR tag), `aws_vpc_endpoint.s3` (EMR system-bucket write statements), the
   dashboard if `create_dashboard` is on. Must NOT appear: Neptune or loader-host resources, a
   task-definition change, any destroy.
@@ -621,13 +627,13 @@ Addresses and what must NOT appear:
   (idle timeout, step completion or the hard lifetime) before EMR-off is applied, so the refresh
   of a terminated `aws_emr_cluster.this[0]` is UNKNOWN and the pattern does not remove that.
   Expect one of two cases:
-  - the cluster stays in state as terminated and the plan destroys it: P3 27, P5 28 destroys;
+  - the cluster stays in state as terminated and the plan destroys it: P3 28, P5 29 destroys;
   - refresh drops the cluster from state: `aws_emr_cluster.this[0]` (and possibly
     `aws_emr_managed_scaling_policy.this[0]` and, in P5, `aws_emr_instance_fleet.task[0]`) do
-    not appear: P3 25 or 26, P5 25 to 27 destroys.
+    not appear: P3 26 or 27, P5 26 to 28 destroys.
   Neither case needs anything beyond `--accept-destroy 'aws_kms_key.emr[0]'`. A plan that fails
   while refreshing the EMR resources is a stop: report it, do not edit state. All configured and
-  documented writes to the EMR bucket use the storage key (emr.tf:92, :231, :330-331);
+  documented writes to the EMR bucket use the storage key (emr.tf:92, :231, :341-342);
   `aws_kms_key.emr` encrypts only cluster disks (emr.tf:235). A step that explicitly names another
   KMS key could still write under it, so never set an explicit KMS key on a write to the EMR bucket
   (human decision Phase 15). EMR-off puts the EMR key into a 7-day pending deletion (kms.tf:140);
@@ -667,15 +673,43 @@ hand ("After an emr-spark-8.x run"), then applies EMR-off (P3 after A, P5 after 
 B only, a fresh EMR-on (P4, after A's EMR-off is complete). The A and B manifests follow this (A
 operator steps 5b-7 and 18-19; B steps 3b-5 and 11-12), with A at `emr_max_task_units = 0` and B
 at 1. Counts for exactly this pattern:
-- P2 (A on): 27 adds, 2 or 3 in-place changes (`aws_vpc.this`, `aws_vpc_endpoint.s3`, the
+- P2 (A on): 28 adds, 2 or 3 in-place changes (`aws_vpc.this`, `aws_vpc_endpoint.s3`, the
   dashboard if on), 0 destroys.
-- P3 (A off): 0 adds, the same 2 or 3 in-place changes, 25 to 27 destroys (UNKNOWN refresh, see
+- P3 (A off): 0 adds, the same 2 or 3 in-place changes, 26 to 28 destroys (UNKNOWN refresh, see
   P3, P5 above); `--accept-destroy 'aws_kms_key.emr[0]'`.
-- P4 (B on, after a completed P3): a clean 28 adds, 2 or 3 in-place changes, 0 destroys. No EMR
+- P4 (B on, after a completed P3): a clean 29 adds, 2 or 3 in-place changes, 0 destroys. No EMR
   resource is left in state, so nothing else appears. It creates a new `aws_kms_key.emr[0]` and a
   new alias with the same name; A's key stays pending deletion (`kms.tf`, 7-day window).
-- P5 (B off): 0 adds, the same 2 or 3 in-place changes, 25 to 28 destroys (UNKNOWN refresh);
+- P5 (B off): 0 adds, the same 2 or 3 in-place changes, 26 to 29 destroys (UNKNOWN refresh);
   `--accept-destroy 'aws_kms_key.emr[0]'`.
+
+**A retry from the failed first attempt (P2r, Phase 15).** A's first EMR-on apply failed at the
+cluster (EMR validation: the service role lacked EC2 permissions; fixed by the cluster tag and
+`aws_iam_role_policy.emr_service_ec2_read`, commit W). Every other P2 address that does not
+depend on the cluster is already in state (as the human reported after the failed apply): the
+roles, the attachment, `emr_service_pass`, the node role and policy, the instance profile, the
+three security groups and their rules, the KMS key and alias, and the security configuration;
+`aws_vpc.this` and `aws_vpc_endpoint.s3` already changed. The retry is a plan and apply with no
+tfvars change (`image_tag` stays Z, so the task definition does not change). Expected:
+- Add 5: `aws_iam_role_policy.emr_service_ec2_read[0]`, `aws_emr_cluster.this[0]`,
+  `aws_emr_managed_scaling_policy.this[0]`, `aws_cloudwatch_metric_alarm.emr_apps_failed[0]`,
+  `.emr_idle[0]`. No `aws_emr_instance_fleet.task[0]` (`emr_max_task_units = 0` for A).
+- Change in place: the dashboard if `create_dashboard` is on (it names the cluster ID), else
+  nothing.
+- Destroy: 0 if refresh drops the failed cluster from state; 1 (the cluster replaced, plan.sh
+  `replace=1`) if it stays in state as tainted. UNKNOWN which; 0 is most likely, because the
+  provider treats a TERMINATED_WITH_ERRORS cluster as not found on refresh (UNVERIFIED). EMR
+  clusters are not in plan.sh's stateful types, so no `--accept-destroy` is needed.
+- Must NOT appear: any other add, change or destroy, in particular `aws_kms_key.emr[0]`, a role,
+  a security group, a task-definition change, or Neptune and loader-host resources. Any of
+  these is a stop.
+
+Before the retry, check for an EMR-created service VPC endpoint left by the failed attempt and
+remove it as in "After an emr-spark-8.x run" (UNKNOWN whether one was created). Start a new A
+collector run before the apply. If the cluster fails again, read the service role's denials in
+CloudTrail before anything else, and do not re-apply unchanged unless the denial is
+`ec2:DescribePrefixLists` within the first minutes after the policy was created (IAM
+propagation).
 
 ## Security scan (Checkov)
 
