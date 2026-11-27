@@ -1,0 +1,643 @@
+{
+  "files": [
+    {
+      "hmac_sha256_original": "fe3c9df75c75c74f8b2072f8732406dbcb7e3ccdb94b3b69d4bb8b1cbbd90690",
+      "kind": "collector-written",
+      "path": "available-metrics.json",
+      "redacted_sha256": "hmac-sha256:a901a97f5a74247932bf76ddeba3a604d4e305178f9f350eb897a86518d1f164",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "2f5dbc0d6abf57721f69ea667fe785bdaee13a31d3c4e3a87372353b534c95f8",
+      "kind": "collector-written",
+      "path": "bootstrap-actions.json",
+      "redacted_sha256": "hmac-sha256:4eb52c58893878ed14b764cc482dd4678d7a92be2aa696d8ca87b893908ea776",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "e815eb98dda3d96132525c978544f06e8ff610149182ffcf150a96b8fa75c250",
+      "kind": "collector-written",
+      "path": "cloudwatch-emr.json",
+      "redacted_sha256": "hmac-sha256:262fef6e2098d36cff8a2e90e6b99cb3063916795fed1249ab14a8cc8b8bdc31",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f3f99ba990fe1ba9b85d32f3196e12277efa04dd8e5c1d765f4930f3f457217b",
+      "note": null,
+      "path": "evidence/a01/round-1/run-manifest.json",
+      "redacted_sha256": "hmac-sha256:1ae47b142b05efe96466763a3bc3614b7c1bf9e83a4af4f6f45f42986ab4e216",
+      "replacements": {
+        "account-literal": 186,
+        "ipv4": 1,
+        "run-id-ref": 190
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0db679e57fee5f67a71e421946e8c24663da515b4cfc28ece63c07cc0f40008c",
+      "note": null,
+      "path": "evidence/a01/round-1/stage-metrics.tsv",
+      "redacted_sha256": "hmac-sha256:0e1876e5f55396c0584ddd97d48652622ba9bddc46dcd6eb19037fbe11730d37",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "64feb05d447fd1ea3f662eca823c2fb7260ac56b2cda9011670d3a11ddc2096f",
+      "note": null,
+      "path": "evidence/a01/round-2-flagged/run-manifest.json",
+      "redacted_sha256": "hmac-sha256:1423b7ab1725271d83959976e22f21776692a9e730e34acf9a98d67ceb731890",
+      "replacements": {
+        "account-literal": 10,
+        "config-hash": 1,
+        "ipv4": 1,
+        "original-hash-ref": 3,
+        "run-id-ref": 6
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ee48441baa973cb676158e1b1c9d5a4a18d48e727a8d1fdf30e1d45be806749a",
+      "note": null,
+      "path": "evidence/a01/round-2-flagged/stage-metrics.tsv",
+      "redacted_sha256": "hmac-sha256:69ce00332307e14f009efd0493dbbc52d192adc174bf4513c31d081c135e778d",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cdbe39575f8ad805a3cf4c2b0b2db176bd5ee1f240de00351c024fd2dcd674e8",
+      "note": null,
+      "path": "evidence/a01/round-2/run-manifest.json",
+      "redacted_sha256": "hmac-sha256:60280df2d57106838b434a47aa785f5976e3d6f32559748ff8357d07f5972185",
+      "replacements": {
+        "account-literal": 9,
+        "config-hash": 1,
+        "ipv4": 1,
+        "original-hash-ref": 2,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "3dd0ecac706c4f495b30b0b05d88c42d57b5196ca6ce7dd07608ce2363b58934",
+      "note": null,
+      "path": "evidence/a01/round-2/stage-metrics.tsv",
+      "redacted_sha256": "hmac-sha256:e31fb26dc4e06c38931976254d4ed6f7ab9ac09dc5c90ef83b05a46e2c93c4c0",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8b24e5bf834cce01806f9c5b91f6e6d2d514e3b7c206dc99e7d404c7c918583f",
+      "note": null,
+      "path": "evidence/a01/round-3/run-manifest.json",
+      "redacted_sha256": "hmac-sha256:9d355f2b6a4a4b7c61b2e3e9866fb471b0acba5a22debbeeeb87e0f68ef05f13",
+      "replacements": {
+        "account-literal": 10,
+        "config-hash": 1,
+        "ipv4": 1,
+        "original-hash-ref": 4,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "81f931032af78ab2525b85d210324c2b2104d4962f7662e1edc02c421a14c873",
+      "note": null,
+      "path": "evidence/a01/round-3/stage-metrics.tsv",
+      "redacted_sha256": "hmac-sha256:93409874c92cdae712b838915165dc06e70a35298effe172fb3fe211c9773d8d",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "479a38c1de9f76242eaf204217cec2e5edd05e484bc63409d143a4cce6cf092e",
+      "note": null,
+      "path": "evidence/a01/round-4/export/export-manifest.json",
+      "redacted_sha256": "hmac-sha256:a239e98f827f28f52005135fd5d5b6217f1320832ca8a102b09564ec4148391e",
+      "replacements": {
+        "account-literal": 65,
+        "config-hash": 1,
+        "extra-literal": 65,
+        "run-id-ref": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "6d16eba449b24517b0b825a7d51ca0febb7b2d16e93dac26f1d421fd8204eb5f",
+      "note": null,
+      "path": "evidence/a01/round-4/run-manifest.json",
+      "redacted_sha256": "hmac-sha256:3fd08ba9cccb8c75868d1c75ca3e12f35b5b99e771b5ab7a24241117d3b2c874",
+      "replacements": {
+        "account-literal": 78,
+        "config-hash": 1,
+        "extra-literal": 4,
+        "ipv4": 1,
+        "original-hash-ref": 6,
+        "run-id-ref": 14
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f144ff15f8ad4cb8be7b3b60c9b09cb5fee35e797688f508da6a773d6b8935ad",
+      "note": null,
+      "path": "evidence/a01/round-4/stage-metrics.tsv",
+      "redacted_sha256": "hmac-sha256:a01ce7755dd2c1b4d8a6b77880e7c43c42bda050cfcfcbeba8aac7821bf65e42",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "248151f09aa222cb3f34a0d2e00091f5e0965229e36c377580afdc627da81bf1",
+      "kind": "collector-written",
+      "path": "final-cluster.json",
+      "redacted_sha256": "hmac-sha256:5fb9cc75222f45a4f875bbe2ae4c1969be972af58d187e13bb991787b604aa83",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "d8d135dca1f49bbc5dce6f7d3e7c7842ba6f6e4ca3194ceda99b26b9959d7b04",
+      "kind": "collector-written",
+      "path": "final-fleets.json",
+      "redacted_sha256": "hmac-sha256:9bdc9eabcd991fb440f51b57f8c9ee6a55bd2f771456257821824ae3a25350b5",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "b0382bd774cff159385d353924158418d16892e0e3dfabccc28db1046316761e",
+      "kind": "collector-written",
+      "path": "final-instances.json",
+      "redacted_sha256": "hmac-sha256:2bedcadf1ad29735cd307a73d27f5db4f40e626372365f753cab6afa3696b854",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "0985f52f8352306399bbf4da0ed798f2d5f718403d4fa504c804391be1c67140",
+      "kind": "collector-written",
+      "path": "final-steps.json",
+      "redacted_sha256": "hmac-sha256:d683335cfa9956e0749bfe25c695bf95693f96dca86463b7e5939a0096439af4",
+      "replacements": {
+        "extra-literal": 1,
+        "original-hash-ref": 8,
+        "run-id-ref": 10
+      }
+    },
+    {
+      "hmac_sha256_original": "c9e4c6d417ad4b190c3b533fa52cbc191e3931d4f226f723ef4a5d187e90b03e",
+      "kind": "collector-written",
+      "path": "gaps.jsonl",
+      "redacted_sha256": "hmac-sha256:e6224394c67fd48ff69535d437d628b12b81c0bd3dd140ab33f430542c6c5a1f",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "3c689830f1367db2a3b458d3a813680adbc9fe8c88b7cf8c72e688d97e7b0ff4",
+      "kind": "collector-written",
+      "path": "outcome.json",
+      "redacted_sha256": "hmac-sha256:2aea97ff98d2c979aa334d2aeee43b8dc0f4b2525435a90e65c661f795b65ff4",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "4c1867e0615af61476d67daa2d35b2245992fc35ac64c074835346ca787b5d7f",
+      "kind": "collector-written",
+      "path": "run-meta.json",
+      "redacted_sha256": "hmac-sha256:efad9e5afe08bcea93724ae3f12e22924bccfec963ddd46531d4089ad5a137df",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "638277fa9156d3aaf5d1b8e4718d540fc4a8f364392ac129d9016ec5e87cf742",
+      "kind": "collector-written",
+      "path": "s3-listing.json",
+      "redacted_sha256": "hmac-sha256:297f5c559dca341bf04a603f8a8be83d7b81a281a42937e3335b9739d44b0656",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "578df9db0cae1e1f94827c71f178c9477377635a12c9cd5023bca7d8eab53e25",
+      "kind": "collector-written",
+      "path": "samples.jsonl",
+      "redacted_sha256": "hmac-sha256:ef8fb611866e09c28a132b6991dd92705f25a0a9eee3a4b1da35e7b2b5d0dd00",
+      "replacements": {
+        "extra-literal": 64,
+        "original-hash-ref": 736,
+        "run-id-ref": 1086
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "756e7e332116265b2416291467a1818e4f6c34b2a564629652fc2f4e149b9727",
+      "note": null,
+      "path": "step-logs/s-03351253ITDY4PKBCT3P/controller.gz",
+      "redacted_sha256": "hmac-sha256:47aef1ed678e3652a4d80b180d361d58bdcb4ce3ff5160a391134fd7e95b4d35",
+      "replacements": {
+        "account-literal": 4,
+        "home-path": 3,
+        "original-hash-ref": 2,
+        "private-host": 1,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "87f62fa439cb1ad6e66d6be872d87e5b7bf11a542a9e6130d1d68b0297eccd5e",
+      "note": null,
+      "path": "step-logs/s-03351253ITDY4PKBCT3P/stderr.gz",
+      "redacted_sha256": "hmac-sha256:25729bb82a2ae6064db1bc7bf285681c3cb2896b9e606dc9d39e66863cdea35a",
+      "replacements": {
+        "account-literal": 240,
+        "home-path": 1,
+        "ipv4": 6640,
+        "private-host": 75606
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "7168575c68bb0661eae61dac02bc6c43de627e8d48695940531453617267ad44",
+      "note": null,
+      "path": "step-logs/s-03351253ITDY4PKBCT3P/stdout.gz",
+      "redacted_sha256": "hmac-sha256:d674505619a20b32a3da74973de12454470819f9e7fd52ee5d958dddb0cea4d4",
+      "replacements": {
+        "account-literal": 13
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "c202281890966ec076eda111ee6c83aa3a27e2b9f436844e0d43740c41dc54a3",
+      "note": null,
+      "path": "step-logs/s-05969281939Q1999ZKY0/controller.gz",
+      "redacted_sha256": "hmac-sha256:12260ee45961970feecb7c3e71ca0c787ab4a3f66aad225d06909b378761108d",
+      "replacements": {
+        "account-literal": 5,
+        "extra-literal": 1,
+        "home-path": 3,
+        "original-hash-ref": 3,
+        "private-host": 1,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "398d98eceec97f0c5a23cf7be9dd560d4e9eeba227b9dfbe2fe9aeb892aefc0f",
+      "note": null,
+      "path": "step-logs/s-05969281939Q1999ZKY0/stderr.gz",
+      "redacted_sha256": "hmac-sha256:0c1822a9209d91397a987f471be3dcef91916af52b40b6fe3168859acd8c85c1",
+      "replacements": {
+        "account-literal": 682,
+        "extra-literal": 8,
+        "home-path": 1,
+        "ipv4": 2478,
+        "private-host": 24016
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "16ffe2ba05d58923ccba04b0eaff69c5313c843c0c6830e061edf440a9a5bfd8",
+      "note": null,
+      "path": "step-logs/s-05969281939Q1999ZKY0/stdout.gz",
+      "redacted_sha256": "hmac-sha256:554f31a080abb67e40cfcef83a479fc5f88239c27721949f46643d086be9b5a9",
+      "replacements": {
+        "account-literal": 74
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "f2a3fd893bd0559e05d7277836db20650292fe171168cf11deafafa94233d614",
+      "note": null,
+      "path": "step-logs/s-07940031ZSOFQVZP17PG/controller.gz",
+      "redacted_sha256": "hmac-sha256:cb2d3039a0c615b32f11d35943d23a44751b975db07d06fd10b01d1acd2d7fce",
+      "replacements": {
+        "home-path": 2,
+        "private-host": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "cb37889e44741f848cdcbc3858896221ced8fbcbb64cd66ba0b4482d052ccdbd",
+      "note": null,
+      "path": "step-logs/s-07940031ZSOFQVZP17PG/stderr.gz",
+      "redacted_sha256": "hmac-sha256:d2d41ce7258b2c2d96134e9be70a80db2a65430ffd75821c6fb5cd87484d192a",
+      "replacements": {}
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "bc14ccdc7077d7758e750f04f8ff468efb8130144e695a69d4fe806d2d71834e",
+      "note": null,
+      "path": "step-logs/s-07940031ZSOFQVZP17PG/stdout.gz",
+      "redacted_sha256": "hmac-sha256:4a4c7cf08784d8a47aab948eb0430df77c3912e8acb366f315aa8f450887eef7",
+      "replacements": {
+        "private-host": 4
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "1b9fb786afb6b1555ad712bb5982383f45e9382ee92cbfc8acaa89ddc8febf8f",
+      "note": null,
+      "path": "step-logs/s-07942201AA6G2E7A3ELY/controller.gz",
+      "redacted_sha256": "hmac-sha256:2de186b75d49a1df60b9c81f807edad3b838ee0ca22c8219daf445abaaeb7f64",
+      "replacements": {
+        "home-path": 2,
+        "private-host": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "cb37889e44741f848cdcbc3858896221ced8fbcbb64cd66ba0b4482d052ccdbd",
+      "note": null,
+      "path": "step-logs/s-07942201AA6G2E7A3ELY/stderr.gz",
+      "redacted_sha256": "hmac-sha256:d2d41ce7258b2c2d96134e9be70a80db2a65430ffd75821c6fb5cd87484d192a",
+      "replacements": {}
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "ed1557000a47efd5df20d30788f52da6546be4b98a26d49c1576c6cfb885a4a7",
+      "note": null,
+      "path": "step-logs/s-07942201AA6G2E7A3ELY/stdout.gz",
+      "redacted_sha256": "hmac-sha256:91ce87e4bce888c94d109d368ff88d0c1c919e14ed03b3eaa2ef7d7054ff9034",
+      "replacements": {}
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "48af401061b9cf19ebb96feff6c6b912868c62d48bfb5e197ecee65c721401d3",
+      "note": null,
+      "path": "step-logs/s-07942211RR1E4JRKGZ4M/controller.gz",
+      "redacted_sha256": "hmac-sha256:431030a0df4049ac8959b937b96e4870dd6f0a62986ed0ae06e2a3b8909f080e",
+      "replacements": {
+        "home-path": 3,
+        "private-host": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "cb37889e44741f848cdcbc3858896221ced8fbcbb64cd66ba0b4482d052ccdbd",
+      "note": null,
+      "path": "step-logs/s-07942211RR1E4JRKGZ4M/stderr.gz",
+      "redacted_sha256": "hmac-sha256:d2d41ce7258b2c2d96134e9be70a80db2a65430ffd75821c6fb5cd87484d192a",
+      "replacements": {}
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "a5b9e9f3b66e271d12292882d2dff668ee9d02fdec83630fd470cbf5b09735c7",
+      "note": null,
+      "path": "step-logs/s-07942211RR1E4JRKGZ4M/stdout.gz",
+      "redacted_sha256": "hmac-sha256:70ab76a3c698d390dd565fab69f5661cc8e4f3673156a6b7bdb8f3d1d911174d",
+      "replacements": {
+        "home-path": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "b66d20d7e72c9c55582723fc9df0c9c70e0c49327fe9e5c63c61dd5f0be4b4be",
+      "note": null,
+      "path": "step-logs/s-0794222DE55SPIU8DB3/controller.gz",
+      "redacted_sha256": "hmac-sha256:8b4c510eb7494d1926dbdae48f72792c4276941259d40859d3a7bb140dea2eff",
+      "replacements": {
+        "account-literal": 1,
+        "home-path": 3,
+        "private-host": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "cb37889e44741f848cdcbc3858896221ced8fbcbb64cd66ba0b4482d052ccdbd",
+      "note": null,
+      "path": "step-logs/s-0794222DE55SPIU8DB3/stderr.gz",
+      "redacted_sha256": "hmac-sha256:d2d41ce7258b2c2d96134e9be70a80db2a65430ffd75821c6fb5cd87484d192a",
+      "replacements": {}
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "1162493c0bafab25c96193b2d4438cb09db186cefdd7b5b4ce9124c96a813b09",
+      "note": null,
+      "path": "step-logs/s-0794222DE55SPIU8DB3/stdout.gz",
+      "redacted_sha256": "hmac-sha256:05b4b86d6f8c2a3fbfade9457be61f679ac1172d73092a182c331a5741f836fa",
+      "replacements": {
+        "account-literal": 1,
+        "home-path": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "8257958c0ee451529ee00175513a0d1f3b5ae6dc434928227ebd6dc340b599ad",
+      "note": null,
+      "path": "step-logs/s-079422334X2OJ657MXEA/controller.gz",
+      "redacted_sha256": "hmac-sha256:97bb5fd5754ad498acb6d373ba0f4c591413a2ebf5f25590531a4ea3ff9501e2",
+      "replacements": {
+        "home-path": 2,
+        "private-host": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "cb37889e44741f848cdcbc3858896221ced8fbcbb64cd66ba0b4482d052ccdbd",
+      "note": null,
+      "path": "step-logs/s-079422334X2OJ657MXEA/stderr.gz",
+      "redacted_sha256": "hmac-sha256:d2d41ce7258b2c2d96134e9be70a80db2a65430ffd75821c6fb5cd87484d192a",
+      "replacements": {}
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "13de2e3fa772f193ee71a4e904d4bbb47b9970b8e66fb98405ce5aa3d24b2234",
+      "note": null,
+      "path": "step-logs/s-079422334X2OJ657MXEA/stdout.gz",
+      "redacted_sha256": "hmac-sha256:e6dff78d838b74bd63d953b8f1cdca36b18dd18c5eb93ee66d1c8ed8f257e773",
+      "replacements": {}
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "b59378be799489637bb9a627b6234b415c74557060b35635b2fba7b8e42a8d4e",
+      "note": null,
+      "path": "step-logs/s-09740553ANNCL8KBW90C/controller.gz",
+      "redacted_sha256": "hmac-sha256:8295b8ccbeba2a1c61e0a33eb6bea10ce6def4819e49999b3a72f2977cff02aa",
+      "replacements": {
+        "account-literal": 4,
+        "home-path": 3,
+        "private-host": 1,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "225661d01e84e13e9b95062e69ce92200b44e245a03de83af4f9b6a9a6013e99",
+      "note": null,
+      "path": "step-logs/s-09740553ANNCL8KBW90C/stderr.gz",
+      "redacted_sha256": "hmac-sha256:3f15d2ee312afbab6da92f072f0ac01dc83dfb27b20757e7ac6028672c6a9d15",
+      "replacements": {
+        "account-literal": 309,
+        "home-path": 1,
+        "ipv4": 1046,
+        "private-host": 12107,
+        "run-id-ref": 32
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "01d637d9a416da992c1be47bad9ea9943d6155b0581424121dc87c4579e3a500",
+      "note": null,
+      "path": "step-logs/s-09740553ANNCL8KBW90C/stdout.gz",
+      "redacted_sha256": "hmac-sha256:79c71f89f0b9f3bb6dd501944e90b2805e162de0e1ce58386e56306f4bf611cc",
+      "replacements": {
+        "account-literal": 89,
+        "run-id-ref": 79
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "b5f7b0120f7ead2e51d9cea32aac31d34106a2ffcb1cc5274ede4041a606a772",
+      "note": null,
+      "path": "step-logs/s-09899793FX8HSI1POR7E/controller.gz",
+      "redacted_sha256": "hmac-sha256:fb1999da5f56922d253dee2147f8653150b165a6f9bffe02ad4d07a7570afd8d",
+      "replacements": {
+        "account-literal": 3,
+        "home-path": 3,
+        "original-hash-ref": 1,
+        "private-host": 1,
+        "run-id-ref": 1
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "ea3598be85903174388c52ae1f4387de1ca7542ff7d20ae94b924df5614d6063",
+      "note": null,
+      "path": "step-logs/s-09899793FX8HSI1POR7E/stderr.gz",
+      "redacted_sha256": "hmac-sha256:95ad8aeeb2351f12331c39dadbb226361e2434fe27203636519566d8a48ff080",
+      "replacements": {
+        "account-literal": 198,
+        "home-path": 1,
+        "ipv4": 6572,
+        "private-host": 75024
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "a609d73f7f1753004ba0f8615e89015faf18da87782aad6c77548b6795df7d96",
+      "note": null,
+      "path": "step-logs/s-09899793FX8HSI1POR7E/stdout.gz",
+      "redacted_sha256": "hmac-sha256:fcf0f045d121ee83661164c8cb009ae460e0c18a52497b440790a5f616e078aa",
+      "replacements": {
+        "account-literal": 13
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "92116b4380068714a932475f34b039d85a175a07e56a76eac5d8a271b88f5af3",
+      "note": null,
+      "path": "step-logs/s-0990158D3Z1NV8BGXD1/controller.gz",
+      "redacted_sha256": "hmac-sha256:de586058b4645b0a5cfa5bf139ef5b90b82e4102bdb5b3a181100756f7c36ba8",
+      "replacements": {
+        "account-literal": 4,
+        "home-path": 3,
+        "original-hash-ref": 2,
+        "private-host": 1,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "7b2171bdb254dc3996c775f0b037b17dc0353ea544f50c91e999ab2d5af10472",
+      "note": null,
+      "path": "step-logs/s-0990158D3Z1NV8BGXD1/stderr.gz",
+      "redacted_sha256": "hmac-sha256:5b59d2f3c7eecb9f0141eb65e4bccdef2a515e9221e787c549b06a66c8375fa0",
+      "replacements": {
+        "account-literal": 192,
+        "home-path": 1,
+        "ipv4": 4878,
+        "private-host": 79518
+      }
+    },
+    {
+      "gzip": true,
+      "hmac_sha256_original": "b160ba855a139804db1e1cb96f89798fefacd306ac6f0a5fdf19e1509d074278",
+      "note": null,
+      "path": "step-logs/s-0990158D3Z1NV8BGXD1/stdout.gz",
+      "redacted_sha256": "hmac-sha256:be3c55f6903818789f59ee797198aee5cd93d7f2214f9370d5b01646cf79fc86",
+      "replacements": {
+        "account-literal": 15
+      }
+    }
+  ],
+  "keyed_records": "HMAC-SHA256 under the data-root key (.scholarchain-redaction.key); the key is never published",
+  "literals_hmac_sha256": [
+    "a5d2849219783add974cf219fb068556715444bf7ef94d10e1fa31181d371634"
+  ],
+  "original_hashes": "originals are recorded only as hmac_sha256_original (G1); no plain hash of an unredacted original is written",
+  "originals_location": "runner data root (outside the repository); not committed",
+  "rules": [
+    {
+      "pattern": "((?:[Mm]anifestSha256|[-.]manifest-sha256)[\\\"']?\\s*[:=,]?\\s*[\\\"']?\\s*(?:sha256:)?)(?!(?:sha256:)?(?:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d|03EC35CB34A4227572A0E89DA407B06B6E44A6CC23E19CABC3B49B702A5F897D|089909954d1073bc43367def90cf0e8d6a3b44a5d333697d95a2bae6624362d9|089909954D1073BC43367DEF90CF0E8D6A3B44A5D333697D95A2BAE6624362D9|0df545cfeda9c7c5f8d16428a831380fea1d4527fb9868994294940350eadcbb|0DF545CFEDA9C7C5F8D16428A831380FEA1D4527FB9868994294940350EADCBB|0e8e3a1301c34282df0299b862ea6ca8853d991e784f7c6b63032eab71f5f31b|0E8E3A1301C34282DF0299B862EA6CA8853D991E784F7C6B63032EAB71F5F31B|164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d|164A552F1F78439CBE0059A5AE7AD2BF7A249B9CAB26EFA9BBB44F951F0CFC0D|16e3ec80f74adf34ede76d6cfc04e5c03d1b5b2c2aaa4c6c128d99c73529ab9e|16E3EC80F74ADF34EDE76D6CFC04E5C03D1B5B2C2AAA4C6C128D99C73529AB9E|192ae4adf9a02318a4db8f60409d22d909e71d4b7c4e2f662704d6fdc54c3a9d|192AE4ADF9A02318A4DB8F60409D22D909E71D4B7C4E2F662704D6FDC54C3A9D|1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33|1B469517548A58BE55F7459E3AF8A3107BC67FF6A74DA6D7027F22B15A5A1F33|20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969|20E45961BEC5610DC07B8E932CCD27A2387534CFA12C92A24289FE873AEBE969|2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080|2CA09A1C133497AD815E042C76272AD79165F4A16B809908D29BD37C20D9B080|315d7886025cf107386ef4dbcf2c1d9804b53058b123ea5800c62d85598baeef|315D7886025CF107386EF4DBCF2C1D9804B53058B123EA5800C62D85598BAEEF|4758c9fe519fabad39906d464343adc0218a114f9d50436f9ba86cfb185feaa7|4758C9FE519FABAD39906D464343ADC0218A114F9D50436F9BA86CFB185FEAA7|5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32|5DEC5A30CFD881F0A8B50C8D7253611F01F7B36C19BD9A5257DE145695BF8C32|6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad|6C441368814739374411E43D628EF46F899E84D8BCD60667F631C6239093FAAD|6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36|6E45455C618462C0B95EB7EA9B9C2D6FF9153ED7985141CD2B38EB8E3D718B36|6e737d6962291c04e210dd154566d242758f927ab69dcda3ce16b13af7be2d92|6E737D6962291C04E210DD154566D242758F927AB69DCDA3CE16B13AF7BE2D92|734efca78cc97b974c8414ce7a0f4d93209d16c20e006504b053c8b413334254|734EFCA78CC97B974C8414CE7A0F4D93209D16C20E006504B053C8B413334254|7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966|7AA37C1D2C0C3C677CEDD57A50DF60EAE6DFE10EECF71CD35200BFB643B97966|a423c9769ea32cafbdd3c868090fc9bad467d9ae101a017b7bc93703e28fd2af|A423C9769EA32CAFBDD3C868090FC9BAD467D9AE101A017B7BC93703E28FD2AF|a5c839b4b9ef64c91d21b1673047b96c491f1d6a48da890351d8726f6174b998|A5C839B4B9EF64C91D21B1673047B96C491F1D6A48DA890351D8726F6174B998|b43fd26a9bd012767b7d6e68ffff47257de1023e4eb626d420a69d8bf6424857|B43FD26A9BD012767B7D6E68FFFF47257DE1023E4EB626D420A69D8BF6424857|b612abbf20343c1fbe17d1def69332d14a56f4bd4af645514766b1ff842ec1c4|B612ABBF20343C1FBE17D1DEF69332D14A56F4BD4AF645514766B1FF842EC1C4|bedefb3134fa88cf17d1dd001c3706f488349500e4fb7d8f47205c9a00d9fc13|BEDEFB3134FA88CF17D1DD001C3706F488349500E4FB7D8F47205C9A00D9FC13|bfae7feec4b2eb0a4b7a5b41db58d45f6c9334d61a402c2f8c4c8109717427f8|BFAE7FEEC4B2EB0A4B7A5B41DB58D45F6C9334D61A402C2F8C4C8109717427F8|c2113b2125d223b99f3b051a057ee573f99bba89337d88c3ab0586f8b4dc6682|C2113B2125D223B99F3B051A057EE573F99BBA89337D88C3AB0586F8B4DC6682|c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1|C30874D95437DC23387F3A58AE50578E264ABE40EEB194E4CE5382D8454E6AF1|ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377|CCB9917B10F018D812512D9FAF66AA229F1CA7479918930CA482997AAC22B377|dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070|DC116E0555588DA0DFE57A65A19775094965D6705340C330F0F2C6CDDF5CB070|de219d39ef311e40137a6200d7b9a6e64c6279064ab53223f79631ce0615c17b|DE219D39EF311E40137A6200D7B9A6E64C6279064AB53223F79631CE0615C17B|e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5|E2F18AFEC55BB4AA84261777455BF30A748937D1CE339310A7EA260667190CD5|f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5|F1E919DF68958D340B742EAA6634F9E1B10014F8E278BDDC08723EBB5B3C6DA5)(?![0-9A-Fa-f]))([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "original-hash-ref"
+    },
+    {
+      "pattern": "(?<![A-Za-z0-9_])(run)([:=])([0-9A-Fa-f]{32})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "run-id-ref"
+    },
+    {
+      "pattern": "(?<![A-Za-z0-9_])(mdec)(:)([0-9A-Fa-f]{32})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "decision-id-ref"
+    },
+    {
+      "pattern": "(_pipeline-run-)([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "chain-report"
+    },
+    {
+      "pattern": "([Cc]onfig[-_]?[Hh]ash[\\\"']?\\s*[:=,]?\\s*[\\\"']?\\s*)(?!(?:sha256:)?(?:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d|03EC35CB34A4227572A0E89DA407B06B6E44A6CC23E19CABC3B49B702A5F897D|089909954d1073bc43367def90cf0e8d6a3b44a5d333697d95a2bae6624362d9|089909954D1073BC43367DEF90CF0E8D6A3B44A5D333697D95A2BAE6624362D9|0df545cfeda9c7c5f8d16428a831380fea1d4527fb9868994294940350eadcbb|0DF545CFEDA9C7C5F8D16428A831380FEA1D4527FB9868994294940350EADCBB|0e8e3a1301c34282df0299b862ea6ca8853d991e784f7c6b63032eab71f5f31b|0E8E3A1301C34282DF0299B862EA6CA8853D991E784F7C6B63032EAB71F5F31B|164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d|164A552F1F78439CBE0059A5AE7AD2BF7A249B9CAB26EFA9BBB44F951F0CFC0D|16e3ec80f74adf34ede76d6cfc04e5c03d1b5b2c2aaa4c6c128d99c73529ab9e|16E3EC80F74ADF34EDE76D6CFC04E5C03D1B5B2C2AAA4C6C128D99C73529AB9E|192ae4adf9a02318a4db8f60409d22d909e71d4b7c4e2f662704d6fdc54c3a9d|192AE4ADF9A02318A4DB8F60409D22D909E71D4B7C4E2F662704D6FDC54C3A9D|1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33|1B469517548A58BE55F7459E3AF8A3107BC67FF6A74DA6D7027F22B15A5A1F33|20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969|20E45961BEC5610DC07B8E932CCD27A2387534CFA12C92A24289FE873AEBE969|2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080|2CA09A1C133497AD815E042C76272AD79165F4A16B809908D29BD37C20D9B080|315d7886025cf107386ef4dbcf2c1d9804b53058b123ea5800c62d85598baeef|315D7886025CF107386EF4DBCF2C1D9804B53058B123EA5800C62D85598BAEEF|4758c9fe519fabad39906d464343adc0218a114f9d50436f9ba86cfb185feaa7|4758C9FE519FABAD39906D464343ADC0218A114F9D50436F9BA86CFB185FEAA7|5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32|5DEC5A30CFD881F0A8B50C8D7253611F01F7B36C19BD9A5257DE145695BF8C32|6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad|6C441368814739374411E43D628EF46F899E84D8BCD60667F631C6239093FAAD|6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36|6E45455C618462C0B95EB7EA9B9C2D6FF9153ED7985141CD2B38EB8E3D718B36|6e737d6962291c04e210dd154566d242758f927ab69dcda3ce16b13af7be2d92|6E737D6962291C04E210DD154566D242758F927AB69DCDA3CE16B13AF7BE2D92|734efca78cc97b974c8414ce7a0f4d93209d16c20e006504b053c8b413334254|734EFCA78CC97B974C8414CE7A0F4D93209D16C20E006504B053C8B413334254|7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966|7AA37C1D2C0C3C677CEDD57A50DF60EAE6DFE10EECF71CD35200BFB643B97966|a423c9769ea32cafbdd3c868090fc9bad467d9ae101a017b7bc93703e28fd2af|A423C9769EA32CAFBDD3C868090FC9BAD467D9AE101A017B7BC93703E28FD2AF|a5c839b4b9ef64c91d21b1673047b96c491f1d6a48da890351d8726f6174b998|A5C839B4B9EF64C91D21B1673047B96C491F1D6A48DA890351D8726F6174B998|b43fd26a9bd012767b7d6e68ffff47257de1023e4eb626d420a69d8bf6424857|B43FD26A9BD012767B7D6E68FFFF47257DE1023E4EB626D420A69D8BF6424857|b612abbf20343c1fbe17d1def69332d14a56f4bd4af645514766b1ff842ec1c4|B612ABBF20343C1FBE17D1DEF69332D14A56F4BD4AF645514766B1FF842EC1C4|bedefb3134fa88cf17d1dd001c3706f488349500e4fb7d8f47205c9a00d9fc13|BEDEFB3134FA88CF17D1DD001C3706F488349500E4FB7D8F47205C9A00D9FC13|bfae7feec4b2eb0a4b7a5b41db58d45f6c9334d61a402c2f8c4c8109717427f8|BFAE7FEEC4B2EB0A4B7A5B41DB58D45F6C9334D61A402C2F8C4C8109717427F8|c2113b2125d223b99f3b051a057ee573f99bba89337d88c3ab0586f8b4dc6682|C2113B2125D223B99F3B051A057EE573F99BBA89337D88C3AB0586F8B4DC6682|c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1|C30874D95437DC23387F3A58AE50578E264ABE40EEB194E4CE5382D8454E6AF1|ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377|CCB9917B10F018D812512D9FAF66AA229F1CA7479918930CA482997AAC22B377|dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070|DC116E0555588DA0DFE57A65A19775094965D6705340C330F0F2C6CDDF5CB070|de219d39ef311e40137a6200d7b9a6e64c6279064ab53223f79631ce0615c17b|DE219D39EF311E40137A6200D7B9A6E64C6279064AB53223F79631CE0615C17B|e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5|E2F18AFEC55BB4AA84261777455BF30A748937D1CE339310A7EA260667190CD5|f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5|F1E919DF68958D340B742EAA6634F9E1B10014F8E278BDDC08723EBB5B3C6DA5)(?![0-9A-Fa-f]))(?:sha256:)?([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "config-hash"
+    },
+    {
+      "pattern": "(?m)^(?!(?:sha256:)?(?:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d|03EC35CB34A4227572A0E89DA407B06B6E44A6CC23E19CABC3B49B702A5F897D|089909954d1073bc43367def90cf0e8d6a3b44a5d333697d95a2bae6624362d9|089909954D1073BC43367DEF90CF0E8D6A3B44A5D333697D95A2BAE6624362D9|0df545cfeda9c7c5f8d16428a831380fea1d4527fb9868994294940350eadcbb|0DF545CFEDA9C7C5F8D16428A831380FEA1D4527FB9868994294940350EADCBB|0e8e3a1301c34282df0299b862ea6ca8853d991e784f7c6b63032eab71f5f31b|0E8E3A1301C34282DF0299B862EA6CA8853D991E784F7C6B63032EAB71F5F31B|164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d|164A552F1F78439CBE0059A5AE7AD2BF7A249B9CAB26EFA9BBB44F951F0CFC0D|16e3ec80f74adf34ede76d6cfc04e5c03d1b5b2c2aaa4c6c128d99c73529ab9e|16E3EC80F74ADF34EDE76D6CFC04E5C03D1B5B2C2AAA4C6C128D99C73529AB9E|192ae4adf9a02318a4db8f60409d22d909e71d4b7c4e2f662704d6fdc54c3a9d|192AE4ADF9A02318A4DB8F60409D22D909E71D4B7C4E2F662704D6FDC54C3A9D|1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33|1B469517548A58BE55F7459E3AF8A3107BC67FF6A74DA6D7027F22B15A5A1F33|20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969|20E45961BEC5610DC07B8E932CCD27A2387534CFA12C92A24289FE873AEBE969|2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080|2CA09A1C133497AD815E042C76272AD79165F4A16B809908D29BD37C20D9B080|315d7886025cf107386ef4dbcf2c1d9804b53058b123ea5800c62d85598baeef|315D7886025CF107386EF4DBCF2C1D9804B53058B123EA5800C62D85598BAEEF|4758c9fe519fabad39906d464343adc0218a114f9d50436f9ba86cfb185feaa7|4758C9FE519FABAD39906D464343ADC0218A114F9D50436F9BA86CFB185FEAA7|5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32|5DEC5A30CFD881F0A8B50C8D7253611F01F7B36C19BD9A5257DE145695BF8C32|6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad|6C441368814739374411E43D628EF46F899E84D8BCD60667F631C6239093FAAD|6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36|6E45455C618462C0B95EB7EA9B9C2D6FF9153ED7985141CD2B38EB8E3D718B36|6e737d6962291c04e210dd154566d242758f927ab69dcda3ce16b13af7be2d92|6E737D6962291C04E210DD154566D242758F927AB69DCDA3CE16B13AF7BE2D92|734efca78cc97b974c8414ce7a0f4d93209d16c20e006504b053c8b413334254|734EFCA78CC97B974C8414CE7A0F4D93209D16C20E006504B053C8B413334254|7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966|7AA37C1D2C0C3C677CEDD57A50DF60EAE6DFE10EECF71CD35200BFB643B97966|a423c9769ea32cafbdd3c868090fc9bad467d9ae101a017b7bc93703e28fd2af|A423C9769EA32CAFBDD3C868090FC9BAD467D9AE101A017B7BC93703E28FD2AF|a5c839b4b9ef64c91d21b1673047b96c491f1d6a48da890351d8726f6174b998|A5C839B4B9EF64C91D21B1673047B96C491F1D6A48DA890351D8726F6174B998|b43fd26a9bd012767b7d6e68ffff47257de1023e4eb626d420a69d8bf6424857|B43FD26A9BD012767B7D6E68FFFF47257DE1023E4EB626D420A69D8BF6424857|b612abbf20343c1fbe17d1def69332d14a56f4bd4af645514766b1ff842ec1c4|B612ABBF20343C1FBE17D1DEF69332D14A56F4BD4AF645514766B1FF842EC1C4|bedefb3134fa88cf17d1dd001c3706f488349500e4fb7d8f47205c9a00d9fc13|BEDEFB3134FA88CF17D1DD001C3706F488349500E4FB7D8F47205C9A00D9FC13|bfae7feec4b2eb0a4b7a5b41db58d45f6c9334d61a402c2f8c4c8109717427f8|BFAE7FEEC4B2EB0A4B7A5B41DB58D45F6C9334D61A402C2F8C4C8109717427F8|c2113b2125d223b99f3b051a057ee573f99bba89337d88c3ab0586f8b4dc6682|C2113B2125D223B99F3B051A057EE573F99BBA89337D88C3AB0586F8B4DC6682|c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1|C30874D95437DC23387F3A58AE50578E264ABE40EEB194E4CE5382D8454E6AF1|ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377|CCB9917B10F018D812512D9FAF66AA229F1CA7479918930CA482997AAC22B377|dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070|DC116E0555588DA0DFE57A65A19775094965D6705340C330F0F2C6CDDF5CB070|de219d39ef311e40137a6200d7b9a6e64c6279064ab53223f79631ce0615c17b|DE219D39EF311E40137A6200D7B9A6E64C6279064AB53223F79631CE0615C17B|e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5|E2F18AFEC55BB4AA84261777455BF30A748937D1CE339310A7EA260667190CD5|f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5|F1E919DF68958D340B742EAA6634F9E1B10014F8E278BDDC08723EBB5B3C6DA5)(?![0-9A-Fa-f]))([0-9A-Fa-f]{64})(?=  | \\*|\\t)",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "checksum-listing"
+    },
+    {
+      "pattern": "(answerSha256[\\\"']?\\s*[:=,]?\\s*[\\\"']?\\s*)(?:sha256:)?([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "answer-hash"
+    },
+    {
+      "hmac_sha256": "a5d2849219783add974cf219fb068556715444bf7ef94d10e1fa31181d371634",
+      "replacement": "<literal-redacted>",
+      "rule": "extra-literal"
+    },
+    {
+      "pattern": "arn:aws[a-zA-Z-]*:[^\\s\\\"',)<>]+",
+      "replacement": "<arn-redacted>",
+      "rule": "arn"
+    },
+    {
+      "hmac_sha256": "a198fbbabe1e608b497a064dc94ed6d832c48efe0bfa18d719cc1c293abe8f6e",
+      "replacement": "<account-redacted>",
+      "rule": "account-literal"
+    },
+    {
+      "pattern": "(?<=[A-Za-z0-9][-:_])\\d{12}(?![0-9A-Za-z])|(?<=[A-Za-z][./])\\d{12}(?![0-9A-Za-z])|(?<![0-9A-Za-z.])(?<![0-9]/)\\d{12}(?=[-:/._][A-Za-z])",
+      "replacement": "<account-redacted>",
+      "rule": "account-in-name"
+    },
+    {
+      "pattern": "\\b[A-Za-z0-9.-]+\\.(?:amazonaws\\.com|on\\.aws|aws\\.dev)\\b",
+      "replacement": "<aws-host-redacted>",
+      "rule": "aws-host"
+    },
+    {
+      "pattern": "\\bip-\\d{1,3}-\\d{1,3}-\\d{1,3}-\\d{1,3}(?:\\.[A-Za-z0-9-]+)*\\b|\\b[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?:compute|ec2)\\.internal\\b",
+      "replacement": "<private-host-redacted>",
+      "rule": "private-host"
+    },
+    {
+      "pattern": "(?<![\\d.])(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?![\\d.])",
+      "replacement": "<ip-redacted>",
+      "rule": "ipv4"
+    },
+    {
+      "hmac_sha256": "ae367f4538954d2d82a3c5fbbcc9d7d9e8763c1e3a112a5bd2ac421a128bdc85",
+      "replacement": "<repo>",
+      "rule": "repo-path"
+    },
+    {
+      "pattern": "(?<=/Users/)[A-Za-z0-9_.][^/\\s\\\"'<>]*|(?<=/home/)[A-Za-z0-9_.][^/\\s\\\"'<>]*",
+      "replacement": "<user>",
+      "rule": "home-path"
+    },
+    {
+      "hmac_sha256": "419ef3a1007d47201197d5fa870a235d1875373c298c32473e7c94528bcb51ce",
+      "replacement": "<user>",
+      "rule": "user-literal"
+    }
+  ],
+  "rules_version": "scholarchain-redaction.v3"
+}

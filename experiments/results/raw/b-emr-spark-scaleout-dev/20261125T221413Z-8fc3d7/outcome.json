@@ -1,0 +1,13 @@
+{
+  "cluster_id": "j-0105649XESARS5EDR4Z",
+  "ended_utc": "2026-11-25T22:30:53.114Z",
+  "finalize": {
+    "cloudwatch": "ok (21 metric names available)",
+    "evidence": "ok (0/0 manifests/metrics, 0/0 event-log objects, 0/0 step logs; all redacted copies)",
+    "final_snapshots": "ok"
+  },
+  "last_cluster_state": "TERMINATED",
+  "outcome": "collected",
+  "samples": 17,
+  "stop_reason": "cluster TERMINATED"
+}

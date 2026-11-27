@@ -1,0 +1,109 @@
+[0m[1maws_ecs_task_definition.services[0]: Destroying... [id=scholarchain-dev-services][0m[0m
+[0m[1maws_iam_role.emr_instance[0]: Creating...[0m[0m
+[0m[1maws_iam_role.emr_service[0]: Creating...[0m[0m
+[0m[1maws_ecs_task_definition.services[0]: Destruction complete after 0s[0m
+[0m[1maws_vpc.this: Modifying... [id=vpc-077b751fe3e0a4741][0m[0m
+[0m[1maws_iam_role.emr_instance[0]: Creation complete after 0s [id=scholarchain-dev-emr-instance][0m
+[0m[1mdata.aws_iam_policy_document.emr_service_pass[0]: Reading...[0m[0m
+[0m[1maws_iam_instance_profile.emr_instance[0]: Creating...[0m[0m
+[0m[1mdata.aws_iam_policy_document.emr_service_pass[0]: Read complete after 0s [id=851245862][0m
+[0m[1maws_iam_role_policy.emr_instance[0]: Creating...[0m[0m
+[0m[1maws_iam_role.emr_service[0]: Creation complete after 0s [id=scholarchain-dev-emr-service][0m
+[0m[1maws_iam_role_policy_attachment.emr_service[0]: Creating...[0m[0m
+[0m[1maws_iam_role_policy.emr_service_ec2_read[0]: Creating...[0m[0m
+[0m[1maws_iam_role_policy.emr_service_pass[0]: Creating...[0m[0m
+[0m[1mdata.aws_iam_policy_document.emr_key[0]: Reading...[0m[0m
+[0m[1mdata.aws_iam_policy_document.emr_key[0]: Read complete after 0s [id=112078137][0m
+[0m[1maws_kms_key.emr[0]: Creating...[0m[0m
+[0m[1maws_iam_role_policy.emr_instance[0]: Creation complete after 0s [id=scholarchain-dev-emr-instance:emr-instance][0m
+[0m[1maws_iam_role_policy_attachment.emr_service[0]: Creation complete after 0s [id=scholarchain-dev-emr-service/<arn-redacted>
+[0m[1maws_iam_role_policy.emr_service_ec2_read[0]: Creation complete after 0s [id=scholarchain-dev-emr-service:emr-service-ec2-read][0m
+[0m[1maws_iam_role_policy.emr_service_pass[0]: Creation complete after 0s [id=scholarchain-dev-emr-service:emr-pass-instance-role][0m
+[0m[1maws_vpc.this: Modifications complete after 1s [id=vpc-077b751fe3e0a4741][0m
+[0m[1maws_security_group.emr_primary[0]: Creating...[0m[0m
+[0m[1maws_security_group.emr_service_access[0]: Creating...[0m[0m
+[0m[1maws_security_group.emr_core[0]: Creating...[0m[0m
+[0m[1maws_vpc_endpoint.s3: Modifying... [id=vpce-0894527873f86f65b][0m[0m
+[0m[1maws_ecs_task_definition.services[0]: Creating...[0m[0m
+[0m[1maws_ecs_task_definition.services[0]: Creation complete after 0s [id=scholarchain-dev-services][0m
+[0m[1maws_security_group.emr_core[0]: Creation complete after 1s [id=sg-0ec6ac2144fdadd7d][0m
+[0m[1maws_security_group.emr_primary[0]: Creation complete after 1s [id=sg-0a3d211860fd27658][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["primary-to-primary"]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["core-to-primary"]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["core-to-core"]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_https["primary"]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["primary-to-core"]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_https["core"]: Creating...[0m[0m
+[0m[1maws_security_group.emr_service_access[0]: Creation complete after 1s [id=sg-063904b565048ed4a][0m
+[0m[1maws_vpc_security_group_ingress_rule.emr_service_access_https_from_vpc[0]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_https["primary"]: Creation complete after 1s [id=sgr-0a2f2f41575fe27bf][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["core-to-primary"]: Creation complete after 1s [id=sgr-0e43c027614c1e62d][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_https["core"]: Creation complete after 1s [id=sgr-041e5bc59b15d01ff][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["primary-to-primary"]: Creation complete after 1s [id=sgr-00995265bc3298051][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_service_access["primary"]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["primary-to-core"]: Creation complete after 1s [id=sgr-02ef627d2a510dbb0][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_primary_to_service_access[0]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_ingress_rule.emr_service_access_from_primary[0]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_service_access["core"]: Creating...[0m[0m
+[0m[1maws_vpc_security_group_egress_rule.emr_intra_cluster["core-to-core"]: Creation complete after 1s [id=sgr-0266996aa1fb047fb][0m
+[0m[1maws_vpc_security_group_ingress_rule.emr_service_access_https_from_vpc[0]: Creation complete after 1s [id=sgr-0efe72d426d9378d6][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_service_access["primary"]: Creation complete after 0s [id=sgr-0e7edd4321fff33ba][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_primary_to_service_access[0]: Creation complete after 0s [id=sgr-0b2fcb756d9ba47bf][0m
+[0m[1maws_vpc_security_group_egress_rule.emr_service_access["core"]: Creation complete after 0s [id=sgr-099219e58a230e60f][0m
+[0m[1maws_vpc_security_group_ingress_rule.emr_service_access_from_primary[0]: Creation complete after 0s [id=sgr-02da4ced241f13874][0m
+[0m[1maws_iam_instance_profile.emr_instance[0]: Creation complete after 6s [id=scholarchain-dev-emr-instance][0m
+[0m[1maws_vpc_endpoint.s3: Modifications complete after 5s [id=vpce-0894527873f86f65b][0m
+[0m[1maws_kms_key.emr[0]: Still creating... [00m10s elapsed][0m[0m
+[0m[1maws_kms_key.emr[0]: Still creating... [00m20s elapsed][0m[0m
+[0m[1maws_kms_key.emr[0]: Creation complete after 29s [id=4dfb82dd-7be1-4355-af45-1f517f09509f][0m
+[0m[1maws_emr_security_configuration.this[0]: Creating...[0m[0m
+[0m[1maws_kms_alias.emr[0]: Creating...[0m[0m
+[0m[1maws_kms_alias.emr[0]: Creation complete after 0s [id=alias/scholarchain-dev-emr][0m
+[0m[1maws_emr_security_configuration.this[0]: Creation complete after 0s [id=scholarchain-dev-emr][0m
+[0m[1maws_emr_cluster.this[0]: Creating...[0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [00m10s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [00m20s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [00m30s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [00m40s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [00m50s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [01m00s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [01m10s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [01m20s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [01m30s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [01m40s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [01m50s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [02m00s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [02m10s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [02m20s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [02m30s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [02m40s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [02m50s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [03m00s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [03m10s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [03m20s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [03m30s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [03m40s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [03m50s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [04m00s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [04m10s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [04m20s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [04m30s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [04m40s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [04m50s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [05m00s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [05m10s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Still creating... [05m20s elapsed][0m[0m
+[0m[1maws_emr_cluster.this[0]: Creation complete after 5m28s [id=j-0105649XESARS5EDR4Z][0m
+[0m[1maws_emr_instance_fleet.task[0]: Creating...[0m[0m
+[0m[1maws_cloudwatch_metric_alarm.emr_apps_failed[0]: Creating...[0m[0m
+[0m[1maws_cloudwatch_metric_alarm.emr_idle[0]: Creating...[0m[0m
+[0m[1maws_cloudwatch_metric_alarm.emr_idle[0]: Creation complete after 0s [id=scholarchain-dev-emr-idle-cost][0m
+[0m[1maws_cloudwatch_metric_alarm.emr_apps_failed[0]: Creation complete after 0s [id=scholarchain-dev-emr-apps-failed][0m
+[31m╷[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mcreating EMR Instance Fleet: operation error EMR: AddInstanceFleet, https response error StatusCode: 400, RequestID: ca334327-383f-490a-beaf-4d21c34f0118, InvalidRequestException: The instance fleet (task-on-demand) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity.[0m
+[31m│[0m [0m
+[31m│[0m [0m[0m  with aws_emr_instance_fleet.task[0],
+[31m│[0m [0m  on emr.tf line 407, in resource "aws_emr_instance_fleet" "task":
+[31m│[0m [0m 407: resource "aws_emr_instance_fleet" "task" [4m{[0m[0m
+[31m│[0m [0m
+[31m╵[0m[0m

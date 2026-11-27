@@ -1,0 +1,3746 @@
+{
+  "stage": "phase06-round3-graph-analytics",
+  "status": "COMPLETE",
+  "startedAt": "2026-11-25T23:54:53.728630980Z",
+  "finishedAt": "2026-11-26T00:05:07.893008786Z",
+  "runId": "run:hmac-871d097820d0a8313c0f1e281c38adfe",
+  "configHash": "hmac-sha256:02a5c78ce1f099742731e6b80c813839aa5e91f410dbe5f9562692c76a76f1e0",
+  "params": {
+    "phase6.bridges": "{\"community\":\"label-propagation\",\"weighted\":false,\"minDegree\":5,\"topK\":20}",
+    "phase6.communities": "{\"selfVote\":\"1.0 x max incident edge weight\",\"edgeWeight\":\"jointPublicationCount\",\"tieBreak\":\"smallest-label\",\"update\":\"synchronous\",\"maxIterations\":50}",
+    "phase6.include-probabilistic-merges": "false,true",
+    "phase6.iteration.checkpoint-every": "5",
+    "phase6.paths": "{\"edges\":\"coauthor_edge\",\"parentTieBreak\":\"smallest-predecessor-id\",\"seed\":20261114,\"sampleSources\":10,\"maxIterations\":100}",
+    "phase6.paths.window": "1000-2027",
+    "phase6.round1.manifest-sha256": "hmac-sha256:48801d21250ad8372bc403d80f90fc2e4c161141c3dda891640fd4e8e1fbc224",
+    "phase6.round1.run-id": "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5",
+    "phase6.round2.manifest-sha256": "hmac-sha256:90712345e84ff77c7399815ba0e3309a57be46cd37e9a09e61dba4a031a2eddf",
+    "phase6.round2.run-id": "run:hmac-ebf594281dd77f6866104f3953ca7d74"
+  },
+  "gitCommit": "4c5123cd9f75473965b6dea0556c691080a91650",
+  "gitDirty": true,
+  "round1": {
+    "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1",
+    "runId": "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5",
+    "manifestSha256": "hmac-sha256:48801d21250ad8372bc403d80f90fc2e4c161141c3dda891640fd4e8e1fbc224"
+  },
+  "round2Flagged": {
+    "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2-flagged",
+    "runId": "run:hmac-ebf594281dd77f6866104f3953ca7d74",
+    "manifestSha256": "hmac-sha256:90712345e84ff77c7399815ba0e3309a57be46cd37e9a09e61dba4a031a2eddf"
+  },
+  "versions": {
+    "spark": "4.1.1-amzn-0",
+    "scalaLibrary": "2.13.17",
+    "java": "<ip-redacted>",
+    "master": "yarn",
+    "shufflePartitions": "64",
+    "driverMaxHeapMiB": 8192,
+    "scalaLibraryRuntime": "2.13.17",
+    "scalaLibraryLocal": "2.13.17",
+    "scalaLibraryJar": "file:/usr/lib/spark/jars/scala-library-2.13.17.jar",
+    "scalaLibraryEmrTarget": "2.13.17",
+    "scalaLibraryEmrTargetSource": "Round 5b work order (EMR emr-spark-8.1.0 / Spark 4.1.1); not recorded elsewhere in the repository. Orchestrator experiment (Round 5c): with a session-only dependencyOverrides to that version, the sparkAnalytics test classpath held only that scala-library and all 66 tests passed.",
+    "scalaLibraryFatJar": "sbt-assembly default includeScala=true is not overridden in project/Packaging.scala:21-38, so the sparkAnalytics fat jar bundles scala-library (read-only finding; no build change)",
+    "sparkSqlAnsiEnabled": "true",
+    "sparkSqlLegacySizeOfNull": "true"
+  },
+  "provenanceRule": "inputUris = every input the run reads (identity evidence such as upstream run manifests and sidecars, and every record input); every sidecar of a run lists the same run-level inputUris. inputRecordCount = the number of records of every record input in inputUris (Parquet rows; JSON lines; TSV lines minus the header), counted on the whole input as stored, before any mode filter. The input ledger records every read; at the end of the run it fails if a read input is missing from inputUris or a listed input was not read, recounts every record input by a fresh read, and compares every written sidecar's inputRecordCount with that recount.",
+  "pathScheme": "s3a",
+  "checkpoint": {
+    "dir": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/checkpoints",
+    "reliableEvery": 5,
+    "localEveryIteration": true
+  },
+  "edgeRule": "only coauthor_edge rows are edges; possible_same is read only to prove that no path hop is a possible-same-only link",
+  "componentKey": "(includeProbabilisticMerges, windowStart-windowEnd, componentId)",
+  "iterations": [
+    {
+      "mode": "false",
+      "window": "1000-2027",
+      "lpaIterations": 18,
+      "lpaConverged": true
+    },
+    {
+      "mode": "false",
+      "window": "2011-2015",
+      "lpaIterations": 11,
+      "lpaConverged": true
+    },
+    {
+      "mode": "false",
+      "window": "2016-2020",
+      "lpaIterations": 13,
+      "lpaConverged": true
+    },
+    {
+      "mode": "false",
+      "window": "2021-2025",
+      "lpaIterations": 13,
+      "lpaConverged": true
+    },
+    {
+      "mode": "true",
+      "window": "1000-2027",
+      "lpaIterations": 18,
+      "lpaConverged": true
+    },
+    {
+      "mode": "true",
+      "window": "2011-2015",
+      "lpaIterations": 11,
+      "lpaConverged": true
+    },
+    {
+      "mode": "true",
+      "window": "2016-2020",
+      "lpaIterations": 16,
+      "lpaConverged": true
+    },
+    {
+      "mode": "true",
+      "window": "2021-2025",
+      "lpaIterations": 10,
+      "lpaConverged": true
+    }
+  ],
+  "counts": {
+    "[false/1000-2027] graph": {
+      "nodes": 445088,
+      "edges": 1296642
+    },
+    "[false/1000-2027] communities": {
+      "communities": 111130,
+      "singletonCommunities": 20881,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        11,
+        298
+      ],
+      "sizeBuckets": {
+        "1": 20881,
+        "2": 30113,
+        "3-5": 40780,
+        "6-10": 13547,
+        "11-20": 4268,
+        "21-50": 1347,
+        "51-100": 165,
+        "101-300": 29
+      },
+      "crossCommunityEdges": 468341,
+      "crossCommunityEdgeFraction": 0.36119530294406627,
+      "iterations": 18,
+      "converged": true,
+      "changesPerIteration": [
+        305035,
+        56921,
+        16261,
+        5571,
+        2206,
+        888,
+        439,
+        185,
+        99,
+        57,
+        40,
+        22,
+        11,
+        14,
+        9,
+        4,
+        1,
+        0
+      ]
+    },
+    "[false/1000-2027] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0.31999999999999995,
+        0.7604158216152874,
+        0.9811957898176767
+      ],
+      "researchersWithPositiveParticipation": 236137,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        1,
+        9,
+        305
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:bd69d46a5b1794674e6768d37328722a",
+          "degree": 271,
+          "crossCommunityDegree": 251,
+          "distinctOtherCommunities": 116,
+          "distinctNeighbourCommunities": 117,
+          "participationCoefficient": 0.9811957898176767
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:f9e5fa3f80db02f13918482ef0032a8e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:0862e04b8442950504f1d5b90cc0a4ed",
+          "degree": 137,
+          "crossCommunityDegree": 128,
+          "distinctOtherCommunities": 75,
+          "distinctNeighbourCommunities": 76,
+          "participationCoefficient": 0.9802333635249614
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:f224d9e4593d86430c91bf9e3cbd638b",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:ea881cc4832693ea552f0ace628c306f",
+          "degree": 82,
+          "crossCommunityDegree": 81,
+          "distinctOtherCommunities": 47,
+          "distinctNeighbourCommunities": 48,
+          "participationCoefficient": 0.9738251041046996
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:c50320b2a15c8636523a4591460ef8c5",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:9962015eb77a08dba70a26b59baaedb4",
+          "degree": 135,
+          "crossCommunityDegree": 125,
+          "distinctOtherCommunities": 63,
+          "distinctNeighbourCommunities": 64,
+          "participationCoefficient": 0.9731687242798354
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:d12c6cb90c90bf624bc88ae691d3b87e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:a3c262b8b9ece64dd5ac265ab5e8063a",
+          "degree": 118,
+          "crossCommunityDegree": 111,
+          "distinctOtherCommunities": 61,
+          "distinctNeighbourCommunities": 62,
+          "participationCoefficient": 0.9729962654409653
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "degree": 201,
+          "crossCommunityDegree": 178,
+          "distinctOtherCommunities": 95,
+          "distinctNeighbourCommunities": 96,
+          "participationCoefficient": 0.9728967104774634
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:d0d5ecf16f614f513f256ba76aaa7dc6",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:abb82f81aec18ce5c445cf9e82928892",
+          "degree": 81,
+          "crossCommunityDegree": 79,
+          "distinctOtherCommunities": 50,
+          "distinctNeighbourCommunities": 51,
+          "participationCoefficient": 0.9724127419600671
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:abb82f81aec18ce5c445cf9e82928892",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:abb82f81aec18ce5c445cf9e82928892",
+          "degree": 88,
+          "crossCommunityDegree": 83,
+          "distinctOtherCommunities": 55,
+          "distinctNeighbourCommunities": 56,
+          "participationCoefficient": 0.9723657024793388
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:b7d7b5a6be85ab8578f24f67e8baa603",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:b7d7b5a6be85ab8578f24f67e8baa603",
+          "degree": 160,
+          "crossCommunityDegree": 145,
+          "distinctOtherCommunities": 78,
+          "distinctNeighbourCommunities": 79,
+          "participationCoefficient": 0.971796875
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:95eb12b5c509698a96992cf64dbb88ed",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:95eb12b5c509698a96992cf64dbb88ed",
+          "degree": 128,
+          "crossCommunityDegree": 121,
+          "distinctOtherCommunities": 58,
+          "distinctNeighbourCommunities": 59,
+          "participationCoefficient": 0.971435546875
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:f9b6c3177dd7123979765580cd22167b",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:d8352858f210c3aec709d0bd7a1c1479",
+          "degree": 101,
+          "crossCommunityDegree": 91,
+          "distinctOtherCommunities": 61,
+          "distinctNeighbourCommunities": 62,
+          "participationCoefficient": 0.969120674443682
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "degree": 123,
+          "crossCommunityDegree": 113,
+          "distinctOtherCommunities": 62,
+          "distinctNeighbourCommunities": 63,
+          "participationCoefficient": 0.9687355410139468
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:cca578b04da972ff854e2514043e5cf6",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:3db4ba24b04bcd50e89e353e4b7bdff3",
+          "degree": 243,
+          "crossCommunityDegree": 214,
+          "distinctOtherCommunities": 86,
+          "distinctNeighbourCommunities": 87,
+          "participationCoefficient": 0.9686531524665956
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:c356cae04bde69a0297c97d48e39c96e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:4009a7acf87ea6ffcd03704820773335",
+          "degree": 122,
+          "crossCommunityDegree": 112,
+          "distinctOtherCommunities": 53,
+          "distinctNeighbourCommunities": 54,
+          "participationCoefficient": 0.9682880945982263
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:6f1280bb922bfa5309c415a347a16a44",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:6f1280bb922bfa5309c415a347a16a44",
+          "degree": 77,
+          "crossCommunityDegree": 71,
+          "distinctOtherCommunities": 45,
+          "distinctNeighbourCommunities": 46,
+          "participationCoefficient": 0.9677854612919548
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:a814a8d11c7cdfb1b11ec6056b1318ec",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:671abcf2f3adc01e2bb51119b22d144a",
+          "degree": 65,
+          "crossCommunityDegree": 61,
+          "distinctOtherCommunities": 39,
+          "distinctNeighbourCommunities": 40,
+          "participationCoefficient": 0.9671005917159763
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:d661ba57225b4923584d3ee7267a72e6",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:b001fbbab26669960c05a6cf3de52f24",
+          "degree": 101,
+          "crossCommunityDegree": 90,
+          "distinctOtherCommunities": 51,
+          "distinctNeighbourCommunities": 52,
+          "participationCoefficient": 0.9669640231349867
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:c93611bd1d82cd1a6b6c7b7d0792507f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c93611bd1d82cd1a6b6c7b7d0792507f",
+          "degree": 161,
+          "crossCommunityDegree": 137,
+          "distinctOtherCommunities": 90,
+          "distinctNeighbourCommunities": 91,
+          "participationCoefficient": 0.9660892712472513
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:61eab55230b6cf850bb7d25323dfa644",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:61eab55230b6cf850bb7d25323dfa644",
+          "degree": 89,
+          "crossCommunityDegree": 81,
+          "distinctOtherCommunities": 48,
+          "distinctNeighbourCommunities": 49,
+          "participationCoefficient": 0.9657871480873627
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:bf26f8f4d9f4048a1ad28e87e1c8b431",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:761eefacbb05924abaac0a85b53b1099",
+          "degree": 181,
+          "crossCommunityDegree": 165,
+          "distinctOtherCommunities": 67,
+          "distinctNeighbourCommunities": 68,
+          "participationCoefficient": 0.9648057141112909
+        }
+      ]
+    },
+    "[false/1000-2027] paths.selection": {
+      "seed": 20261114,
+      "rule": "hash = xxhash64(seed, id) ascending, ties by id; sample = first sampleSources members of the largest component (largest size, then smallest componentId); benchmark sources = first 2 of the sample; targets of a benchmark source = for each distance d in {1,2,3,4,5,6,eccentricity}, the reachable node at distance d with the smallest hash; small components = 3 components of size 3..20 with the smallest xxhash64(seed, componentId), source = smallest-hash member, target = farthest member (ties smallest hash); crossing pairs = (benchmark source 1, small source 1), (small source 1, small source 2), (benchmark source 2, smallest-hash singleton researcher)",
+      "largestComponentId": "res:00000eeb6482a6ba752ed24176756947",
+      "largestComponentSize": 327529,
+      "sampleSources": [
+        "res:a80be59cfe571dcea3e77d8109540441",
+        "res:68359171ee852c915b35fdb8872c06be",
+        "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "res:f945a0f9d30cf94479dc598ee8ca1905",
+        "res:193f8a79b864cd23ae4ea6ba38640437",
+        "res:4c89d92fd10bce529bbe30e47bb911f7",
+        "res:be22cba0963839582d70b2e7a6384666",
+        "res:64fe5bc39a20f170d92f7b3f3f1b79c4",
+        "res:965cd9108d948ef5558fce5895f9a07c",
+        "res:61ee008f33124b5037bb57de567328f8"
+      ],
+      "smallComponents": [
+        "res:39ed43256b66bda8e24043d2743d67ac",
+        "res:6c0000c9375d81e5cbf83d01b31b3487",
+        "res:440a00743b2fe66e4c9889ebe2183470"
+      ]
+    },
+    "[false/1000-2027] paths.bfs": {
+      "sources": 13,
+      "levels": 20,
+      "newNodesPerLevel": [
+        83,
+        765,
+        6322,
+        34746,
+        130536,
+        426921,
+        787560,
+        850532,
+        594156,
+        282715,
+        106680,
+        35692,
+        11981,
+        4283,
+        1609,
+        497,
+        157,
+        49,
+        9,
+        0
+      ]
+    },
+    "[false/1000-2027] paths.benchmark": [
+      {
+        "pairId": "L1-d1",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:04c37917bbdb201b1f437d9d529eb980",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "L1-d17",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:b7b52254c99a56c0edb57865a5a4333a",
+        "status": "path-found",
+        "length": 17
+      },
+      {
+        "pairId": "L1-d2",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:b42f0b6d39a65a7218e3fe4f458632f7",
+        "status": "path-found",
+        "length": 2
+      },
+      {
+        "pairId": "L1-d3",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:6bde9a28b896f686f623069fd6c17112",
+        "status": "path-found",
+        "length": 3
+      },
+      {
+        "pairId": "L1-d4",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:eb73e64a7a91c3a6add1be230638d77c",
+        "status": "path-found",
+        "length": 4
+      },
+      {
+        "pairId": "L1-d5",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:61ee008f33124b5037bb57de567328f8",
+        "status": "path-found",
+        "length": 5
+      },
+      {
+        "pairId": "L1-d6",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "status": "path-found",
+        "length": 6
+      },
+      {
+        "pairId": "L2-d1",
+        "kind": "within-largest-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:6ae2227e64b7e3673f0eaa265bc2f70b",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "L2-d17",
+        "kind": "within-largest-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:14e37a27bc85bded2ca31711ec12ed12",
+        "status": "path-found",
+        "length": 17
+      },
+      {
+        "pairId": "L2-d2",
+        "kind": "within-largest-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:7622d5f405f4ea061feceb9a66029c41",
+        "status": "path-found",
+        "length": 2
+      },
+      {
+        "pairId": "L2-d3",
+        "kind": "within-largest-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:1294067462cdd392d1653e1292d3fa9f",
+        "status": "path-found",
+        "length": 3
+      },
+      {
+        "pairId": "L2-d4",
+        "kind": "within-largest-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:aa57154f3bd7b1709901eeb657e236ff",
+        "status": "path-found",
+        "length": 4
+      },
+      {
+        "pairId": "L2-d5",
+        "kind": "within-largest-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:7e46d32503a4d378d19d88dd2a5ff9a7",
+        "status": "path-found",
+        "length": 5
+      },
+      {
+        "pairId": "L2-d6",
+        "kind": "within-largest-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:f945a0f9d30cf94479dc598ee8ca1905",
+        "status": "path-found",
+        "length": 6
+      },
+      {
+        "pairId": "S1",
+        "kind": "within-small-component",
+        "source": "res:39ed43256b66bda8e24043d2743d67ac",
+        "target": "res:3b9a55cdc01475ca0ae44ba91725b86e",
+        "status": "path-found",
+        "length": 2
+      },
+      {
+        "pairId": "S2",
+        "kind": "within-small-component",
+        "source": "res:6c0000c9375d81e5cbf83d01b31b3487",
+        "target": "res:d2923dbc8079f5bc823701314863f75a",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "S3",
+        "kind": "within-small-component",
+        "source": "res:440a00743b2fe66e4c9889ebe2183470",
+        "target": "res:e97e5107ab02c3e5449ac21bb60c57e4",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "X1",
+        "kind": "cross-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:39ed43256b66bda8e24043d2743d67ac",
+        "status": "no-path: different components (res:00000eeb6482a6ba752ed24176756947 vs res:39ed43256b66bda8e24043d2743d67ac) in this mode and window",
+        "length": null
+      },
+      {
+        "pairId": "X2",
+        "kind": "cross-component",
+        "source": "res:39ed43256b66bda8e24043d2743d67ac",
+        "target": "res:6c0000c9375d81e5cbf83d01b31b3487",
+        "status": "no-path: different components (res:39ed43256b66bda8e24043d2743d67ac vs res:6c0000c9375d81e5cbf83d01b31b3487) in this mode and window",
+        "length": null
+      },
+      {
+        "pairId": "X3",
+        "kind": "cross-component",
+        "source": "res:68359171ee852c915b35fdb8872c06be",
+        "target": "res:bd137d774161d19ebda919743eedef2b",
+        "status": "no-path: different components (res:00000eeb6482a6ba752ed24176756947 vs res:bd137d774161d19ebda919743eedef2b) in this mode and window",
+        "length": null
+      }
+    ],
+    "[false/1000-2027] paths.evidence": {
+      "hops": 80,
+      "supportingWorkRefs": 141
+    },
+    "[false/1000-2027] paths.largestComponentEstimate": {
+      "componentId": "res:00000eeb6482a6ba752ed24176756947",
+      "method": "exact BFS distances from a seeded uniform sample of source researchers to every reachable researcher in the component; average path length = mean over all (sampled source, target) pairs; standard error = sd of per-source means / sqrt(sources); effective diameter = interpolated 90th percentile of those distances",
+      "sampleSources": 10,
+      "seed": 20261114,
+      "pairsMeasured": 3275280,
+      "averagePathLength": 7.852393688478542,
+      "standardError": 0.23225895922963707,
+      "effectiveDiameter90": 9.410816546698973,
+      "maxObservedDistance": 19,
+      "limitations": "a lower bound on the true diameter; sources are uniform over researchers, so the estimate weights hubs and periphery by their share of researchers; with 10 sources the standard error describes source-to-source variation only"
+    },
+    "[false/2011-2015] graph": {
+      "nodes": 112624,
+      "edges": 246439
+    },
+    "[false/2011-2015] communities": {
+      "communities": 32034,
+      "singletonCommunities": 5522,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        9,
+        90
+      ],
+      "sizeBuckets": {
+        "1": 5522,
+        "2": 8793,
+        "3-5": 13244,
+        "6-10": 3544,
+        "11-20": 777,
+        "21-50": 147,
+        "51-100": 7
+      },
+      "crossCommunityEdges": 61815,
+      "crossCommunityEdgeFraction": 0.2508328633049152,
+      "iterations": 11,
+      "converged": true,
+      "changesPerIteration": [
+        75157,
+        10677,
+        2626,
+        862,
+        277,
+        110,
+        40,
+        7,
+        1,
+        2,
+        0
+      ]
+    },
+    "[false/2011-2015] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0,
+        0.6666666666666667,
+        0.9525200876552228
+      ],
+      "researchersWithPositiveParticipation": 42702,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        0,
+        5,
+        102
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:12d8d23e7b4ede6bd3f29ce6510791ef",
+          "degree": 74,
+          "crossCommunityDegree": 65,
+          "distinctOtherCommunities": 33,
+          "distinctNeighbourCommunities": 34,
+          "participationCoefficient": 0.9525200876552228
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:484cb0b39cb668fda1901410de18bd18",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:484cb0b39cb668fda1901410de18bd18",
+          "degree": 43,
+          "crossCommunityDegree": 39,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9442942130881558
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:bd69d46a5b1794674e6768d37328722a",
+          "degree": 66,
+          "crossCommunityDegree": 56,
+          "distinctOtherCommunities": 25,
+          "distinctNeighbourCommunities": 26,
+          "participationCoefficient": 0.9398530762167125
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:dcb02685a34fe44b0ee2053bc8c6b492",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:901dff508679d654c91fa5d20baa560f",
+          "degree": 41,
+          "crossCommunityDegree": 37,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9351576442593694
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:55e9833037e41d1445a5af58edf2ce34",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:55e9833037e41d1445a5af58edf2ce34",
+          "degree": 42,
+          "crossCommunityDegree": 38,
+          "distinctOtherCommunities": 21,
+          "distinctNeighbourCommunities": 22,
+          "participationCoefficient": 0.9331065759637188
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:c6296bb1b8a835cec3e96f793a404a29",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:a9dc80d8527d0e0e1ef4f597c13527b5",
+          "degree": 40,
+          "crossCommunityDegree": 37,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9325
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:e899b2aff8735d5a6577a4916f2995e3",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:3a412f9bf101009c5bfdb18a704d7a3f",
+          "degree": 29,
+          "crossCommunityDegree": 27,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.9322235434007135
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:7751f0863871c71462003cef17ddfb6b",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:6a96325a91e019f602d861588d42dd0a",
+          "degree": 55,
+          "crossCommunityDegree": 53,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9309090909090909
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:9ad0a5008f3205e056a1b689b976d23a",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:21fda40390f3a0a6f7efde0aa697af96",
+          "degree": 55,
+          "crossCommunityDegree": 49,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9302479338842975
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:b2e69b5550208bc68b9d810d2f93b5fe",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:00dc9fae51a3a590e613ee2d24ae1196",
+          "degree": 44,
+          "crossCommunityDegree": 37,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9297520661157025
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "degree": 57,
+          "crossCommunityDegree": 48,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9295167743921207
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:689b8be010e9c34e9be2b22ebd81b1d7",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:117878ae55601cdc3a48576400f5b9bd",
+          "degree": 63,
+          "crossCommunityDegree": 55,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9292013101536911
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:b001fbbab26669960c05a6cf3de52f24",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:489a9b7bacb48a4ec4b6340651b4481f",
+          "degree": 33,
+          "crossCommunityDegree": 29,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.9237832874196511
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:efd5ee8e08b315fd605f3c6e45ec05e2",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:823f0222543802c3d07d6fe3170d87b2",
+          "degree": 22,
+          "crossCommunityDegree": 20,
+          "distinctOtherCommunities": 14,
+          "distinctNeighbourCommunities": 15,
+          "participationCoefficient": 0.9214876033057852
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:3074d3f7fb9c33ad91877cf7095c06eb",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:3074d3f7fb9c33ad91877cf7095c06eb",
+          "degree": 35,
+          "crossCommunityDegree": 31,
+          "distinctOtherCommunities": 15,
+          "distinctNeighbourCommunities": 16,
+          "participationCoefficient": 0.9208163265306122
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:873be4d7c11e2160da80aee9d809706e",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:5a793b220ff204f3956d9b4d1cd6ca59",
+          "degree": 41,
+          "crossCommunityDegree": 35,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.9196906603212374
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:95eb12b5c509698a96992cf64dbb88ed",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:6f1280bb922bfa5309c415a347a16a44",
+          "degree": 42,
+          "crossCommunityDegree": 34,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9195011337868481
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:d19c110215e4cfa53c451f9a355e61ea",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:85415dca77fa7edfa3f73ceab8e105d0",
+          "degree": 28,
+          "crossCommunityDegree": 26,
+          "distinctOtherCommunities": 16,
+          "distinctNeighbourCommunities": 17,
+          "participationCoefficient": 0.9183673469387755
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:a3caaee844a6e3bd012b2ef24cb4b1a6",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:a3caaee844a6e3bd012b2ef24cb4b1a6",
+          "degree": 39,
+          "crossCommunityDegree": 33,
+          "distinctOtherCommunities": 16,
+          "distinctNeighbourCommunities": 17,
+          "participationCoefficient": 0.9178172255095332
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:43aa714c787d20e2a70804e390e608d9",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:2ad5fbaba9c7259a1e2e3d145f249601",
+          "degree": 41,
+          "crossCommunityDegree": 34,
+          "distinctOtherCommunities": 16,
+          "distinctNeighbourCommunities": 17,
+          "participationCoefficient": 0.9173111243307555
+        }
+      ]
+    },
+    "[false/2016-2020] graph": {
+      "nodes": 137200,
+      "edges": 347828
+    },
+    "[false/2016-2020] communities": {
+      "communities": 35192,
+      "singletonCommunities": 4354,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        9,
+        141
+      ],
+      "sizeBuckets": {
+        "1": 4354,
+        "2": 9216,
+        "3-5": 15595,
+        "6-10": 4690,
+        "11-20": 1086,
+        "21-50": 235,
+        "51-100": 15,
+        "101-300": 1
+      },
+      "crossCommunityEdges": 87141,
+      "crossCommunityEdgeFraction": 0.250528997090516,
+      "iterations": 13,
+      "converged": true,
+      "changesPerIteration": [
+        95825,
+        12699,
+        3359,
+        1137,
+        390,
+        160,
+        57,
+        17,
+        6,
+        4,
+        4,
+        7,
+        0
+      ]
+    },
+    "[false/2016-2020] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0,
+        0.6666666666666667,
+        0.9549638395792241
+      ],
+      "researchersWithPositiveParticipation": 55664,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        0,
+        6,
+        135
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:b3d336e442fb7fd2cc5cf36217e6b409",
+          "degree": 78,
+          "crossCommunityDegree": 69,
+          "distinctOtherCommunities": 36,
+          "distinctNeighbourCommunities": 37,
+          "participationCoefficient": 0.9549638395792241
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:ea53e654c22c3fe45b0cc08b38ea5543",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:31be7f6303562be64dd7d0754e2d30ad",
+          "degree": 97,
+          "crossCommunityDegree": 87,
+          "distinctOtherCommunities": 38,
+          "distinctNeighbourCommunities": 39,
+          "participationCoefficient": 0.9531299819321926
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:43ce4a6c3104e5febe5579a2ab5e9085",
+          "degree": 48,
+          "crossCommunityDegree": 43,
+          "distinctOtherCommunities": 24,
+          "distinctNeighbourCommunities": 25,
+          "participationCoefficient": 0.9470486111111112
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:cb8e2efe60e6f1df4ad38c20ecfdaa4e",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:cb8e2efe60e6f1df4ad38c20ecfdaa4e",
+          "degree": 72,
+          "crossCommunityDegree": 63,
+          "distinctOtherCommunities": 25,
+          "distinctNeighbourCommunities": 26,
+          "participationCoefficient": 0.9390432098765432
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:55e9833037e41d1445a5af58edf2ce34",
+          "degree": 53,
+          "crossCommunityDegree": 47,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9348522605909576
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:f9b6c3177dd7123979765580cd22167b",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:d8352858f210c3aec709d0bd7a1c1479",
+          "degree": 41,
+          "crossCommunityDegree": 34,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9327781082688875
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:dcb02685a34fe44b0ee2053bc8c6b492",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:bd7e1f5ebf2357511f626be864758ce5",
+          "degree": 60,
+          "crossCommunityDegree": 49,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9322222222222222
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:46eabf785a9d78b20ae7a36805161aa2",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:1e78e67f2970d3adb22fb95195233791",
+          "degree": 101,
+          "crossCommunityDegree": 89,
+          "distinctOtherCommunities": 25,
+          "distinctNeighbourCommunities": 26,
+          "participationCoefficient": 0.9303009508871679
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:f95f70e583e98e98e07708a4205ea62c",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:cfde9a61a7c44bd66bffa1f86597c254",
+          "degree": 73,
+          "crossCommunityDegree": 60,
+          "distinctOtherCommunities": 28,
+          "distinctNeighbourCommunities": 29,
+          "participationCoefficient": 0.9288797147682492
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:32591918896119862303fedb28af9540",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:32591918896119862303fedb28af9540",
+          "degree": 109,
+          "crossCommunityDegree": 85,
+          "distinctOtherCommunities": 42,
+          "distinctNeighbourCommunities": 43,
+          "participationCoefficient": 0.928541368571669
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:d2b24307d70513c2be0b5d7f25a3816b",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:72b2e30b718bab8a8b32fdc77402af07",
+          "degree": 43,
+          "crossCommunityDegree": 40,
+          "distinctOtherCommunities": 16,
+          "distinctNeighbourCommunities": 17,
+          "participationCoefficient": 0.9280692266089778
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:ea8d449acbe6a9ec1d19b3533c669a5a",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:ea8d449acbe6a9ec1d19b3533c669a5a",
+          "degree": 48,
+          "crossCommunityDegree": 41,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9270833333333334
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:76f1a369c313e029c667be71dba5500e",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:5507ea158cf8b549b093fb0187bb4f9c",
+          "degree": 68,
+          "crossCommunityDegree": 57,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9269031141868512
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:d2f2f4a6aa69155df7296d4b58215b43",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:71435c40128af347746b70a7ee5efc29",
+          "degree": 38,
+          "crossCommunityDegree": 33,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.925207756232687
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:6f403255dd637df70a2a0aa57e0d7232",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:6468bacabae5ebe94ec4975855da95d0",
+          "degree": 21,
+          "crossCommunityDegree": 19,
+          "distinctOtherCommunities": 15,
+          "distinctNeighbourCommunities": 16,
+          "participationCoefficient": 0.9251700680272109
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:fb321f3585dbc7df2a8e2bb0bd908947",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:7142c06be5f74edba6e54987230a1afc",
+          "degree": 69,
+          "crossCommunityDegree": 59,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9241755933627389
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:42c85c577cb895738e3ea35dd4faf056",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:01bdc4bd9fc98cb7c9cacc07407ee191",
+          "degree": 34,
+          "crossCommunityDegree": 31,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9238754325259515
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:45fbc54044046ec9f5fd8dbd0fd36549",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:52ec395b1b3caed9383d3d51aa2c8424",
+          "degree": 39,
+          "crossCommunityDegree": 31,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9230769230769231
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:520ad3f73c6060d7de3e73ec50742772",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:3100c6149212a2bfaca392c555ab5e38",
+          "degree": 22,
+          "crossCommunityDegree": 19,
+          "distinctOtherCommunities": 15,
+          "distinctNeighbourCommunities": 16,
+          "participationCoefficient": 0.9214876033057852
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:edb27dcc4909aafb6605d9142c0c3c28",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:e09eb01102c2d30bfc772da367b2e0de",
+          "degree": 67,
+          "crossCommunityDegree": 60,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9213633325907775
+        }
+      ]
+    },
+    "[false/2021-2025] graph": {
+      "nodes": 143486,
+      "edges": 417725
+    },
+    "[false/2021-2025] communities": {
+      "communities": 32718,
+      "singletonCommunities": 2587,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        10,
+        95
+      ],
+      "sizeBuckets": {
+        "1": 2587,
+        "2": 7554,
+        "3-5": 15447,
+        "6-10": 5521,
+        "11-20": 1293,
+        "21-50": 290,
+        "51-100": 26
+      },
+      "crossCommunityEdges": 102422,
+      "crossCommunityEdgeFraction": 0.24519001735591597,
+      "iterations": 13,
+      "converged": true,
+      "changesPerIteration": [
+        104976,
+        12361,
+        3540,
+        1134,
+        446,
+        164,
+        78,
+        36,
+        19,
+        12,
+        2,
+        1,
+        0
+      ]
+    },
+    "[false/2021-2025] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0,
+        0.6666666666666667,
+        0.9606032625423208
+      ],
+      "researchersWithPositiveParticipation": 61741,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        0,
+        6,
+        162
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:3142d82329c28faa7c1d766f5aba1238",
+          "degree": 114,
+          "crossCommunityDegree": 110,
+          "distinctOtherCommunities": 38,
+          "distinctNeighbourCommunities": 39,
+          "participationCoefficient": 0.9606032625423208
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:8013d73070fc09c011203988ae1c32e9",
+          "componentId": "res:0002748d34a0c25d1b96c601005eda67",
+          "communityId": "res:1aee7f40e8083c07708b4e15ca698161",
+          "degree": 46,
+          "crossCommunityDegree": 41,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.946124763705104
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:c93611bd1d82cd1a6b6c7b7d0792507f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c93611bd1d82cd1a6b6c7b7d0792507f",
+          "degree": 53,
+          "crossCommunityDegree": 46,
+          "distinctOtherCommunities": 25,
+          "distinctNeighbourCommunities": 26,
+          "participationCoefficient": 0.9448202207191171
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:ea8d449acbe6a9ec1d19b3533c669a5a",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:7d2c5d73b40f1a141400cbb0dcfbfa80",
+          "degree": 102,
+          "crossCommunityDegree": 87,
+          "distinctOtherCommunities": 36,
+          "distinctNeighbourCommunities": 37,
+          "participationCoefficient": 0.9434832756632064
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:bf6a7d5c9737f288272308326b30ef7f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:a79bb5609887bf50aa66a89938a8e3c4",
+          "degree": 65,
+          "crossCommunityDegree": 53,
+          "distinctOtherCommunities": 31,
+          "distinctNeighbourCommunities": 32,
+          "participationCoefficient": 0.9391715976331361
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:d3592e8c270dfecad1582817952aee39",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c33cd86b1cafd699bbe609249b72906c",
+          "degree": 94,
+          "crossCommunityDegree": 90,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9384336803983703
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:c1d5ef959494b70d9cb955a3d5034c0f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c1d5ef959494b70d9cb955a3d5034c0f",
+          "degree": 46,
+          "crossCommunityDegree": 43,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9366729678638941
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:d5a9949bf42c2624014845c36ccefdc4",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:59e2aebe278340e5f4b11b5ab0449b21",
+          "degree": 64,
+          "crossCommunityDegree": 60,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.931640625
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:bf526d1c12f373de8ff0b71a571cc636",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:1d820cb07f64cae0e912a3d09245835e",
+          "degree": 86,
+          "crossCommunityDegree": 76,
+          "distinctOtherCommunities": 30,
+          "distinctNeighbourCommunities": 31,
+          "participationCoefficient": 0.9310438074634938
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:8141a1f5e3393d4cfd9aba877b460707",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:d7e31de10ae05cf5ca2a9932defabb13",
+          "degree": 46,
+          "crossCommunityDegree": 40,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9310018903591682
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:f9e5fa3f80db02f13918482ef0032a8e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:288e18b99531bcbaa632b4eee1c3c051",
+          "degree": 50,
+          "crossCommunityDegree": 46,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9304
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:d8352858f210c3aec709d0bd7a1c1479",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:4811e5c7d3c392f81c8f6800dc47507e",
+          "degree": 67,
+          "crossCommunityDegree": 62,
+          "distinctOtherCommunities": 27,
+          "distinctNeighbourCommunities": 28,
+          "participationCoefficient": 0.9298284695923368
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:ee16023d8500650e680eaeef94201f8d",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c2264b56c242dce8f95e23d2810727bc",
+          "degree": 63,
+          "crossCommunityDegree": 57,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.9297052154195011
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:e4297c7c43efb0c2ec9b865306a2328a",
+          "componentId": "res:0002748d34a0c25d1b96c601005eda67",
+          "communityId": "res:df531c52ed1b732d041f11783539ac15",
+          "degree": 52,
+          "crossCommunityDegree": 43,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9289940828402367
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:df531c52ed1b732d041f11783539ac15",
+          "componentId": "res:0002748d34a0c25d1b96c601005eda67",
+          "communityId": "res:df531c52ed1b732d041f11783539ac15",
+          "degree": 42,
+          "crossCommunityDegree": 35,
+          "distinctOtherCommunities": 21,
+          "distinctNeighbourCommunities": 22,
+          "participationCoefficient": 0.9285714285714286
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:f4e62a7aaaf62a11e471e4ca596670fa",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:5ee3cb1958ff856e398cbe2a7e53abad",
+          "degree": 72,
+          "crossCommunityDegree": 65,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9278549382716049
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:fb447f9d06ae5faa2082dbcc33d9e3a5",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:cfd53bdede7ec536b09bf8a6404a9ebf",
+          "degree": 32,
+          "crossCommunityDegree": 31,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.927734375
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:cca578b04da972ff854e2514043e5cf6",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:3c138dc00c5fc44e9d680b03f12f1653",
+          "degree": 94,
+          "crossCommunityDegree": 79,
+          "distinctOtherCommunities": 28,
+          "distinctNeighbourCommunities": 29,
+          "participationCoefficient": 0.9264373019465821
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:ddb1cd58b2d3113ed18b2692c69679d9",
+          "componentId": "res:00dd83ba6759deb435a8988668a30751",
+          "communityId": "res:ddb1cd58b2d3113ed18b2692c69679d9",
+          "degree": 38,
+          "crossCommunityDegree": 34,
+          "distinctOtherCommunities": 14,
+          "distinctNeighbourCommunities": 15,
+          "participationCoefficient": 0.925207756232687
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:cdf65a7b03fde2f4f70e167694b0af4f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:cdf65a7b03fde2f4f70e167694b0af4f",
+          "degree": 62,
+          "crossCommunityDegree": 60,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9250780437044746
+        }
+      ]
+    },
+    "table.community": {
+      "rows": 411719,
+      "parquetFiles": 37,
+      "contentHashSum": "-3689545584507293111257",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/tables/community"
+    },
+    "table.researcher_community": {
+      "rows": 1634359,
+      "parquetFiles": 70,
+      "contentHashSum": "9633961770363988196584",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/tables/researcher_community"
+    },
+    "table.cross_community_edge": {
+      "rows": 1456785,
+      "parquetFiles": 58,
+      "contentHashSum": "7601904594310071753679",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/tables/cross_community_edge"
+    },
+    "table.researcher_bridge": {
+      "rows": 1634359,
+      "parquetFiles": 71,
+      "contentHashSum": "-360300328316447169388",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/tables/researcher_bridge"
+    },
+    "table.benchmark_pair": {
+      "rows": 40,
+      "parquetFiles": 6,
+      "contentHashSum": "67626893397245351519",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/tables/benchmark_pair"
+    },
+    "table.path_hop": {
+      "rows": 161,
+      "parquetFiles": 18,
+      "contentHashSum": "120858879004337598289",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/tables/path_hop"
+    },
+    "table.path_length_sample": {
+      "rows": 354,
+      "parquetFiles": 2,
+      "contentHashSum": "33784959913468188304",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-3/tables/path_length_sample"
+    },
+    "[true/1000-2027] graph": {
+      "nodes": 419446,
+      "edges": 1261127
+    },
+    "[true/1000-2027] communities": {
+      "communities": 104827,
+      "singletonCommunities": 20631,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        11,
+        257
+      ],
+      "sizeBuckets": {
+        "1": 20631,
+        "2": 28301,
+        "3-5": 37524,
+        "6-10": 12677,
+        "11-20": 4204,
+        "21-50": 1311,
+        "51-100": 154,
+        "101-300": 25
+      },
+      "crossCommunityEdges": 479230,
+      "crossCommunityEdgeFraction": 0.38000137971829956,
+      "iterations": 18,
+      "converged": true,
+      "changesPerIteration": [
+        286083,
+        56063,
+        15984,
+        5576,
+        2100,
+        797,
+        379,
+        184,
+        78,
+        53,
+        55,
+        33,
+        3,
+        2,
+        4,
+        1,
+        1,
+        0
+      ]
+    },
+    "[true/1000-2027] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0.31999999999999995,
+        0.7777777777777778,
+        0.9810699588477366
+      ],
+      "researchersWithPositiveParticipation": 229908,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        1,
+        10,
+        280
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:f9e5fa3f80db02f13918482ef0032a8e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:0862e04b8442950504f1d5b90cc0a4ed",
+          "degree": 135,
+          "crossCommunityDegree": 126,
+          "distinctOtherCommunities": 77,
+          "distinctNeighbourCommunities": 78,
+          "participationCoefficient": 0.9810699588477366
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:bd69d46a5b1794674e6768d37328722a",
+          "degree": 266,
+          "crossCommunityDegree": 245,
+          "distinctOtherCommunities": 113,
+          "distinctNeighbourCommunities": 114,
+          "participationCoefficient": 0.9798462321216576
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "degree": 201,
+          "crossCommunityDegree": 180,
+          "distinctOtherCommunities": 95,
+          "distinctNeighbourCommunities": 96,
+          "participationCoefficient": 0.9746788445830549
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:c50320b2a15c8636523a4591460ef8c5",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:9962015eb77a08dba70a26b59baaedb4",
+          "degree": 134,
+          "crossCommunityDegree": 124,
+          "distinctOtherCommunities": 67,
+          "distinctNeighbourCommunities": 68,
+          "participationCoefficient": 0.9746045889953219
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:f224d9e4593d86430c91bf9e3cbd638b",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:ea881cc4832693ea552f0ace628c306f",
+          "degree": 77,
+          "crossCommunityDegree": 76,
+          "distinctOtherCommunities": 47,
+          "distinctNeighbourCommunities": 48,
+          "participationCoefficient": 0.9735199865069994
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:d12c6cb90c90bf624bc88ae691d3b87e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:d12c6cb90c90bf624bc88ae691d3b87e",
+          "degree": 113,
+          "crossCommunityDegree": 106,
+          "distinctOtherCommunities": 59,
+          "distinctNeighbourCommunities": 60,
+          "participationCoefficient": 0.972981439423604
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:c93611bd1d82cd1a6b6c7b7d0792507f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:bd29729b0bf09be299f20674d1564588",
+          "degree": 158,
+          "crossCommunityDegree": 139,
+          "distinctOtherCommunities": 91,
+          "distinctNeighbourCommunities": 92,
+          "participationCoefficient": 0.9729210062489986
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:b9f28258a6e43e72d5db1a2ad02b8e18",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:7c0b94538e69a2c55ae8cfbff659a854",
+          "degree": 103,
+          "crossCommunityDegree": 94,
+          "distinctOtherCommunities": 59,
+          "distinctNeighbourCommunities": 60,
+          "participationCoefficient": 0.9721934206805543
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:b7d7b5a6be85ab8578f24f67e8baa603",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:b7d7b5a6be85ab8578f24f67e8baa603",
+          "degree": 160,
+          "crossCommunityDegree": 145,
+          "distinctOtherCommunities": 79,
+          "distinctNeighbourCommunities": 80,
+          "participationCoefficient": 0.97171875
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "degree": 123,
+          "crossCommunityDegree": 113,
+          "distinctOtherCommunities": 64,
+          "distinctNeighbourCommunities": 65,
+          "participationCoefficient": 0.9712472734483443
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:c356cae04bde69a0297c97d48e39c96e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:4009a7acf87ea6ffcd03704820773335",
+          "degree": 122,
+          "crossCommunityDegree": 112,
+          "distinctOtherCommunities": 57,
+          "distinctNeighbourCommunities": 58,
+          "participationCoefficient": 0.9701693093254502
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:95eb12b5c509698a96992cf64dbb88ed",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:95eb12b5c509698a96992cf64dbb88ed",
+          "degree": 128,
+          "crossCommunityDegree": 121,
+          "distinctOtherCommunities": 56,
+          "distinctNeighbourCommunities": 57,
+          "participationCoefficient": 0.969970703125
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:f9b6c3177dd7123979765580cd22167b",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:d8352858f210c3aec709d0bd7a1c1479",
+          "degree": 99,
+          "crossCommunityDegree": 89,
+          "distinctOtherCommunities": 60,
+          "distinctNeighbourCommunities": 61,
+          "participationCoefficient": 0.9682685440261198
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:e437cbf6eab499eb5e76d7ff821b7e17",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:d6986250688fb85c968c90015eae0f36",
+          "degree": 164,
+          "crossCommunityDegree": 146,
+          "distinctOtherCommunities": 77,
+          "distinctNeighbourCommunities": 78,
+          "participationCoefficient": 0.9682480666270077
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:ea8d449acbe6a9ec1d19b3533c669a5a",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:ea8d449acbe6a9ec1d19b3533c669a5a",
+          "degree": 173,
+          "crossCommunityDegree": 157,
+          "distinctOtherCommunities": 68,
+          "distinctNeighbourCommunities": 69,
+          "participationCoefficient": 0.9680911490527582
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:61eab55230b6cf850bb7d25323dfa644",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:61eab55230b6cf850bb7d25323dfa644",
+          "degree": 86,
+          "crossCommunityDegree": 80,
+          "distinctOtherCommunities": 47,
+          "distinctNeighbourCommunities": 48,
+          "participationCoefficient": 0.9680908599242835
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:e87511c296468ef3dc2582196cf7125b",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:ace4b520193baba9cf331e2a339d23be",
+          "degree": 103,
+          "crossCommunityDegree": 97,
+          "distinctOtherCommunities": 48,
+          "distinctNeighbourCommunities": 49,
+          "participationCoefficient": 0.9676689603167122
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:eba6254b7d4713d2a73cec156307b191",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:48792ec2b85feb42881b75974bf57479",
+          "degree": 93,
+          "crossCommunityDegree": 88,
+          "distinctOtherCommunities": 51,
+          "distinctNeighbourCommunities": 52,
+          "participationCoefficient": 0.9672794542721702
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:a2395dc8379998815b3d22caf4f397ba",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:671abcf2f3adc01e2bb51119b22d144a",
+          "degree": 65,
+          "crossCommunityDegree": 61,
+          "distinctOtherCommunities": 39,
+          "distinctNeighbourCommunities": 40,
+          "participationCoefficient": 0.9671005917159763
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:bf26f8f4d9f4048a1ad28e87e1c8b431",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:761eefacbb05924abaac0a85b53b1099",
+          "degree": 174,
+          "crossCommunityDegree": 162,
+          "distinctOtherCommunities": 69,
+          "distinctNeighbourCommunities": 70,
+          "participationCoefficient": 0.9663760073985995
+        }
+      ]
+    },
+    "[true/1000-2027] paths.selection": {
+      "seed": 20261114,
+      "rule": "hash = xxhash64(seed, id) ascending, ties by id; sample = first sampleSources members of the largest component (largest size, then smallest componentId); benchmark sources = first 2 of the sample; targets of a benchmark source = for each distance d in {1,2,3,4,5,6,eccentricity}, the reachable node at distance d with the smallest hash; small components = 3 components of size 3..20 with the smallest xxhash64(seed, componentId), source = smallest-hash member, target = farthest member (ties smallest hash); crossing pairs = (benchmark source 1, small source 1), (small source 1, small source 2), (benchmark source 2, smallest-hash singleton researcher)",
+      "largestComponentId": "res:00000eeb6482a6ba752ed24176756947",
+      "largestComponentSize": 316734,
+      "sampleSources": [
+        "res:a80be59cfe571dcea3e77d8109540441",
+        "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "res:f945a0f9d30cf94479dc598ee8ca1905",
+        "res:193f8a79b864cd23ae4ea6ba38640437",
+        "res:4c89d92fd10bce529bbe30e47bb911f7",
+        "res:be22cba0963839582d70b2e7a6384666",
+        "res:965cd9108d948ef5558fce5895f9a07c",
+        "res:61ee008f33124b5037bb57de567328f8",
+        "res:e55ec3ae7f89d8f4c288de5632bd0932",
+        "res:cbc652a6a103979aaf70bb0b0f87494c"
+      ],
+      "smallComponents": [
+        "res:39ed43256b66bda8e24043d2743d67ac",
+        "res:6c0000c9375d81e5cbf83d01b31b3487",
+        "res:40d24f780ad2d5222ccec5990155710e"
+      ]
+    },
+    "[true/1000-2027] paths.bfs": {
+      "sources": 13,
+      "levels": 20,
+      "newNodesPerLevel": [
+        84,
+        755,
+        6668,
+        41764,
+        176768,
+        458456,
+        720157,
+        797856,
+        563209,
+        258476,
+        94563,
+        31850,
+        10720,
+        3903,
+        1427,
+        475,
+        160,
+        45,
+        9,
+        0
+      ]
+    },
+    "[true/1000-2027] paths.benchmark": [
+      {
+        "pairId": "L1-d1",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:04c37917bbdb201b1f437d9d529eb980",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "L1-d17",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:b7b52254c99a56c0edb57865a5a4333a",
+        "status": "path-found",
+        "length": 17
+      },
+      {
+        "pairId": "L1-d2",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:b42f0b6d39a65a7218e3fe4f458632f7",
+        "status": "path-found",
+        "length": 2
+      },
+      {
+        "pairId": "L1-d3",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:6bde9a28b896f686f623069fd6c17112",
+        "status": "path-found",
+        "length": 3
+      },
+      {
+        "pairId": "L1-d4",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:7b7799c7b602ec130060cf3f11c2cdab",
+        "status": "path-found",
+        "length": 4
+      },
+      {
+        "pairId": "L1-d5",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:61ee008f33124b5037bb57de567328f8",
+        "status": "path-found",
+        "length": 5
+      },
+      {
+        "pairId": "L1-d6",
+        "kind": "within-largest-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "status": "path-found",
+        "length": 6
+      },
+      {
+        "pairId": "L2-d1",
+        "kind": "within-largest-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:2cc9d7a71b3359a2a684745ed857ddb8",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "L2-d18",
+        "kind": "within-largest-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:62ec33730a6a09227f9cc985034336d6",
+        "status": "path-found",
+        "length": 18
+      },
+      {
+        "pairId": "L2-d2",
+        "kind": "within-largest-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:b9a9ce7f12a25cbc8f870a260dcdae89",
+        "status": "path-found",
+        "length": 2
+      },
+      {
+        "pairId": "L2-d3",
+        "kind": "within-largest-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:974ff2d0c72a6bc7c163460a7efb88b2",
+        "status": "path-found",
+        "length": 3
+      },
+      {
+        "pairId": "L2-d4",
+        "kind": "within-largest-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:15f05173fd2046083c8090dc5876570a",
+        "status": "path-found",
+        "length": 4
+      },
+      {
+        "pairId": "L2-d5",
+        "kind": "within-largest-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:01b05741b86080d144b0613cb27fab2a",
+        "status": "path-found",
+        "length": 5
+      },
+      {
+        "pairId": "L2-d6",
+        "kind": "within-largest-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:a80be59cfe571dcea3e77d8109540441",
+        "status": "path-found",
+        "length": 6
+      },
+      {
+        "pairId": "S1",
+        "kind": "within-small-component",
+        "source": "res:39ed43256b66bda8e24043d2743d67ac",
+        "target": "res:3b9a55cdc01475ca0ae44ba91725b86e",
+        "status": "path-found",
+        "length": 2
+      },
+      {
+        "pairId": "S2",
+        "kind": "within-small-component",
+        "source": "res:6c0000c9375d81e5cbf83d01b31b3487",
+        "target": "res:d2923dbc8079f5bc823701314863f75a",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "S3",
+        "kind": "within-small-component",
+        "source": "res:40d24f780ad2d5222ccec5990155710e",
+        "target": "res:9bd2815daf633440bc86487980c32007",
+        "status": "path-found",
+        "length": 1
+      },
+      {
+        "pairId": "X1",
+        "kind": "cross-component",
+        "source": "res:a80be59cfe571dcea3e77d8109540441",
+        "target": "res:39ed43256b66bda8e24043d2743d67ac",
+        "status": "no-path: different components (res:00000eeb6482a6ba752ed24176756947 vs res:39ed43256b66bda8e24043d2743d67ac) in this mode and window",
+        "length": null
+      },
+      {
+        "pairId": "X2",
+        "kind": "cross-component",
+        "source": "res:39ed43256b66bda8e24043d2743d67ac",
+        "target": "res:6c0000c9375d81e5cbf83d01b31b3487",
+        "status": "no-path: different components (res:39ed43256b66bda8e24043d2743d67ac vs res:6c0000c9375d81e5cbf83d01b31b3487) in this mode and window",
+        "length": null
+      },
+      {
+        "pairId": "X3",
+        "kind": "cross-component",
+        "source": "res:61d282b0d1c8a2c32c34ceadf65fbb10",
+        "target": "res:bd137d774161d19ebda919743eedef2b",
+        "status": "no-path: different components (res:00000eeb6482a6ba752ed24176756947 vs res:bd137d774161d19ebda919743eedef2b) in this mode and window",
+        "length": null
+      }
+    ],
+    "[true/1000-2027] paths.evidence": {
+      "hops": 81,
+      "supportingWorkRefs": 128
+    },
+    "[true/1000-2027] paths.largestComponentEstimate": {
+      "componentId": "res:00000eeb6482a6ba752ed24176756947",
+      "method": "exact BFS distances from a seeded uniform sample of source researchers to every reachable researcher in the component; average path length = mean over all (sampled source, target) pairs; standard error = sd of per-source means / sqrt(sources); effective diameter = interpolated 90th percentile of those distances",
+      "sampleSources": 10,
+      "seed": 20261114,
+      "pairsMeasured": 3167330,
+      "averagePathLength": 7.750975742975945,
+      "standardError": 0.2721181708707884,
+      "effectiveDiameter90": 9.328444420371717,
+      "maxObservedDistance": 19,
+      "limitations": "a lower bound on the true diameter; sources are uniform over researchers, so the estimate weights hubs and periphery by their share of researchers; with 10 sources the standard error describes source-to-source variation only"
+    },
+    "[true/2011-2015] graph": {
+      "nodes": 108901,
+      "edges": 241004
+    },
+    "[true/2011-2015] communities": {
+      "communities": 31103,
+      "singletonCommunities": 5514,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        9,
+        76
+      ],
+      "sizeBuckets": {
+        "1": 5514,
+        "2": 8568,
+        "3-5": 12627,
+        "6-10": 3470,
+        "11-20": 779,
+        "21-50": 138,
+        "51-100": 7
+      },
+      "crossCommunityEdges": 62753,
+      "crossCommunityEdgeFraction": 0.2603815704303663,
+      "iterations": 11,
+      "converged": true,
+      "changesPerIteration": [
+        72410,
+        10577,
+        2554,
+        846,
+        257,
+        137,
+        54,
+        18,
+        7,
+        1,
+        0
+      ]
+    },
+    "[true/2011-2015] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0,
+        0.6666666666666667,
+        0.9453758788534343
+      ],
+      "researchersWithPositiveParticipation": 42420,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        0,
+        5,
+        114
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:484cb0b39cb668fda1901410de18bd18",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:484cb0b39cb668fda1901410de18bd18",
+          "degree": 43,
+          "crossCommunityDegree": 39,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9453758788534343
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:72efcad686184cb9731a035b64f45aa3",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:72efcad686184cb9731a035b64f45aa3",
+          "degree": 128,
+          "crossCommunityDegree": 114,
+          "distinctOtherCommunities": 42,
+          "distinctNeighbourCommunities": 43,
+          "participationCoefficient": 0.9371337890625
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:12d8d23e7b4ede6bd3f29ce6510791ef",
+          "degree": 74,
+          "crossCommunityDegree": 60,
+          "distinctOtherCommunities": 32,
+          "distinctNeighbourCommunities": 33,
+          "participationCoefficient": 0.9360847333820307
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:bd69d46a5b1794674e6768d37328722a",
+          "degree": 66,
+          "crossCommunityDegree": 57,
+          "distinctOtherCommunities": 24,
+          "distinctNeighbourCommunities": 25,
+          "participationCoefficient": 0.9357208448117539
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:dcb02685a34fe44b0ee2053bc8c6b492",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:901dff508679d654c91fa5d20baa560f",
+          "degree": 41,
+          "crossCommunityDegree": 37,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9351576442593694
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:55e9833037e41d1445a5af58edf2ce34",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:55e9833037e41d1445a5af58edf2ce34",
+          "degree": 42,
+          "crossCommunityDegree": 38,
+          "distinctOtherCommunities": 21,
+          "distinctNeighbourCommunities": 22,
+          "participationCoefficient": 0.9331065759637188
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:b2e69b5550208bc68b9d810d2f93b5fe",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:00dc9fae51a3a590e613ee2d24ae1196",
+          "degree": 44,
+          "crossCommunityDegree": 37,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9297520661157025
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "degree": 57,
+          "crossCommunityDegree": 48,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9295167743921207
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:fa1f4b09684a762252f8a98d17e10bed",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:6f779d4126e3807641c8f8ec306bec23",
+          "degree": 61,
+          "crossCommunityDegree": 54,
+          "distinctOtherCommunities": 25,
+          "distinctNeighbourCommunities": 26,
+          "participationCoefficient": 0.9293200752485891
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:c6296bb1b8a835cec3e96f793a404a29",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:a9dc80d8527d0e0e1ef4f597c13527b5",
+          "degree": 38,
+          "crossCommunityDegree": 33,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9279778393351801
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:401681afa1af37d5a9c3bb7373cbcda0",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:401681afa1af37d5a9c3bb7373cbcda0",
+          "degree": 43,
+          "crossCommunityDegree": 37,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9269875608436993
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:689b8be010e9c34e9be2b22ebd81b1d7",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:117878ae55601cdc3a48576400f5b9bd",
+          "degree": 63,
+          "crossCommunityDegree": 54,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9256739732930209
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:c245c995d9b03afc9475b89d4a6a8e01",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:5782cd6e5a9d751252e377eb049d21fe",
+          "degree": 21,
+          "crossCommunityDegree": 20,
+          "distinctOtherCommunities": 14,
+          "distinctNeighbourCommunities": 15,
+          "participationCoefficient": 0.9251700680272109
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:e899b2aff8735d5a6577a4916f2995e3",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:3a412f9bf101009c5bfdb18a704d7a3f",
+          "degree": 29,
+          "crossCommunityDegree": 27,
+          "distinctOtherCommunities": 15,
+          "distinctNeighbourCommunities": 16,
+          "participationCoefficient": 0.925089179548157
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:8adba600a22dd115335c5e6ec1a69d4a",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:1ce1fee1e5331c7bf1669c342a35bb40",
+          "degree": 53,
+          "crossCommunityDegree": 45,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9248843004627981
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:d19c110215e4cfa53c451f9a355e61ea",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:85415dca77fa7edfa3f73ceab8e105d0",
+          "degree": 27,
+          "crossCommunityDegree": 25,
+          "distinctOtherCommunities": 16,
+          "distinctNeighbourCommunities": 17,
+          "participationCoefficient": 0.9245541838134431
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:45d149f7153a81974532b177d445a7a4",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:45d149f7153a81974532b177d445a7a4",
+          "degree": 54,
+          "crossCommunityDegree": 44,
+          "distinctOtherCommunities": 24,
+          "distinctNeighbourCommunities": 25,
+          "participationCoefficient": 0.9238683127572016
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:efd5ee8e08b315fd605f3c6e45ec05e2",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:823f0222543802c3d07d6fe3170d87b2",
+          "degree": 22,
+          "crossCommunityDegree": 20,
+          "distinctOtherCommunities": 14,
+          "distinctNeighbourCommunities": 15,
+          "participationCoefficient": 0.9214876033057852
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:e57ac61b8c6bd5450b459c566a3c5131",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:3941267cb9273e72b24c92e8bf25ab3b",
+          "degree": 77,
+          "crossCommunityDegree": 64,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9208972845336482
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:43aa714c787d20e2a70804e390e608d9",
+          "componentId": "res:0005144ea52cbf0b9b1eed8628e0b4c5",
+          "communityId": "res:2ad5fbaba9c7259a1e2e3d145f249601",
+          "degree": 41,
+          "crossCommunityDegree": 34,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.9208804283164783
+        }
+      ]
+    },
+    "[true/2016-2020] graph": {
+      "nodes": 130801,
+      "edges": 339054
+    },
+    "[true/2016-2020] communities": {
+      "communities": 33546,
+      "singletonCommunities": 4345,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        10,
+        146
+      ],
+      "sizeBuckets": {
+        "1": 4345,
+        "2": 8790,
+        "3-5": 14625,
+        "6-10": 4470,
+        "11-20": 1070,
+        "21-50": 230,
+        "51-100": 15,
+        "101-300": 1
+      },
+      "crossCommunityEdges": 89800,
+      "crossCommunityEdgeFraction": 0.2648545659393489,
+      "iterations": 16,
+      "converged": true,
+      "changesPerIteration": [
+        91118,
+        12672,
+        3275,
+        1157,
+        398,
+        176,
+        62,
+        29,
+        7,
+        6,
+        4,
+        3,
+        4,
+        6,
+        1,
+        0
+      ]
+    },
+    "[true/2016-2020] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0,
+        0.6933333333333334,
+        0.9541927941332766
+      ],
+      "researchersWithPositiveParticipation": 55462,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        0,
+        6,
+        132
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:ea53e654c22c3fe45b0cc08b38ea5543",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:31be7f6303562be64dd7d0754e2d30ad",
+          "degree": 97,
+          "crossCommunityDegree": 88,
+          "distinctOtherCommunities": 37,
+          "distinctNeighbourCommunities": 38,
+          "participationCoefficient": 0.9541927941332766
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:b3d336e442fb7fd2cc5cf36217e6b409",
+          "degree": 78,
+          "crossCommunityDegree": 68,
+          "distinctOtherCommunities": 36,
+          "distinctNeighbourCommunities": 37,
+          "participationCoefficient": 0.9533201840894149
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:6d424c17c839f8e523e8e054ce9905e2",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:6d424c17c839f8e523e8e054ce9905e2",
+          "degree": 74,
+          "crossCommunityDegree": 68,
+          "distinctOtherCommunities": 30,
+          "distinctNeighbourCommunities": 31,
+          "participationCoefficient": 0.9517896274653032
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:74b884fe8c85429bc3b71eaa9cf21657",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:43ce4a6c3104e5febe5579a2ab5e9085",
+          "degree": 48,
+          "crossCommunityDegree": 43,
+          "distinctOtherCommunities": 24,
+          "distinctNeighbourCommunities": 25,
+          "participationCoefficient": 0.9470486111111112
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:cb8e2efe60e6f1df4ad38c20ecfdaa4e",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:cb8e2efe60e6f1df4ad38c20ecfdaa4e",
+          "degree": 73,
+          "crossCommunityDegree": 63,
+          "distinctOtherCommunities": 27,
+          "distinctNeighbourCommunities": 28,
+          "participationCoefficient": 0.940514167761306
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:f9b6c3177dd7123979765580cd22167b",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:d8352858f210c3aec709d0bd7a1c1479",
+          "degree": 41,
+          "crossCommunityDegree": 34,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9339678762641285
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:85bd9b198132abfeec43f27dd40f5e71",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:11cfd9ec7c43c9324103e77d79c34921",
+          "degree": 47,
+          "crossCommunityDegree": 42,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9325486645540969
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:f0f016f8b444268e63b427f541960150",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:2083fc8b7bf9ab8e06dd3d8a5b347426",
+          "degree": 28,
+          "crossCommunityDegree": 24,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9311224489795918
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:5e84b111835a5de4f1789c0200f17b47",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:55e9833037e41d1445a5af58edf2ce34",
+          "degree": 53,
+          "crossCommunityDegree": 47,
+          "distinctOtherCommunities": 21,
+          "distinctNeighbourCommunities": 22,
+          "participationCoefficient": 0.9291562833748666
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:76f1a369c313e029c667be71dba5500e",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:5507ea158cf8b549b093fb0187bb4f9c",
+          "degree": 70,
+          "crossCommunityDegree": 56,
+          "distinctOtherCommunities": 32,
+          "distinctNeighbourCommunities": 33,
+          "participationCoefficient": 0.9289795918367347
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:d2b24307d70513c2be0b5d7f25a3816b",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:72b2e30b718bab8a8b32fdc77402af07",
+          "degree": 43,
+          "crossCommunityDegree": 40,
+          "distinctOtherCommunities": 16,
+          "distinctNeighbourCommunities": 17,
+          "participationCoefficient": 0.9280692266089778
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:6f403255dd637df70a2a0aa57e0d7232",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:6468bacabae5ebe94ec4975855da95d0",
+          "degree": 21,
+          "crossCommunityDegree": 19,
+          "distinctOtherCommunities": 15,
+          "distinctNeighbourCommunities": 16,
+          "participationCoefficient": 0.9251700680272109
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:eba6d01d37e708e68f0928e054c7afa5",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:1ca4b688cea2a454f40d4db53cd7ead8",
+          "degree": 40,
+          "crossCommunityDegree": 36,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.925
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:6ac45d46bed8dae1b0fdd9f1b6b6083b",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:6ac45d46bed8dae1b0fdd9f1b6b6083b",
+          "degree": 36,
+          "crossCommunityDegree": 29,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9243827160493827
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:f3f7064f23eb3df19727675371b31b42",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:d12c6cb90c90bf624bc88ae691d3b87e",
+          "degree": 75,
+          "crossCommunityDegree": 62,
+          "distinctOtherCommunities": 25,
+          "distinctNeighbourCommunities": 26,
+          "participationCoefficient": 0.9240888888888888
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:42c85c577cb895738e3ea35dd4faf056",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:01bdc4bd9fc98cb7c9cacc07407ee191",
+          "degree": 34,
+          "crossCommunityDegree": 31,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9238754325259515
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:6efdd21ceee161a69066a6a937c7995a",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:6efdd21ceee161a69066a6a937c7995a",
+          "degree": 38,
+          "crossCommunityDegree": 35,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9238227146814404
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:edb27dcc4909aafb6605d9142c0c3c28",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:e09eb01102c2d30bfc772da367b2e0de",
+          "degree": 67,
+          "crossCommunityDegree": 60,
+          "distinctOtherCommunities": 20,
+          "distinctNeighbourCommunities": 21,
+          "participationCoefficient": 0.9235910002227667
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:bad04132831393a577f35d3dd736decb",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:6bff63c2f2c0a72157b2e1047a56a525",
+          "degree": 28,
+          "crossCommunityDegree": 26,
+          "distinctOtherCommunities": 15,
+          "distinctNeighbourCommunities": 16,
+          "participationCoefficient": 0.923469387755102
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:46eabf785a9d78b20ae7a36805161aa2",
+          "componentId": "res:000091f5887d6913a6f8a4d881bd3aa7",
+          "communityId": "res:1e78e67f2970d3adb22fb95195233791",
+          "degree": 99,
+          "crossCommunityDegree": 87,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9229670441791654
+        }
+      ]
+    },
+    "[true/2021-2025] graph": {
+      "nodes": 136813,
+      "edges": 406140
+    },
+    "[true/2021-2025] communities": {
+      "communities": 31169,
+      "singletonCommunities": 2585,
+      "sizeMinMedianP95Max": [
+        1,
+        3,
+        11,
+        89
+      ],
+      "sizeBuckets": {
+        "1": 2585,
+        "2": 7202,
+        "3-5": 14570,
+        "6-10": 5209,
+        "11-20": 1290,
+        "21-50": 286,
+        "51-100": 27
+      },
+      "crossCommunityEdges": 105283,
+      "crossCommunityEdgeFraction": 0.2592283449056975,
+      "iterations": 10,
+      "converged": true,
+      "changesPerIteration": [
+        99837,
+        12488,
+        3526,
+        1209,
+        449,
+        152,
+        74,
+        28,
+        6,
+        0
+      ]
+    },
+    "[true/2021-2025] bridges": {
+      "participationMinMedianP95Max(degree>0)": [
+        0,
+        0,
+        0.6942148760330579,
+        0.9596623650677705
+      ],
+      "researchersWithPositiveParticipation": 61812,
+      "crossCommunityDegreeMinMedianP95Max": [
+        0,
+        0,
+        7,
+        158
+      ],
+      "top": [
+        {
+          "rank": 1,
+          "researcherId": "res:bd69d46a5b1794674e6768d37328722a",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:3142d82329c28faa7c1d766f5aba1238",
+          "degree": 111,
+          "crossCommunityDegree": 108,
+          "distinctOtherCommunities": 37,
+          "distinctNeighbourCommunities": 38,
+          "participationCoefficient": 0.9596623650677705
+        },
+        {
+          "rank": 2,
+          "researcherId": "res:fd48b63319d08cce1c0e152b7d3b0c53",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:a181396971661f086608afee94e2da53",
+          "degree": 48,
+          "crossCommunityDegree": 46,
+          "distinctOtherCommunities": 24,
+          "distinctNeighbourCommunities": 25,
+          "participationCoefficient": 0.9487847222222222
+        },
+        {
+          "rank": 3,
+          "researcherId": "res:8013d73070fc09c011203988ae1c32e9",
+          "componentId": "res:0002748d34a0c25d1b96c601005eda67",
+          "communityId": "res:1aee7f40e8083c07708b4e15ca698161",
+          "degree": 46,
+          "crossCommunityDegree": 41,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.945179584120983
+        },
+        {
+          "rank": 4,
+          "researcherId": "res:eba6254b7d4713d2a73cec156307b191",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:48792ec2b85feb42881b75974bf57479",
+          "degree": 71,
+          "crossCommunityDegree": 62,
+          "distinctOtherCommunities": 30,
+          "distinctNeighbourCommunities": 31,
+          "participationCoefficient": 0.9450505852013489
+        },
+        {
+          "rank": 5,
+          "researcherId": "res:c1d5ef959494b70d9cb955a3d5034c0f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c1d5ef959494b70d9cb955a3d5034c0f",
+          "degree": 46,
+          "crossCommunityDegree": 43,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.944234404536862
+        },
+        {
+          "rank": 6,
+          "researcherId": "res:c93611bd1d82cd1a6b6c7b7d0792507f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c93611bd1d82cd1a6b6c7b7d0792507f",
+          "degree": 52,
+          "crossCommunityDegree": 45,
+          "distinctOtherCommunities": 24,
+          "distinctNeighbourCommunities": 25,
+          "participationCoefficient": 0.9437869822485208
+        },
+        {
+          "rank": 7,
+          "researcherId": "res:ea8d449acbe6a9ec1d19b3533c669a5a",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:7d2c5d73b40f1a141400cbb0dcfbfa80",
+          "degree": 101,
+          "crossCommunityDegree": 85,
+          "distinctOtherCommunities": 35,
+          "distinctNeighbourCommunities": 36,
+          "participationCoefficient": 0.9397117929614743
+        },
+        {
+          "rank": 8,
+          "researcherId": "res:d3592e8c270dfecad1582817952aee39",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c33cd86b1cafd699bbe609249b72906c",
+          "degree": 94,
+          "crossCommunityDegree": 90,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9393390674513354
+        },
+        {
+          "rank": 9,
+          "researcherId": "res:bf6a7d5c9737f288272308326b30ef7f",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:a79bb5609887bf50aa66a89938a8e3c4",
+          "degree": 65,
+          "crossCommunityDegree": 53,
+          "distinctOtherCommunities": 29,
+          "distinctNeighbourCommunities": 30,
+          "participationCoefficient": 0.9372781065088758
+        },
+        {
+          "rank": 10,
+          "researcherId": "res:f9e5fa3f80db02f13918482ef0032a8e",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:288e18b99531bcbaa632b4eee1c3c051",
+          "degree": 49,
+          "crossCommunityDegree": 45,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9337775926697209
+        },
+        {
+          "rank": 11,
+          "researcherId": "res:a8ae26e8bdf156d87f5d5f8a3abe9a78",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:484cb0b39cb668fda1901410de18bd18",
+          "degree": 45,
+          "crossCommunityDegree": 38,
+          "distinctOtherCommunities": 22,
+          "distinctNeighbourCommunities": 23,
+          "participationCoefficient": 0.9323456790123457
+        },
+        {
+          "rank": 12,
+          "researcherId": "res:d5a9949bf42c2624014845c36ccefdc4",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:59e2aebe278340e5f4b11b5ab0449b21",
+          "degree": 64,
+          "crossCommunityDegree": 60,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.931640625
+        },
+        {
+          "rank": 13,
+          "researcherId": "res:fb447f9d06ae5faa2082dbcc33d9e3a5",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:cfd53bdede7ec536b09bf8a6404a9ebf",
+          "degree": 32,
+          "crossCommunityDegree": 31,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.931640625
+        },
+        {
+          "rank": 14,
+          "researcherId": "res:bf526d1c12f373de8ff0b71a571cc636",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:1d820cb07f64cae0e912a3d09245835e",
+          "degree": 86,
+          "crossCommunityDegree": 76,
+          "distinctOtherCommunities": 30,
+          "distinctNeighbourCommunities": 31,
+          "participationCoefficient": 0.9310438074634938
+        },
+        {
+          "rank": 15,
+          "researcherId": "res:e4297c7c43efb0c2ec9b865306a2328a",
+          "componentId": "res:0002748d34a0c25d1b96c601005eda67",
+          "communityId": "res:df531c52ed1b732d041f11783539ac15",
+          "degree": 52,
+          "crossCommunityDegree": 43,
+          "distinctOtherCommunities": 23,
+          "distinctNeighbourCommunities": 24,
+          "participationCoefficient": 0.9304733727810651
+        },
+        {
+          "rank": 16,
+          "researcherId": "res:8141a1f5e3393d4cfd9aba877b460707",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:d7e31de10ae05cf5ca2a9932defabb13",
+          "degree": 46,
+          "crossCommunityDegree": 40,
+          "distinctOtherCommunities": 19,
+          "distinctNeighbourCommunities": 20,
+          "participationCoefficient": 0.9300567107750473
+        },
+        {
+          "rank": 17,
+          "researcherId": "res:d8352858f210c3aec709d0bd7a1c1479",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:4811e5c7d3c392f81c8f6800dc47507e",
+          "degree": 67,
+          "crossCommunityDegree": 62,
+          "distinctOtherCommunities": 27,
+          "distinctNeighbourCommunities": 28,
+          "participationCoefficient": 0.9298284695923368
+        },
+        {
+          "rank": 18,
+          "researcherId": "res:ee16023d8500650e680eaeef94201f8d",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:c2264b56c242dce8f95e23d2810727bc",
+          "degree": 63,
+          "crossCommunityDegree": 57,
+          "distinctOtherCommunities": 17,
+          "distinctNeighbourCommunities": 18,
+          "participationCoefficient": 0.9297052154195011
+        },
+        {
+          "rank": 19,
+          "researcherId": "res:3d750ec137aee91496eab07ccf6da212",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:3d750ec137aee91496eab07ccf6da212",
+          "degree": 46,
+          "crossCommunityDegree": 43,
+          "distinctOtherCommunities": 18,
+          "distinctNeighbourCommunities": 19,
+          "participationCoefficient": 0.9291115311909263
+        },
+        {
+          "rank": 20,
+          "researcherId": "res:3cb35c2535a7f62faeac746e9b474cb7",
+          "componentId": "res:00000eeb6482a6ba752ed24176756947",
+          "communityId": "res:3cb35c2535a7f62faeac746e9b474cb7",
+          "degree": 28,
+          "crossCommunityDegree": 25,
+          "distinctOtherCommunities": 15,
+          "distinctNeighbourCommunities": 16,
+          "participationCoefficient": 0.9285714285714286
+        }
+      ]
+    },
+    "provenance.inputRecordCountRecount": 12140191
+  },
+  "deltaTrueMinusFalse": [
+    {
+      "window": "1000-2027",
+      "measure": "communities",
+      "false": 111130,
+      "true": 104827,
+      "trueMinusFalse": -6303
+    },
+    {
+      "window": "1000-2027",
+      "measure": "largestCommunity",
+      "false": 298,
+      "true": 257,
+      "trueMinusFalse": -41
+    },
+    {
+      "window": "1000-2027",
+      "measure": "crossCommunityEdges",
+      "false": 468341,
+      "true": 479230,
+      "trueMinusFalse": 10889
+    },
+    {
+      "window": "1000-2027",
+      "measure": "lpaIterations",
+      "false": 18,
+      "true": 18,
+      "trueMinusFalse": 0
+    },
+    {
+      "window": "1000-2027",
+      "measure": "participationP95",
+      "false": 0.7604158216152874,
+      "true": 0.7777777777777778,
+      "trueMinusFalse": 0.017361956162490366
+    },
+    {
+      "window": "1000-2027",
+      "measure": "participationMax",
+      "false": 0.9811957898176767,
+      "true": 0.9810699588477366,
+      "trueMinusFalse": -1.2583096994012166E-4
+    },
+    {
+      "window": "1000-2027",
+      "measure": "topParticipation",
+      "false": 0.9811957898176767,
+      "true": 0.9810699588477366,
+      "trueMinusFalse": -1.2583096994012166E-4
+    },
+    {
+      "window": "1000-2027",
+      "measure": "averagePathLength",
+      "false": 7.852393688478542,
+      "true": 7.750975742975945,
+      "trueMinusFalse": -0.10141794550259675
+    },
+    {
+      "window": "1000-2027",
+      "measure": "effectiveDiameter90",
+      "false": 9.410816546698973,
+      "true": 9.328444420371717,
+      "trueMinusFalse": -0.08237212632725566
+    },
+    {
+      "window": "1000-2027",
+      "measure": "pathsFound",
+      "false": 17,
+      "true": 17,
+      "trueMinusFalse": 0
+    },
+    {
+      "window": "2011-2015",
+      "measure": "communities",
+      "false": 32034,
+      "true": 31103,
+      "trueMinusFalse": -931
+    },
+    {
+      "window": "2011-2015",
+      "measure": "largestCommunity",
+      "false": 90,
+      "true": 76,
+      "trueMinusFalse": -14
+    },
+    {
+      "window": "2011-2015",
+      "measure": "crossCommunityEdges",
+      "false": 61815,
+      "true": 62753,
+      "trueMinusFalse": 938
+    },
+    {
+      "window": "2011-2015",
+      "measure": "lpaIterations",
+      "false": 11,
+      "true": 11,
+      "trueMinusFalse": 0
+    },
+    {
+      "window": "2011-2015",
+      "measure": "participationP95",
+      "false": 0.6666666666666667,
+      "true": 0.6666666666666667,
+      "trueMinusFalse": 0
+    },
+    {
+      "window": "2011-2015",
+      "measure": "participationMax",
+      "false": 0.9525200876552228,
+      "true": 0.9453758788534343,
+      "trueMinusFalse": -0.007144208801788454
+    },
+    {
+      "window": "2011-2015",
+      "measure": "topParticipation",
+      "false": 0.9525200876552228,
+      "true": 0.9453758788534343,
+      "trueMinusFalse": -0.007144208801788454
+    },
+    {
+      "window": "2016-2020",
+      "measure": "communities",
+      "false": 35192,
+      "true": 33546,
+      "trueMinusFalse": -1646
+    },
+    {
+      "window": "2016-2020",
+      "measure": "largestCommunity",
+      "false": 141,
+      "true": 146,
+      "trueMinusFalse": 5
+    },
+    {
+      "window": "2016-2020",
+      "measure": "crossCommunityEdges",
+      "false": 87141,
+      "true": 89800,
+      "trueMinusFalse": 2659
+    },
+    {
+      "window": "2016-2020",
+      "measure": "lpaIterations",
+      "false": 13,
+      "true": 16,
+      "trueMinusFalse": 3
+    },
+    {
+      "window": "2016-2020",
+      "measure": "participationP95",
+      "false": 0.6666666666666667,
+      "true": 0.6933333333333334,
+      "trueMinusFalse": 0.026666666666666616
+    },
+    {
+      "window": "2016-2020",
+      "measure": "participationMax",
+      "false": 0.9549638395792241,
+      "true": 0.9541927941332766,
+      "trueMinusFalse": -7.710454459475269E-4
+    },
+    {
+      "window": "2016-2020",
+      "measure": "topParticipation",
+      "false": 0.9549638395792241,
+      "true": 0.9541927941332766,
+      "trueMinusFalse": -7.710454459475269E-4
+    },
+    {
+      "window": "2021-2025",
+      "measure": "communities",
+      "false": 32718,
+      "true": 31169,
+      "trueMinusFalse": -1549
+    },
+    {
+      "window": "2021-2025",
+      "measure": "largestCommunity",
+      "false": 95,
+      "true": 89,
+      "trueMinusFalse": -6
+    },
+    {
+      "window": "2021-2025",
+      "measure": "crossCommunityEdges",
+      "false": 102422,
+      "true": 105283,
+      "trueMinusFalse": 2861
+    },
+    {
+      "window": "2021-2025",
+      "measure": "lpaIterations",
+      "false": 13,
+      "true": 10,
+      "trueMinusFalse": -3
+    },
+    {
+      "window": "2021-2025",
+      "measure": "participationP95",
+      "false": 0.6666666666666667,
+      "true": 0.6942148760330579,
+      "trueMinusFalse": 0.02754820936639113
+    },
+    {
+      "window": "2021-2025",
+      "measure": "participationMax",
+      "false": 0.9606032625423208,
+      "true": 0.9596623650677705,
+      "trueMinusFalse": -9.40897474550284E-4
+    },
+    {
+      "window": "2021-2025",
+      "measure": "topParticipation",
+      "false": 0.9606032625423208,
+      "true": 0.9596623650677705,
+      "trueMinusFalse": -9.40897474550284E-4
+    }
+  ],
+  "invariants": [
+    {
+      "name": "round1-manifest-sha256",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "round1 manifest SHA-256 equals the configured value",
+      "examples": [
+        "f40778dbefbd5a86c994326f2b847f762e85cae301b4339cf393435ac513ce9e"
+      ]
+    },
+    {
+      "name": "round1-run-id",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "round1 run ID equals the configured value",
+      "examples": [
+        "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5"
+      ]
+    },
+    {
+      "name": "round1-status",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "round1 status is COMPLETE",
+      "examples": [
+        "COMPLETE"
+      ]
+    },
+    {
+      "name": "round2-flagged-manifest-sha256",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "round2-flagged manifest SHA-256 equals the configured value",
+      "examples": [
+        "d01fcaf3282c429a5eac39fb5965c9491ddc752a5ddf8636f98352b3fccbc2eb"
+      ]
+    },
+    {
+      "name": "round2-flagged-run-id",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "round2-flagged run ID equals the configured value",
+      "examples": [
+        "run:hmac-ebf594281dd77f6866104f3953ca7d74"
+      ]
+    },
+    {
+      "name": "round2-flagged-status",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "round2-flagged status is COMPLETE",
+      "examples": [
+        "COMPLETE"
+      ]
+    },
+    {
+      "name": "round2-references-round1",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "the round-2-flagged manifest names the same Round 1 run and manifest SHA-256",
+      "examples": []
+    },
+    {
+      "name": "path-window-is-a-round1-window",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "the path window is one of the Round 1 windows",
+      "examples": []
+    },
+    {
+      "name": "round2-flagged-schema.researcher_component",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of round2-flagged researcher_component missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round2-flagged-rows.researcher_component",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of round2-flagged researcher_component - its manifest count|",
+      "examples": [
+        "read=1634359 manifest=1634359"
+      ]
+    },
+    {
+      "name": "round2-flagged-schema.component",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of round2-flagged component missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round2-flagged-rows.component",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of round2-flagged component - its manifest count|",
+      "examples": [
+        "read=182240 manifest=182240"
+      ]
+    },
+    {
+      "name": "round1-schema.coauthor_edge",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of round1 coauthor_edge missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.coauthor_edge",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of round1 coauthor_edge - its manifest count|",
+      "examples": [
+        "read=4555959 manifest=4555959"
+      ]
+    },
+    {
+      "name": "round1-schema.coauthor_supporting_work",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of round1 coauthor_supporting_work missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.coauthor_supporting_work",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of round1 coauthor_supporting_work - its manifest count|",
+      "examples": [
+        "read=5642875 manifest=5642875"
+      ]
+    },
+    {
+      "name": "round1-schema.possible_same",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of round1 possible_same missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.possible_same",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of round1 possible_same - its manifest count|",
+      "examples": [
+        "read=124758 manifest=124758"
+      ]
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=18 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "bfs-finished",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "BFS ran out of new nodes within 100 levels",
+      "examples": [
+        "levels=20"
+      ]
+    },
+    {
+      "name": "bfs-stays-in-component",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "BFS reached a node outside the source's component",
+      "examples": []
+    },
+    {
+      "name": "same-component-pair-has-path",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "same-component benchmark pairs without a path",
+      "examples": []
+    },
+    {
+      "name": "cross-pair-components-differ",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "cross-component benchmark pairs that share a component",
+      "examples": []
+    },
+    {
+      "name": "path-hop-is-coauthor-edge",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "path hops that are not coauthor edges of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "path-hop-has-supporting-works",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "path hops without supporting works",
+      "examples": []
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=11 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=13 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=13 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=18 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "bfs-finished",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "BFS ran out of new nodes within 100 levels",
+      "examples": [
+        "levels=20"
+      ]
+    },
+    {
+      "name": "bfs-stays-in-component",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "BFS reached a node outside the source's component",
+      "examples": []
+    },
+    {
+      "name": "same-component-pair-has-path",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "same-component benchmark pairs without a path",
+      "examples": []
+    },
+    {
+      "name": "cross-pair-components-differ",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "cross-component benchmark pairs that share a component",
+      "examples": []
+    },
+    {
+      "name": "path-hop-is-coauthor-edge",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "path hops that are not coauthor edges of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "path-hop-has-supporting-works",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "path hops without supporting works",
+      "examples": []
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=11 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=16 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "edge-inside-one-component",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges whose ends are missing from researcher_component or lie in two components of this mode and window",
+      "examples": []
+    },
+    {
+      "name": "communities-converged",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": false,
+      "result": "PASS",
+      "description": "label propagation converged within 50 iterations (if not, the last state is kept)",
+      "examples": [
+        "iterations=10 lastChanges=0"
+      ]
+    },
+    {
+      "name": "community-inside-one-component",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "communities spanning two components",
+      "examples": []
+    },
+    {
+      "name": "participation-in-range",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "participation coefficients outside [0, 1)",
+      "examples": []
+    },
+    {
+      "name": "provenance-inputs-declared",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "inputs the run read (recorded by the input ledger) that are missing from the declared inputUris",
+      "examples": []
+    },
+    {
+      "name": "provenance-inputs-read",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "declared inputUris the run never read",
+      "examples": []
+    },
+    {
+      "name": "provenance-input-uris-counted",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "declared record inputs with no independent recount",
+      "examples": []
+    },
+    {
+      "name": "provenance-checked-equals-recount",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "record inputs whose in-run checked count differs from a fresh recount from storage",
+      "examples": []
+    },
+    {
+      "name": "provenance-input-record-count",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "written sidecars (read back) whose inputRecordCount differs from the independent recount, or whose inputUris differ from the declared list",
+      "examples": []
+    }
+  ],
+  "constructionGuards": [
+    {
+      "name": "path-hop-not-possible-same-only",
+      "scope": "false/1000-2027",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 3: a subset of path-hop-is-coauthor-edge (same null-edge rows, further filtered)"
+    },
+    {
+      "name": "path-hop-not-possible-same-only",
+      "scope": "true/1000-2027",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 3: a subset of path-hop-is-coauthor-edge (same null-edge rows, further filtered)"
+    }
+  ],
+  "joinAndExchangeOperators": {
+    "SortMergeJoin": 290,
+    "BroadcastHashJoin": 2861,
+    "ShuffledHashJoin": 5159,
+    "BroadcastNestedLoopJoin": 0,
+    "CartesianProduct": 0,
+    "Exchange hashpartitioning": 16210,
+    "Exchange rangepartitioning": 20,
+    "Exchange SinglePartition": 694,
+    "BroadcastExchange": 2861
+  },
+  "longestStageMs": 4182,
+  "totalShuffleReadBytes": 58972444265,
+  "totalShuffleWriteBytes": 58977172367
+}

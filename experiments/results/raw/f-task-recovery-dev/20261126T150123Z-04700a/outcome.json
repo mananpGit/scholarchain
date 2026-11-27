@@ -1,0 +1,20 @@
+{
+  "ended_utc": "2026-11-26T15:23:19.800Z",
+  "outcome": "completed",
+  "paid_upper_bound": 6,
+  "reason": null,
+  "repetitions": [
+    {
+      "rep": 1,
+      "result": "recovered"
+    },
+    {
+      "rep": 2,
+      "result": "recovered"
+    },
+    {
+      "rep": 3,
+      "result": "recovered"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# hex values outside experiments/collectors/hex_allowlist.py, each accepted by a human with --accept-hex (run, path in the run, position, HMAC of the value under the data-root key, count; never the value)
+run=a-emr-spark-min-capacity-dev/20261125T133705Z-9a3987	path=run-meta.json	pos=json:$.manifest_sha256	hmac=ef4687524764f81485b39ecb511204559f57de6034686eadebd386720b7a8132	count=1

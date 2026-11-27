@@ -1,0 +1,134 @@
+{
+  "period": 60,
+  "requested_not_available": [
+    "AppsCompleted",
+    "AppsFailed",
+    "AppsPending",
+    "AppsRunning",
+    "ContainerAllocated",
+    "ContainerPending",
+    "ContainerReserved",
+    "CoreNodesRunning",
+    "HDFSUtilization",
+    "IsIdle",
+    "MemoryAllocatedMB",
+    "MemoryAvailableMB",
+    "TaskNodesRunning",
+    "TotalNodesRequested",
+    "TotalNodesRunning",
+    "TotalUnitsRequested",
+    "TotalUnitsRunning",
+    "YARNMemoryAvailablePercentage"
+  ],
+  "results": [
+    {
+      "label": "AppsFailed.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "IsIdle.Minimum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "YARNMemoryAvailablePercentage.Average",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "YARNMemoryAvailablePercentage.Minimum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "ContainerPending.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "ContainerAllocated.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "ContainerReserved.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "AppsPending.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "AppsRunning.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "AppsCompleted.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "MemoryAllocatedMB.Average",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "MemoryAllocatedMB.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "MemoryAvailableMB.Average",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "MemoryAvailableMB.Minimum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "TotalUnitsRequested.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "TotalUnitsRunning.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "TotalNodesRequested.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "TotalNodesRunning.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "TaskNodesRunning.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "CoreNodesRunning.Maximum",
+      "points": [],
+      "status": "Complete"
+    },
+    {
+      "label": "HDFSUtilization.Maximum",
+      "points": [],
+      "status": "Complete"
+    }
+  ],
+  "window": {
+    "end": "2026-11-25T13:47:14Z",
+    "start": "2026-11-25T13:27:05Z"
+  }
+}

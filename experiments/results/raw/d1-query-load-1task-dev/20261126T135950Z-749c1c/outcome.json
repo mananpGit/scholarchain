@@ -1,0 +1,57 @@
+{
+  "ended_utc": "2026-11-26T14:14:39.294Z",
+  "levels": [
+    {
+      "aborted": null,
+      "attempts": 15,
+      "end_rel_s": 175.662,
+      "end_utc": "2026-11-26T14:02:46.379Z",
+      "level": 1,
+      "paid_upper_bound": 15,
+      "start_rel_s": 3.376,
+      "start_utc": "2026-11-26T13:59:54.094Z",
+      "threads_still_alive_at_join": 0
+    },
+    {
+      "aborted": null,
+      "attempts": 15,
+      "end_rel_s": 311.618,
+      "end_utc": "2026-11-26T14:05:02.334Z",
+      "level": 4,
+      "paid_upper_bound": 15,
+      "start_rel_s": 265.668,
+      "start_utc": "2026-11-26T14:04:16.385Z",
+      "threads_still_alive_at_join": 0
+    },
+    {
+      "aborted": null,
+      "attempts": 16,
+      "end_rel_s": 442.821,
+      "end_utc": "2026-11-26T14:07:13.537Z",
+      "level": 16,
+      "paid_upper_bound": 15,
+      "start_rel_s": 401.623,
+      "start_utc": "2026-11-26T14:06:32.340Z",
+      "threads_still_alive_at_join": 0
+    },
+    {
+      "aborted": null,
+      "attempts": 20,
+      "end_rel_s": 578.78,
+      "end_utc": "2026-11-26T14:09:29.495Z",
+      "level": 64,
+      "paid_upper_bound": 15,
+      "start_rel_s": 532.827,
+      "start_utc": "2026-11-26T14:08:43.542Z",
+      "threads_still_alive_at_join": 0
+    }
+  ],
+  "levels_not_run": [],
+  "load_window_utc": {
+    "end": "2026-11-26T14:09:29.600Z",
+    "start": "2026-11-26T13:59:53.953Z"
+  },
+  "outcome": "completed",
+  "paid_upper_bound": 60,
+  "reason": null
+}

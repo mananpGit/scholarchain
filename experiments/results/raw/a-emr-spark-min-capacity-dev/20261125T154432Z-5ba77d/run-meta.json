@@ -1,0 +1,297 @@
+{
+  "cluster_mode": "discover",
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "cloud",
+  "experiment_id": "a-emr-spark-min-capacity-dev",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "manifest": "experiments/manifests/a-emr-spark-min-capacity-dev.json",
+  "manifest_sha256": "76334d79b2cda62c202022c805e500b1aa5d397c4ee009e2399639edd42d4e44",
+  "output_run_name": "20261125T154432Z-5ba77d",
+  "parameters": {
+    "attempts_note": "Attempt a01 only. A failed round stops further submissions in this run (no retry inside a run).",
+    "cloudwatch_metrics": [
+      {
+        "confirmed_in_repo": "infra/terraform/runtime/monitoring.tf:234",
+        "name": "AppsFailed",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": "infra/terraform/runtime/monitoring.tf:251",
+        "name": "IsIdle",
+        "stats": [
+          "Minimum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "YARNMemoryAvailablePercentage",
+        "stats": [
+          "Average",
+          "Minimum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "ContainerPending",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "ContainerAllocated",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "ContainerReserved",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "AppsPending",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "AppsRunning",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "AppsCompleted",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "MemoryAllocatedMB",
+        "stats": [
+          "Average",
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "MemoryAvailableMB",
+        "stats": [
+          "Average",
+          "Minimum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "TotalUnitsRequested",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "TotalUnitsRunning",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "TotalNodesRequested",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "TotalNodesRunning",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "TaskNodesRunning",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "CoreNodesRunning",
+        "stats": [
+          "Maximum"
+        ]
+      },
+      {
+        "confirmed_in_repo": false,
+        "name": "HDFSUtilization",
+        "stats": [
+          "Maximum"
+        ]
+      }
+    ],
+    "cloudwatch_metrics_note": "Only the namespace AWS/ElasticMapReduce, the dimension JobFlowId, AppsFailed and IsIdle are confirmed in the repository. The other names are unconfirmed here (the aws-docs tool was not available to this agent). The collector records cloudwatch list-metrics for the cluster (available-metrics.json) and lists every requested name that does not exist (requested_not_available), so the run itself confirms or refutes each name.",
+    "cloudwatch_period_seconds": 60,
+    "cloudwatch_settle_seconds": 300,
+    "cluster_name": "scholarchain-dev-pipeline",
+    "cluster_wait_minutes": 60,
+    "code_identity_note": "git_commit_under_test identifies the experiment tooling and the production modules (unchanged since it, checked by the runner). The Spark code that runs is the Phase 6 jar of record, identified by spark_jar.sha256 (PHASE6-EMR-RUNBOOK.md section 0), with the Phase 6 program arguments --git-commit spark_program_git_commit --git-dirty true. The infrastructure under test is the human's HEAD at apply time, recorded by the runner in run.json (commit). Human decision B2: the service image is built at the approval commit Z, after the content commit X; that does not change the Spark code identity (the jar is the Phase 6 jar of record, checked by sha256 before upload and on the node). The collector records the image_tag Terraform passed to the EMR nodes (bootstrap-actions.json, read-only list-bootstrap-actions) for the record.",
+    "discovery_skew_seconds": 120,
+    "env": "dev",
+    "gap_factor": 1.5,
+    "hadoop_note": "Hadoop (the MapReduce chain J01-J09) is NOT run on EMR in this experiment and no Hadoop-on-EMR result is claimed. The driver refuses s3:// inputs (modules/hadoop/src/main/scala/scholarchain/hadoop/pipeline/InputVerification.scala:124-129; modules/hadoop/README.md 'This does not yet run on EMR with real data'), and MapReduce on emr-spark-8.1.0 is unverified (no Hadoop application on that release; infra/terraform/runtime/README.md first-run checks). Round 1 reads the Phase 6 J09 export produced LOCALLY by LocalJobRunner and uploaded to S3. The local Hadoop export is its own manifest, h-hadoop-local-export.",
+    "inputs_prefix": "inputs/phase6",
+    "kms_note": "Applies to every A step that writes to the EMR bucket (the jar and input uploads, the event-log marker, add-steps and the rounds): Never set an explicit KMS key on a write to the EMR bucket. All configured writes use the storage key; aws_kms_key.emr encrypts only cluster disks and is put into a 7-day pending deletion at EMR-off (README, EMR run sequence).",
+    "max_collect_minutes": 185,
+    "max_eventlog_bytes": 209715200,
+    "max_step_log_bytes": 52428800,
+    "notes_rule": "Never put host names, IP addresses, account IDs or other identifiers in notes written during a run (lifetime-timer-notes.txt, first-run-observations.txt, apply-error.txt context, any other hand-written note).",
+    "output_root_note": "One output prefix per run: pipeline/dev/a-emr-spark-min-capacity-dev/<run name>/<attempt>/round-N. The run name is the raw-run name the collector prints (RUN NAME), unique per run, so A and B never share a prefix and no round writes over another run's outputs. Nodes may write only under pipeline/<env>/ (infra/terraform/runtime/iam.tf, EmrBucketWriteRunOutputs).",
+    "output_root_template": "pipeline/{env}/{id}/{run}",
+    "phase6_emr_reference": {
+      "cost_anchor": "About 2.61 USD total project spend on the AWS Budgets page after Phase 6 Stage B (user-stated, not EMR alone, not a bill line); an upper anchor, not a measurement of EMR cost.",
+      "round1_config_hash": "sha256:f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5",
+      "rounds": {
+        "round-1": {
+          "runtime_s": 803.3,
+          "shuffle_read_bytes": 17866687655,
+          "shuffle_write_bytes": 17393532366
+        },
+        "round-2": {
+          "runtime_s": 677.4,
+          "shuffle_read_bytes": 43874561561,
+          "shuffle_write_bytes": 43532526265
+        },
+        "round-2-flagged": {
+          "runtime_s": 694.7,
+          "shuffle_read_bytes": 44224419396,
+          "shuffle_write_bytes": 43896577159
+        },
+        "round-3": {
+          "runtime_s": 637.1,
+          "shuffle_read_bytes": 58972468348,
+          "shuffle_write_bytes": 58977186437
+        },
+        "round-4": {
+          "runtime_s": 836.0,
+          "shuffle_read_bytes": 22138026238,
+          "shuffle_write_bytes": 21996974261
+        }
+      },
+      "source": "docs/agent-runs/phase-06/stage-b/emr-verification-report.md (Run times, Shuffle, configHash tables)",
+      "total_runtime_s": 3648.5
+    },
+    "price_estimates_usd_per_hour": {
+      "ebs_usd_per_gb_hour": 0.00011,
+      "ebs_worker_gb": 128,
+      "instance": {
+        "m5.2xlarge": 0.48,
+        "m5.xlarge": 0.24
+      },
+      "instance_note": "EC2 On-Demand plus EMR uplift: m5.xlarge 0.192 + 0.048; m5.2xlarge 0.384 + 0.096",
+      "label": "ESTIMATES, assumed us-east-2 On-Demand list prices recalled, not looked up or billed",
+      "nat_usd_per_hour": 0.045,
+      "primary_type": "m5.xlarge",
+      "vpce_assumed_extra_hours_after_end": 0.5,
+      "vpce_note": "EMR-created service VPC endpoint (emr-service-cell): about 0.01 USD/h per AZ x 2 AZs, estimate; billed from cluster creation until the human deletes it",
+      "vpce_usd_per_hour": 0.02
+    },
+    "redaction_key_note": "Keyed redaction records (account ID, user name, repository path, every literal) are HMAC-SHA256 under <data root>/.scholarchain-redaction.key: created once by the first run with mode 600, refused if its permissions are looser, never published, committed or written into any record. publish_raw.py needs it to verify the literals. Losing it makes the keyed records of every run made with it unverifiable, and publish_raw.py then refuses those runs; there is no recovery, so back it up with the data root.",
+    "require_redact_literal": true,
+    "require_redact_literal_note": "Human decision: round 4 always writes the export bucket name, so experiments/collectors/emr_capacity.py refuses to start (exit 3, before creating any file or making any AWS call) unless at least one redaction literal is set through SCHOLARCHAIN_REDACT_LITERALS or --redact-literal; the value is never printed. publish_raw.py refuses a run of this experiment whose redaction-manifest.json records zero literals. This field is pinned at approval.",
+    "reredaction_route": "Supervised re-redaction, if publish_raw.py reports a leak (for example an identifier typed into a note): never edit the originals, the earlier redacted copies or SHA256SUMS. The human runs python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>], which writes a NEW run <run>-rr1 (or the next free number) next to it with the redacted copies, its own SHA256SUMS and REREDACTION.json (source run, the HMAC of the source's SHA256SUMS under the data-root key, reason, rules and literal HMACs, the source's late files, per-file source HMAC and new sha256; the source is first verified against its SHA256SUMS and a mismatch refuses). publish_raw.py publishes it only with --accept-reredacted, verifies the chain and does not copy the superseded source (which stays in the data root). Every re-redaction is reported with the run.",
+    "rounds_in_order": [
+      {
+        "class": "scholarchain.spark.phase6.Round1GraphBuild",
+        "renderer": "r1",
+        "round": "round-1"
+      },
+      {
+        "class": "scholarchain.spark.phase6.Round2GraphAnalytics",
+        "renderer": "r2",
+        "round": "round-2"
+      },
+      {
+        "class": "scholarchain.spark.phase6.Round2GraphAnalytics",
+        "renderer": "r2f",
+        "round": "round-2-flagged"
+      },
+      {
+        "class": "scholarchain.spark.phase6.Round3GraphAnalytics",
+        "renderer": "r3",
+        "round": "round-3"
+      },
+      {
+        "class": "scholarchain.spark.phase6.Round4Exports",
+        "renderer": "r4",
+        "round": "round-4"
+      }
+    ],
+    "rounds_note": "The five steps Phase 6 ran, in this order (docs/agent-runs/phase-06/human-gate.md Runs table; PHASE6-EMR-RUNBOOK.md sections 4.1-4.5). Round 2-flagged is the second Round2GraphAnalytics run with --previous-round2-uri/-run-id/-manifest-sha256 pointing at round-2 (runbook 4.3); rounds 3 and 4 read round-2-flagged. render_steps.py refuses a manifest whose list differs. Phase 6 measured 3,648.5 s of Spark time across these five (emr-verification-report.md:125).",
+    "s3_layout_note": "From infra/terraform/runtime/README.md 'EMR bucket layout': jars at jars/<git-sha>/<jar> and inputs at inputs/<input-id>/..., both node-read-only (bucket policy DenyNodeWritesToExecutables, emr.tf:161-185); outputs at pipeline/<env>/<experiment-id>/<run-id>/. Here <git-sha> is the Phase 6 jar's build commit 4c5123cd9f75473965b6dea0556c691080a91650 (a dirty build, so spark_jar.sha256 is the jar identity, checked before upload and on the node by the check-jar step), and <input-id> is phase6 (the uploaded Phase 5 ER output and Hadoop J09 export). No Phase 6 output table or directory is named jars or inputs (README).",
+    "sample_interval_seconds": 30,
+    "spark_jar": {
+      "local_name": "scholarchain-spark-0.1.0-0df545cf.jar",
+      "s3_key": "jars/4c5123cd9f75473965b6dea0556c691080a91650/scholarchain-spark-0.1.0.jar",
+      "sha256": "0df545cfeda9c7c5f8d16428a831380fea1d4527fb9868994294940350eadcbb"
+    },
+    "spark_program_git_commit": "4c5123cd9f75473965b6dea0556c691080a91650",
+    "spark_submit": {
+      "default_parallelism": 8,
+      "driver_memory": "8g",
+      "executor_cores": 4,
+      "executor_memory": "9g",
+      "executor_memory_overhead": "1g",
+      "extra_conf": [],
+      "num_executors": 4,
+      "shuffle_partitions": 64
+    },
+    "spark_submit_note": "Unchanged from PHASE6-EMR-RUNBOOK.md section 3.5 (dynamic allocation off, speculation off, ANSI and sizeOfNull pinned). Event logs go to S3 under the run's attempt prefix (runbook 6.3 option 2).",
+    "spend_limit_note": "Phase 6 record (docs/agent-runs/phase-06/human-gate.md, Clusters and What happened): the project spend-limit control acts on FORECAST spend against a 25 USD monthly limit, and it terminated Phase 6 cluster 1's core nodes while actual spend was under 1 USD. To keep it from ending this run mid-chain, the human raises the limit to 1000 USD before the EMR apply and restores 25 USD after teardown. While the limit is raised, the cost bounds are this manifest's cost_ceiling_usd (4.0 USD) and the 150-minute hard lifetime (emr_max_lifetime_minutes), together with the 900 s idle auto-termination. Agents never read, change or restore the spend-limit control. Order, as in infra/terraform/runtime/README.md 'EMR run sequence' (10 steps): bucket while EMR is off (1, operator_commands 2), uploads (2, ops 3-4), spend limit up (3, ops 5), plan and apply with EMR on (4, ops 5b and 7), run (5, ops 9-14), cluster ends (6, ops 16), delete the EMR-created endpoint (7, ops 18), EMR off only (8, ops 19), drift check (9, ops 20), spend limit restored (10, ops 20b). NAT and the service stay on after A (human decision).",
+    "step_timeout_minutes_optional": 45,
+    "step_timeout_note": "Optional per-step backstop: render_steps.py --step-timeout-minutes 45 wraps spark-submit in coreutils `timeout --kill-after=60 45m`. Phase 6 EMR rounds took 637-836 s. UNTESTED on emr-spark-8.1.0 (whether timeout is on the node path under command-runner). The hard lifetime (emr_max_lifetime_minutes) remains the backstop that does not depend on it.",
+    "tfvars": {
+      "create_emr_bucket": true,
+      "emr_core_instance_count": 2,
+      "emr_core_instance_type": "m5.2xlarge",
+      "emr_idle_timeout_seconds": 900,
+      "emr_max_lifetime_minutes": 150,
+      "emr_max_task_units": 0,
+      "emr_primary_instance_type": "m5.xlarge",
+      "emr_release_label": "emr-spark-8.1.0",
+      "emr_task_instance_type": "m5.2xlarge",
+      "emr_worker_ebs_size_gb": 128,
+      "enable_emr": true,
+      "enable_nat": true,
+      "enable_pipeline_orchestration": false
+    },
+    "tfvars_note": "Variable names from the working-tree infra/terraform/runtime/variables.tf (under review). emr_max_task_units = 0 removes the task fleet, so managed scaling has minimum = maximum = 2 core units: the Phase 6 shape with no task node.",
+    "upload_order_note": "Jars and inputs go to the EMR work bucket while EMR is off. That bucket exists on its own with create_emr_bucket = true and enable_emr = false (emr.tf:42, 51-197; providers.tf:67). dev.tfvars set create_emr_bucket = false when last read (line 28); whether the bucket is in dev's state is UNKNOWN (agents read no state). Alternatives checked and rejected: (1) the storage stack's artifact bucket exists today, but the EMR node role may read only raw/, curated/ and graph/ there (iam.tf:581-599); jars/ and inputs/ are not readable, nodes may write curated/ and graph/, no bucket policy denies node writes, and it is the production data bucket; using it would need IAM and bucket-policy changes (infra-engineer) and would break the README layout. (2) The Phase 6 bucket exists, but the node role has no grant on it. Recommendation: the EMR work bucket, with create_emr_bucket = true folded into an apply already planned while EMR is off. Uploading before enable_emr = true also avoids paying for a running cluster during the 7.2 GiB upload (about 1.2 USD/h for this shape, estimate)."
+  },
+  "raw_dir": "a-emr-spark-min-capacity-dev/20261125T154432Z-5ba77d",
+  "region": "us-east-2",
+  "resource_limits": {
+    "cost_ceiling_usd": 4.0,
+    "cost_estimate_usd": "ESTIMATES, not measurements. Hourly: primary 0.24 + 2 x core 0.48 = 1.20 USD/h; EBS (2 x 128 GiB worker gp3 + 3 x 32 GiB root) about 0.04 USD/h; EMR-created service VPC endpoint about 0.01 USD/h per AZ x 2 AZs = 0.02 USD/h, billed from cluster creation until the human deletes it (assumed 0.5 h after the cluster ends); NAT 0.045 USD/h is already running for the dev service and stays on (counted only in the worst case). Typical: about 2.0-2.2 h billed (provisioning 10-15 min, rounds about 61 min, human gaps about 25 min, 15 min idle) -> about 2.6 USD. Worst case: instances billed about 160 min (provisioning before bootstrap + the 150-minute hard lifetime) -> 2.67 h x 1.24 = 3.31, + endpoint 3.17 h x 0.02 = 0.06, + NAT 2.67 h x 0.045 = 0.12 -> about 3.49 USD, inside the 4.0 USD ceiling (margin about 0.5 USD). SENSITIVITY of that worst case (all estimates; ceiling 4.0 USD, unchanged): (1) every price 5 percent higher -> 3.49 x 1.05 = about 3.66 USD, UNDER 4.0; (2) every price 10 percent higher -> 3.49 x 1.10 = about 3.84 USD, UNDER 4.0; (3) the EMR-created endpoint deleted 1 h after the cluster ends instead of 0.5 h -> endpoint 3.67 h x 0.02 = 0.07, total about 3.50 USD, UNDER 4.0; (4) (2) and (3) together -> about 3.85 USD, UNDER 4.0 (margin about 0.15 USD). No case exceeds the ceiling. A price error above about 14 percent on the worst case (4.0 / 3.50 = 1.14) would exceed it.",
+    "emr_max_lifetime_minutes": 150,
+    "enforcement_note": "The collector cannot stop or scale anything (read-only). The cost bound is enforced by the infrastructure: no task fleet (emr_max_task_units = 0), the 900 s idle auto-termination, and the 150-minute hard power-off timer from the bootstrap action (checked in the first prepare step). While the project spend limit is raised to 1000 USD (human, see parameters.spend_limit_note), this 4.0 USD ceiling and the 150-minute hard lifetime are the cost bounds.",
+    "max_attempts_per_run": 1,
+    "max_instances": 3,
+    "max_task_units": 0,
+    "max_wall_note": "Covers the worst case: up to 60 min waiting for the cluster (collector started before the apply) + up to 185 min of sampling (provisioning before bootstrap, the 150-minute hard lifetime from bootstrap, termination) + finalisation (300 s CloudWatch settle and the evidence fetch, about 10-15 min) = about 260 min, under 270 min (16200 s).",
+    "max_wall_seconds": 16200,
+    "paid_model_queries": 0
+  },
+  "seed": 4501,
+  "started_utc": "2026-11-25T15:44:32.417Z"
+}

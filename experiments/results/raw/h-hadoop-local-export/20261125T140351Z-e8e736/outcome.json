@@ -1,0 +1,23 @@
+{
+  "bounded_run_summary": [
+    "[info] [bounded-run] mode=raw-dblp-prefix-spread commit=50d6768637b38db097e163f06e1ce6295a990e59 dirty=false",
+    "[info] [bounded-run] files run1=657 run2=657 differing=0",
+    "[info] [bounded-run] counters identical=true",
+    "[info] [bounded-run] output <repo>/modules/hadoop/target/bounded-run/raw-dblp-prefix-spread",
+    "[info] [bounded-run] deterministic check PASS"
+  ],
+  "copied": [
+    "counters-run1.tsv",
+    "counters-run2.tsv",
+    "checksums-run1.txt",
+    "checksums-run2.txt"
+  ],
+  "ended_utc": "2026-11-25T15:29:24.969Z",
+  "note": "Local LocalJobRunner run. No Hadoop job ran on EMR.",
+  "outcome": "passed",
+  "rejected_files_counted": 44,
+  "sbt_exit_code": 0,
+  "sidecar_dirs": 172,
+  "started_utc": "2026-11-25T14:03:51.849Z",
+  "wall_seconds": 5132.4
+}

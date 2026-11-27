@@ -1,0 +1,38 @@
+{
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "local",
+  "experiment_id": "h-hadoop-local-export",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "git_head": "50d6768637b38db097e163f06e1ce6295a990e59",
+  "git_status_porcelain_empty": true,
+  "manifest": "experiments/manifests/h-hadoop-local-export.json",
+  "manifest_sha256": "d279fd707eafceffddb5a361e82230d95520759e4492c9d9708e8443c58e065f",
+  "parameters": {
+    "data_loss_guard": "LocalBoundedRun deletes modules/hadoop/target/bounded-run/raw-dblp-prefix-spread before it starts. That directory holds the Phase 6 J09 export of record (the A and B upload source and Phase 6 evidence). The command refuses while it exists, and never deletes anything itself. Moving it aside is a human decision, made only after the A and B inputs are uploaded (operator_commands step 2).",
+    "deleted_directory": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread",
+    "deleted_directory_source": "LocalBoundedRun.scala:44-48 (outputDir = <repo>/modules/hadoop/target/bounded-run/<mode>) and :55 (LocalHadoop.deleteTree(base)), with mode raw-dblp-prefix-spread. The Phase 6 J09 export is inside it, at run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=.../run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01 (PHASE6-EMR-RUNBOOK.md:105, the J09 local root). The whole mode directory (run1, run2, scratch-run1, scratch-run2, counters and checksums) would be deleted.",
+    "entry_point": "modules/hadoop/README.md 'The local bounded run' (sbt \"hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix-spread\"); modules/hadoop/src/test/scala/scholarchain/hadoop/pipeline/LocalBoundedRun.scala (main at :51, deletes target/bounded-run/<mode> at :55, runs run1 and run2 at :152-153, writes counters-run*.tsv and checksums-run*.txt at :163-173, exits 1 on a difference at :185). Hadoop is Provided, so the local driver lives in src/test.",
+    "min_free_gib": 150,
+    "min_free_gib_note": "Derived from a measurement of the previous run of this mode: du -sk of modules/hadoop/target/bounded-run/raw-dblp-prefix-spread = 111,183,920 KiB (about 106 GiB: run1 55,591,736 KiB, run2 55,591,728 KiB, scratch directories 0 after the run). Moving the old directory aside on the same filesystem frees nothing, so a new run needs about 106 GiB more, plus margin for LocalJobRunner scratch and spill while it runs (the scratch directories are emptied at the end, so their peak is not measured): 106 x 1.4 = about 150 GiB. An estimate; the run refuses below it.",
+    "mode": "raw-dblp-prefix-spread",
+    "mode_note": "raw-dblp-prefix-spread is the mode whose J09 export fed Phase 6 Spark Round 1 (PHASE6-EMR-RUNBOOK.md section 2, the J09 local root). Because the commit and inputs differ from that run, the new run IDs, and so the output paths, will differ from the Phase 6 export; the counts are what this manifest records.",
+    "move_aside_target": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread-phase6-of-record",
+    "notes_rule": "Never put host names, IP addresses, account IDs or other identifiers in notes written during a run (any hand-written note added to the raw run directory).",
+    "reredaction_route": "Supervised re-redaction, if publish_raw.py reports a leak: never edit the originals, the earlier redacted copies or SHA256SUMS. The human runs python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>], which writes a NEW run <run>-rr1 (or the next free number) next to it with the redacted copies, its own SHA256SUMS and REREDACTION.json (source run, the HMAC of the source's SHA256SUMS under the data-root key, reason, rules and literal HMACs, the source's late files, per-file source HMAC and new sha256; the source is first verified against its SHA256SUMS and a mismatch refuses). publish_raw.py publishes it only with --accept-reredacted, verifies the chain and does not copy the superseded source (which stays in the data root). Every re-redaction is reported with the run.",
+    "sbt_command": [
+      "sbt",
+      "-batch",
+      "hadoop/Test/runMain scholarchain.hadoop.pipeline.LocalBoundedRun raw-dblp-prefix-spread"
+    ]
+  },
+  "raw_dir": "h-hadoop-local-export/20261125T140351Z-e8e736",
+  "resource_limits": {
+    "cloud_cost_usd": 0,
+    "max_wall_seconds": 21600,
+    "min_free_gib": 150,
+    "network": "none (LocalJobRunner over committed and local files); sbt may resolve dependencies from its cache",
+    "paid_model_queries": 0
+  },
+  "seed": 4601,
+  "started_utc": "2026-11-25T14:03:51.797Z"
+}

@@ -1,0 +1,21 @@
+{
+  "applications": [
+    "Spark"
+  ],
+  "auto_terminate": false,
+  "collection_type": "INSTANCE_FLEET",
+  "created": "2026-11-25T16:55:15.005000-06:00",
+  "ended": "2026-11-25T18:37:15.652000-06:00",
+  "id": "j-01056751X1DAIQGTP9KP",
+  "name": "scholarchain-dev-pipeline",
+  "normalized_instance_hours": 80,
+  "ready": "2026-11-25T17:00:13.239000-06:00",
+  "reason": "Terminated according to the attached auto-termination policy after 900 idle seconds",
+  "reason_code": "USER_REQUEST",
+  "release": "emr-spark-8.1.0",
+  "state": "TERMINATED",
+  "tags": {
+    "Environment": "dev",
+    "Project": "scholarchain"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "cloud",
+  "experiment_id": "d1-query-load-1task-dev",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "manifest": "experiments/manifests/d1-query-load-1task-dev.json",
+  "manifest_sha256": "e901bebedaa4140daa757bfef8680d8e0e16ea3691bf2b0438042247aba219f4",
+  "parameters": {
+    "abort_after_admitted": 5,
+    "backoff_429_seconds": 1.0,
+    "cloudwatch_period_seconds": 60,
+    "cloudwatch_settle_seconds": 240,
+    "concurrency_levels": [
+      1,
+      4,
+      16,
+      64
+    ],
+    "cooldown_seconds": 90,
+    "ecs_poll_seconds": 15,
+    "env": "dev",
+    "expect_autoscaling": {
+      "cpu_target_percent": null,
+      "max_capacity": 1
+    },
+    "expect_autoscaling_note": "Preflight refuses the run unless the deployed scalable target has max 1, or no scalable target exists (the committed single-task model). The CPU target is irrelevant at max 1 and is not checked.",
+    "get_429_retries": 5,
+    "http_timeout_seconds": 35,
+    "level_max_seconds": 300,
+    "max_attempts_per_level": 2000,
+    "notes_rule": "Never put host names, IP addresses, account IDs or other identifiers in notes written during a run (any hand-written note added to the raw run directory).",
+    "paid_cap_per_level": 15,
+    "poll_interval_seconds": 2.0,
+    "poll_max_seconds": 120,
+    "precheck_node_id": "res:fa538e035c343c75ca6998db03dd2589",
+    "precheck_node_id_note": "Anchor LS01 of modules/rag/src/main/resources/scholarchain/rag/smoke/live-smoke-queries.conf. Whether it is in the loaded Neptune subset is not shown by repository evidence; the human confirms it (or replaces it with an ID that is) BEFORE approval. A non-200 graph read stops the run before any paid query.",
+    "query_mode": "auto",
+    "questions": [
+      "Which two researchers in the loaded snapshot have co-authored a paper together? Name both and the paper, citing the evidence."
+    ],
+    "questions_note": "The bounded default question of scripts/smoke-test.sh (DEFAULT_QUESTION), unchanged, so the workload is the one already smoke-tested. One question: latency differences between levels are not confounded by question mix.",
+    "require_neptune": true,
+    "require_single_task_at_start": true,
+    "reredaction_route": "Supervised re-redaction, if publish_raw.py reports a leak: never edit the originals, the earlier redacted copies or SHA256SUMS. The human runs python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>], which writes a NEW run <run>-rr1 (or the next free number) next to it with the redacted copies, its own SHA256SUMS and REREDACTION.json (source run, the HMAC of the source's SHA256SUMS under the data-root key, reason, rules and literal HMACs, the source's late files, per-file source HMAC and new sha256; the source is first verified against its SHA256SUMS and a mismatch refuses). publish_raw.py publishes it only with --accept-reredacted, verifies the chain and does not copy the superseded source (which stays in the data root). Every re-redaction is reported with the run.",
+    "start_jitter_seconds": 2.0
+  },
+  "raw_dir": "d1-query-load-1task-dev/20261126T135950Z-749c1c",
+  "region": "us-east-2",
+  "resource_limits": {
+    "est_aws_cost_cap_usd": 2.0,
+    "est_aws_cost_note": "Estimate, not a measurement: incremental AWS cost is dominated by Neptune instance hours (db.t4g.medium, about 0.10 USD/h assumed) for the run window; one Fargate task (about 0.04 USD per task-hour, assumed) and NAT already run for dev; API Gateway, DynamoDB on-demand, S3 Vectors queries and CloudWatch reads are cents.",
+    "est_model_cost_cap_usd": 1.2,
+    "max_attempts_total": 8000,
+    "max_concurrency": 64,
+    "max_ecs_tasks": 1,
+    "max_paid_queries": 60,
+    "max_paid_queries_note": "Hard cap in code: a request is sent only while holding a paid slot; every non-429 response or transport error counts as paid (upper bound).",
+    "max_wall_seconds": 3600
+  },
+  "seed": 4411,
+  "started_utc": "2026-11-26T13:59:50.717Z"
+}

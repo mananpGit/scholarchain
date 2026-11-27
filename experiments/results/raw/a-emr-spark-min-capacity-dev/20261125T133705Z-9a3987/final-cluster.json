@@ -1,0 +1,21 @@
+{
+  "applications": [
+    "Spark"
+  ],
+  "auto_terminate": false,
+  "collection_type": "INSTANCE_FLEET",
+  "created": "2026-11-25T07:40:05.776000-06:00",
+  "ended": "2026-11-25T07:40:47.217000-06:00",
+  "id": "j-048680232VL22AK37BUT",
+  "name": "scholarchain-dev-pipeline",
+  "normalized_instance_hours": 0,
+  "ready": null,
+  "reason": "Service role <arn-redacted> has insufficient EC2 permissions",
+  "reason_code": "VALIDATION_ERROR",
+  "release": "emr-spark-8.1.0",
+  "state": "TERMINATED_WITH_ERRORS",
+  "tags": {
+    "Environment": "dev",
+    "Project": "scholarchain"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ended_utc": "2026-11-26T17:33:24.986Z",
+  "outcome": "completed",
+  "paid_queries": 0,
+  "post_load_end_reason": "no scale-out observed",
+  "scale_out_observed": false,
+  "still_scaled_out_at_end": false
+}

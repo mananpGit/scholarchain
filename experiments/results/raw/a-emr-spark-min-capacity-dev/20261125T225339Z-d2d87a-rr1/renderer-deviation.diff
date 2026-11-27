@@ -1,0 +1,7 @@
+47c47
+< REPO = Path(__file__).resolve().parents[2]
+---
+> REPO = Path("<repo>")
+86,87d85
+<     if str(j.get("outputUri", "")).rstrip("/") != want:
+<         refuse(f"{path}: outputUri is not {want} (another attempt, round or run; runbook retry rule)")

@@ -1,0 +1,13 @@
+{
+  "cluster_id": "j-01056751X1DAIQGTP9KP",
+  "ended_utc": "2026-11-26T00:43:41.016Z",
+  "finalize": {
+    "cloudwatch": "ok (48 metric names available)",
+    "evidence": "ok (11/11 manifests/metrics, 0/39 event-log objects, 30/30 step logs; all redacted copies)",
+    "final_snapshots": "ok"
+  },
+  "last_cluster_state": "TERMINATED",
+  "outcome": "collected",
+  "samples": 205,
+  "stop_reason": "cluster TERMINATED"
+}

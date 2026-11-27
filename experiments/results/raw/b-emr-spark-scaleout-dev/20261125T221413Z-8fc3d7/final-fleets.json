@@ -1,0 +1,30 @@
+[
+  {
+    "created": "2026-11-25T16:17:42.501000-06:00",
+    "ended": "2026-11-25T16:25:45.578000-06:00",
+    "id": "if-051012511C99RDT8WI07",
+    "name": "primary",
+    "provisioned_on_demand": 0,
+    "provisioned_spot": 0,
+    "ready": "2026-11-25T16:22:15.408000-06:00",
+    "reason": "Job flow terminated",
+    "state": "TERMINATED",
+    "target_on_demand": 1,
+    "target_spot": 0,
+    "type": "MASTER"
+  },
+  {
+    "created": "2026-11-25T16:17:42.504000-06:00",
+    "ended": "2026-11-25T16:25:45.578000-06:00",
+    "id": "if-05201053LFW1FBOJNYY4",
+    "name": "core",
+    "provisioned_on_demand": 0,
+    "provisioned_spot": 0,
+    "ready": "2026-11-25T16:23:03.830000-06:00",
+    "reason": "Job flow terminated",
+    "state": "TERMINATED",
+    "target_on_demand": 2,
+    "target_spot": 0,
+    "type": "CORE"
+  }
+]

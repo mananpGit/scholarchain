@@ -1,0 +1,2645 @@
+{
+  "files": [
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cf1ca248f8e898a896dd0b42ad5a82422fc83cedf389bd9efd6fe07fe0a9d7f6",
+      "note": null,
+      "path": "checksums-run1.txt",
+      "redacted_sha256": "c683345d6e0321722ff60e7a23d2f3d7fc81c43bde014e6f08dccf8650854185",
+      "replacements": {
+        "chain-report": 1,
+        "checksum-listing": 657,
+        "run-id-ref": 656
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cf1ca248f8e898a896dd0b42ad5a82422fc83cedf389bd9efd6fe07fe0a9d7f6",
+      "note": null,
+      "path": "checksums-run2.txt",
+      "redacted_sha256": "c683345d6e0321722ff60e7a23d2f3d7fc81c43bde014e6f08dccf8650854185",
+      "replacements": {
+        "chain-report": 1,
+        "checksum-listing": 657,
+        "run-id-ref": 656
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e585317fb61a5c5b32ca1da86ebe8edb7b7d084e787a8ac58dbe69bde16541bb",
+      "note": null,
+      "path": "counters-run1.tsv",
+      "redacted_sha256": "4ab701167ca95a9fc518ed55846c3682147c647cbaf673a0e14f8a8a92a3b516",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e585317fb61a5c5b32ca1da86ebe8edb7b7d084e787a8ac58dbe69bde16541bb",
+      "note": null,
+      "path": "counters-run2.tsv",
+      "redacted_sha256": "4ab701167ca95a9fc518ed55846c3682147c647cbaf673a0e14f8a8a92a3b516",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "1a844c64675bdb94d4752e7c9200e33043b28dcf4eb9773ccbb1076ab827fe7e",
+      "kind": "collector-written",
+      "path": "outcome.json",
+      "redacted_sha256": "d79243bb8728ae3d72a1a71bc8608d77984e2c58bb1beca39637f91da6c59268",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "608667b0cea9f06d2c2d320ba888abfe9cc10c39964622242a936d669a4cb3f1",
+      "kind": "collector-written",
+      "path": "preflight.json",
+      "redacted_sha256": "0aa4946ca60a431eaea76403ea4217931b9d2ee86db48da69a78a1c1b10cfa85",
+      "replacements": {}
+    },
+    {
+      "hmac_sha256_original": "003438111a7f0012bb685a16038c4df3b102bc2449a139bbca062e3b10307045",
+      "kind": "collector-written",
+      "path": "rejected-lines.json",
+      "redacted_sha256": "e6b16defe8e7117b53afeb7ebbd257209b47bc1828a52a80bbe2bd3fae75d13e",
+      "replacements": {
+        "run-id-ref": 88
+      }
+    },
+    {
+      "hmac_sha256_original": "308c6a27c2f1e69c9f6dfefae991af477ddb8a0d7996c4f11ecab5317ed9e62a",
+      "kind": "collector-written",
+      "path": "run-meta.json",
+      "redacted_sha256": "42f44c9bac7e27580fe9c422f76c054645e9774c9e0da152be75bac64ee2831e",
+      "replacements": {
+        "run-id-ref": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "a6c0673be6cb3854a21a29395357dfc2cbc37705265b53b7de91e01c1eb309f5",
+      "note": null,
+      "path": "sbt.txt",
+      "redacted_sha256": "98ad9f79583d6b5933543d40fe9bee65ab830b07fb34d9b8bc5ed659c28b8a6c",
+      "replacements": {
+        "chain-report": 2,
+        "repo-path": 53,
+        "run-id-ref": 48
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ad25bd17437f1dd0959f26fecf27c349c439497a0c1d527010b1ca1b0aaf4a42",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/_job-parameters.json",
+      "redacted_sha256": "2affb07ef6f93d6d5f3dc4421ebadfa7337801ba0ec9205e12e8557866726bc7",
+      "replacements": {
+        "repo-path": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8782fc093db3ec87a8ce0b3e30fd2cf4cdb99f2f7f67615033e91cd3d49227e3",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/_provenance.json",
+      "redacted_sha256": "c10ceedec24849f2623248ebc9810f36b5492e37b1392e6bcec9c61e8380df6b",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 9,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "a8e0b13744e186255af113e99f0275ca853a1b0c830f6e79f5ea1a9d935eb80b",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/attributes/_provenance.json",
+      "redacted_sha256": "27a82745337c02519fbda49ec4d214c40ecaf7956be70fb546e558d717ebd664",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "2ed47a51d6535c2dcb8e1025ced5a58330dd3cb8e3a524f342e3455fb840953e",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/identifiers/_provenance.json",
+      "redacted_sha256": "f256b71c70ba72abc14fa1acf23fb086a1844be20d989115e6c076bc8ba97266",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "9d5f4fbbb805672354275e5cc6b2e028f527fc2a8173e618469849681b6081b7",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/mentions/_provenance.json",
+      "redacted_sha256": "5ef36f52263507ece19dd059a1225f983ecf0260e725dba732e9088110173860",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8782fc093db3ec87a8ce0b3e30fd2cf4cdb99f2f7f67615033e91cd3d49227e3",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1/_provenance.json",
+      "redacted_sha256": "c10ceedec24849f2623248ebc9810f36b5492e37b1392e6bcec9c61e8380df6b",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 9,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "5fca552ca8a3f1bc3774145d59ff43dd10f4e29d371baa15e6c67e02d68da01b",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/venues/_provenance.json",
+      "redacted_sha256": "6474ab34c32c0f9577a0118d102176065c97f1d6694344d1d55eb2b2eeb3fdb6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ff9558e02e69c0f36310d9623b739092d3a07b8c15c0e239c6f4371ba114f063",
+      "note": null,
+      "path": "sidecars/run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/works/_provenance.json",
+      "redacted_sha256": "dab383b6ebba716242a17b1c95497e6cc58a66807bb6820d81d71598ff4a70d2",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0a11712712a2a6c85539bde8432e12505bbbd022fb0c3a873d4fdc58f6e54111",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/_job-parameters.json",
+      "redacted_sha256": "24d394e2f31499a23b13710465eb0e842bee1377007bc859d2d97b95ea84c2f8",
+      "replacements": {
+        "repo-path": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "29e90c45cdf188d5c6442347acfaf041c6fe7df34ecfc20a533041d91d94902f",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/_provenance.json",
+      "redacted_sha256": "992dc4bfbf2e85f8480157be12b2a0312e5e687dc1e880bba442441aded9cce8",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "db89126b9d7e1df965d0200abd7a8fff74c7eae35eaf6942a25b8ed817ae6267",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/attributes/_provenance.json",
+      "redacted_sha256": "5fc8fa9d696ed097a65eb6fffd20d42e35a125207c45f32ad914f8a97d2e23da",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f49d9a3d552768725d450e2dcc28bdb6ed84c81c0100e7459b6f611895308c9e",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/mentions/_provenance.json",
+      "redacted_sha256": "fa97d086d0d2c0ac276bc53a5fe4856cacc1972509fd18d30b7c6ce1c22e275d",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b34456dd630abcd4a6e5bd365027e1997afc676f5cdb60fb82ee6d1cd8232c01",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/venues/_provenance.json",
+      "redacted_sha256": "ede5402953c09d0d07993b89546caba12fb2db33d6c666394f9ba31a21e13b31",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "162b66f44d31b9e43a37bd1897243b967b496bb942cffb1cf2f0b80b7a779e69",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/works/_provenance.json",
+      "redacted_sha256": "7fbeb941e4fab6ad16f63c30597cd3b93fca8aed5ed26aa5e4313080879d69f8",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4ca690ba9dc18af2528ebeb6f2ad4b6affa999669893c09ffa9a7c14dc0d2750",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/_job-parameters.json",
+      "redacted_sha256": "f2f822c06287477dcff971657b0c81c85d9413a7e6787f5e331947d433ee1af0",
+      "replacements": {
+        "repo-path": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "6aee5c36a62419b17ed0a380b6250b4468bf43d3ec1a5e2f4572bb1284f7ff34",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/_provenance.json",
+      "redacted_sha256": "f64f32011325e19b0e49ebefc35f727d082f96477351b64898d32badf5999e74",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 11,
+        "run-id-ref": 10
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "edb7f60763d5ce60eeb3bd17a8072050c03f8e908daf1f5d437b28b0a74f15fe",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/attributes/_provenance.json",
+      "redacted_sha256": "0ba86cbd7dc95ce8105676a6bcd846cd22ae838bfe5ff014a498feace9b36d65",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e6a69cc04b1b406cc8c08a1c2a6cf43dc47cd8c0a365c4c6607984d82ee3c774",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/identifiers/_provenance.json",
+      "redacted_sha256": "afe15f6a9306677dbd57ef1174facd2def6a295645e4fb39083d35e756da54e8",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d06735cf5d8f67ebe8bc85e6a69b2659678e6a9a55a4e1c8d7e6037421c1a162",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/institutions/_provenance.json",
+      "redacted_sha256": "c7922df6172590b2043b7742e82030e4a676e0a25c509175165ea5b6f23cc62c",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4c29efa6578c4d2a182806db01d92ed85fdf8c0c8de26551c01eaf7e17371203",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mention-institutions/_provenance.json",
+      "redacted_sha256": "117e829d21745c1bbb432b983c1f966b0818045b563bf19e13d53d95cc954fb5",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cce0f60a399130a2e2400b2f9e815bb2d1858bc3b6195751ee0976a6907148c4",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mentions/_provenance.json",
+      "redacted_sha256": "f6d742b46c96c72ee9d1b9d8019672a3814901c50295b0ecb8c14aceb004aef6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "6aee5c36a62419b17ed0a380b6250b4468bf43d3ec1a5e2f4572bb1284f7ff34",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1/_provenance.json",
+      "redacted_sha256": "f64f32011325e19b0e49ebefc35f727d082f96477351b64898d32badf5999e74",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 11,
+        "run-id-ref": 10
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4c07d51b9a4e878f4020402629f9d4703e733901075e34490767b7d832e1f37a",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/topics/_provenance.json",
+      "redacted_sha256": "f821d3712ee7e08a2e5a3e24ca59bae7d801e8fc13c02dd39374b349841def50",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b946dc2cc03d77dda5550b81b3e73cde143391b21919c9c25eefb74869681444",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/venues/_provenance.json",
+      "redacted_sha256": "d9a05fea1718e950cdaa1d74f7bce06437017166ee3d0128001b9197fdf8cdac",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ba7ad6a7994c61d31f0e6db1050b460f296d238f165dac20285b5049903cc207",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/works/_provenance.json",
+      "redacted_sha256": "5a5f469c9acc806fa112d2cd3cf444c7ecab093db893ee783e72dcfe8cdaf172",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e081eaab2328ac4631b41d8255b2a227048da53f49379db2082066402ff241ac",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/_job-parameters.json",
+      "redacted_sha256": "e401b71865c628892047a6fb9ce9f90b727cf78268dc853bc566816a4659f69d",
+      "replacements": {
+        "repo-path": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "dfba1dbac897134b5e39ec0af03e16a98dbf6cb095506d988aba5987cd191ede",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/_provenance.json",
+      "redacted_sha256": "b4ac8b2b38e48638d9680d25cc6a5f995a83ef715afcd637f61b668098fd9289",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "88f04cca8734bf7fecb886e58f72a7cc8edefdbf4913c88da5a07a2126311365",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/attributes/_provenance.json",
+      "redacted_sha256": "39b51714239c45313662aa720df75671bb63fe61fcf0210b7c7404512e233a94",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cb3278236336d558c555f982f8c637eed3c62adc7264d82993c4ef7cd0ec3fc7",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/citations/_provenance.json",
+      "redacted_sha256": "9c29692868447334e2971e99ac1f563983f6f68d2bbf1c91de1b736d104d3f46",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c56f56b2da6b7f984c9de025816d58068d120da549ef473ccae6a724190b26b2",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/identifiers/_provenance.json",
+      "redacted_sha256": "c00c2f542b970266a23b1b2ed53d965fa3df71a5096b0cbb8ee36d4ed0bd7f1e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "dfba1dbac897134b5e39ec0af03e16a98dbf6cb095506d988aba5987cd191ede",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1/_provenance.json",
+      "redacted_sha256": "b4ac8b2b38e48638d9680d25cc6a5f995a83ef715afcd637f61b668098fd9289",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "2f0f2402ee603568fe87a19f11d96201073d383cb3d1b57891ef17261d008f29",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/_job-parameters.json",
+      "redacted_sha256": "5e31ccdc733502308266026cc2fea4f066f24767972bf68c04fe85e3c823d285",
+      "replacements": {
+        "repo-path": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ee160c4c971a55d993a205c641159c0e98bfcecdb26624d1e939d4d51f5947e7",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/_provenance.json",
+      "redacted_sha256": "d14ecadf9ede14b63e61649ac5e9eaf4921df297d12f7c347101d61086b0e3eb",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e06e6b11125c5b14e579cda6e27b69f200ec782cb221600c5d4cd51443d5aab7",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/attributes/_provenance.json",
+      "redacted_sha256": "ae9fceacdf1bee1a6a4bdc4c5b35f56ece8123dd7e58a321ee5af94234310f1b",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d4e03ec9fdf4528b0133a34a2bfc94d504e4cd68fb746f47b3779d8cb21b803e",
+      "note": null,
+      "path": "sidecars/run1/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/institutions/_provenance.json",
+      "redacted_sha256": "0f4ccedd7d5e852be520249e83cb415341463958fbaef77b88347fc300babba0",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-23f2380f104397c80377ca74bd7dd4eb/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b838f16dfa15456a488521b8ed6e92c9ce023a2d31e56c0a54e39ce53e895a5c",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-23f2380f104397c80377ca74bd7dd4eb/_provenance.json",
+      "redacted_sha256": "9db3d41185662b7ec771c23e0eb49c19659ad890b1e2a1d20a9cddac4d961a61",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b838f16dfa15456a488521b8ed6e92c9ce023a2d31e56c0a54e39ce53e895a5c",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-23f2380f104397c80377ca74bd7dd4eb/entries/_provenance.json",
+      "redacted_sha256": "9db3d41185662b7ec771c23e0eb49c19659ad890b1e2a1d20a9cddac4d961a61",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-166936467f92aa3a1389016fd0ee7e3c/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4840304be38a49322cfba153e1cc3a83b41cd0587098bca95a3c553c4af2ba14",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-166936467f92aa3a1389016fd0ee7e3c/_provenance.json",
+      "redacted_sha256": "07a41c3f0750155241f3b28997b220e698f20df377099d37b9ff19aa9c12fa96",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4840304be38a49322cfba153e1cc3a83b41cd0587098bca95a3c553c4af2ba14",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-166936467f92aa3a1389016fd0ee7e3c/entries/_provenance.json",
+      "redacted_sha256": "07a41c3f0750155241f3b28997b220e698f20df377099d37b9ff19aa9c12fa96",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-222ae40ebe79d380faa21383f45b9de8/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0c23972d21cf49cdab82eb19a2ee34865cd43a68a466e0c6c73c3506af473ede",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-222ae40ebe79d380faa21383f45b9de8/_provenance.json",
+      "redacted_sha256": "6ce26348eb4b8bc5d8c44712ef3b2460a26ae0b11aa2a6e85223320395a06769",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 6
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0c23972d21cf49cdab82eb19a2ee34865cd43a68a466e0c6c73c3506af473ede",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-222ae40ebe79d380faa21383f45b9de8/entries/_provenance.json",
+      "redacted_sha256": "6ce26348eb4b8bc5d8c44712ef3b2460a26ae0b11aa2a6e85223320395a06769",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 6
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-8dcb163636e51e9c69e3061f6679cf40/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "bde7135ffd9a89987de39114f0b14f733ab94e944b395dae16cd29fcdf6d5e0b",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-8dcb163636e51e9c69e3061f6679cf40/_provenance.json",
+      "redacted_sha256": "7ae52e07891b5ed724740e34386f926c4510fd5d4d3fa44777e751d706a202d2",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "bde7135ffd9a89987de39114f0b14f733ab94e944b395dae16cd29fcdf6d5e0b",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-8dcb163636e51e9c69e3061f6679cf40/entries/_provenance.json",
+      "redacted_sha256": "7ae52e07891b5ed724740e34386f926c4510fd5d4d3fa44777e751d706a202d2",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-0ca3ceb726edaa92063e93319b84a10f/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "87492cea1c4e5efccf07a099847873349c70a771da8d51f864e63703ea200ed6",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-0ca3ceb726edaa92063e93319b84a10f/_provenance.json",
+      "redacted_sha256": "b7e7f5f26283634fa370114d669d6d7bbc91ccbc3239ce0cca21a954551a2704",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "87492cea1c4e5efccf07a099847873349c70a771da8d51f864e63703ea200ed6",
+      "note": null,
+      "path": "sidecars/run1/J03-ExactIdentifierIndex/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-0ca3ceb726edaa92063e93319b84a10f/entries/_provenance.json",
+      "redacted_sha256": "b7e7f5f26283634fa370114d669d6d7bbc91ccbc3239ce0cca21a954551a2704",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J04a-ExactClaimAttach/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-e1a689fb7604622358357f7605f09ce6/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4870ffde6733769da47ce8822db925b7e16e8a3388c8b55ab2c02cd44269b43f",
+      "note": null,
+      "path": "sidecars/run1/J04a-ExactClaimAttach/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-e1a689fb7604622358357f7605f09ce6/_provenance.json",
+      "redacted_sha256": "a9f979aecc20f4f278b6d885d47b55fe4ad54cc0cb07bc0b12e9a41cdfe3965e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 6,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4870ffde6733769da47ce8822db925b7e16e8a3388c8b55ab2c02cd44269b43f",
+      "note": null,
+      "path": "sidecars/run1/J04a-ExactClaimAttach/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-e1a689fb7604622358357f7605f09ce6/claimed-entries/_provenance.json",
+      "redacted_sha256": "a9f979aecc20f4f278b6d885d47b55fe4ad54cc0cb07bc0b12e9a41cdfe3965e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 6,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J04b-ExactIdentifierJoin/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6fa970788bfd59d91ac9ff3696790f79/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "606e9d96fb80b427f3cb125861d33fe35b728a211ebc24fceaac35b36b26a67f",
+      "note": null,
+      "path": "sidecars/run1/J04b-ExactIdentifierJoin/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6fa970788bfd59d91ac9ff3696790f79/_provenance.json",
+      "redacted_sha256": "aca2279c184e44e33e4bb22665bd21214d3f92d905975f8b961b6cc0e9b28ef3",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "606e9d96fb80b427f3cb125861d33fe35b728a211ebc24fceaac35b36b26a67f",
+      "note": null,
+      "path": "sidecars/run1/J04b-ExactIdentifierJoin/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6fa970788bfd59d91ac9ff3696790f79/exact-matches/_provenance.json",
+      "redacted_sha256": "aca2279c184e44e33e4bb22665bd21214d3f92d905975f8b961b6cc0e9b28ef3",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J05a-BlockMembers/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-551556c9ef673e4f671a99eb72345017/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0879439c569712caa44f92eb3181b16d12f92fe52d1f37206e9b317974af9c90",
+      "note": null,
+      "path": "sidecars/run1/J05a-BlockMembers/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-551556c9ef673e4f671a99eb72345017/_provenance.json",
+      "redacted_sha256": "18780283b032ab3519f9f1feabfe2dcdc89c719cff3f0500023264e496442c6e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 7,
+        "run-id-ref": 8
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0879439c569712caa44f92eb3181b16d12f92fe52d1f37206e9b317974af9c90",
+      "note": null,
+      "path": "sidecars/run1/J05a-BlockMembers/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-551556c9ef673e4f671a99eb72345017/members/_provenance.json",
+      "redacted_sha256": "18780283b032ab3519f9f1feabfe2dcdc89c719cff3f0500023264e496442c6e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 7,
+        "run-id-ref": 8
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "86cd1f4589866b9c28d8366054b4aa71728fd08d6573ad785715ec50e13290c5",
+      "note": null,
+      "path": "sidecars/run1/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/_provenance.json",
+      "redacted_sha256": "a1c35731f06978bc4739a97592555681a2af37ab55974dee9a79ac5af999e1ae",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 6
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c110ab7c1a3e01642e276458da4869b9465a8d4b47fe14f1e54dd9108b8f390e",
+      "note": null,
+      "path": "sidecars/run1/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/block-keys/_provenance.json",
+      "redacted_sha256": "75e309cc64614c74ad4b97b3a44ca33c7be10bd76c440a00f2dcffd0d70d12ca",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c06328cd4f50bad246892e3a4dcc35bc9088b42f5e071897f5eeecb6f37b117b",
+      "note": null,
+      "path": "sidecars/run1/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/fallback-input/_provenance.json",
+      "redacted_sha256": "d0af2e4919094d6fddf5ccc85c3ebb7fc0fbe2276bae4beb8e43f1e951b7efe6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "45fdfecc75c01186824520d4264b21e1d12b09c1a6364d6ae6742861bfeac551",
+      "note": null,
+      "path": "sidecars/run1/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/oversize-blocks/_provenance.json",
+      "redacted_sha256": "211ef1ae5e4a41224ad5f3cf77959448060c1f5f7cdf281ea3de2eba37445d77",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "1972d692b7f89198b757011d9e96c1c4ff9e08d5a3cc19955e7b9cd65af5c536",
+      "note": null,
+      "path": "sidecars/run1/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/ready-blocks/_provenance.json",
+      "redacted_sha256": "d0734bd6f3662c63f8faf147d165023400af8710a8470135c2604446dec3f9d4",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "79a9bc0a6cf4774f6bf6dbf7711bd1954b5b3829bd4c9b7bccddee57c8cae414",
+      "note": null,
+      "path": "sidecars/run1/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/_provenance.json",
+      "redacted_sha256": "7066227f0651d32fd34ba3e590737823eb0a43427a5240040ee97e11e0b8db6f",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8cbc538bd5e7dbca50d1d809f85815d057d3c84ae157e735875016d180f42ea9",
+      "note": null,
+      "path": "sidecars/run1/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/block-keys/_provenance.json",
+      "redacted_sha256": "3602151844039b9aeff13d2cdc31665b2259b6bf3a25a6cfde69167069f076f9",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "afb04f2ca621a2bc735e47403ce5c45cbda8a413153ea263aafb6b80e206309e",
+      "note": null,
+      "path": "sidecars/run1/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/oversize-blocks/_provenance.json",
+      "redacted_sha256": "97f0dbc27822a65c7162890c72b8ffa1510f002ea42fab8d7489b1366d38668f",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "a1519efa98020c6d6fea84aa0b7f62da9f67dfcc132d682c276677ec52b0a237",
+      "note": null,
+      "path": "sidecars/run1/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/ready-blocks/_provenance.json",
+      "redacted_sha256": "8d31311352657ebe7337f97eda1c7c6bf6ced6637a884eaa2c9d3971662773dc",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J06a-CandidatePairs/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-91059bd222743e16d94b0a0a2a382c7d/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "7f6f54c030a54b79d866c4534d39c461dec2c5561f42708a050e25f4686adbca",
+      "note": null,
+      "path": "sidecars/run1/J06a-CandidatePairs/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-91059bd222743e16d94b0a0a2a382c7d/_provenance.json",
+      "redacted_sha256": "8b1c3be45438bf15aac6026153ca392378839a879a05ae2ecba3f0b3f64ac0a5",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "7f6f54c030a54b79d866c4534d39c461dec2c5561f42708a050e25f4686adbca",
+      "note": null,
+      "path": "sidecars/run1/J06a-CandidatePairs/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-91059bd222743e16d94b0a0a2a382c7d/keyed-pairs/_provenance.json",
+      "redacted_sha256": "8b1c3be45438bf15aac6026153ca392378839a879a05ae2ecba3f0b3f64ac0a5",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J06b-CandidateJoin/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-80114d37215d010f8cf77856548a6cea/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "66a08fd16be884ce113e13b8a0725761954e769ba0f5c99a0947d5ad3c10df22",
+      "note": null,
+      "path": "sidecars/run1/J06b-CandidateJoin/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-80114d37215d010f8cf77856548a6cea/_provenance.json",
+      "redacted_sha256": "5fbfe1f006b447fc66ff97e3f211da0c06e0630b654bbb0b5622fd886001c4ef",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "66a08fd16be884ce113e13b8a0725761954e769ba0f5c99a0947d5ad3c10df22",
+      "note": null,
+      "path": "sidecars/run1/J06b-CandidateJoin/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-80114d37215d010f8cf77856548a6cea/match-candidates/_provenance.json",
+      "redacted_sha256": "5fbfe1f006b447fc66ff97e3f211da0c06e0630b654bbb0b5622fd886001c4ef",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "581004da8074ea6bb60088dceab4da69b712b0dacadd5160699e5853b41fa8b6",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/_provenance.json",
+      "redacted_sha256": "4dc46c4b02bf2d7ae2650494f072a6d67e7dff24603de8ac3e2a63e1b34adddc",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "9d8e70265cf84c55bff272b7ac3ccebe07a921702450e9ed0a3722e813a3128c",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/author-papers/_provenance.json",
+      "redacted_sha256": "8a6c1f531af76c510e79e278d95ea29c4d49acb9ac19d2ff9cba4e48a6ac0a73",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "bdb73329614537ceec871d2718f741836bf8f1c9348f4219afae0213ad15d099",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/teams/_provenance.json",
+      "redacted_sha256": "85184e29d17d357c450c0e6196683e1d4a48f6ee50620dc0ea2bf1e2d4115005",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "2f257bc97e991b174cfde51bc241b57b252de2bf2c89f6c6e5eaa65adcdc9acc",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/_provenance.json",
+      "redacted_sha256": "2ce68798a26cd280b7fd4754def541644eeb5aa78d920ed66244d3ec07b18c74",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "07c26e79fb96f583ae46d54fdf2637e9676278c9139240ed0e4d62f70c6287f5",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/author-papers/_provenance.json",
+      "redacted_sha256": "ddb00920014329694a4429b6240767e68eb626294ce2296a1b51b44ef9ee4567",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d932a48c2e136a5c44e613b6980c168efa7f855f70a1a3d608778660c91948a6",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/teams/_provenance.json",
+      "redacted_sha256": "8971dc2006ff490779351484b93efc8ae0e06475f44c6d5b0e0e00e240619cff",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "275078ac0665f88d7b6ce7c0e648c2382b40784978e47f67563986d69f8a00df",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/_provenance.json",
+      "redacted_sha256": "e2e3c4c5d3180292f7dd2630483555b0d62cf028c68be3d248623ab4893f25fd",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ce5fe3139c8dc4413eeedbc7c8345cf8f6e34cae04f3b9151b0902785e92688f",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/author-papers/_provenance.json",
+      "redacted_sha256": "f085beabc003229d92d1b6f02659783f31aa6d63ddcf00fe8138e5a6afca8039",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "426e21d44628f28dedd1c60b59388011d779e766824727454ce6e22b56a04137",
+      "note": null,
+      "path": "sidecars/run1/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/teams/_provenance.json",
+      "redacted_sha256": "17abc08317b5edcaf47dfed93bed790d2b8a5ab695e61e99d4e127c866a9a53c",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-aa45fe7aff58134dcd29418ca3ad2a59/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d2f2fb886dec20b16d2abd83eb120f265cc5c3773f5ab16fd67fe9e326f3f6d7",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-aa45fe7aff58134dcd29418ca3ad2a59/_provenance.json",
+      "redacted_sha256": "68b3f3c2b30dcc412c5e450c3e195189366421eda0a95881f4c44d32bd868722",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d2f2fb886dec20b16d2abd83eb120f265cc5c3773f5ab16fd67fe9e326f3f6d7",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-aa45fe7aff58134dcd29418ca3ad2a59/pair-candidates/_provenance.json",
+      "redacted_sha256": "68b3f3c2b30dcc412c5e450c3e195189366421eda0a95881f4c44d32bd868722",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-928d27dc5fe0258b5896714fcb9c94ba/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b04aaae77abf4d7564faea1d1ba209a953823c2ee9f00c57f1a71f0821e3c441",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-928d27dc5fe0258b5896714fcb9c94ba/_provenance.json",
+      "redacted_sha256": "4ec4ebc661eb033c088f68017dbc4f3e1e795a3fa3aaea200a163b130854cee7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b04aaae77abf4d7564faea1d1ba209a953823c2ee9f00c57f1a71f0821e3c441",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-928d27dc5fe0258b5896714fcb9c94ba/pair-candidates/_provenance.json",
+      "redacted_sha256": "4ec4ebc661eb033c088f68017dbc4f3e1e795a3fa3aaea200a163b130854cee7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-3713f3dfb5d26fff3112fd235dbddd04/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f8365c631b0e7d3da4867042008f978517d65019ff69ab34f6f81dfd55f1da5f",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-3713f3dfb5d26fff3112fd235dbddd04/_provenance.json",
+      "redacted_sha256": "faa5e02914c4ffcb0f261d0c60b26b3cc775c22040f1d9ec4f9336174f4b7de7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f8365c631b0e7d3da4867042008f978517d65019ff69ab34f6f81dfd55f1da5f",
+      "note": null,
+      "path": "sidecars/run1/J08-CoauthorPairExpansion/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-3713f3dfb5d26fff3112fd235dbddd04/pair-candidates/_provenance.json",
+      "redacted_sha256": "faa5e02914c4ffcb0f261d0c60b26b3cc775c22040f1d9ec4f9336174f4b7de7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "3df24c2103240d51c2e8364be76266a424721eee102c3c34ca7bdb3404a79c53",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/_job-parameters.json",
+      "redacted_sha256": "81d709c50d0ce10ad785f6935122dd3a43a308856ff2b7884c1c854df1c8e958",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c48a650e927f03a9e170c68f6d2927578b7fb6943ed93b9398d7b30399355f8f",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/_provenance.json",
+      "redacted_sha256": "c524a920fc5bea131c789a45035d661b99baf48319d05855f06ed2e88062070a",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 39,
+        "run-id-ref": 40
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e993f6b2d2948d93b90a3558794427fa4032f5d0b71a38fd6aa24ee1bd3b1575",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/author-mention/_provenance.json",
+      "redacted_sha256": "038d8effb395cb191aec2789afbd657db2927b16ff4f23b8042ec131fafe6179",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c1a27fe781cb192c4c05d108b1de0d24ccfa6079d25893a39d947c2cf8efc9ab",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/author-paper/_provenance.json",
+      "redacted_sha256": "c1ad904b37f674c31f579e04f209db266f45bd02ef9e338f7da8c8eb45d0a6ff",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8eca502042693207ff4d1c0d1d9f12ecdb60d660505beba6e217da95bbda8641",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/citation/_provenance.json",
+      "redacted_sha256": "4c2e4d1eec9976b6e35a51e8cd01aa9d7ad52697037ef1f65179ee6c6851ec0d",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cd2ff883d9be5a15efca32d0553c6dc15f2c5f627c2653d7fc0d7961dbe04f1a",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/enrichment-attribute/_provenance.json",
+      "redacted_sha256": "9fabc35b070a9a10146ece6d8a0aefa5fe09803bfaf12fe76d9e62df18eef6a6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "9392841d093a2b3c294606441bc12d61a0717521c343ac49b1188088be867d28",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/enrichment-mention-institution/_provenance.json",
+      "redacted_sha256": "4f741fe1152d059e5a3047766bc06f912679a293d4a2e20c9311730e76303045",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d1008a725c15df07a2d6f58429d90971ea39ccaf1b86603fa1862f5400acc7e6",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/institution/_provenance.json",
+      "redacted_sha256": "be66d0d8cf644c3fb9cd5ea6362680b4df63ed4baa5d2c40eed9214e3705990d",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "225045f69747e8018d3bad1a7b4608c084af97f006b3f77b8546e79164acab88",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/pair-candidate/_provenance.json",
+      "redacted_sha256": "1373312472b3ca0b7362682da4f52db7246fd86bbf61e4306c25878e364f4375",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "923756f41a0bcb11e082729cfe2dc1e631e13d153c80105f60048b87be9e12a9",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/team/_provenance.json",
+      "redacted_sha256": "4dd512910c07f2ad232e21db88d1618419f62b562ceaae98a9f45d6b556603c9",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "3da35b364aeee36ae563026cc62c3f2a84f8150457862fbdf7d0270ea5efe309",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/topic/_provenance.json",
+      "redacted_sha256": "cd14ab929357c737086191ce654f241dbdf3c420a285a1c7504d3b3f241b4857",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "14e2e795e39c09501619bfad90d4a200d483bc993f79bda2acd049ef855cecde",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/venue/_provenance.json",
+      "redacted_sha256": "e95e92841cf0f8ae50a41f098f7549b3b41eaa18956f9b06f7e6df87bee66897",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "622974d4f3aa0adeb5a99d881c0454193c3bd05c228573cc832b84a78f225c05",
+      "note": null,
+      "path": "sidecars/run1/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/work/_provenance.json",
+      "redacted_sha256": "defc1b03c62ec72a51074bcd7b43fa46003ebf5f2ca480818440490dd75677cd",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ad25bd17437f1dd0959f26fecf27c349c439497a0c1d527010b1ca1b0aaf4a42",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/_job-parameters.json",
+      "redacted_sha256": "2affb07ef6f93d6d5f3dc4421ebadfa7337801ba0ec9205e12e8557866726bc7",
+      "replacements": {
+        "repo-path": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8782fc093db3ec87a8ce0b3e30fd2cf4cdb99f2f7f67615033e91cd3d49227e3",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/_provenance.json",
+      "redacted_sha256": "c10ceedec24849f2623248ebc9810f36b5492e37b1392e6bcec9c61e8380df6b",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 9,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "a8e0b13744e186255af113e99f0275ca853a1b0c830f6e79f5ea1a9d935eb80b",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/attributes/_provenance.json",
+      "redacted_sha256": "27a82745337c02519fbda49ec4d214c40ecaf7956be70fb546e558d717ebd664",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "2ed47a51d6535c2dcb8e1025ced5a58330dd3cb8e3a524f342e3455fb840953e",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/identifiers/_provenance.json",
+      "redacted_sha256": "f256b71c70ba72abc14fa1acf23fb086a1844be20d989115e6c076bc8ba97266",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "9d5f4fbbb805672354275e5cc6b2e028f527fc2a8173e618469849681b6081b7",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/mentions/_provenance.json",
+      "redacted_sha256": "5ef36f52263507ece19dd059a1225f983ecf0260e725dba732e9088110173860",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8782fc093db3ec87a8ce0b3e30fd2cf4cdb99f2f7f67615033e91cd3d49227e3",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1/_provenance.json",
+      "redacted_sha256": "c10ceedec24849f2623248ebc9810f36b5492e37b1392e6bcec9c61e8380df6b",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 9,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "5fca552ca8a3f1bc3774145d59ff43dd10f4e29d371baa15e6c67e02d68da01b",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/venues/_provenance.json",
+      "redacted_sha256": "6474ab34c32c0f9577a0118d102176065c97f1d6694344d1d55eb2b2eeb3fdb6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ff9558e02e69c0f36310d9623b739092d3a07b8c15c0e239c6f4371ba114f063",
+      "note": null,
+      "path": "sidecars/run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/works/_provenance.json",
+      "redacted_sha256": "dab383b6ebba716242a17b1c95497e6cc58a66807bb6820d81d71598ff4a70d2",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0a11712712a2a6c85539bde8432e12505bbbd022fb0c3a873d4fdc58f6e54111",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/_job-parameters.json",
+      "redacted_sha256": "24d394e2f31499a23b13710465eb0e842bee1377007bc859d2d97b95ea84c2f8",
+      "replacements": {
+        "repo-path": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "29e90c45cdf188d5c6442347acfaf041c6fe7df34ecfc20a533041d91d94902f",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/_provenance.json",
+      "redacted_sha256": "992dc4bfbf2e85f8480157be12b2a0312e5e687dc1e880bba442441aded9cce8",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "db89126b9d7e1df965d0200abd7a8fff74c7eae35eaf6942a25b8ed817ae6267",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/attributes/_provenance.json",
+      "redacted_sha256": "5fc8fa9d696ed097a65eb6fffd20d42e35a125207c45f32ad914f8a97d2e23da",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f49d9a3d552768725d450e2dcc28bdb6ed84c81c0100e7459b6f611895308c9e",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/mentions/_provenance.json",
+      "redacted_sha256": "fa97d086d0d2c0ac276bc53a5fe4856cacc1972509fd18d30b7c6ce1c22e275d",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b34456dd630abcd4a6e5bd365027e1997afc676f5cdb60fb82ee6d1cd8232c01",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/venues/_provenance.json",
+      "redacted_sha256": "ede5402953c09d0d07993b89546caba12fb2db33d6c666394f9ba31a21e13b31",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "162b66f44d31b9e43a37bd1897243b967b496bb942cffb1cf2f0b80b7a779e69",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-608e47fc198df6e1ba722ba2cb69f1da/works/_provenance.json",
+      "redacted_sha256": "7fbeb941e4fab6ad16f63c30597cd3b93fca8aed5ed26aa5e4313080879d69f8",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4ca690ba9dc18af2528ebeb6f2ad4b6affa999669893c09ffa9a7c14dc0d2750",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/_job-parameters.json",
+      "redacted_sha256": "f2f822c06287477dcff971657b0c81c85d9413a7e6787f5e331947d433ee1af0",
+      "replacements": {
+        "repo-path": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "6aee5c36a62419b17ed0a380b6250b4468bf43d3ec1a5e2f4572bb1284f7ff34",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/_provenance.json",
+      "redacted_sha256": "f64f32011325e19b0e49ebefc35f727d082f96477351b64898d32badf5999e74",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 11,
+        "run-id-ref": 10
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "edb7f60763d5ce60eeb3bd17a8072050c03f8e908daf1f5d437b28b0a74f15fe",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/attributes/_provenance.json",
+      "redacted_sha256": "0ba86cbd7dc95ce8105676a6bcd846cd22ae838bfe5ff014a498feace9b36d65",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e6a69cc04b1b406cc8c08a1c2a6cf43dc47cd8c0a365c4c6607984d82ee3c774",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/identifiers/_provenance.json",
+      "redacted_sha256": "afe15f6a9306677dbd57ef1174facd2def6a295645e4fb39083d35e756da54e8",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d06735cf5d8f67ebe8bc85e6a69b2659678e6a9a55a4e1c8d7e6037421c1a162",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/institutions/_provenance.json",
+      "redacted_sha256": "c7922df6172590b2043b7742e82030e4a676e0a25c509175165ea5b6f23cc62c",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4c29efa6578c4d2a182806db01d92ed85fdf8c0c8de26551c01eaf7e17371203",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mention-institutions/_provenance.json",
+      "redacted_sha256": "117e829d21745c1bbb432b983c1f966b0818045b563bf19e13d53d95cc954fb5",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cce0f60a399130a2e2400b2f9e815bb2d1858bc3b6195751ee0976a6907148c4",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mentions/_provenance.json",
+      "redacted_sha256": "f6d742b46c96c72ee9d1b9d8019672a3814901c50295b0ecb8c14aceb004aef6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "6aee5c36a62419b17ed0a380b6250b4468bf43d3ec1a5e2f4572bb1284f7ff34",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1/_provenance.json",
+      "redacted_sha256": "f64f32011325e19b0e49ebefc35f727d082f96477351b64898d32badf5999e74",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 11,
+        "run-id-ref": 10
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4c07d51b9a4e878f4020402629f9d4703e733901075e34490767b7d832e1f37a",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/topics/_provenance.json",
+      "redacted_sha256": "f821d3712ee7e08a2e5a3e24ca59bae7d801e8fc13c02dd39374b349841def50",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b946dc2cc03d77dda5550b81b3e73cde143391b21919c9c25eefb74869681444",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/venues/_provenance.json",
+      "redacted_sha256": "d9a05fea1718e950cdaa1d74f7bce06437017166ee3d0128001b9197fdf8cdac",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ba7ad6a7994c61d31f0e6db1050b460f296d238f165dac20285b5049903cc207",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/works/_provenance.json",
+      "redacted_sha256": "5a5f469c9acc806fa112d2cd3cf444c7ecab093db893ee783e72dcfe8cdaf172",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e081eaab2328ac4631b41d8255b2a227048da53f49379db2082066402ff241ac",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/_job-parameters.json",
+      "redacted_sha256": "e401b71865c628892047a6fb9ce9f90b727cf78268dc853bc566816a4659f69d",
+      "replacements": {
+        "repo-path": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "dfba1dbac897134b5e39ec0af03e16a98dbf6cb095506d988aba5987cd191ede",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/_provenance.json",
+      "redacted_sha256": "b4ac8b2b38e48638d9680d25cc6a5f995a83ef715afcd637f61b668098fd9289",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "88f04cca8734bf7fecb886e58f72a7cc8edefdbf4913c88da5a07a2126311365",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/attributes/_provenance.json",
+      "redacted_sha256": "39b51714239c45313662aa720df75671bb63fe61fcf0210b7c7404512e233a94",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cb3278236336d558c555f982f8c637eed3c62adc7264d82993c4ef7cd0ec3fc7",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/citations/_provenance.json",
+      "redacted_sha256": "9c29692868447334e2971e99ac1f563983f6f68d2bbf1c91de1b736d104d3f46",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c56f56b2da6b7f984c9de025816d58068d120da549ef473ccae6a724190b26b2",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/identifiers/_provenance.json",
+      "redacted_sha256": "c00c2f542b970266a23b1b2ed53d965fa3df71a5096b0cbb8ee36d4ed0bd7f1e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "dfba1dbac897134b5e39ec0af03e16a98dbf6cb095506d988aba5987cd191ede",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1/_provenance.json",
+      "redacted_sha256": "b4ac8b2b38e48638d9680d25cc6a5f995a83ef715afcd637f61b668098fd9289",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "2f0f2402ee603568fe87a19f11d96201073d383cb3d1b57891ef17261d008f29",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/_job-parameters.json",
+      "redacted_sha256": "5e31ccdc733502308266026cc2fea4f066f24767972bf68c04fe85e3c823d285",
+      "replacements": {
+        "repo-path": 1
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ee160c4c971a55d993a205c641159c0e98bfcecdb26624d1e939d4d51f5947e7",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/_provenance.json",
+      "redacted_sha256": "d14ecadf9ede14b63e61649ac5e9eaf4921df297d12f7c347101d61086b0e3eb",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e06e6b11125c5b14e579cda6e27b69f200ec782cb221600c5d4cd51443d5aab7",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/attributes/_provenance.json",
+      "redacted_sha256": "ae9fceacdf1bee1a6a4bdc4c5b35f56ece8123dd7e58a321ee5af94234310f1b",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d4e03ec9fdf4528b0133a34a2bfc94d504e4cd68fb746f47b3779d8cb21b803e",
+      "note": null,
+      "path": "sidecars/run2/J02-SourceNormalize/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-9edaed855babfadbfa16e09e3ce473b0/institutions/_provenance.json",
+      "redacted_sha256": "0f4ccedd7d5e852be520249e83cb415341463958fbaef77b88347fc300babba0",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 2
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-23f2380f104397c80377ca74bd7dd4eb/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b838f16dfa15456a488521b8ed6e92c9ce023a2d31e56c0a54e39ce53e895a5c",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-23f2380f104397c80377ca74bd7dd4eb/_provenance.json",
+      "redacted_sha256": "9db3d41185662b7ec771c23e0eb49c19659ad890b1e2a1d20a9cddac4d961a61",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b838f16dfa15456a488521b8ed6e92c9ce023a2d31e56c0a54e39ce53e895a5c",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-23f2380f104397c80377ca74bd7dd4eb/entries/_provenance.json",
+      "redacted_sha256": "9db3d41185662b7ec771c23e0eb49c19659ad890b1e2a1d20a9cddac4d961a61",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-166936467f92aa3a1389016fd0ee7e3c/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4840304be38a49322cfba153e1cc3a83b41cd0587098bca95a3c553c4af2ba14",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-166936467f92aa3a1389016fd0ee7e3c/_provenance.json",
+      "redacted_sha256": "07a41c3f0750155241f3b28997b220e698f20df377099d37b9ff19aa9c12fa96",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4840304be38a49322cfba153e1cc3a83b41cd0587098bca95a3c553c4af2ba14",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-166936467f92aa3a1389016fd0ee7e3c/entries/_provenance.json",
+      "redacted_sha256": "07a41c3f0750155241f3b28997b220e698f20df377099d37b9ff19aa9c12fa96",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-222ae40ebe79d380faa21383f45b9de8/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0c23972d21cf49cdab82eb19a2ee34865cd43a68a466e0c6c73c3506af473ede",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-222ae40ebe79d380faa21383f45b9de8/_provenance.json",
+      "redacted_sha256": "6ce26348eb4b8bc5d8c44712ef3b2460a26ae0b11aa2a6e85223320395a06769",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 6
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0c23972d21cf49cdab82eb19a2ee34865cd43a68a466e0c6c73c3506af473ede",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-222ae40ebe79d380faa21383f45b9de8/entries/_provenance.json",
+      "redacted_sha256": "6ce26348eb4b8bc5d8c44712ef3b2460a26ae0b11aa2a6e85223320395a06769",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 6
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-8dcb163636e51e9c69e3061f6679cf40/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "bde7135ffd9a89987de39114f0b14f733ab94e944b395dae16cd29fcdf6d5e0b",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-8dcb163636e51e9c69e3061f6679cf40/_provenance.json",
+      "redacted_sha256": "7ae52e07891b5ed724740e34386f926c4510fd5d4d3fa44777e751d706a202d2",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "bde7135ffd9a89987de39114f0b14f733ab94e944b395dae16cd29fcdf6d5e0b",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-8dcb163636e51e9c69e3061f6679cf40/entries/_provenance.json",
+      "redacted_sha256": "7ae52e07891b5ed724740e34386f926c4510fd5d4d3fa44777e751d706a202d2",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-0ca3ceb726edaa92063e93319b84a10f/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "87492cea1c4e5efccf07a099847873349c70a771da8d51f864e63703ea200ed6",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-0ca3ceb726edaa92063e93319b84a10f/_provenance.json",
+      "redacted_sha256": "b7e7f5f26283634fa370114d669d6d7bbc91ccbc3239ce0cca21a954551a2704",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "87492cea1c4e5efccf07a099847873349c70a771da8d51f864e63703ea200ed6",
+      "note": null,
+      "path": "sidecars/run2/J03-ExactIdentifierIndex/dataset=ror/snapshot=ror-api-2026-10-27-sample-15/run=hmac-0ca3ceb726edaa92063e93319b84a10f/entries/_provenance.json",
+      "redacted_sha256": "b7e7f5f26283634fa370114d669d6d7bbc91ccbc3239ce0cca21a954551a2704",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J04a-ExactClaimAttach/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-e1a689fb7604622358357f7605f09ce6/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4870ffde6733769da47ce8822db925b7e16e8a3388c8b55ab2c02cd44269b43f",
+      "note": null,
+      "path": "sidecars/run2/J04a-ExactClaimAttach/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-e1a689fb7604622358357f7605f09ce6/_provenance.json",
+      "redacted_sha256": "a9f979aecc20f4f278b6d885d47b55fe4ad54cc0cb07bc0b12e9a41cdfe3965e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 6,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "4870ffde6733769da47ce8822db925b7e16e8a3388c8b55ab2c02cd44269b43f",
+      "note": null,
+      "path": "sidecars/run2/J04a-ExactClaimAttach/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-e1a689fb7604622358357f7605f09ce6/claimed-entries/_provenance.json",
+      "redacted_sha256": "a9f979aecc20f4f278b6d885d47b55fe4ad54cc0cb07bc0b12e9a41cdfe3965e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 6,
+        "run-id-ref": 7
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J04b-ExactIdentifierJoin/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6fa970788bfd59d91ac9ff3696790f79/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "606e9d96fb80b427f3cb125861d33fe35b728a211ebc24fceaac35b36b26a67f",
+      "note": null,
+      "path": "sidecars/run2/J04b-ExactIdentifierJoin/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6fa970788bfd59d91ac9ff3696790f79/_provenance.json",
+      "redacted_sha256": "aca2279c184e44e33e4bb22665bd21214d3f92d905975f8b961b6cc0e9b28ef3",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "606e9d96fb80b427f3cb125861d33fe35b728a211ebc24fceaac35b36b26a67f",
+      "note": null,
+      "path": "sidecars/run2/J04b-ExactIdentifierJoin/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6fa970788bfd59d91ac9ff3696790f79/exact-matches/_provenance.json",
+      "redacted_sha256": "aca2279c184e44e33e4bb22665bd21214d3f92d905975f8b961b6cc0e9b28ef3",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J05a-BlockMembers/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-551556c9ef673e4f671a99eb72345017/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0879439c569712caa44f92eb3181b16d12f92fe52d1f37206e9b317974af9c90",
+      "note": null,
+      "path": "sidecars/run2/J05a-BlockMembers/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-551556c9ef673e4f671a99eb72345017/_provenance.json",
+      "redacted_sha256": "18780283b032ab3519f9f1feabfe2dcdc89c719cff3f0500023264e496442c6e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 7,
+        "run-id-ref": 8
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "0879439c569712caa44f92eb3181b16d12f92fe52d1f37206e9b317974af9c90",
+      "note": null,
+      "path": "sidecars/run2/J05a-BlockMembers/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-551556c9ef673e4f671a99eb72345017/members/_provenance.json",
+      "redacted_sha256": "18780283b032ab3519f9f1feabfe2dcdc89c719cff3f0500023264e496442c6e",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 7,
+        "run-id-ref": 8
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "86cd1f4589866b9c28d8366054b4aa71728fd08d6573ad785715ec50e13290c5",
+      "note": null,
+      "path": "sidecars/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/_provenance.json",
+      "redacted_sha256": "a1c35731f06978bc4739a97592555681a2af37ab55974dee9a79ac5af999e1ae",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 5,
+        "run-id-ref": 6
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c110ab7c1a3e01642e276458da4869b9465a8d4b47fe14f1e54dd9108b8f390e",
+      "note": null,
+      "path": "sidecars/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/block-keys/_provenance.json",
+      "redacted_sha256": "75e309cc64614c74ad4b97b3a44ca33c7be10bd76c440a00f2dcffd0d70d12ca",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c06328cd4f50bad246892e3a4dcc35bc9088b42f5e071897f5eeecb6f37b117b",
+      "note": null,
+      "path": "sidecars/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/fallback-input/_provenance.json",
+      "redacted_sha256": "d0af2e4919094d6fddf5ccc85c3ebb7fc0fbe2276bae4beb8e43f1e951b7efe6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "45fdfecc75c01186824520d4264b21e1d12b09c1a6364d6ae6742861bfeac551",
+      "note": null,
+      "path": "sidecars/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/oversize-blocks/_provenance.json",
+      "redacted_sha256": "211ef1ae5e4a41224ad5f3cf77959448060c1f5f7cdf281ea3de2eba37445d77",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "1972d692b7f89198b757011d9e96c1c4ff9e08d5a3cc19955e7b9cd65af5c536",
+      "note": null,
+      "path": "sidecars/run2/J05b-BlockingKey/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-6dd38f70e06a40ff2a960bcb931c69ab/ready-blocks/_provenance.json",
+      "redacted_sha256": "d0734bd6f3662c63f8faf147d165023400af8710a8470135c2604446dec3f9d4",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "79a9bc0a6cf4774f6bf6dbf7711bd1954b5b3829bd4c9b7bccddee57c8cae414",
+      "note": null,
+      "path": "sidecars/run2/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/_provenance.json",
+      "redacted_sha256": "7066227f0651d32fd34ba3e590737823eb0a43427a5240040ee97e11e0b8db6f",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8cbc538bd5e7dbca50d1d809f85815d057d3c84ae157e735875016d180f42ea9",
+      "note": null,
+      "path": "sidecars/run2/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/block-keys/_provenance.json",
+      "redacted_sha256": "3602151844039b9aeff13d2cdc31665b2259b6bf3a25a6cfde69167069f076f9",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "afb04f2ca621a2bc735e47403ce5c45cbda8a413153ea263aafb6b80e206309e",
+      "note": null,
+      "path": "sidecars/run2/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/oversize-blocks/_provenance.json",
+      "redacted_sha256": "97f0dbc27822a65c7162890c72b8ffa1510f002ea42fab8d7489b1366d38668f",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "a1519efa98020c6d6fea84aa0b7f62da9f67dfcc132d682c276677ec52b0a237",
+      "note": null,
+      "path": "sidecars/run2/J05c-BlockingKeyFallback/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-299f30c53db4afd8b65a09a6884f3179/ready-blocks/_provenance.json",
+      "redacted_sha256": "8d31311352657ebe7337f97eda1c7c6bf6ced6637a884eaa2c9d3971662773dc",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J06a-CandidatePairs/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-91059bd222743e16d94b0a0a2a382c7d/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "7f6f54c030a54b79d866c4534d39c461dec2c5561f42708a050e25f4686adbca",
+      "note": null,
+      "path": "sidecars/run2/J06a-CandidatePairs/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-91059bd222743e16d94b0a0a2a382c7d/_provenance.json",
+      "redacted_sha256": "8b1c3be45438bf15aac6026153ca392378839a879a05ae2ecba3f0b3f64ac0a5",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "7f6f54c030a54b79d866c4534d39c461dec2c5561f42708a050e25f4686adbca",
+      "note": null,
+      "path": "sidecars/run2/J06a-CandidatePairs/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-91059bd222743e16d94b0a0a2a382c7d/keyed-pairs/_provenance.json",
+      "redacted_sha256": "8b1c3be45438bf15aac6026153ca392378839a879a05ae2ecba3f0b3f64ac0a5",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J06b-CandidateJoin/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-80114d37215d010f8cf77856548a6cea/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "66a08fd16be884ce113e13b8a0725761954e769ba0f5c99a0947d5ad3c10df22",
+      "note": null,
+      "path": "sidecars/run2/J06b-CandidateJoin/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-80114d37215d010f8cf77856548a6cea/_provenance.json",
+      "redacted_sha256": "5fbfe1f006b447fc66ff97e3f211da0c06e0630b654bbb0b5622fd886001c4ef",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "66a08fd16be884ce113e13b8a0725761954e769ba0f5c99a0947d5ad3c10df22",
+      "note": null,
+      "path": "sidecars/run2/J06b-CandidateJoin/dataset=crossref+dblp+openalex/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000/run=hmac-80114d37215d010f8cf77856548a6cea/match-candidates/_provenance.json",
+      "redacted_sha256": "5fbfe1f006b447fc66ff97e3f211da0c06e0630b654bbb0b5622fd886001c4ef",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "581004da8074ea6bb60088dceab4da69b712b0dacadd5160699e5853b41fa8b6",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/_provenance.json",
+      "redacted_sha256": "4dc46c4b02bf2d7ae2650494f072a6d67e7dff24603de8ac3e2a63e1b34adddc",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "9d8e70265cf84c55bff272b7ac3ccebe07a921702450e9ed0a3722e813a3128c",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/author-papers/_provenance.json",
+      "redacted_sha256": "8a6c1f531af76c510e79e278d95ea29c4d49acb9ac19d2ff9cba4e48a6ac0a73",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "bdb73329614537ceec871d2718f741836bf8f1c9348f4219afae0213ad15d099",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-8f58003bcbd08e10ba429212c9da3392/teams/_provenance.json",
+      "redacted_sha256": "85184e29d17d357c450c0e6196683e1d4a48f6ee50620dc0ea2bf1e2d4115005",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "2f257bc97e991b174cfde51bc241b57b252de2bf2c89f6c6e5eaa65adcdc9acc",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/_provenance.json",
+      "redacted_sha256": "2ce68798a26cd280b7fd4754def541644eeb5aa78d920ed66244d3ec07b18c74",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "07c26e79fb96f583ae46d54fdf2637e9676278c9139240ed0e4d62f70c6287f5",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/author-papers/_provenance.json",
+      "redacted_sha256": "ddb00920014329694a4429b6240767e68eb626294ce2296a1b51b44ef9ee4567",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d932a48c2e136a5c44e613b6980c168efa7f855f70a1a3d608778660c91948a6",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-d6101173624f7ac9fff2b2b72adedf43/teams/_provenance.json",
+      "redacted_sha256": "8971dc2006ff490779351484b93efc8ae0e06475f44c6d5b0e0e00e240619cff",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "275078ac0665f88d7b6ce7c0e648c2382b40784978e47f67563986d69f8a00df",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/_provenance.json",
+      "redacted_sha256": "e2e3c4c5d3180292f7dd2630483555b0d62cf028c68be3d248623ab4893f25fd",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 4,
+        "run-id-ref": 5
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "ce5fe3139c8dc4413eeedbc7c8345cf8f6e34cae04f3b9151b0902785e92688f",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/author-papers/_provenance.json",
+      "redacted_sha256": "f085beabc003229d92d1b6f02659783f31aa6d63ddcf00fe8138e5a6afca8039",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "426e21d44628f28dedd1c60b59388011d779e766824727454ce6e22b56a04137",
+      "note": null,
+      "path": "sidecars/run2/J07-PublicationTeam/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-cffbbe1fa20c8eb93fde9a4e84c52e6e/teams/_provenance.json",
+      "redacted_sha256": "17abc08317b5edcaf47dfed93bed790d2b8a5ab695e61e99d4e127c866a9a53c",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 3,
+        "run-id-ref": 4
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-aa45fe7aff58134dcd29418ca3ad2a59/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d2f2fb886dec20b16d2abd83eb120f265cc5c3773f5ab16fd67fe9e326f3f6d7",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-aa45fe7aff58134dcd29418ca3ad2a59/_provenance.json",
+      "redacted_sha256": "68b3f3c2b30dcc412c5e450c3e195189366421eda0a95881f4c44d32bd868722",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d2f2fb886dec20b16d2abd83eb120f265cc5c3773f5ab16fd67fe9e326f3f6d7",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=crossref/snapshot=crossref-api-2026-10-27-sample-10/run=hmac-aa45fe7aff58134dcd29418ca3ad2a59/pair-candidates/_provenance.json",
+      "redacted_sha256": "68b3f3c2b30dcc412c5e450c3e195189366421eda0a95881f4c44d32bd868722",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-928d27dc5fe0258b5896714fcb9c94ba/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b04aaae77abf4d7564faea1d1ba209a953823c2ee9f00c57f1a71f0821e3c441",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-928d27dc5fe0258b5896714fcb9c94ba/_provenance.json",
+      "redacted_sha256": "4ec4ebc661eb033c088f68017dbc4f3e1e795a3fa3aaea200a163b130854cee7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "b04aaae77abf4d7564faea1d1ba209a953823c2ee9f00c57f1a71f0821e3c441",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-928d27dc5fe0258b5896714fcb9c94ba/pair-candidates/_provenance.json",
+      "redacted_sha256": "4ec4ebc661eb033c088f68017dbc4f3e1e795a3fa3aaea200a163b130854cee7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "aa34a9f38c723b19dbf1e6c64da9dbc1536cb2af757d878a274c5f365f44a0cf",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-3713f3dfb5d26fff3112fd235dbddd04/_job-parameters.json",
+      "redacted_sha256": "652f1ef35a0d165eda446a0bbbcab1375ad32c63adcf870693f8867cd6854e96",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f8365c631b0e7d3da4867042008f978517d65019ff69ab34f6f81dfd55f1da5f",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-3713f3dfb5d26fff3112fd235dbddd04/_provenance.json",
+      "redacted_sha256": "faa5e02914c4ffcb0f261d0c60b26b3cc775c22040f1d9ec4f9336174f4b7de7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "f8365c631b0e7d3da4867042008f978517d65019ff69ab34f6f81dfd55f1da5f",
+      "note": null,
+      "path": "sidecars/run2/J08-CoauthorPairExpansion/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-3713f3dfb5d26fff3112fd235dbddd04/pair-candidates/_provenance.json",
+      "redacted_sha256": "faa5e02914c4ffcb0f261d0c60b26b3cc775c22040f1d9ec4f9336174f4b7de7",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 2,
+        "run-id-ref": 3
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "3df24c2103240d51c2e8364be76266a424721eee102c3c34ca7bdb3404a79c53",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/_job-parameters.json",
+      "redacted_sha256": "81d709c50d0ce10ad785f6935122dd3a43a308856ff2b7884c1c854df1c8e958",
+      "replacements": {}
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c48a650e927f03a9e170c68f6d2927578b7fb6943ed93b9398d7b30399355f8f",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/_provenance.json",
+      "redacted_sha256": "c524a920fc5bea131c789a45035d661b99baf48319d05855f06ed2e88062070a",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 39,
+        "run-id-ref": 40
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "e993f6b2d2948d93b90a3558794427fa4032f5d0b71a38fd6aa24ee1bd3b1575",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/author-mention/_provenance.json",
+      "redacted_sha256": "038d8effb395cb191aec2789afbd657db2927b16ff4f23b8042ec131fafe6179",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "c1a27fe781cb192c4c05d108b1de0d24ccfa6079d25893a39d947c2cf8efc9ab",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/author-paper/_provenance.json",
+      "redacted_sha256": "c1ad904b37f674c31f579e04f209db266f45bd02ef9e338f7da8c8eb45d0a6ff",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "8eca502042693207ff4d1c0d1d9f12ecdb60d660505beba6e217da95bbda8641",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/citation/_provenance.json",
+      "redacted_sha256": "4c2e4d1eec9976b6e35a51e8cd01aa9d7ad52697037ef1f65179ee6c6851ec0d",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "cd2ff883d9be5a15efca32d0553c6dc15f2c5f627c2653d7fc0d7961dbe04f1a",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/enrichment-attribute/_provenance.json",
+      "redacted_sha256": "9fabc35b070a9a10146ece6d8a0aefa5fe09803bfaf12fe76d9e62df18eef6a6",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "9392841d093a2b3c294606441bc12d61a0717521c343ac49b1188088be867d28",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/enrichment-mention-institution/_provenance.json",
+      "redacted_sha256": "4f741fe1152d059e5a3047766bc06f912679a293d4a2e20c9311730e76303045",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "d1008a725c15df07a2d6f58429d90971ea39ccaf1b86603fa1862f5400acc7e6",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/institution/_provenance.json",
+      "redacted_sha256": "be66d0d8cf644c3fb9cd5ea6362680b4df63ed4baa5d2c40eed9214e3705990d",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "225045f69747e8018d3bad1a7b4608c084af97f006b3f77b8546e79164acab88",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/pair-candidate/_provenance.json",
+      "redacted_sha256": "1373312472b3ca0b7362682da4f52db7246fd86bbf61e4306c25878e364f4375",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "923756f41a0bcb11e082729cfe2dc1e631e13d153c80105f60048b87be9e12a9",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/team/_provenance.json",
+      "redacted_sha256": "4dd512910c07f2ad232e21db88d1618419f62b562ceaae98a9f45d6b556603c9",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "3da35b364aeee36ae563026cc62c3f2a84f8150457862fbdf7d0270ea5efe309",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/topic/_provenance.json",
+      "redacted_sha256": "cd14ab929357c737086191ce654f241dbdf3c420a285a1c7504d3b3f241b4857",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "14e2e795e39c09501619bfad90d4a200d483bc993f79bda2acd049ef855cecde",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/venue/_provenance.json",
+      "redacted_sha256": "e95e92841cf0f8ae50a41f098f7549b3b41eaa18956f9b06f7e6df87bee66897",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    },
+    {
+      "gzip": false,
+      "hmac_sha256_original": "622974d4f3aa0adeb5a99d881c0454193c3bd05c228573cc832b84a78f225c05",
+      "note": null,
+      "path": "sidecars/run2/J09-GraphCandidateExport/dataset=crossref+dblp+openalex+opencitations+ror/snapshot=crossref-api-2026-10-27-sample-10+dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516+openalex-api-2026-11-05b-sample-4000+opencitations-api-2026-10-28-sample-248+ror-api-2026-10-27-sample-15/run=hmac-6cec1c601c3ac8fa743cc24157e9ee24/work/_provenance.json",
+      "redacted_sha256": "defc1b03c62ec72a51074bcd7b43fa46003ebf5f2ca480818440490dd75677cd",
+      "replacements": {
+        "config-hash": 1,
+        "repo-path": 29,
+        "run-id-ref": 30
+      }
+    }
+  ],
+  "keyed_records": "HMAC-SHA256 under the data-root key (.scholarchain-redaction.key); the key is never published",
+  "literals_hmac_sha256": [
+    "a5d2849219783add974cf219fb068556715444bf7ef94d10e1fa31181d371634"
+  ],
+  "original_hashes": "originals are recorded only as hmac_sha256_original (G1); no plain hash of an unredacted original is written",
+  "originals_location": "runner data root (outside the repository); not committed",
+  "rules": [
+    {
+      "pattern": "((?:[Mm]anifestSha256|[-.]manifest-sha256)[\\\"']?\\s*[:=,]?\\s*[\\\"']?\\s*(?:sha256:)?)(?!(?:sha256:)?(?:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d|03EC35CB34A4227572A0E89DA407B06B6E44A6CC23E19CABC3B49B702A5F897D|089909954d1073bc43367def90cf0e8d6a3b44a5d333697d95a2bae6624362d9|089909954D1073BC43367DEF90CF0E8D6A3B44A5D333697D95A2BAE6624362D9|0df545cfeda9c7c5f8d16428a831380fea1d4527fb9868994294940350eadcbb|0DF545CFEDA9C7C5F8D16428A831380FEA1D4527FB9868994294940350EADCBB|0e8e3a1301c34282df0299b862ea6ca8853d991e784f7c6b63032eab71f5f31b|0E8E3A1301C34282DF0299B862EA6CA8853D991E784F7C6B63032EAB71F5F31B|164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d|164A552F1F78439CBE0059A5AE7AD2BF7A249B9CAB26EFA9BBB44F951F0CFC0D|16e3ec80f74adf34ede76d6cfc04e5c03d1b5b2c2aaa4c6c128d99c73529ab9e|16E3EC80F74ADF34EDE76D6CFC04E5C03D1B5B2C2AAA4C6C128D99C73529AB9E|192ae4adf9a02318a4db8f60409d22d909e71d4b7c4e2f662704d6fdc54c3a9d|192AE4ADF9A02318A4DB8F60409D22D909E71D4B7C4E2F662704D6FDC54C3A9D|1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33|1B469517548A58BE55F7459E3AF8A3107BC67FF6A74DA6D7027F22B15A5A1F33|20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969|20E45961BEC5610DC07B8E932CCD27A2387534CFA12C92A24289FE873AEBE969|2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080|2CA09A1C133497AD815E042C76272AD79165F4A16B809908D29BD37C20D9B080|315d7886025cf107386ef4dbcf2c1d9804b53058b123ea5800c62d85598baeef|315D7886025CF107386EF4DBCF2C1D9804B53058B123EA5800C62D85598BAEEF|4758c9fe519fabad39906d464343adc0218a114f9d50436f9ba86cfb185feaa7|4758C9FE519FABAD39906D464343ADC0218A114F9D50436F9BA86CFB185FEAA7|5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32|5DEC5A30CFD881F0A8B50C8D7253611F01F7B36C19BD9A5257DE145695BF8C32|6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad|6C441368814739374411E43D628EF46F899E84D8BCD60667F631C6239093FAAD|6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36|6E45455C618462C0B95EB7EA9B9C2D6FF9153ED7985141CD2B38EB8E3D718B36|6e737d6962291c04e210dd154566d242758f927ab69dcda3ce16b13af7be2d92|6E737D6962291C04E210DD154566D242758F927AB69DCDA3CE16B13AF7BE2D92|734efca78cc97b974c8414ce7a0f4d93209d16c20e006504b053c8b413334254|734EFCA78CC97B974C8414CE7A0F4D93209D16C20E006504B053C8B413334254|7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966|7AA37C1D2C0C3C677CEDD57A50DF60EAE6DFE10EECF71CD35200BFB643B97966|a423c9769ea32cafbdd3c868090fc9bad467d9ae101a017b7bc93703e28fd2af|A423C9769EA32CAFBDD3C868090FC9BAD467D9AE101A017B7BC93703E28FD2AF|a5c839b4b9ef64c91d21b1673047b96c491f1d6a48da890351d8726f6174b998|A5C839B4B9EF64C91D21B1673047B96C491F1D6A48DA890351D8726F6174B998|b43fd26a9bd012767b7d6e68ffff47257de1023e4eb626d420a69d8bf6424857|B43FD26A9BD012767B7D6E68FFFF47257DE1023E4EB626D420A69D8BF6424857|b612abbf20343c1fbe17d1def69332d14a56f4bd4af645514766b1ff842ec1c4|B612ABBF20343C1FBE17D1DEF69332D14A56F4BD4AF645514766B1FF842EC1C4|bedefb3134fa88cf17d1dd001c3706f488349500e4fb7d8f47205c9a00d9fc13|BEDEFB3134FA88CF17D1DD001C3706F488349500E4FB7D8F47205C9A00D9FC13|bfae7feec4b2eb0a4b7a5b41db58d45f6c9334d61a402c2f8c4c8109717427f8|BFAE7FEEC4B2EB0A4B7A5B41DB58D45F6C9334D61A402C2F8C4C8109717427F8|c2113b2125d223b99f3b051a057ee573f99bba89337d88c3ab0586f8b4dc6682|C2113B2125D223B99F3B051A057EE573F99BBA89337D88C3AB0586F8B4DC6682|c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1|C30874D95437DC23387F3A58AE50578E264ABE40EEB194E4CE5382D8454E6AF1|ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377|CCB9917B10F018D812512D9FAF66AA229F1CA7479918930CA482997AAC22B377|dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070|DC116E0555588DA0DFE57A65A19775094965D6705340C330F0F2C6CDDF5CB070|de219d39ef311e40137a6200d7b9a6e64c6279064ab53223f79631ce0615c17b|DE219D39EF311E40137A6200D7B9A6E64C6279064AB53223F79631CE0615C17B|e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5|E2F18AFEC55BB4AA84261777455BF30A748937D1CE339310A7EA260667190CD5|f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5|F1E919DF68958D340B742EAA6634F9E1B10014F8E278BDDC08723EBB5B3C6DA5)(?![0-9A-Fa-f]))([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "original-hash-ref"
+    },
+    {
+      "pattern": "(?<![A-Za-z0-9_])(run)([:=])([0-9A-Fa-f]{32})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "run-id-ref"
+    },
+    {
+      "pattern": "(?<![A-Za-z0-9_])(mdec)(:)([0-9A-Fa-f]{32})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "decision-id-ref"
+    },
+    {
+      "pattern": "(_pipeline-run-)([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "chain-report"
+    },
+    {
+      "pattern": "([Cc]onfig[-_]?[Hh]ash[\\\"']?\\s*[:=,]?\\s*[\\\"']?\\s*)(?!(?:sha256:)?(?:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d|03EC35CB34A4227572A0E89DA407B06B6E44A6CC23E19CABC3B49B702A5F897D|089909954d1073bc43367def90cf0e8d6a3b44a5d333697d95a2bae6624362d9|089909954D1073BC43367DEF90CF0E8D6A3B44A5D333697D95A2BAE6624362D9|0df545cfeda9c7c5f8d16428a831380fea1d4527fb9868994294940350eadcbb|0DF545CFEDA9C7C5F8D16428A831380FEA1D4527FB9868994294940350EADCBB|0e8e3a1301c34282df0299b862ea6ca8853d991e784f7c6b63032eab71f5f31b|0E8E3A1301C34282DF0299B862EA6CA8853D991E784F7C6B63032EAB71F5F31B|164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d|164A552F1F78439CBE0059A5AE7AD2BF7A249B9CAB26EFA9BBB44F951F0CFC0D|16e3ec80f74adf34ede76d6cfc04e5c03d1b5b2c2aaa4c6c128d99c73529ab9e|16E3EC80F74ADF34EDE76D6CFC04E5C03D1B5B2C2AAA4C6C128D99C73529AB9E|192ae4adf9a02318a4db8f60409d22d909e71d4b7c4e2f662704d6fdc54c3a9d|192AE4ADF9A02318A4DB8F60409D22D909E71D4B7C4E2F662704D6FDC54C3A9D|1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33|1B469517548A58BE55F7459E3AF8A3107BC67FF6A74DA6D7027F22B15A5A1F33|20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969|20E45961BEC5610DC07B8E932CCD27A2387534CFA12C92A24289FE873AEBE969|2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080|2CA09A1C133497AD815E042C76272AD79165F4A16B809908D29BD37C20D9B080|315d7886025cf107386ef4dbcf2c1d9804b53058b123ea5800c62d85598baeef|315D7886025CF107386EF4DBCF2C1D9804B53058B123EA5800C62D85598BAEEF|4758c9fe519fabad39906d464343adc0218a114f9d50436f9ba86cfb185feaa7|4758C9FE519FABAD39906D464343ADC0218A114F9D50436F9BA86CFB185FEAA7|5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32|5DEC5A30CFD881F0A8B50C8D7253611F01F7B36C19BD9A5257DE145695BF8C32|6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad|6C441368814739374411E43D628EF46F899E84D8BCD60667F631C6239093FAAD|6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36|6E45455C618462C0B95EB7EA9B9C2D6FF9153ED7985141CD2B38EB8E3D718B36|6e737d6962291c04e210dd154566d242758f927ab69dcda3ce16b13af7be2d92|6E737D6962291C04E210DD154566D242758F927AB69DCDA3CE16B13AF7BE2D92|734efca78cc97b974c8414ce7a0f4d93209d16c20e006504b053c8b413334254|734EFCA78CC97B974C8414CE7A0F4D93209D16C20E006504B053C8B413334254|7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966|7AA37C1D2C0C3C677CEDD57A50DF60EAE6DFE10EECF71CD35200BFB643B97966|a423c9769ea32cafbdd3c868090fc9bad467d9ae101a017b7bc93703e28fd2af|A423C9769EA32CAFBDD3C868090FC9BAD467D9AE101A017B7BC93703E28FD2AF|a5c839b4b9ef64c91d21b1673047b96c491f1d6a48da890351d8726f6174b998|A5C839B4B9EF64C91D21B1673047B96C491F1D6A48DA890351D8726F6174B998|b43fd26a9bd012767b7d6e68ffff47257de1023e4eb626d420a69d8bf6424857|B43FD26A9BD012767B7D6E68FFFF47257DE1023E4EB626D420A69D8BF6424857|b612abbf20343c1fbe17d1def69332d14a56f4bd4af645514766b1ff842ec1c4|B612ABBF20343C1FBE17D1DEF69332D14A56F4BD4AF645514766B1FF842EC1C4|bedefb3134fa88cf17d1dd001c3706f488349500e4fb7d8f47205c9a00d9fc13|BEDEFB3134FA88CF17D1DD001C3706F488349500E4FB7D8F47205C9A00D9FC13|bfae7feec4b2eb0a4b7a5b41db58d45f6c9334d61a402c2f8c4c8109717427f8|BFAE7FEEC4B2EB0A4B7A5B41DB58D45F6C9334D61A402C2F8C4C8109717427F8|c2113b2125d223b99f3b051a057ee573f99bba89337d88c3ab0586f8b4dc6682|C2113B2125D223B99F3B051A057EE573F99BBA89337D88C3AB0586F8B4DC6682|c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1|C30874D95437DC23387F3A58AE50578E264ABE40EEB194E4CE5382D8454E6AF1|ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377|CCB9917B10F018D812512D9FAF66AA229F1CA7479918930CA482997AAC22B377|dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070|DC116E0555588DA0DFE57A65A19775094965D6705340C330F0F2C6CDDF5CB070|de219d39ef311e40137a6200d7b9a6e64c6279064ab53223f79631ce0615c17b|DE219D39EF311E40137A6200D7B9A6E64C6279064AB53223F79631CE0615C17B|e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5|E2F18AFEC55BB4AA84261777455BF30A748937D1CE339310A7EA260667190CD5|f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5|F1E919DF68958D340B742EAA6634F9E1B10014F8E278BDDC08723EBB5B3C6DA5)(?![0-9A-Fa-f]))(?:sha256:)?([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "config-hash"
+    },
+    {
+      "pattern": "(?m)^(?!(?:sha256:)?(?:03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d|03EC35CB34A4227572A0E89DA407B06B6E44A6CC23E19CABC3B49B702A5F897D|089909954d1073bc43367def90cf0e8d6a3b44a5d333697d95a2bae6624362d9|089909954D1073BC43367DEF90CF0E8D6A3B44A5D333697D95A2BAE6624362D9|0df545cfeda9c7c5f8d16428a831380fea1d4527fb9868994294940350eadcbb|0DF545CFEDA9C7C5F8D16428A831380FEA1D4527FB9868994294940350EADCBB|0e8e3a1301c34282df0299b862ea6ca8853d991e784f7c6b63032eab71f5f31b|0E8E3A1301C34282DF0299B862EA6CA8853D991E784F7C6B63032EAB71F5F31B|164a552f1f78439cbe0059a5ae7ad2bf7a249b9cab26efa9bbb44f951f0cfc0d|164A552F1F78439CBE0059A5AE7AD2BF7A249B9CAB26EFA9BBB44F951F0CFC0D|16e3ec80f74adf34ede76d6cfc04e5c03d1b5b2c2aaa4c6c128d99c73529ab9e|16E3EC80F74ADF34EDE76D6CFC04E5C03D1B5B2C2AAA4C6C128D99C73529AB9E|192ae4adf9a02318a4db8f60409d22d909e71d4b7c4e2f662704d6fdc54c3a9d|192AE4ADF9A02318A4DB8F60409D22D909E71D4B7C4E2F662704D6FDC54C3A9D|1b469517548a58be55f7459e3af8a3107bc67ff6a74da6d7027f22b15a5a1f33|1B469517548A58BE55F7459E3AF8A3107BC67FF6A74DA6D7027F22B15A5A1F33|20e45961bec5610dc07b8e932ccd27a2387534cfa12c92a24289fe873aebe969|20E45961BEC5610DC07B8E932CCD27A2387534CFA12C92A24289FE873AEBE969|2ca09a1c133497ad815e042c76272ad79165f4a16b809908d29bd37c20d9b080|2CA09A1C133497AD815E042C76272AD79165F4A16B809908D29BD37C20D9B080|315d7886025cf107386ef4dbcf2c1d9804b53058b123ea5800c62d85598baeef|315D7886025CF107386EF4DBCF2C1D9804B53058B123EA5800C62D85598BAEEF|4758c9fe519fabad39906d464343adc0218a114f9d50436f9ba86cfb185feaa7|4758C9FE519FABAD39906D464343ADC0218A114F9D50436F9BA86CFB185FEAA7|5dec5a30cfd881f0a8b50c8d7253611f01f7b36c19bd9a5257de145695bf8c32|5DEC5A30CFD881F0A8B50C8D7253611F01F7B36C19BD9A5257DE145695BF8C32|6c441368814739374411e43d628ef46f899e84d8bcd60667f631c6239093faad|6C441368814739374411E43D628EF46F899E84D8BCD60667F631C6239093FAAD|6e45455c618462c0b95eb7ea9b9c2d6ff9153ed7985141cd2b38eb8e3d718b36|6E45455C618462C0B95EB7EA9B9C2D6FF9153ED7985141CD2B38EB8E3D718B36|6e737d6962291c04e210dd154566d242758f927ab69dcda3ce16b13af7be2d92|6E737D6962291C04E210DD154566D242758F927AB69DCDA3CE16B13AF7BE2D92|734efca78cc97b974c8414ce7a0f4d93209d16c20e006504b053c8b413334254|734EFCA78CC97B974C8414CE7A0F4D93209D16C20E006504B053C8B413334254|7aa37c1d2c0c3c677cedd57a50df60eae6dfe10eecf71cd35200bfb643b97966|7AA37C1D2C0C3C677CEDD57A50DF60EAE6DFE10EECF71CD35200BFB643B97966|a423c9769ea32cafbdd3c868090fc9bad467d9ae101a017b7bc93703e28fd2af|A423C9769EA32CAFBDD3C868090FC9BAD467D9AE101A017B7BC93703E28FD2AF|a5c839b4b9ef64c91d21b1673047b96c491f1d6a48da890351d8726f6174b998|A5C839B4B9EF64C91D21B1673047B96C491F1D6A48DA890351D8726F6174B998|b43fd26a9bd012767b7d6e68ffff47257de1023e4eb626d420a69d8bf6424857|B43FD26A9BD012767B7D6E68FFFF47257DE1023E4EB626D420A69D8BF6424857|b612abbf20343c1fbe17d1def69332d14a56f4bd4af645514766b1ff842ec1c4|B612ABBF20343C1FBE17D1DEF69332D14A56F4BD4AF645514766B1FF842EC1C4|bedefb3134fa88cf17d1dd001c3706f488349500e4fb7d8f47205c9a00d9fc13|BEDEFB3134FA88CF17D1DD001C3706F488349500E4FB7D8F47205C9A00D9FC13|bfae7feec4b2eb0a4b7a5b41db58d45f6c9334d61a402c2f8c4c8109717427f8|BFAE7FEEC4B2EB0A4B7A5B41DB58D45F6C9334D61A402C2F8C4C8109717427F8|c2113b2125d223b99f3b051a057ee573f99bba89337d88c3ab0586f8b4dc6682|C2113B2125D223B99F3B051A057EE573F99BBA89337D88C3AB0586F8B4DC6682|c30874d95437dc23387f3a58ae50578e264abe40eeb194e4ce5382d8454e6af1|C30874D95437DC23387F3A58AE50578E264ABE40EEB194E4CE5382D8454E6AF1|ccb9917b10f018d812512d9faf66aa229f1ca7479918930ca482997aac22b377|CCB9917B10F018D812512D9FAF66AA229F1CA7479918930CA482997AAC22B377|dc116e0555588da0dfe57a65a19775094965d6705340c330f0f2c6cddf5cb070|DC116E0555588DA0DFE57A65A19775094965D6705340C330F0F2C6CDDF5CB070|de219d39ef311e40137a6200d7b9a6e64c6279064ab53223f79631ce0615c17b|DE219D39EF311E40137A6200D7B9A6E64C6279064AB53223F79631CE0615C17B|e2f18afec55bb4aa84261777455bf30a748937d1ce339310a7ea260667190cd5|E2F18AFEC55BB4AA84261777455BF30A748937D1CE339310A7EA260667190CD5|f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5|F1E919DF68958D340B742EAA6634F9E1B10014F8E278BDDC08723EBB5B3C6DA5)(?![0-9A-Fa-f]))([0-9A-Fa-f]{64})(?=  | \\*|\\t)",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "checksum-listing"
+    },
+    {
+      "pattern": "(answerSha256[\\\"']?\\s*[:=,]?\\s*[\\\"']?\\s*)(?:sha256:)?([0-9A-Fa-f]{64})(?![0-9A-Fa-f])",
+      "replacement": "<prefix kept>hmac-sha256:<HMAC(key, value)>",
+      "rule": "answer-hash"
+    },
+    {
+      "hmac_sha256": "a5d2849219783add974cf219fb068556715444bf7ef94d10e1fa31181d371634",
+      "replacement": "<literal-redacted>",
+      "rule": "extra-literal"
+    },
+    {
+      "pattern": "arn:aws[a-zA-Z-]*:[^\\s\\\"',)<>]+",
+      "replacement": "<arn-redacted>",
+      "rule": "arn"
+    },
+    {
+      "pattern": "(?<=[A-Za-z0-9][-:_])\\d{12}(?![0-9A-Za-z])|(?<=[A-Za-z][./])\\d{12}(?![0-9A-Za-z])|(?<![0-9A-Za-z.])(?<![0-9]/)\\d{12}(?=[-:/._][A-Za-z])",
+      "replacement": "<account-redacted>",
+      "rule": "account-in-name"
+    },
+    {
+      "pattern": "\\b[A-Za-z0-9.-]+\\.(?:amazonaws\\.com|on\\.aws|aws\\.dev)\\b",
+      "replacement": "<aws-host-redacted>",
+      "rule": "aws-host"
+    },
+    {
+      "pattern": "\\bip-\\d{1,3}-\\d{1,3}-\\d{1,3}-\\d{1,3}(?:\\.[A-Za-z0-9-]+)*\\b|\\b[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?:compute|ec2)\\.internal\\b",
+      "replacement": "<private-host-redacted>",
+      "rule": "private-host"
+    },
+    {
+      "pattern": "(?<![\\d.])(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?![\\d.])",
+      "replacement": "<ip-redacted>",
+      "rule": "ipv4"
+    },
+    {
+      "hmac_sha256": "ae367f4538954d2d82a3c5fbbcc9d7d9e8763c1e3a112a5bd2ac421a128bdc85",
+      "replacement": "<repo>",
+      "rule": "repo-path"
+    },
+    {
+      "pattern": "(?<=/Users/)[A-Za-z0-9_.][^/\\s\\\"'<>]*|(?<=/home/)[A-Za-z0-9_.][^/\\s\\\"'<>]*",
+      "replacement": "<user>",
+      "rule": "home-path"
+    },
+    {
+      "hmac_sha256": "419ef3a1007d47201197d5fa870a235d1875373c298c32473e7c94528bcb51ce",
+      "replacement": "<user>",
+      "rule": "user-literal"
+    }
+  ],
+  "rules_version": "scholarchain-redaction.v3"
+}

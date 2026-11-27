@@ -1,0 +1,41 @@
+[
+  {
+    "created": "2026-11-25T16:55:27.789000-06:00",
+    "ec2": "i-067be9423ac89d109",
+    "ended": "2026-11-25T18:37:15.585000-06:00",
+    "fleet": "if-051209324IRO9W7ZT53N",
+    "group": null,
+    "id": "ci-01788772TYNFP0AFC7FL",
+    "market": "ON_DEMAND",
+    "ready": "2026-11-25T17:00:04.914000-06:00",
+    "reason_code": "INSTANCE_FAILURE",
+    "state": "TERMINATED",
+    "type": "m5.2xlarge"
+  },
+  {
+    "created": "2026-11-25T16:55:27.805000-06:00",
+    "ec2": "i-0dbdc18e2bacb3d64",
+    "ended": "2026-11-25T18:37:15.585000-06:00",
+    "fleet": "if-051209324IRO9W7ZT53N",
+    "group": null,
+    "id": "ci-07992202QS8PHP648NCD",
+    "market": "ON_DEMAND",
+    "ready": "2026-11-25T17:00:04.915000-06:00",
+    "reason_code": "INSTANCE_FAILURE",
+    "state": "TERMINATED",
+    "type": "m5.2xlarge"
+  },
+  {
+    "created": "2026-11-25T16:56:01.637000-06:00",
+    "ec2": "i-0c0ab7e292f7c214d",
+    "ended": "2026-11-25T18:37:15.585000-06:00",
+    "fleet": "if-00297232LZUPB0WKJPXV",
+    "group": null,
+    "id": "ci-0789928349L5ESW5CGDF",
+    "market": "ON_DEMAND",
+    "ready": "2026-11-25T16:59:46.777000-06:00",
+    "reason_code": "INSTANCE_FAILURE",
+    "state": "TERMINATED",
+    "type": "m5.xlarge"
+  }
+]

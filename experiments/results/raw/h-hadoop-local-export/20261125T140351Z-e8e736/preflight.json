@@ -1,0 +1,20 @@
+{
+  "at_utc": "2026-11-25T14:03:51.849Z",
+  "checks": [
+    {
+      "check": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread does not exist (LocalBoundedRun would delete it)",
+      "ok": true
+    },
+    {
+      "check": "free disk >= 150 GiB",
+      "observed_gib": 349.4,
+      "ok": true
+    },
+    {
+      "check": "command available",
+      "observed": "sbt",
+      "ok": true
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,2 @@
+{"call": "list-bootstrap-actions", "error": "emr list-bootstrap-actions exit 252: aws: [ERROR]: An error occurred (ParamValidation): argument operation: Found invalid choice 'list-bootstrap-actions'\n\n\nusage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]\nTo see help text, you can run:\n\n  aws help\n  aws <command> help\n  aws <command> <subcommand> help", "kind": "call_failed", "t_utc": "2026-11-25T22:55:40.449Z"}
+{"cap": 209715200, "kind": "eventlogs_not_fetched", "objects": 39, "t_utc": "2026-11-26T00:42:59.948Z", "total_bytes": 319490017}

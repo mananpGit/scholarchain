@@ -1,0 +1,5494 @@
+{
+  "stage": "phase06-round2-graph-analytics",
+  "status": "COMPLETE",
+  "startedAt": "2026-11-25T23:25:19.335882825Z",
+  "finishedAt": "2026-11-25T23:36:01.967597346Z",
+  "runId": "run:hmac-fbc30b6fec4b1fc5b698c244d9935a83",
+  "configHash": "hmac-sha256:f5747666e5f40de4a9badc65d2331c873b1f04efdd54f1d3e28aea6564c87b50",
+  "params": {
+    "phase6.components.algorithm": "min-label-propagation",
+    "phase6.components.id": "smallest-researcher-id",
+    "phase6.coreness.algorithm": "h-index-iteration",
+    "phase6.include-probabilistic-merges": "false,true",
+    "phase6.iteration.checkpoint-every": "5",
+    "phase6.iteration.max": "200",
+    "phase6.metrics.core-contract": "flag-and-keep",
+    "phase6.metrics.maximum-team-work-cap": "100",
+    "phase6.metrics.team-size": "work.maxSourceTeamSize",
+    "phase6.round1.manifest-sha256": "hmac-sha256:48801d21250ad8372bc403d80f90fc2e4c161141c3dda891640fd4e8e1fbc224",
+    "phase6.round1.run-id": "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5"
+  },
+  "gitCommit": "4c5123cd9f75473965b6dea0556c691080a91650",
+  "gitDirty": true,
+  "originalRound2": null,
+  "round1": {
+    "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1",
+    "manifestUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/run-manifest.json",
+    "runId": "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5",
+    "manifestSha256": "hmac-sha256:48801d21250ad8372bc403d80f90fc2e4c161141c3dda891640fd4e8e1fbc224",
+    "status": "COMPLETE"
+  },
+  "versions": {
+    "spark": "4.1.1-amzn-0",
+    "scalaLibrary": "2.13.17",
+    "java": "<ip-redacted>",
+    "master": "yarn",
+    "shufflePartitions": "64",
+    "driverMaxHeapMiB": 8192,
+    "scalaLibraryRuntime": "2.13.17",
+    "scalaLibraryLocal": "2.13.17",
+    "scalaLibraryJar": "file:/usr/lib/spark/jars/scala-library-2.13.17.jar",
+    "scalaLibraryEmrTarget": "2.13.17",
+    "scalaLibraryEmrTargetSource": "Round 5b work order (EMR emr-spark-8.1.0 / Spark 4.1.1); not recorded elsewhere in the repository. Orchestrator experiment (Round 5c): with a session-only dependencyOverrides to that version, the sparkAnalytics test classpath held only that scala-library and all 66 tests passed.",
+    "scalaLibraryFatJar": "sbt-assembly default includeScala=true is not overridden in project/Packaging.scala:21-38, so the sparkAnalytics fat jar bundles scala-library (read-only finding; no build change)",
+    "sparkSqlAnsiEnabled": "true",
+    "sparkSqlLegacySizeOfNull": "true"
+  },
+  "provenanceRule": "inputUris = every input the run reads (identity evidence such as upstream run manifests and sidecars, and every record input); every sidecar of a run lists the same run-level inputUris. inputRecordCount = the number of records of every record input in inputUris (Parquet rows; JSON lines; TSV lines minus the header), counted on the whole input as stored, before any mode filter. The input ledger records every read; at the end of the run it fails if a read input is missing from inputUris or a listed input was not read, recounts every record input by a fresh read, and compares every written sidecar's inputRecordCount with that recount.",
+  "pathScheme": "s3a",
+  "checkpoint": {
+    "dir": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2/checkpoints",
+    "reliableEvery": 5,
+    "localEveryIteration": true,
+    "maxIterations": 200
+  },
+  "windows": [
+    {
+      "startYear": 1000,
+      "endYear": 2027
+    },
+    {
+      "startYear": 2011,
+      "endYear": 2015
+    },
+    {
+      "startYear": 2016,
+      "endYear": 2020
+    },
+    {
+      "startYear": 2021,
+      "endYear": 2025
+    }
+  ],
+  "iterations": [
+    {
+      "mode": "false",
+      "window": "1000-2027",
+      "componentsIterations": 19,
+      "corenessIterations": 21
+    },
+    {
+      "mode": "false",
+      "window": "2011-2015",
+      "componentsIterations": 32,
+      "corenessIterations": 14
+    },
+    {
+      "mode": "false",
+      "window": "2016-2020",
+      "componentsIterations": 23,
+      "corenessIterations": 10
+    },
+    {
+      "mode": "false",
+      "window": "2021-2025",
+      "componentsIterations": 26,
+      "corenessIterations": 11
+    },
+    {
+      "mode": "true",
+      "window": "1000-2027",
+      "componentsIterations": 18,
+      "corenessIterations": 23
+    },
+    {
+      "mode": "true",
+      "window": "2011-2015",
+      "componentsIterations": 32,
+      "corenessIterations": 14
+    },
+    {
+      "mode": "true",
+      "window": "2016-2020",
+      "componentsIterations": 23,
+      "corenessIterations": 14
+    },
+    {
+      "mode": "true",
+      "window": "2021-2025",
+      "componentsIterations": 25,
+      "corenessIterations": 11
+    }
+  ],
+  "counts": {
+    "[false] input.researchers": 445088,
+    "[false] work.teamSizeDiffers": 3257,
+    "[false] authored.undatedExcludedFromWindows": 0,
+    "[false/1000-2027] graph": {
+      "nodes": 445088,
+      "edges": 1296642
+    },
+    "[false/1000-2027] components": {
+      "components": 42247,
+      "largestComponentSize": 327529,
+      "largestComponentFraction": 0.7358747034294342,
+      "singletonResearchers": 14684,
+      "iterations": 19,
+      "converged": true,
+      "changesPerIteration": [
+        331866,
+        271554,
+        254230,
+        261270,
+        263144,
+        241836,
+        178213,
+        98468,
+        41733,
+        14790,
+        5146,
+        1670,
+        637,
+        180,
+        53,
+        25,
+        12,
+        2,
+        0
+      ]
+    },
+    "[false/1000-2027] coreness": {
+      "maxCore": 61,
+      "iterations": 21,
+      "converged": true,
+      "changesPerIteration": [
+        110086,
+        34321,
+        13112,
+        5618,
+        2513,
+        1183,
+        600,
+        325,
+        181,
+        116,
+        70,
+        44,
+        30,
+        20,
+        16,
+        19,
+        13,
+        9,
+        2,
+        2,
+        0
+      ],
+      "distribution": {
+        "0": 14684,
+        "1": 50503,
+        "2": 81099,
+        "3": 83860,
+        "4": 68766,
+        "5": 50887,
+        "6": 30792,
+        "7": 19615,
+        "8": 12263,
+        "9": 7900,
+        "10": 5314,
+        "11": 3849,
+        "12": 2685,
+        "13": 2289,
+        "14": 1804,
+        "15": 1421,
+        "16": 980,
+        "17": 1016,
+        "18": 832,
+        "19": 548,
+        "20": 584,
+        "21": 318,
+        "22": 317,
+        "23": 325,
+        "24": 408,
+        "25": 163,
+        "26": 135,
+        "27": 251,
+        "28": 120,
+        "29": 210,
+        "30": 63,
+        "31": 159,
+        "32": 165,
+        "33": 66,
+        "34": 69,
+        "35": 36,
+        "36": 74,
+        "37": 38,
+        "38": 39,
+        "39": 40,
+        "40": 82,
+        "42": 1,
+        "43": 44,
+        "44": 45,
+        "45": 46,
+        "46": 121,
+        "61": 62
+      }
+    },
+    "[false/1000-2027] coreContract.flaggedRows": 1658,
+    "[false/1000-2027] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 1566,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 92
+    },
+    "[false/1000-2027] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:00096ddb97860f3aacaf3b0dfd42f536",
+          "window": "1000-2027",
+          "P": 2,
+          "C": 17,
+          "T": 14,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:7f161af17922b2340d91baf158a1e8bc",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 17 edge coauthors exceed T = 14 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:7f161af17922b2340d91baf158a1e8bc (maxSourceTeamSize 6, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:000baf93ed881699b316947c32fc9e71",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 8,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:859d6461dd5b0c5b906f53986e1337f0",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 8 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:859d6461dd5b0c5b906f53986e1337f0 (maxSourceTeamSize 5, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:0055b5286b323020021c4331c88145e9",
+          "window": "1000-2027",
+          "P": 3,
+          "C": 17,
+          "T": 14,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:4c7d7bdab0cb1f5871233a7a724027e1",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 17 edge coauthors exceed T = 14 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:4c7d7bdab0cb1f5871233a7a724027e1 (maxSourceTeamSize 6, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:008299e3e84b8caa8b3ebebc77cabb49",
+          "window": "1000-2027",
+          "P": 2,
+          "C": 15,
+          "T": 10,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:19472e71728816ac8b02bb1827e615b4",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 12,
+              "edgeCoauthorsOnWork": 11
+            }
+          ],
+          "cause": "C = 15 edge coauthors exceed T = 10 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:19472e71728816ac8b02bb1827e615b4 (maxSourceTeamSize 7, distinct researchers 12, edge coauthors 11). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:010df9b38a894c3189b926c4e3969e1f",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 3,
+          "T": 2,
+          "M": 2,
+          "works": [
+            {
+              "workId": "work:4aedcb41378e7515347ddeba0960d844",
+              "maxSourceTeamSize": 3,
+              "coauthorsOnPaper": 2,
+              "distinctResearcherCount": 4,
+              "edgeCoauthorsOnWork": 3
+            }
+          ],
+          "cause": "C = 3 edge coauthors exceed T = 2 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:4aedcb41378e7515347ddeba0960d844 (maxSourceTeamSize 3, distinct researchers 4, edge coauthors 3). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:03a28327979f22b1a2481bccf326f409",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 8,
+          "T": 13,
+          "M": 13,
+          "works": [
+            {
+              "workId": "work:d5d9b4bb2d42cb3311db9b9b820fb49f",
+              "maxSourceTeamSize": 14,
+              "coauthorsOnPaper": 13,
+              "distinctResearcherCount": 23,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 13 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 13 and fewer edge coauthors: work:d5d9b4bb2d42cb3311db9b9b820fb49f (maxSourceTeamSize 14, distinct researchers 23, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:050a07230c093eccb2e3a1142e461f0a",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 9,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:48e91f5ac7a506beab708e2c4e53c645",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 21,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 9 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:48e91f5ac7a506beab708e2c4e53c645 (maxSourceTeamSize 11, distinct researchers 21, edge coauthors 9). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:05dd77782b854c838c0f309a36bb0968",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 9,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:48e91f5ac7a506beab708e2c4e53c645",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 21,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 9 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:48e91f5ac7a506beab708e2c4e53c645 (maxSourceTeamSize 11, distinct researchers 21, edge coauthors 9). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:067a878e95d7abd7c18eb9cd7d60ffdc",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 8,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:3fcac6a4af2a65fd67327eb036387175",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 19,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:3fcac6a4af2a65fd67327eb036387175 (maxSourceTeamSize 11, distinct researchers 19, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0800699754323ed88dc01d511de4349c",
+          "window": "1000-2027",
+          "P": 9,
+          "C": 8,
+          "T": 23,
+          "M": 13,
+          "works": [
+            {
+              "workId": "work:23862679152cfee16120c46b042ea91a",
+              "maxSourceTeamSize": 14,
+              "coauthorsOnPaper": 13,
+              "distinctResearcherCount": 15,
+              "edgeCoauthorsOnWork": 0
+            }
+          ],
+          "cause": "M = 13 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 13 and fewer edge coauthors: work:23862679152cfee16120c46b042ea91a (maxSourceTeamSize 14, distinct researchers 15, edge coauthors 0). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[false/1000-2027] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          6,
+          238
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          18,
+          398
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          23,
+          1211
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          10,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          23,
+          1216
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          6,
+          238
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          18,
+          398
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          23,
+          1211
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          10,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          23,
+          1216
+        ]
+      }
+    },
+    "[false/1000-2027] maximumTeamWorkCount.aboveCap": 0,
+    "[false/1000-2027] teamSizeDisagreement.researchers": 20013,
+    "[false/1000-2027] edgeVsTeam": {
+      "mAboveC": 92,
+      "cAboveT": 1566
+    },
+    "[false/1000-2027] summary": {
+      "publicationCount": [
+        1,
+        1,
+        6,
+        238
+      ],
+      "distinctCoauthorCount": [
+        0,
+        4,
+        18,
+        398
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        4,
+        23,
+        1211
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        3,
+        8,
+        61
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "weightedDegree": [
+        0,
+        4,
+        23,
+        1216
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        22
+      ],
+      "coreness": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "componentSize": [
+        1,
+        327529,
+        327529,
+        327529
+      ]
+    },
+    "[false/2011-2015] graph": {
+      "nodes": 112624,
+      "edges": 246439
+    },
+    "[false/2011-2015] components": {
+      "components": 18194,
+      "largestComponentSize": 46491,
+      "largestComponentFraction": 0.4127983378320784,
+      "singletonResearchers": 4606,
+      "iterations": 32,
+      "converged": true,
+      "changesPerIteration": [
+        80722,
+        46616,
+        32325,
+        28707,
+        26363,
+        24887,
+        22518,
+        19137,
+        17569,
+        16747,
+        16691,
+        16794,
+        15130,
+        11903,
+        8635,
+        5562,
+        3275,
+        2019,
+        1304,
+        791,
+        427,
+        279,
+        144,
+        75,
+        48,
+        39,
+        35,
+        16,
+        5,
+        1,
+        2,
+        0
+      ]
+    },
+    "[false/2011-2015] coreness": {
+      "maxCore": 44,
+      "iterations": 14,
+      "converged": true,
+      "changesPerIteration": [
+        23249,
+        4079,
+        1089,
+        363,
+        157,
+        73,
+        48,
+        19,
+        10,
+        5,
+        3,
+        2,
+        1,
+        0
+      ],
+      "distribution": {
+        "0": 4606,
+        "1": 15251,
+        "2": 24672,
+        "3": 24409,
+        "4": 17553,
+        "5": 10822,
+        "6": 5057,
+        "7": 3270,
+        "8": 1850,
+        "9": 1457,
+        "10": 891,
+        "11": 569,
+        "12": 545,
+        "13": 337,
+        "14": 326,
+        "15": 147,
+        "16": 153,
+        "17": 137,
+        "18": 104,
+        "19": 100,
+        "20": 21,
+        "21": 21,
+        "23": 48,
+        "24": 100,
+        "28": 29,
+        "30": 31,
+        "31": 32,
+        "40": 41,
+        "44": 45
+      }
+    },
+    "[false/2011-2015] coreContract.flaggedRows": 369,
+    "[false/2011-2015] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 362,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 7
+    },
+    "[false/2011-2015] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:00096ddb97860f3aacaf3b0dfd42f536",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 8,
+          "T": 5,
+          "M": 5,
+          "works": [
+            {
+              "workId": "work:7f161af17922b2340d91baf158a1e8bc",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 8 edge coauthors exceed T = 5 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:7f161af17922b2340d91baf158a1e8bc (maxSourceTeamSize 6, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:000baf93ed881699b316947c32fc9e71",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 8,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:859d6461dd5b0c5b906f53986e1337f0",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 8 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:859d6461dd5b0c5b906f53986e1337f0 (maxSourceTeamSize 5, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:00dceee4a5d34f76f892c3520d0b9f47",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 5,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:4cda38a2fe17069841c9218f814aa476",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 6,
+              "edgeCoauthorsOnWork": 5
+            }
+          ],
+          "cause": "C = 5 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:4cda38a2fe17069841c9218f814aa476 (maxSourceTeamSize 5, distinct researchers 6, edge coauthors 5). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:0245e85b71971933df47278afa4f1d29",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 2,
+          "T": 1,
+          "M": 1,
+          "works": [
+            {
+              "workId": "work:1483027d917cfa8a2c048dd32fde5c0b",
+              "maxSourceTeamSize": 2,
+              "coauthorsOnPaper": 1,
+              "distinctResearcherCount": 3,
+              "edgeCoauthorsOnWork": 2
+            }
+          ],
+          "cause": "C = 2 edge coauthors exceed T = 1 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:1483027d917cfa8a2c048dd32fde5c0b (maxSourceTeamSize 2, distinct researchers 3, edge coauthors 2). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:0277394fa9e157ea0464d1509439d886",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 6,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:c29986a124f2ba416045af8a5041e093",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 7,
+              "edgeCoauthorsOnWork": 6
+            }
+          ],
+          "cause": "C = 6 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:c29986a124f2ba416045af8a5041e093 (maxSourceTeamSize 5, distinct researchers 7, edge coauthors 6). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:0800699754323ed88dc01d511de4349c",
+          "window": "2011-2015",
+          "P": 3,
+          "C": 2,
+          "T": 15,
+          "M": 13,
+          "works": [
+            {
+              "workId": "work:23862679152cfee16120c46b042ea91a",
+              "maxSourceTeamSize": 14,
+              "coauthorsOnPaper": 13,
+              "distinctResearcherCount": 15,
+              "edgeCoauthorsOnWork": 0
+            }
+          ],
+          "cause": "M = 13 comes from the largest source team, but the researcher has only C = 2 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 13 and fewer edge coauthors: work:23862679152cfee16120c46b042ea91a (maxSourceTeamSize 14, distinct researchers 15, edge coauthors 0). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:27dcef3fe380f665cc42190a9b790998",
+          "window": "2011-2015",
+          "P": 4,
+          "C": 1,
+          "T": 18,
+          "M": 17,
+          "works": [
+            {
+              "workId": "work:54c5c1605ce45cebba062d8863b9338a",
+              "maxSourceTeamSize": 18,
+              "coauthorsOnPaper": 17,
+              "distinctResearcherCount": 19,
+              "edgeCoauthorsOnWork": 0
+            }
+          ],
+          "cause": "M = 17 comes from the largest source team, but the researcher has only C = 1 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 17 and fewer edge coauthors: work:54c5c1605ce45cebba062d8863b9338a (maxSourceTeamSize 18, distinct researchers 19, edge coauthors 0). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:3e6b53feb01561f833a8d2232c6a551b",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 8,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:fed3246fe466eee359bbeb69bb451d78",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:fed3246fe466eee359bbeb69bb451d78 (maxSourceTeamSize 10, distinct researchers 9, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:76f871dd64e57174d0dbd608dcec0728",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 8,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:fed3246fe466eee359bbeb69bb451d78",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:fed3246fe466eee359bbeb69bb451d78 (maxSourceTeamSize 10, distinct researchers 9, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:8eaa09cba6d354453ac8437a1436d555",
+          "window": "2011-2015",
+          "P": 2,
+          "C": 5,
+          "T": 44,
+          "M": 40,
+          "works": [
+            {
+              "workId": "work:f3ce1e0ccdd895ae05f3cb8f5998b9c2",
+              "maxSourceTeamSize": 41,
+              "coauthorsOnPaper": 40,
+              "distinctResearcherCount": 43,
+              "edgeCoauthorsOnWork": 1
+            }
+          ],
+          "cause": "M = 40 comes from the largest source team, but the researcher has only C = 5 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 40 and fewer edge coauthors: work:f3ce1e0ccdd895ae05f3cb8f5998b9c2 (maxSourceTeamSize 41, distinct researchers 43, edge coauthors 1). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[false/2011-2015] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          3,
+          12,
+          130
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          3,
+          16,
+          316
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          7,
+          44
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          8,
+          44
+        ],
+        "weightedDegree": [
+          0,
+          3,
+          16,
+          316
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          3,
+          12,
+          130
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          3,
+          16,
+          316
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          7,
+          44
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          8,
+          44
+        ],
+        "weightedDegree": [
+          0,
+          3,
+          16,
+          316
+        ]
+      }
+    },
+    "[false/2011-2015] maximumTeamWorkCount.aboveCap": 0,
+    "[false/2011-2015] teamSizeDisagreement.researchers": 3805,
+    "[false/2011-2015] edgeVsTeam": {
+      "mAboveC": 7,
+      "cAboveT": 362
+    },
+    "[false/2011-2015] summary": {
+      "publicationCount": [
+        1,
+        1,
+        4,
+        82
+      ],
+      "distinctCoauthorCount": [
+        0,
+        3,
+        12,
+        130
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        3,
+        7,
+        44
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "weightedDegree": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        16
+      ],
+      "coreness": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "componentSize": [
+        1,
+        15,
+        46491,
+        46491
+      ]
+    },
+    "[false/2016-2020] graph": {
+      "nodes": 137200,
+      "edges": 347828
+    },
+    "[false/2016-2020] components": {
+      "components": 18569,
+      "largestComponentSize": 61734,
+      "largestComponentFraction": 0.44995626822157436,
+      "singletonResearchers": 3507,
+      "iterations": 23,
+      "converged": true,
+      "changesPerIteration": [
+        102415,
+        59921,
+        42582,
+        38597,
+        35504,
+        33901,
+        32465,
+        31457,
+        28326,
+        24804,
+        17458,
+        11619,
+        7864,
+        4653,
+        2612,
+        1425,
+        704,
+        390,
+        198,
+        74,
+        20,
+        1,
+        0
+      ]
+    },
+    "[false/2016-2020] coreness": {
+      "maxCore": 43,
+      "iterations": 10,
+      "converged": true,
+      "changesPerIteration": [
+        28584,
+        5204,
+        1394,
+        455,
+        165,
+        53,
+        13,
+        2,
+        2,
+        0
+      ],
+      "distribution": {
+        "0": 3507,
+        "1": 14552,
+        "2": 26396,
+        "3": 27798,
+        "4": 23253,
+        "5": 15673,
+        "6": 8932,
+        "7": 5034,
+        "8": 3058,
+        "9": 2164,
+        "10": 1467,
+        "11": 903,
+        "12": 716,
+        "13": 623,
+        "14": 635,
+        "15": 455,
+        "16": 163,
+        "17": 375,
+        "18": 248,
+        "19": 142,
+        "20": 130,
+        "21": 65,
+        "22": 72,
+        "23": 73,
+        "24": 172,
+        "25": 51,
+        "26": 71,
+        "27": 48,
+        "28": 29,
+        "29": 102,
+        "30": 31,
+        "31": 32,
+        "32": 33,
+        "33": 38,
+        "35": 36,
+        "37": 38,
+        "39": 40,
+        "42": 1,
+        "43": 44
+      }
+    },
+    "[false/2016-2020] coreContract.flaggedRows": 587,
+    "[false/2016-2020] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 551,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 36
+    },
+    "[false/2016-2020] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:0055b5286b323020021c4331c88145e9",
+          "window": "2016-2020",
+          "P": 2,
+          "C": 14,
+          "T": 11,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:4c7d7bdab0cb1f5871233a7a724027e1",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 14 edge coauthors exceed T = 11 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:4c7d7bdab0cb1f5871233a7a724027e1 (maxSourceTeamSize 6, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:012f436a06e2d6f06c67835c9daa7313",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 8,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:d00e6f633be507a99aa5ed752d5e420b",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 8 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:d00e6f633be507a99aa5ed752d5e420b (maxSourceTeamSize 5, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:01e60e700b7d08b346e31f22d320f136",
+          "window": "2016-2020",
+          "P": 5,
+          "C": 17,
+          "T": 15,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:37e38e800607aa8dc3af67e10aefdafd",
+              "maxSourceTeamSize": 4,
+              "coauthorsOnPaper": 3,
+              "distinctResearcherCount": 7,
+              "edgeCoauthorsOnWork": 6
+            }
+          ],
+          "cause": "C = 17 edge coauthors exceed T = 15 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:37e38e800607aa8dc3af67e10aefdafd (maxSourceTeamSize 4, distinct researchers 7, edge coauthors 6). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:02d00d78fa544bfaefd33797f6547445",
+          "window": "2016-2020",
+          "P": 2,
+          "C": 3,
+          "T": 2,
+          "M": 1,
+          "works": [
+            {
+              "workId": "work:3e7d834b31a5da11152ecce579363681",
+              "maxSourceTeamSize": 2,
+              "coauthorsOnPaper": 1,
+              "distinctResearcherCount": 3,
+              "edgeCoauthorsOnWork": 2
+            }
+          ],
+          "cause": "C = 3 edge coauthors exceed T = 2 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:3e7d834b31a5da11152ecce579363681 (maxSourceTeamSize 2, distinct researchers 3, edge coauthors 2). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:02d7b35012ba5c99c0d84273d8c1b44e",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 8,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:261c4c38b9579b05fce1466d07cabac6",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "C = 8 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:261c4c38b9579b05fce1466d07cabac6 (maxSourceTeamSize 5, distinct researchers 9, edge coauthors 8). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:050a07230c093eccb2e3a1142e461f0a",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 9,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:48e91f5ac7a506beab708e2c4e53c645",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 21,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 9 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:48e91f5ac7a506beab708e2c4e53c645 (maxSourceTeamSize 11, distinct researchers 21, edge coauthors 9). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:05dd77782b854c838c0f309a36bb0968",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 9,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:48e91f5ac7a506beab708e2c4e53c645",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 21,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 9 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:48e91f5ac7a506beab708e2c4e53c645 (maxSourceTeamSize 11, distinct researchers 21, edge coauthors 9). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0c8d181d902e049b536f7a9bfbe65a52",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 9,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:50f4a691808d60e13ce2f44d4fda43da",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 20,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 9 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:50f4a691808d60e13ce2f44d4fda43da (maxSourceTeamSize 11, distinct researchers 20, edge coauthors 9). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0e95ddb26cdcabe297fb16b408d8361e",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 4,
+          "T": 5,
+          "M": 5,
+          "works": [
+            {
+              "workId": "work:888cf1a4a8356229b41cd4b92097af74",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 11,
+              "edgeCoauthorsOnWork": 4
+            }
+          ],
+          "cause": "M = 5 comes from the largest source team, but the researcher has only C = 4 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 5 and fewer edge coauthors: work:888cf1a4a8356229b41cd4b92097af74 (maxSourceTeamSize 6, distinct researchers 11, edge coauthors 4). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0fc0dd41e444dbc0fc9344dbe56697a3",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 5,
+          "T": 6,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:91b182463393a9bcabf72eae149e860f",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 13,
+              "edgeCoauthorsOnWork": 5
+            }
+          ],
+          "cause": "M = 6 comes from the largest source team, but the researcher has only C = 5 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 6 and fewer edge coauthors: work:91b182463393a9bcabf72eae149e860f (maxSourceTeamSize 7, distinct researchers 13, edge coauthors 5). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[false/2016-2020] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          14,
+          195
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          18,
+          513
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8,
+          43
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          9,
+          43
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          18,
+          513
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          14,
+          195
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          18,
+          513
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8,
+          43
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          9,
+          43
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          18,
+          513
+        ]
+      }
+    },
+    "[false/2016-2020] maximumTeamWorkCount.aboveCap": 0,
+    "[false/2016-2020] teamSizeDisagreement.researchers": 4688,
+    "[false/2016-2020] edgeVsTeam": {
+      "mAboveC": 36,
+      "cAboveT": 551
+    },
+    "[false/2016-2020] summary": {
+      "publicationCount": [
+        1,
+        1,
+        4,
+        82
+      ],
+      "distinctCoauthorCount": [
+        0,
+        4,
+        14,
+        195
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        4,
+        18,
+        513
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        3,
+        8,
+        43
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        3,
+        9,
+        43
+      ],
+      "weightedDegree": [
+        0,
+        4,
+        18,
+        513
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        14
+      ],
+      "coreness": [
+        0,
+        3,
+        9,
+        43
+      ],
+      "componentSize": [
+        1,
+        24,
+        61734,
+        61734
+      ]
+    },
+    "[false/2021-2025] graph": {
+      "nodes": 143486,
+      "edges": 417725
+    },
+    "[false/2021-2025] components": {
+      "components": 15932,
+      "largestComponentSize": 68678,
+      "largestComponentFraction": 0.4786390309856014,
+      "singletonResearchers": 1943,
+      "iterations": 26,
+      "converged": true,
+      "changesPerIteration": [
+        111633,
+        64953,
+        47633,
+        44519,
+        43061,
+        40481,
+        38417,
+        33442,
+        26075,
+        16593,
+        9555,
+        5335,
+        2831,
+        1676,
+        909,
+        587,
+        411,
+        400,
+        256,
+        125,
+        81,
+        45,
+        24,
+        3,
+        1,
+        0
+      ]
+    },
+    "[false/2021-2025] coreness": {
+      "maxCore": 61,
+      "iterations": 11,
+      "converged": true,
+      "changesPerIteration": [
+        29276,
+        5374,
+        1509,
+        531,
+        193,
+        69,
+        47,
+        29,
+        14,
+        3,
+        0
+      ],
+      "distribution": {
+        "0": 1943,
+        "1": 10363,
+        "2": 21807,
+        "3": 26740,
+        "4": 24683,
+        "5": 20140,
+        "6": 11898,
+        "7": 7943,
+        "8": 4876,
+        "9": 3112,
+        "10": 2150,
+        "11": 1738,
+        "12": 1107,
+        "13": 1003,
+        "14": 666,
+        "15": 612,
+        "16": 416,
+        "17": 328,
+        "18": 272,
+        "19": 179,
+        "20": 206,
+        "21": 66,
+        "22": 188,
+        "23": 94,
+        "24": 139,
+        "25": 80,
+        "26": 21,
+        "27": 193,
+        "28": 29,
+        "29": 60,
+        "31": 64,
+        "32": 33,
+        "34": 67,
+        "40": 41,
+        "45": 46,
+        "46": 121,
+        "61": 62
+      }
+    },
+    "[false/2021-2025] coreContract.flaggedRows": 806,
+    "[false/2021-2025] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 762,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 44
+    },
+    "[false/2021-2025] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:008299e3e84b8caa8b3ebebc77cabb49",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 11,
+          "T": 6,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:19472e71728816ac8b02bb1827e615b4",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 12,
+              "edgeCoauthorsOnWork": 11
+            }
+          ],
+          "cause": "C = 11 edge coauthors exceed T = 6 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:19472e71728816ac8b02bb1827e615b4 (maxSourceTeamSize 7, distinct researchers 12, edge coauthors 11). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:01484c27f1506cda14707436262e4acf",
+          "window": "2021-2025",
+          "P": 3,
+          "C": 16,
+          "T": 13,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:57cff1c5fa1e75902c11acea970b4e25",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 12,
+              "edgeCoauthorsOnWork": 11
+            }
+          ],
+          "cause": "C = 16 edge coauthors exceed T = 13 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:57cff1c5fa1e75902c11acea970b4e25 (maxSourceTeamSize 7, distinct researchers 12, edge coauthors 11). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:01ecf6d4015581bcc6832d22957e364e",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 2,
+          "T": 1,
+          "M": 1,
+          "works": [
+            {
+              "workId": "work:0e72b6df69afbb4eb6e2a2c19274130d",
+              "maxSourceTeamSize": 2,
+              "coauthorsOnPaper": 1,
+              "distinctResearcherCount": 3,
+              "edgeCoauthorsOnWork": 2
+            }
+          ],
+          "cause": "C = 2 edge coauthors exceed T = 1 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:0e72b6df69afbb4eb6e2a2c19274130d (maxSourceTeamSize 2, distinct researchers 3, edge coauthors 2). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:0205b14951c21a9250b64c7bcf40002b",
+          "window": "2021-2025",
+          "P": 2,
+          "C": 25,
+          "T": 20,
+          "M": 13,
+          "works": [
+            {
+              "workId": "work:a1c6c1cd14c256da1520e5dcff9118e3",
+              "maxSourceTeamSize": 8,
+              "coauthorsOnPaper": 7,
+              "distinctResearcherCount": 14,
+              "edgeCoauthorsOnWork": 13
+            }
+          ],
+          "cause": "C = 25 edge coauthors exceed T = 20 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:a1c6c1cd14c256da1520e5dcff9118e3 (maxSourceTeamSize 8, distinct researchers 14, edge coauthors 13). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:02f0ae65bc00b812155f32c5624485d0",
+          "window": "2021-2025",
+          "P": 2,
+          "C": 12,
+          "T": 8,
+          "M": 5,
+          "works": [
+            {
+              "workId": "work:54effd38550c3d504b44d016744c55da",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 10,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "C = 12 edge coauthors exceed T = 8 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:54effd38550c3d504b44d016744c55da (maxSourceTeamSize 6, distinct researchers 10, edge coauthors 9). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:067a878e95d7abd7c18eb9cd7d60ffdc",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 8,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:3fcac6a4af2a65fd67327eb036387175",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 19,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:3fcac6a4af2a65fd67327eb036387175 (maxSourceTeamSize 11, distinct researchers 19, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0cb89c2af3262e24b5dc4ce4a2e637ef",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 8,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:3fcac6a4af2a65fd67327eb036387175",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 19,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:3fcac6a4af2a65fd67327eb036387175 (maxSourceTeamSize 11, distinct researchers 19, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:1acb57b887f7a7bbe39806d2a13a7fc8",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 7,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:2ec4588d0d7da0aef5a43fe2e2e3070a",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 17,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 7 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:2ec4588d0d7da0aef5a43fe2e2e3070a (maxSourceTeamSize 10, distinct researchers 17, edge coauthors 7). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:25f0cfe594689f5773c14eab41cd73bb",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 4,
+          "T": 5,
+          "M": 5,
+          "works": [
+            {
+              "workId": "work:d85643bcdfeba2c7797b90cdfab1d388",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 11,
+              "edgeCoauthorsOnWork": 4
+            }
+          ],
+          "cause": "M = 5 comes from the largest source team, but the researcher has only C = 4 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 5 and fewer edge coauthors: work:d85643bcdfeba2c7797b90cdfab1d388 (maxSourceTeamSize 6, distinct researchers 11, edge coauthors 4). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:38e80da4c41ecb225dacef5a09d4130d",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 7,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:2ec4588d0d7da0aef5a43fe2e2e3070a",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 17,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 7 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:2ec4588d0d7da0aef5a43fe2e2e3070a (maxSourceTeamSize 10, distinct researchers 17, edge coauthors 7). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[false/2021-2025] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          124
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          16,
+          235
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          20,
+          633
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          4,
+          10,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          4,
+          11,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          20,
+          636
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          124
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          16,
+          235
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          20,
+          633
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          4,
+          10,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          4,
+          11,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          20,
+          636
+        ]
+      }
+    },
+    "[false/2021-2025] maximumTeamWorkCount.aboveCap": 0,
+    "[false/2021-2025] teamSizeDisagreement.researchers": 6065,
+    "[false/2021-2025] edgeVsTeam": {
+      "mAboveC": 44,
+      "cAboveT": 762
+    },
+    "[false/2021-2025] summary": {
+      "publicationCount": [
+        1,
+        1,
+        4,
+        124
+      ],
+      "distinctCoauthorCount": [
+        0,
+        4,
+        16,
+        235
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        4,
+        20,
+        633
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        4,
+        10,
+        61
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "weightedDegree": [
+        0,
+        4,
+        20,
+        636
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        19
+      ],
+      "coreness": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "componentSize": [
+        1,
+        48,
+        68678,
+        68678
+      ]
+    },
+    "table.researcher_metrics": {
+      "rows": 1634359,
+      "parquetFiles": 72,
+      "contentHashSum": "-17289832399337107913055",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2/tables/researcher_metrics"
+    },
+    "table.researcher_max_team_work": {
+      "rows": 1797063,
+      "parquetFiles": 27,
+      "contentHashSum": "-28110727556966483799875",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2/tables/researcher_max_team_work"
+    },
+    "table.researcher_component": {
+      "rows": 1634359,
+      "parquetFiles": 38,
+      "contentHashSum": "-14723230375733748736835",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2/tables/researcher_component"
+    },
+    "table.component": {
+      "rows": 182240,
+      "parquetFiles": 10,
+      "contentHashSum": "-6108943570034383100797",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2/tables/component"
+    },
+    "table.researcher_coreness": {
+      "rows": 1634359,
+      "parquetFiles": 71,
+      "contentHashSum": "-4786125374926435920801",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2/tables/researcher_coreness"
+    },
+    "table.work_team_size": {
+      "rows": 962426,
+      "parquetFiles": 72,
+      "contentHashSum": "-4473943505310896393113",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-2/tables/work_team_size"
+    },
+    "[true] input.researchers": 419446,
+    "[true] work.teamSizeDiffers": 1008,
+    "[true] authored.undatedExcludedFromWindows": 0,
+    "[true/1000-2027] graph": {
+      "nodes": 419446,
+      "edges": 1261127
+    },
+    "[true/1000-2027] components": {
+      "components": 38705,
+      "largestComponentSize": 316734,
+      "largestComponentFraction": 0.7551246167563882,
+      "singletonResearchers": 14578,
+      "iterations": 18,
+      "converged": true,
+      "changesPerIteration": [
+        313215,
+        262078,
+        251600,
+        258856,
+        257980,
+        222150,
+        148331,
+        77395,
+        31011,
+        10771,
+        3589,
+        1242,
+        427,
+        126,
+        48,
+        12,
+        2,
+        0
+      ]
+    },
+    "[true/1000-2027] coreness": {
+      "maxCore": 61,
+      "iterations": 23,
+      "converged": true,
+      "changesPerIteration": [
+        109717,
+        36713,
+        14918,
+        6752,
+        3183,
+        1618,
+        842,
+        499,
+        304,
+        194,
+        113,
+        81,
+        59,
+        38,
+        26,
+        20,
+        15,
+        17,
+        11,
+        8,
+        5,
+        2,
+        0
+      ],
+      "distribution": {
+        "0": 14578,
+        "1": 47087,
+        "2": 75038,
+        "3": 77506,
+        "4": 63484,
+        "5": 47770,
+        "6": 29385,
+        "7": 19404,
+        "8": 12597,
+        "9": 7853,
+        "10": 5435,
+        "11": 3893,
+        "12": 2672,
+        "13": 2291,
+        "14": 1750,
+        "15": 1482,
+        "16": 962,
+        "17": 994,
+        "18": 819,
+        "19": 544,
+        "20": 580,
+        "21": 305,
+        "22": 305,
+        "23": 328,
+        "24": 403,
+        "25": 145,
+        "26": 128,
+        "27": 252,
+        "28": 122,
+        "29": 210,
+        "30": 63,
+        "31": 159,
+        "32": 165,
+        "33": 66,
+        "34": 69,
+        "35": 36,
+        "36": 74,
+        "37": 38,
+        "38": 39,
+        "39": 40,
+        "40": 82,
+        "43": 44,
+        "44": 45,
+        "45": 46,
+        "46": 96,
+        "61": 62
+      }
+    },
+    "[true/1000-2027] coreContract.flaggedRows": 1058,
+    "[true/1000-2027] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 1019,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 39
+    },
+    "[true/1000-2027] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:000baf93ed881699b316947c32fc9e71",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 5,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:859d6461dd5b0c5b906f53986e1337f0",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 6,
+              "edgeCoauthorsOnWork": 5
+            }
+          ],
+          "cause": "C = 5 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:859d6461dd5b0c5b906f53986e1337f0 (maxSourceTeamSize 5, distinct researchers 6, edge coauthors 5). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:000d442a18fa3629f5d41505fa967ab6",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 15,
+          "T": 14,
+          "M": 14,
+          "works": [
+            {
+              "workId": "work:50bd681f77d45d6ceaffc1c293e18bff",
+              "maxSourceTeamSize": 15,
+              "coauthorsOnPaper": 14,
+              "distinctResearcherCount": 16,
+              "edgeCoauthorsOnWork": 15
+            }
+          ],
+          "cause": "C = 15 edge coauthors exceed T = 14 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:50bd681f77d45d6ceaffc1c293e18bff (maxSourceTeamSize 15, distinct researchers 16, edge coauthors 15). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:0021499d5a88d20b4b41ef13c900a58a",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 7,
+          "T": 6,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:91b182463393a9bcabf72eae149e860f",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 8,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "C = 7 edge coauthors exceed T = 6 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:91b182463393a9bcabf72eae149e860f (maxSourceTeamSize 7, distinct researchers 8, edge coauthors 7). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:008299e3e84b8caa8b3ebebc77cabb49",
+          "window": "1000-2027",
+          "P": 2,
+          "C": 15,
+          "T": 10,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:19472e71728816ac8b02bb1827e615b4",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 12,
+              "edgeCoauthorsOnWork": 11
+            }
+          ],
+          "cause": "C = 15 edge coauthors exceed T = 10 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:19472e71728816ac8b02bb1827e615b4 (maxSourceTeamSize 7, distinct researchers 12, edge coauthors 11). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:009d765d8d08de95e64634d29168725b",
+          "window": "1000-2027",
+          "P": 3,
+          "C": 22,
+          "T": 21,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:4a298bc97f9dd8765020c4c2fd83af7e",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 8,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "C = 22 edge coauthors exceed T = 21 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:4a298bc97f9dd8765020c4c2fd83af7e (maxSourceTeamSize 7, distinct researchers 8, edge coauthors 7). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:03a28327979f22b1a2481bccf326f409",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 8,
+          "T": 13,
+          "M": 13,
+          "works": [
+            {
+              "workId": "work:d5d9b4bb2d42cb3311db9b9b820fb49f",
+              "maxSourceTeamSize": 14,
+              "coauthorsOnPaper": 13,
+              "distinctResearcherCount": 23,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 13 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 13 and fewer edge coauthors: work:d5d9b4bb2d42cb3311db9b9b820fb49f (maxSourceTeamSize 14, distinct researchers 23, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0800699754323ed88dc01d511de4349c",
+          "window": "1000-2027",
+          "P": 9,
+          "C": 8,
+          "T": 23,
+          "M": 13,
+          "works": [
+            {
+              "workId": "work:23862679152cfee16120c46b042ea91a",
+              "maxSourceTeamSize": 14,
+              "coauthorsOnPaper": 13,
+              "distinctResearcherCount": 15,
+              "edgeCoauthorsOnWork": 0
+            }
+          ],
+          "cause": "M = 13 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 13 and fewer edge coauthors: work:23862679152cfee16120c46b042ea91a (maxSourceTeamSize 14, distinct researchers 15, edge coauthors 0). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0e95ddb26cdcabe297fb16b408d8361e",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 4,
+          "T": 5,
+          "M": 5,
+          "works": [
+            {
+              "workId": "work:888cf1a4a8356229b41cd4b92097af74",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 7,
+              "edgeCoauthorsOnWork": 4
+            }
+          ],
+          "cause": "M = 5 comes from the largest source team, but the researcher has only C = 4 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 5 and fewer edge coauthors: work:888cf1a4a8356229b41cd4b92097af74 (maxSourceTeamSize 6, distinct researchers 7, edge coauthors 4). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0fc0dd41e444dbc0fc9344dbe56697a3",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 5,
+          "T": 6,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:91b182463393a9bcabf72eae149e860f",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 8,
+              "edgeCoauthorsOnWork": 5
+            }
+          ],
+          "cause": "M = 6 comes from the largest source team, but the researcher has only C = 5 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 6 and fewer edge coauthors: work:91b182463393a9bcabf72eae149e860f (maxSourceTeamSize 7, distinct researchers 8, edge coauthors 5). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:1f9c52b1fdc0249004b67be5aa563c6b",
+          "window": "1000-2027",
+          "P": 1,
+          "C": 2,
+          "T": 3,
+          "M": 3,
+          "works": [
+            {
+              "workId": "work:90f3b9958d9c42c238ff94fc8bde0ae1",
+              "maxSourceTeamSize": 4,
+              "coauthorsOnPaper": 3,
+              "distinctResearcherCount": 7,
+              "edgeCoauthorsOnWork": 2
+            }
+          ],
+          "cause": "M = 3 comes from the largest source team, but the researcher has only C = 2 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 3 and fewer edge coauthors: work:90f3b9958d9c42c238ff94fc8bde0ae1 (maxSourceTeamSize 4, distinct researchers 7, edge coauthors 2). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[true/1000-2027] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          7,
+          249
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          18,
+          369
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          25,
+          1211
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          10,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          25,
+          1213
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          7,
+          249
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          18,
+          369
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          25,
+          1211
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          10,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          25,
+          1213
+        ]
+      }
+    },
+    "[true/1000-2027] maximumTeamWorkCount.aboveCap": 0,
+    "[true/1000-2027] teamSizeDisagreement.researchers": 5039,
+    "[true/1000-2027] edgeVsTeam": {
+      "mAboveC": 39,
+      "cAboveT": 1019
+    },
+    "[true/1000-2027] summary": {
+      "publicationCount": [
+        1,
+        1,
+        7,
+        249
+      ],
+      "distinctCoauthorCount": [
+        0,
+        4,
+        18,
+        369
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        4,
+        25,
+        1211
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        3,
+        8,
+        61
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "weightedDegree": [
+        0,
+        4,
+        25,
+        1213
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        22
+      ],
+      "coreness": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "componentSize": [
+        1,
+        316734,
+        316734,
+        316734
+      ]
+    },
+    "[true/2011-2015] graph": {
+      "nodes": 108901,
+      "edges": 241004
+    },
+    "[true/2011-2015] components": {
+      "components": 17242,
+      "largestComponentSize": 48435,
+      "largestComponentFraction": 0.44476175609039403,
+      "singletonResearchers": 4576,
+      "iterations": 32,
+      "converged": true,
+      "changesPerIteration": [
+        78049,
+        45829,
+        33386,
+        30517,
+        28838,
+        27870,
+        25495,
+        22768,
+        21808,
+        20866,
+        20265,
+        18128,
+        14240,
+        9730,
+        6468,
+        4256,
+        2502,
+        1575,
+        1112,
+        646,
+        379,
+        198,
+        66,
+        38,
+        31,
+        33,
+        36,
+        15,
+        6,
+        3,
+        2,
+        0
+      ]
+    },
+    "[true/2011-2015] coreness": {
+      "maxCore": 44,
+      "iterations": 14,
+      "converged": true,
+      "changesPerIteration": [
+        23284,
+        4495,
+        1304,
+        440,
+        190,
+        88,
+        59,
+        31,
+        9,
+        7,
+        4,
+        2,
+        1,
+        0
+      ],
+      "distribution": {
+        "0": 4576,
+        "1": 14654,
+        "2": 23634,
+        "3": 23461,
+        "4": 16922,
+        "5": 10526,
+        "6": 5022,
+        "7": 3211,
+        "8": 1826,
+        "9": 1459,
+        "10": 864,
+        "11": 536,
+        "12": 540,
+        "13": 347,
+        "14": 326,
+        "15": 147,
+        "16": 153,
+        "17": 137,
+        "18": 92,
+        "19": 100,
+        "20": 21,
+        "21": 21,
+        "23": 48,
+        "24": 100,
+        "28": 29,
+        "30": 31,
+        "31": 32,
+        "40": 41,
+        "44": 45
+      }
+    },
+    "[true/2011-2015] coreContract.flaggedRows": 194,
+    "[true/2011-2015] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 188,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 6
+    },
+    "[true/2011-2015] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:000baf93ed881699b316947c32fc9e71",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 5,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:859d6461dd5b0c5b906f53986e1337f0",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 6,
+              "edgeCoauthorsOnWork": 5
+            }
+          ],
+          "cause": "C = 5 edge coauthors exceed T = 4 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:859d6461dd5b0c5b906f53986e1337f0 (maxSourceTeamSize 5, distinct researchers 6, edge coauthors 5). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:042859120229332f1a87b7cb8177e361",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 3,
+          "T": 2,
+          "M": 2,
+          "works": [
+            {
+              "workId": "work:2c90e81e6c7969b1a5f3afb85aa0a49e",
+              "maxSourceTeamSize": 3,
+              "coauthorsOnPaper": 2,
+              "distinctResearcherCount": 4,
+              "edgeCoauthorsOnWork": 3
+            }
+          ],
+          "cause": "C = 3 edge coauthors exceed T = 2 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:2c90e81e6c7969b1a5f3afb85aa0a49e (maxSourceTeamSize 3, distinct researchers 4, edge coauthors 3). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:04c596d23fb206a58fa6a3c233f0979c",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 4,
+          "T": 3,
+          "M": 3,
+          "works": [
+            {
+              "workId": "work:cc48e43a1f445f164db96504697c6409",
+              "maxSourceTeamSize": 4,
+              "coauthorsOnPaper": 3,
+              "distinctResearcherCount": 5,
+              "edgeCoauthorsOnWork": 4
+            }
+          ],
+          "cause": "C = 4 edge coauthors exceed T = 3 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:cc48e43a1f445f164db96504697c6409 (maxSourceTeamSize 4, distinct researchers 5, edge coauthors 4). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:078bf4a00666f095e406d646268ab29a",
+          "window": "2011-2015",
+          "P": 4,
+          "C": 10,
+          "T": 9,
+          "M": 3,
+          "works": [
+            {
+              "workId": "work:0191d9c09f377f9789c14aef7572fc05",
+              "maxSourceTeamSize": 4,
+              "coauthorsOnPaper": 3,
+              "distinctResearcherCount": 5,
+              "edgeCoauthorsOnWork": 4
+            }
+          ],
+          "cause": "C = 10 edge coauthors exceed T = 9 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:0191d9c09f377f9789c14aef7572fc05 (maxSourceTeamSize 4, distinct researchers 5, edge coauthors 4). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:0809924b599f206e75fcb8032a0a52cb",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 4,
+          "T": 3,
+          "M": 3,
+          "works": [
+            {
+              "workId": "work:7a2b545126a4f60425194f253de7d92d",
+              "maxSourceTeamSize": 4,
+              "coauthorsOnPaper": 3,
+              "distinctResearcherCount": 5,
+              "edgeCoauthorsOnWork": 4
+            }
+          ],
+          "cause": "C = 4 edge coauthors exceed T = 3 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:7a2b545126a4f60425194f253de7d92d (maxSourceTeamSize 4, distinct researchers 5, edge coauthors 4). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:0800699754323ed88dc01d511de4349c",
+          "window": "2011-2015",
+          "P": 3,
+          "C": 2,
+          "T": 15,
+          "M": 13,
+          "works": [
+            {
+              "workId": "work:23862679152cfee16120c46b042ea91a",
+              "maxSourceTeamSize": 14,
+              "coauthorsOnPaper": 13,
+              "distinctResearcherCount": 15,
+              "edgeCoauthorsOnWork": 0
+            }
+          ],
+          "cause": "M = 13 comes from the largest source team, but the researcher has only C = 2 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 13 and fewer edge coauthors: work:23862679152cfee16120c46b042ea91a (maxSourceTeamSize 14, distinct researchers 15, edge coauthors 0). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:27dcef3fe380f665cc42190a9b790998",
+          "window": "2011-2015",
+          "P": 4,
+          "C": 1,
+          "T": 18,
+          "M": 17,
+          "works": [
+            {
+              "workId": "work:54c5c1605ce45cebba062d8863b9338a",
+              "maxSourceTeamSize": 18,
+              "coauthorsOnPaper": 17,
+              "distinctResearcherCount": 19,
+              "edgeCoauthorsOnWork": 0
+            }
+          ],
+          "cause": "M = 17 comes from the largest source team, but the researcher has only C = 1 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 17 and fewer edge coauthors: work:54c5c1605ce45cebba062d8863b9338a (maxSourceTeamSize 18, distinct researchers 19, edge coauthors 0). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:3e6b53feb01561f833a8d2232c6a551b",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 8,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:fed3246fe466eee359bbeb69bb451d78",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:fed3246fe466eee359bbeb69bb451d78 (maxSourceTeamSize 10, distinct researchers 9, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:76f871dd64e57174d0dbd608dcec0728",
+          "window": "2011-2015",
+          "P": 1,
+          "C": 8,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:fed3246fe466eee359bbeb69bb451d78",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 9,
+              "edgeCoauthorsOnWork": 8
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 8 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:fed3246fe466eee359bbeb69bb451d78 (maxSourceTeamSize 10, distinct researchers 9, edge coauthors 8). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:8eaa09cba6d354453ac8437a1436d555",
+          "window": "2011-2015",
+          "P": 2,
+          "C": 5,
+          "T": 44,
+          "M": 40,
+          "works": [
+            {
+              "workId": "work:f3ce1e0ccdd895ae05f3cb8f5998b9c2",
+              "maxSourceTeamSize": 41,
+              "coauthorsOnPaper": 40,
+              "distinctResearcherCount": 42,
+              "edgeCoauthorsOnWork": 1
+            }
+          ],
+          "cause": "M = 40 comes from the largest source team, but the researcher has only C = 5 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 40 and fewer edge coauthors: work:f3ce1e0ccdd895ae05f3cb8f5998b9c2 (maxSourceTeamSize 41, distinct researchers 42, edge coauthors 1). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[true/2011-2015] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          5,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          3,
+          12,
+          128
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          3,
+          16,
+          316
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          7,
+          44
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          8,
+          44
+        ],
+        "weightedDegree": [
+          0,
+          3,
+          16,
+          316
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          5,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          3,
+          12,
+          128
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          3,
+          16,
+          316
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          7,
+          44
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          8,
+          44
+        ],
+        "weightedDegree": [
+          0,
+          3,
+          16,
+          316
+        ]
+      }
+    },
+    "[true/2011-2015] maximumTeamWorkCount.aboveCap": 0,
+    "[true/2011-2015] teamSizeDisagreement.researchers": 765,
+    "[true/2011-2015] edgeVsTeam": {
+      "mAboveC": 6,
+      "cAboveT": 188
+    },
+    "[true/2011-2015] summary": {
+      "publicationCount": [
+        1,
+        1,
+        5,
+        82
+      ],
+      "distinctCoauthorCount": [
+        0,
+        3,
+        12,
+        128
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        3,
+        7,
+        44
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "weightedDegree": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        16
+      ],
+      "coreness": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "componentSize": [
+        1,
+        18,
+        48435,
+        48435
+      ]
+    },
+    "[true/2016-2020] graph": {
+      "nodes": 130801,
+      "edges": 339054
+    },
+    "[true/2016-2020] components": {
+      "components": 16965,
+      "largestComponentSize": 65147,
+      "largestComponentFraction": 0.4980619414224662,
+      "singletonResearchers": 3469,
+      "iterations": 23,
+      "converged": true,
+      "changesPerIteration": [
+        97789,
+        59521,
+        45582,
+        42697,
+        41184,
+        40399,
+        38217,
+        35431,
+        27129,
+        18205,
+        11606,
+        7904,
+        5019,
+        2771,
+        1492,
+        728,
+        301,
+        137,
+        53,
+        19,
+        2,
+        1,
+        0
+      ]
+    },
+    "[true/2016-2020] coreness": {
+      "maxCore": 43,
+      "iterations": 14,
+      "converged": true,
+      "changesPerIteration": [
+        28879,
+        6151,
+        1894,
+        670,
+        293,
+        110,
+        63,
+        30,
+        22,
+        4,
+        4,
+        5,
+        1,
+        0
+      ],
+      "distribution": {
+        "0": 3469,
+        "1": 13788,
+        "2": 24943,
+        "3": 26160,
+        "4": 21887,
+        "5": 15024,
+        "6": 8673,
+        "7": 4915,
+        "8": 3061,
+        "9": 2112,
+        "10": 1449,
+        "11": 894,
+        "12": 720,
+        "13": 619,
+        "14": 625,
+        "15": 444,
+        "16": 167,
+        "17": 365,
+        "18": 248,
+        "19": 143,
+        "20": 128,
+        "21": 61,
+        "22": 72,
+        "23": 73,
+        "24": 168,
+        "25": 51,
+        "26": 71,
+        "27": 48,
+        "28": 29,
+        "29": 102,
+        "30": 31,
+        "31": 32,
+        "32": 33,
+        "33": 38,
+        "35": 36,
+        "37": 38,
+        "39": 40,
+        "43": 44
+      }
+    },
+    "[true/2016-2020] coreContract.flaggedRows": 268,
+    "[true/2016-2020] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 260,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 8
+    },
+    "[true/2016-2020] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:000d442a18fa3629f5d41505fa967ab6",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 15,
+          "T": 14,
+          "M": 14,
+          "works": [
+            {
+              "workId": "work:50bd681f77d45d6ceaffc1c293e18bff",
+              "maxSourceTeamSize": 15,
+              "coauthorsOnPaper": 14,
+              "distinctResearcherCount": 16,
+              "edgeCoauthorsOnWork": 15
+            }
+          ],
+          "cause": "C = 15 edge coauthors exceed T = 14 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:50bd681f77d45d6ceaffc1c293e18bff (maxSourceTeamSize 15, distinct researchers 16, edge coauthors 15). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:0021499d5a88d20b4b41ef13c900a58a",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 7,
+          "T": 6,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:91b182463393a9bcabf72eae149e860f",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 8,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "C = 7 edge coauthors exceed T = 6 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:91b182463393a9bcabf72eae149e860f (maxSourceTeamSize 7, distinct researchers 8, edge coauthors 7). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:009d765d8d08de95e64634d29168725b",
+          "window": "2016-2020",
+          "P": 2,
+          "C": 16,
+          "T": 15,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:4a298bc97f9dd8765020c4c2fd83af7e",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 8,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "C = 16 edge coauthors exceed T = 15 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:4a298bc97f9dd8765020c4c2fd83af7e (maxSourceTeamSize 7, distinct researchers 8, edge coauthors 7). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:04279a6a871b79a24711b1953715ea2c",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 3,
+          "T": 2,
+          "M": 2,
+          "works": [
+            {
+              "workId": "work:e48e056e26a3d0a5af2110bb0b9d7e01",
+              "maxSourceTeamSize": 3,
+              "coauthorsOnPaper": 2,
+              "distinctResearcherCount": 4,
+              "edgeCoauthorsOnWork": 3
+            }
+          ],
+          "cause": "C = 3 edge coauthors exceed T = 2 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:e48e056e26a3d0a5af2110bb0b9d7e01 (maxSourceTeamSize 3, distinct researchers 4, edge coauthors 3). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:04669f3e1f0debe8f3e80dd0139a67ac",
+          "window": "2016-2020",
+          "P": 3,
+          "C": 16,
+          "T": 15,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:f094aca2c8fd840fc1a4ca4c1faaf6b4",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 8,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "C = 16 edge coauthors exceed T = 15 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:f094aca2c8fd840fc1a4ca4c1faaf6b4 (maxSourceTeamSize 7, distinct researchers 8, edge coauthors 7). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:0e95ddb26cdcabe297fb16b408d8361e",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 4,
+          "T": 5,
+          "M": 5,
+          "works": [
+            {
+              "workId": "work:888cf1a4a8356229b41cd4b92097af74",
+              "maxSourceTeamSize": 6,
+              "coauthorsOnPaper": 5,
+              "distinctResearcherCount": 7,
+              "edgeCoauthorsOnWork": 4
+            }
+          ],
+          "cause": "M = 5 comes from the largest source team, but the researcher has only C = 4 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 5 and fewer edge coauthors: work:888cf1a4a8356229b41cd4b92097af74 (maxSourceTeamSize 6, distinct researchers 7, edge coauthors 4). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:0fc0dd41e444dbc0fc9344dbe56697a3",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 5,
+          "T": 6,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:91b182463393a9bcabf72eae149e860f",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 8,
+              "edgeCoauthorsOnWork": 5
+            }
+          ],
+          "cause": "M = 6 comes from the largest source team, but the researcher has only C = 5 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 6 and fewer edge coauthors: work:91b182463393a9bcabf72eae149e860f (maxSourceTeamSize 7, distinct researchers 8, edge coauthors 5). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:63b73be089c9b28c9244c6650ef3677b",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 0,
+          "T": 3,
+          "M": 3,
+          "works": [
+            {
+              "workId": "work:cfa440ccfd2c2c75edf6a173a36c6bb5",
+              "maxSourceTeamSize": 4,
+              "coauthorsOnPaper": 3,
+              "distinctResearcherCount": 5,
+              "edgeCoauthorsOnWork": 0
+            }
+          ],
+          "cause": "M = 3 comes from the largest source team, but the researcher has only C = 0 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 3 and fewer edge coauthors: work:cfa440ccfd2c2c75edf6a173a36c6bb5 (maxSourceTeamSize 4, distinct researchers 5, edge coauthors 0). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:81d5fe901e9fb25cee33b0eda390d755",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 9,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:50f4a691808d60e13ce2f44d4fda43da",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 13,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 9 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:50f4a691808d60e13ce2f44d4fda43da (maxSourceTeamSize 11, distinct researchers 13, edge coauthors 9). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:852169638f17164bbb7c903009181da9",
+          "window": "2016-2020",
+          "P": 1,
+          "C": 9,
+          "T": 10,
+          "M": 10,
+          "works": [
+            {
+              "workId": "work:48e91f5ac7a506beab708e2c4e53c645",
+              "maxSourceTeamSize": 11,
+              "coauthorsOnPaper": 10,
+              "distinctResearcherCount": 13,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "M = 10 comes from the largest source team, but the researcher has only C = 9 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 10 and fewer edge coauthors: work:48e91f5ac7a506beab708e2c4e53c645 (maxSourceTeamSize 11, distinct researchers 13, edge coauthors 9). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[true/2016-2020] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          15,
+          187
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          19,
+          524
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8.142857142857142,
+          43
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          10,
+          43
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          19,
+          524
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          5,
+          82
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          15,
+          187
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          19,
+          524
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          3,
+          8,
+          43
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          3,
+          10,
+          43
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          19,
+          524
+        ]
+      }
+    },
+    "[true/2016-2020] maximumTeamWorkCount.aboveCap": 0,
+    "[true/2016-2020] teamSizeDisagreement.researchers": 904,
+    "[true/2016-2020] edgeVsTeam": {
+      "mAboveC": 8,
+      "cAboveT": 260
+    },
+    "[true/2016-2020] summary": {
+      "publicationCount": [
+        1,
+        1,
+        4,
+        82
+      ],
+      "distinctCoauthorCount": [
+        0,
+        4,
+        15,
+        187
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        4,
+        19,
+        524
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        3,
+        8.142857142857142,
+        43
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        3,
+        10,
+        43
+      ],
+      "weightedDegree": [
+        0,
+        4,
+        19,
+        524
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        14
+      ],
+      "coreness": [
+        0,
+        3,
+        10,
+        43
+      ],
+      "componentSize": [
+        1,
+        261,
+        65147,
+        65147
+      ]
+    },
+    "[true/2021-2025] graph": {
+      "nodes": 136813,
+      "edges": 406140
+    },
+    "[true/2021-2025] components": {
+      "components": 14386,
+      "largestComponentSize": 72149,
+      "largestComponentFraction": 0.5273548566291215,
+      "singletonResearchers": 1929,
+      "iterations": 25,
+      "converged": true,
+      "changesPerIteration": [
+        106605,
+        64814,
+        50938,
+        48921,
+        48393,
+        46830,
+        40529,
+        29416,
+        18622,
+        10439,
+        5774,
+        3072,
+        1683,
+        903,
+        480,
+        460,
+        398,
+        246,
+        134,
+        85,
+        50,
+        30,
+        7,
+        1,
+        0
+      ]
+    },
+    "[true/2021-2025] coreness": {
+      "maxCore": 61,
+      "iterations": 11,
+      "converged": true,
+      "changesPerIteration": [
+        29716,
+        6319,
+        1980,
+        701,
+        270,
+        130,
+        48,
+        33,
+        18,
+        8,
+        0
+      ],
+      "distribution": {
+        "0": 1929,
+        "1": 9806,
+        "2": 20584,
+        "3": 25234,
+        "4": 23223,
+        "5": 19183,
+        "6": 11574,
+        "7": 7729,
+        "8": 4748,
+        "9": 3053,
+        "10": 2103,
+        "11": 1680,
+        "12": 1103,
+        "13": 965,
+        "14": 618,
+        "15": 638,
+        "16": 401,
+        "17": 325,
+        "18": 269,
+        "19": 172,
+        "20": 206,
+        "21": 66,
+        "22": 182,
+        "23": 94,
+        "24": 138,
+        "25": 80,
+        "26": 19,
+        "27": 193,
+        "28": 29,
+        "29": 60,
+        "31": 64,
+        "32": 33,
+        "34": 67,
+        "40": 41,
+        "45": 46,
+        "46": 96,
+        "61": 62
+      }
+    },
+    "[true/2021-2025] coreContract.flaggedRows": 458,
+    "[true/2021-2025] coreContract.errorsByRule": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": 441,
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": 17
+    },
+    "[true/2021-2025] coreContract.examples": {
+      "distinctCoauthorCount: must be <= totalCoauthorOccurrences": [
+        {
+          "researcherId": "res:008299e3e84b8caa8b3ebebc77cabb49",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 11,
+          "T": 6,
+          "M": 6,
+          "works": [
+            {
+              "workId": "work:19472e71728816ac8b02bb1827e615b4",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 12,
+              "edgeCoauthorsOnWork": 11
+            }
+          ],
+          "cause": "C = 11 edge coauthors exceed T = 6 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:19472e71728816ac8b02bb1827e615b4 (maxSourceTeamSize 7, distinct researchers 12, edge coauthors 11). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:00ca790785139d6ad232de7a85d67c99",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 9,
+          "T": 8,
+          "M": 8,
+          "works": [
+            {
+              "workId": "work:adc99034f77ff5e5deee73fc8b1b7fed",
+              "maxSourceTeamSize": 9,
+              "coauthorsOnPaper": 8,
+              "distinctResearcherCount": 10,
+              "edgeCoauthorsOnWork": 9
+            }
+          ],
+          "cause": "C = 9 edge coauthors exceed T = 8 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:adc99034f77ff5e5deee73fc8b1b7fed (maxSourceTeamSize 9, distinct researchers 10, edge coauthors 9). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:020c8ef8ad30d5c2cd69bc170c0da3dd",
+          "window": "2021-2025",
+          "P": 2,
+          "C": 17,
+          "T": 14,
+          "M": 8,
+          "works": [
+            {
+              "workId": "work:3a98bffe05bc00b61c6de555a72bbcf1",
+              "maxSourceTeamSize": 7,
+              "coauthorsOnPaper": 6,
+              "distinctResearcherCount": 11,
+              "edgeCoauthorsOnWork": 10
+            }
+          ],
+          "cause": "C = 17 edge coauthors exceed T = 14 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:3a98bffe05bc00b61c6de555a72bbcf1 (maxSourceTeamSize 7, distinct researchers 11, edge coauthors 10). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:029ecb1543ade55333640adab1278bba",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 17,
+          "T": 16,
+          "M": 16,
+          "works": [
+            {
+              "workId": "work:122386eaebb188b56bb7681e05648588",
+              "maxSourceTeamSize": 17,
+              "coauthorsOnPaper": 16,
+              "distinctResearcherCount": 18,
+              "edgeCoauthorsOnWork": 17
+            }
+          ],
+          "cause": "C = 17 edge coauthors exceed T = 16 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:122386eaebb188b56bb7681e05648588 (maxSourceTeamSize 17, distinct researchers 18, edge coauthors 17). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        },
+        {
+          "researcherId": "res:033b0372581b1d735161c606b5de7ec3",
+          "window": "2021-2025",
+          "P": 2,
+          "C": 14,
+          "T": 13,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:fc83e92c7e0bee336faa706f15199365",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 11,
+              "edgeCoauthorsOnWork": 10
+            }
+          ],
+          "cause": "C = 14 edge coauthors exceed T = 13 team-size coauthors. On 1 work(s) the researcher has more edge coauthors than maxSourceTeamSize - 1: work:fc83e92c7e0bee336faa706f15199365 (maxSourceTeamSize 10, distinct researchers 11, edge coauthors 10). On these works the source records together name more distinct researchers than the largest single record (d > s): the same people on different source records were not merged into one researcher, so each record's coauthors became separate COAUTHORED_WITH edges, while T counts only the largest record's team."
+        }
+      ],
+      "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount": [
+        {
+          "researcherId": "res:1acb57b887f7a7bbe39806d2a13a7fc8",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 7,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:2ec4588d0d7da0aef5a43fe2e2e3070a",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 17,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 7 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:2ec4588d0d7da0aef5a43fe2e2e3070a (maxSourceTeamSize 10, distinct researchers 17, edge coauthors 7). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:2fa5a91f39570ba655007fbad43bae9f",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 3,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:1c6911c7bd1f485488b0212eac9fa376",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 6,
+              "edgeCoauthorsOnWork": 3
+            }
+          ],
+          "cause": "M = 4 comes from the largest source team, but the researcher has only C = 3 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 4 and fewer edge coauthors: work:1c6911c7bd1f485488b0212eac9fa376 (maxSourceTeamSize 5, distinct researchers 6, edge coauthors 3). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:38e80da4c41ecb225dacef5a09d4130d",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 7,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:2ec4588d0d7da0aef5a43fe2e2e3070a",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 17,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 7 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:2ec4588d0d7da0aef5a43fe2e2e3070a (maxSourceTeamSize 10, distinct researchers 17, edge coauthors 7). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:532a05e3629aab34f04008bfa67fd564",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 3,
+          "T": 4,
+          "M": 4,
+          "works": [
+            {
+              "workId": "work:2c1eae9f7b960e95f2e2b3778357f233",
+              "maxSourceTeamSize": 5,
+              "coauthorsOnPaper": 4,
+              "distinctResearcherCount": 4,
+              "edgeCoauthorsOnWork": 3
+            }
+          ],
+          "cause": "M = 4 comes from the largest source team, but the researcher has only C = 3 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 4 and fewer edge coauthors: work:2c1eae9f7b960e95f2e2b3778357f233 (maxSourceTeamSize 5, distinct researchers 4, edge coauthors 3). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        },
+        {
+          "researcherId": "res:66d07873acb550cea47ef1edc13205cb",
+          "window": "2021-2025",
+          "P": 1,
+          "C": 7,
+          "T": 9,
+          "M": 9,
+          "works": [
+            {
+              "workId": "work:2ec4588d0d7da0aef5a43fe2e2e3070a",
+              "maxSourceTeamSize": 10,
+              "coauthorsOnPaper": 9,
+              "distinctResearcherCount": 17,
+              "edgeCoauthorsOnWork": 7
+            }
+          ],
+          "cause": "M = 9 comes from the largest source team, but the researcher has only C = 7 distinct edge coauthors. Works with maxSourceTeamSize - 1 = 9 and fewer edge coauthors: work:2ec4588d0d7da0aef5a43fe2e2e3070a (maxSourceTeamSize 10, distinct researchers 17, edge coauthors 7). The largest source record lists more authors than resolve to distinct coauthor researchers of this researcher on that work (when d < s several of its mentions resolved to one researcher; when d >= s the largest record is not the one whose pairs reached this researcher), so M counts slots that are not separate coauthor edges."
+        }
+      ]
+    },
+    "[true/2021-2025] stats.minMedianP95Max": {
+      "allRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          127
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          16,
+          223
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          21,
+          641
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          4,
+          10,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          4,
+          11,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          21,
+          641
+        ]
+      },
+      "excludesFlaggedRows": {
+        "publicationCount": [
+          1,
+          1,
+          4,
+          127
+        ],
+        "distinctCoauthorCount": [
+          0,
+          4,
+          16,
+          223
+        ],
+        "totalCoauthorOccurrences": [
+          0,
+          4,
+          21,
+          641
+        ],
+        "averageCoauthorsPerPaper": [
+          0,
+          4,
+          10,
+          61
+        ],
+        "maximumCoauthorsOnOnePaper": [
+          0,
+          4,
+          11,
+          61
+        ],
+        "weightedDegree": [
+          0,
+          4,
+          21,
+          641
+        ]
+      }
+    },
+    "[true/2021-2025] maximumTeamWorkCount.aboveCap": 0,
+    "[true/2021-2025] teamSizeDisagreement.researchers": 1388,
+    "[true/2021-2025] edgeVsTeam": {
+      "mAboveC": 17,
+      "cAboveT": 441
+    },
+    "[true/2021-2025] summary": {
+      "publicationCount": [
+        1,
+        1,
+        4,
+        127
+      ],
+      "distinctCoauthorCount": [
+        0,
+        4,
+        16,
+        223
+      ],
+      "totalCoauthorOccurrences": [
+        0,
+        4,
+        21,
+        641
+      ],
+      "averageCoauthorsPerPaper": [
+        0,
+        4,
+        10,
+        61
+      ],
+      "maximumCoauthorsOnOnePaper": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "weightedDegree": [
+        0,
+        4,
+        21,
+        641
+      ],
+      "maximumTeamWorkCount": [
+        0,
+        1,
+        2,
+        19
+      ],
+      "coreness": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "componentSize": [
+        1,
+        72149,
+        72149,
+        72149
+      ]
+    },
+    "provenance.inputRecordCountRecount": 13524941
+  },
+  "deltaTrueMinusFalse": [
+    {
+      "window": "1000-2027",
+      "measure": "publicationCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        1,
+        6,
+        238
+      ],
+      "true": [
+        1,
+        1,
+        7,
+        249
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        11
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "distinctCoauthorCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        18,
+        398
+      ],
+      "true": [
+        0,
+        4,
+        18,
+        369
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        -29
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "totalCoauthorOccurrences",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        23,
+        1211
+      ],
+      "true": [
+        0,
+        4,
+        25,
+        1211
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "averageCoauthorsPerPaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        8,
+        61
+      ],
+      "true": [
+        0,
+        3,
+        8,
+        61
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "maximumCoauthorsOnOnePaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "true": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "weightedDegree",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        23,
+        1216
+      ],
+      "true": [
+        0,
+        4,
+        25,
+        1213
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        2,
+        -3
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "maximumTeamWorkCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        1,
+        2,
+        22
+      ],
+      "true": [
+        0,
+        1,
+        2,
+        22
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "coreness",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "true": [
+        0,
+        3,
+        10,
+        61
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "1000-2027",
+      "measure": "componentSize",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        327529,
+        327529,
+        327529
+      ],
+      "true": [
+        1,
+        316734,
+        316734,
+        316734
+      ],
+      "trueMinusFalse": [
+        0,
+        -10795,
+        -10795,
+        -10795
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "publicationCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        1,
+        4,
+        82
+      ],
+      "true": [
+        1,
+        1,
+        5,
+        82
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "distinctCoauthorCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        12,
+        130
+      ],
+      "true": [
+        0,
+        3,
+        12,
+        128
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        -2
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "totalCoauthorOccurrences",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "true": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "averageCoauthorsPerPaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        7,
+        44
+      ],
+      "true": [
+        0,
+        3,
+        7,
+        44
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "maximumCoauthorsOnOnePaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "true": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "weightedDegree",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "true": [
+        0,
+        3,
+        16,
+        316
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "maximumTeamWorkCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        1,
+        2,
+        16
+      ],
+      "true": [
+        0,
+        1,
+        2,
+        16
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "coreness",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "true": [
+        0,
+        3,
+        8,
+        44
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2011-2015",
+      "measure": "componentSize",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        15,
+        46491,
+        46491
+      ],
+      "true": [
+        1,
+        18,
+        48435,
+        48435
+      ],
+      "trueMinusFalse": [
+        0,
+        3,
+        1944,
+        1944
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "publicationCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        1,
+        4,
+        82
+      ],
+      "true": [
+        1,
+        1,
+        4,
+        82
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "distinctCoauthorCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        14,
+        195
+      ],
+      "true": [
+        0,
+        4,
+        15,
+        187
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "totalCoauthorOccurrences",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        18,
+        513
+      ],
+      "true": [
+        0,
+        4,
+        19,
+        524
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        11
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "averageCoauthorsPerPaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        8,
+        43
+      ],
+      "true": [
+        0,
+        3,
+        8.142857142857142,
+        43
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0.14285714285714235,
+        0
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "maximumCoauthorsOnOnePaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        9,
+        43
+      ],
+      "true": [
+        0,
+        3,
+        10,
+        43
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "weightedDegree",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        18,
+        513
+      ],
+      "true": [
+        0,
+        4,
+        19,
+        524
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        11
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "maximumTeamWorkCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        1,
+        2,
+        14
+      ],
+      "true": [
+        0,
+        1,
+        2,
+        14
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "coreness",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        3,
+        9,
+        43
+      ],
+      "true": [
+        0,
+        3,
+        10,
+        43
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "window": "2016-2020",
+      "measure": "componentSize",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        24,
+        61734,
+        61734
+      ],
+      "true": [
+        1,
+        261,
+        65147,
+        65147
+      ],
+      "trueMinusFalse": [
+        0,
+        237,
+        3413,
+        3413
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "publicationCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        1,
+        4,
+        124
+      ],
+      "true": [
+        1,
+        1,
+        4,
+        127
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "distinctCoauthorCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        16,
+        235
+      ],
+      "true": [
+        0,
+        4,
+        16,
+        223
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        -12
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "totalCoauthorOccurrences",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        20,
+        633
+      ],
+      "true": [
+        0,
+        4,
+        21,
+        641
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        8
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "averageCoauthorsPerPaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        10,
+        61
+      ],
+      "true": [
+        0,
+        4,
+        10,
+        61
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "maximumCoauthorsOnOnePaper",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "true": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "weightedDegree",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        20,
+        636
+      ],
+      "true": [
+        0,
+        4,
+        21,
+        641
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        1,
+        5
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "maximumTeamWorkCount",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        1,
+        2,
+        19
+      ],
+      "true": [
+        0,
+        1,
+        2,
+        19
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "coreness",
+      "stats": "min,median,p95,max",
+      "false": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "true": [
+        0,
+        4,
+        11,
+        61
+      ],
+      "trueMinusFalse": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "window": "2021-2025",
+      "measure": "componentSize",
+      "stats": "min,median,p95,max",
+      "false": [
+        1,
+        48,
+        68678,
+        68678
+      ],
+      "true": [
+        1,
+        72149,
+        72149,
+        72149
+      ],
+      "trueMinusFalse": [
+        0,
+        72101,
+        3471,
+        3471
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "name": "round1-manifest-sha256",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "Round 1 manifest SHA-256 equals the configured value",
+      "examples": [
+        "f40778dbefbd5a86c994326f2b847f762e85cae301b4339cf393435ac513ce9e"
+      ]
+    },
+    {
+      "name": "round1-run-id",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "Round 1 manifest run ID equals the configured value",
+      "examples": [
+        "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5"
+      ]
+    },
+    {
+      "name": "round1-status",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "Round 1 manifest status is COMPLETE",
+      "examples": [
+        "COMPLETE"
+      ]
+    },
+    {
+      "name": "round1-schema.authored",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of Round 1 authored missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.authored",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of Round 1 authored - Round 1 manifest count|",
+      "examples": [
+        "read=1868723 manifest=1868723"
+      ]
+    },
+    {
+      "name": "round1-schema.work",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of Round 1 work missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.work",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of Round 1 work - Round 1 manifest count|",
+      "examples": [
+        "read=592850 manifest=592850"
+      ]
+    },
+    {
+      "name": "round1-schema.researcher",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of Round 1 researcher missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.researcher",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of Round 1 researcher - Round 1 manifest count|",
+      "examples": [
+        "read=864534 manifest=864534"
+      ]
+    },
+    {
+      "name": "round1-schema.coauthor_edge",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of Round 1 coauthor_edge missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.coauthor_edge",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of Round 1 coauthor_edge - Round 1 manifest count|",
+      "examples": [
+        "read=4555959 manifest=4555959"
+      ]
+    },
+    {
+      "name": "round1-schema.coauthor_supporting_work",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "columns of Round 1 coauthor_supporting_work missing or of another type",
+      "examples": []
+    },
+    {
+      "name": "round1-rows.coauthor_supporting_work",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "|rows of Round 1 coauthor_supporting_work - Round 1 manifest count|",
+      "examples": [
+        "read=5642875 manifest=5642875"
+      ]
+    },
+    {
+      "name": "authored-work-has-team-size",
+      "scope": "false",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "AUTHORED rows whose work has no maxSourceTeamSize",
+      "examples": []
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=19"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=21"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "false/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "false/1000-2027",
+      "violations": 1658,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 1566",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 92"
+      ]
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=32"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=14"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "false/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "false/2011-2015",
+      "violations": 369,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 362",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 7"
+      ]
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=23"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=10"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "false/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "false/2016-2020",
+      "violations": 587,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 551",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 36"
+      ]
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=26"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=11"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "false/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "false/2021-2025",
+      "violations": 806,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 762",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 44"
+      ]
+    },
+    {
+      "name": "authored-work-has-team-size",
+      "scope": "true",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "AUTHORED rows whose work has no maxSourceTeamSize",
+      "examples": []
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=18"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=23"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "true/1000-2027",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "true/1000-2027",
+      "violations": 1058,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 1019",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 39"
+      ]
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=32"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=14"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "true/2011-2015",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "true/2011-2015",
+      "violations": 194,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 188",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 6"
+      ]
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=23"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=14"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "true/2016-2020",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "true/2016-2020",
+      "violations": 268,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 260",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 8"
+      ]
+    },
+    {
+      "name": "edge-endpoint-has-publication",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor-edge endpoints without a work in the window",
+      "examples": []
+    },
+    {
+      "name": "components-converged",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components converged within 200 iterations",
+      "examples": [
+        "iterations=25"
+      ]
+    },
+    {
+      "name": "component-covers-nodes-once",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes without exactly one component",
+      "examples": []
+    },
+    {
+      "name": "edge-within-one-component",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "edges whose ends have different component IDs",
+      "examples": []
+    },
+    {
+      "name": "component-id-is-smallest-member",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "components whose ID is not their smallest member",
+      "examples": []
+    },
+    {
+      "name": "coreness-converged",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "coreness converged within 200 iterations",
+      "examples": [
+        "iterations=11"
+      ]
+    },
+    {
+      "name": "coreness-k-core-property",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "nodes with coreness above degree or with fewer than coreness neighbours of coreness >= it",
+      "examples": []
+    },
+    {
+      "name": "maximum-team-list-shape",
+      "scope": "true/2021-2025",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "maximum-team list empty iff M = 0 and holding min(cap, count) IDs",
+      "examples": []
+    },
+    {
+      "name": "core-researcher-metrics-contract",
+      "scope": "true/2021-2025",
+      "violations": 458,
+      "hard": false,
+      "result": "FAIL",
+      "description": "researcher-window rows that core ResearcherMetrics.validateWithCap rejects; kept and flagged (coreContractViolation, brokenRules)",
+      "examples": [
+        "distinctCoauthorCount: must be <= totalCoauthorOccurrences: 441",
+        "maximumCoauthorsOnOnePaper: must be <= distinctCoauthorCount: 17"
+      ]
+    },
+    {
+      "name": "provenance-inputs-declared",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "inputs the run read (recorded by the input ledger) that are missing from the declared inputUris",
+      "examples": []
+    },
+    {
+      "name": "provenance-inputs-read",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "declared inputUris the run never read",
+      "examples": []
+    },
+    {
+      "name": "provenance-input-uris-counted",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "declared record inputs with no independent recount",
+      "examples": []
+    },
+    {
+      "name": "provenance-checked-equals-recount",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "record inputs whose in-run checked count differs from a fresh recount from storage",
+      "examples": []
+    },
+    {
+      "name": "provenance-input-record-count",
+      "scope": "-",
+      "violations": 0,
+      "hard": true,
+      "result": "PASS",
+      "description": "written sidecars (read back) whose inputRecordCount differs from the independent recount, or whose inputUris differ from the declared list",
+      "examples": []
+    }
+  ],
+  "constructionGuards": [
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "false/1000-2027",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "false/1000-2027",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    },
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "false/2011-2015",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "false/2011-2015",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    },
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "false/2016-2020",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "false/2016-2020",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    },
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "false/2021-2025",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "false/2021-2025",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    },
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "true/1000-2027",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "true/1000-2027",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    },
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "true/2011-2015",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "true/2011-2015",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    },
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "true/2016-2020",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "true/2016-2020",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    },
+    {
+      "name": "degree-equals-distinct-coauthors",
+      "scope": "true/2021-2025",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: both sides are computed from the same edge rows"
+    },
+    {
+      "name": "flagged-rows-kept",
+      "scope": "true/2021-2025",
+      "kind": "construction-guard",
+      "violations": 0,
+      "result": "PASS",
+      "whyItCannotFail": "Round 2: the flags are added as columns to the same rows (CollaborationStats.flagCoreContract maps each row to one row), and the check compares the in-memory flagged frame's row count with the node count; no row is filtered"
+    }
+  ],
+  "joinAndExchangeOperators": {
+    "SortMergeJoin": 396,
+    "BroadcastHashJoin": 713,
+    "ShuffledHashJoin": 7307,
+    "BroadcastNestedLoopJoin": 0,
+    "CartesianProduct": 0,
+    "Exchange hashpartitioning": 18119,
+    "Exchange rangepartitioning": 48,
+    "Exchange SinglePartition": 1022,
+    "BroadcastExchange": 713
+  },
+  "longestStageMs": 5350,
+  "totalShuffleReadBytes": 42302556235,
+  "totalShuffleWriteBytes": 41962537402
+}

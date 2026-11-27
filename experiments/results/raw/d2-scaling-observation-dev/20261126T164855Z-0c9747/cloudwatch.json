@@ -1,0 +1,5711 @@
+{
+  "metrics": [
+    {
+      "datapoints": [
+        {
+          "Average": 0.1400608023007711,
+          "Maximum": 0.14707472920417786,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.28880217174688977,
+          "Maximum": 0.5927766561508179,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.13477718830108643,
+          "Maximum": 0.13482947647571564,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.13524502019087473,
+          "Maximum": 0.1382680982351303,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.1313296357790629,
+          "Maximum": 0.1320246160030365,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.13810770710309347,
+          "Maximum": 0.14175191521644592,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.1366103341182073,
+          "Maximum": 0.1369055062532425,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.1353128800789515,
+          "Maximum": 0.14116522669792175,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.13558820883433023,
+          "Maximum": 0.139696404337883,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.1394100785255432,
+          "Maximum": 0.14165204763412476,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14067855974038443,
+          "Maximum": 0.1491793394088745,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.8202094237009683,
+          "Maximum": 3.3375532627105713,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 4.8164717356363935,
+          "Maximum": 8.630006790161133,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.7844808101654053,
+          "Maximum": 3.4018115997314453,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.423600753148397,
+          "Maximum": 2.4411630630493164,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.3850573698679605,
+          "Maximum": 2.408672332763672,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.3645517826080322,
+          "Maximum": 2.4579665660858154,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.439549684524536,
+          "Maximum": 2.5234615802764893,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.486104408899943,
+          "Maximum": 2.534121036529541,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.375244379043579,
+          "Maximum": 2.4299163818359375,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.4270355701446533,
+          "Maximum": 2.576303005218506,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.3364973862965903,
+          "Maximum": 2.3609840869903564,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.32263978322347,
+          "Maximum": 2.338022232055664,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.4730005264282227,
+          "Maximum": 2.7362325191497803,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.344590107599894,
+          "Maximum": 2.383819818496704,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.3385873635609946,
+          "Maximum": 2.4137699604034424,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.361903111139933,
+          "Maximum": 2.411712408065796,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.4027270476023355,
+          "Maximum": 2.543765068054199,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.370995044708252,
+          "Maximum": 2.40055513381958,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.366021235783895,
+          "Maximum": 2.418602705001831,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 2.5209739208221436,
+          "Maximum": 2.6641860008239746,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.19840792814890543,
+          "Maximum": 0.30622395873069763,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14337966839472452,
+          "Maximum": 0.14353346824645996,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14231844743092856,
+          "Maximum": 0.14505445957183838,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14027859270572662,
+          "Maximum": 0.14316722750663757,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14763911068439484,
+          "Maximum": 0.15726733207702637,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14211900035540262,
+          "Maximum": 0.14549197256565094,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.1360060771306356,
+          "Maximum": 0.14449650049209595,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14169280230998993,
+          "Maximum": 0.14277106523513794,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.13890276849269867,
+          "Maximum": 0.14214985072612762,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14406988521416983,
+          "Maximum": 0.1474890112876892,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.13870640099048615,
+          "Maximum": 0.14547216892242432,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.14356176555156708,
+          "Maximum": 0.14804936945438385,
+          "Timestamp": "2026-11-26T11:30:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.1430490513642629,
+          "Maximum": 0.14427347481250763,
+          "Timestamp": "2026-11-26T11:31:00-06:00",
+          "Unit": "Percent"
+        }
+      ],
+      "label": "ecs.CPUUtilization",
+      "metric": "CPUUtilization",
+      "namespace": "AWS/ECS",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.46484375,
+          "Maximum": 26.46484375,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.521809895833332,
+          "Maximum": 26.6357421875,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:30:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 26.806640625,
+          "Maximum": 26.806640625,
+          "Timestamp": "2026-11-26T11:31:00-06:00",
+          "Unit": "Percent"
+        }
+      ],
+      "label": "ecs.MemoryUtilization",
+      "metric": "MemoryUtilization",
+      "namespace": "AWS/ECS",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-audit.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-audit.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-audit.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-audit.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-session.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-session.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-session.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-session.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-run-ledger.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-run-ledger.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-run-ledger.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-run-ledger.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 12.64409942027054,
+          "Maximum": 12.64409942027054,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.095020062936015,
+          "Maximum": 13.095020062936015,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.920648962627899,
+          "Maximum": 13.920648962627899,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.194698811228397,
+          "Maximum": 13.194698811228397,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.11355066902466,
+          "Maximum": 13.11355066902466,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.878144614821105,
+          "Maximum": 12.878144614821105,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.94692760732102,
+          "Maximum": 12.94692760732102,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.58532684747118,
+          "Maximum": 13.58532684747118,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 14.148269192289735,
+          "Maximum": 14.148269192289735,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.034931951824891,
+          "Maximum": 13.034931951824891,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.91187292918866,
+          "Maximum": 12.91187292918866,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 16.308605143419058,
+          "Maximum": 16.308605143419058,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 27.842227378190252,
+          "Maximum": 27.842227378190252,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 25.124999999999996,
+          "Maximum": 25.124999999999996,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 24.5,
+          "Maximum": 24.5,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.54374719035647,
+          "Maximum": 22.54374719035647,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 23.765828592402276,
+          "Maximum": 23.765828592402276,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 23.888851869127738,
+          "Maximum": 23.888851869127738,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 23.3,
+          "Maximum": 23.3,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.61072261072261,
+          "Maximum": 22.61072261072261,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 23.818266791293897,
+          "Maximum": 23.818266791293897,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.899747037678072,
+          "Maximum": 22.899747037678072,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 23.651355321137668,
+          "Maximum": 23.651355321137668,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.980942226960753,
+          "Maximum": 22.980942226960753,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.494172494172492,
+          "Maximum": 22.494172494172492,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.002668000667,
+          "Maximum": 22.002668000667,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.433333333333334,
+          "Maximum": 22.433333333333334,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 23.120278810718872,
+          "Maximum": 23.120278810718872,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.652724820593086,
+          "Maximum": 22.652724820593086,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.143667044620823,
+          "Maximum": 22.143667044620823,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 22.229822161422707,
+          "Maximum": 22.229822161422707,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 19.875,
+          "Maximum": 19.875,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.904837984921864,
+          "Maximum": 13.904837984921864,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.302622135429706,
+          "Maximum": 13.302622135429706,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.558333333333332,
+          "Maximum": 12.558333333333332,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.7814668730341,
+          "Maximum": 12.7814668730341,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.885350424782601,
+          "Maximum": 12.885350424782601,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.241666666666665,
+          "Maximum": 13.241666666666665,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.275,
+          "Maximum": 13.275,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.01467896015711,
+          "Maximum": 13.01467896015711,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.55,
+          "Maximum": 13.55,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.473178703039803,
+          "Maximum": 13.473178703039803,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.883564726078768,
+          "Maximum": 13.883564726078768,
+          "Timestamp": "2026-11-26T11:30:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.07887361537435,
+          "Maximum": 13.07887361537435,
+          "Timestamp": "2026-11-26T11:31:00-06:00",
+          "Unit": "Percent"
+        }
+      ],
+      "label": "neptune.CPUUtilization",
+      "metric": "CPUUtilization",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.016661668166216802,
+          "Maximum": 0.016661668166216802,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 5.816763612726879,
+          "Maximum": 5.816763612726879,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.984331766509984,
+          "Maximum": 9.984331766509984,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.99700089973008,
+          "Maximum": 9.99700089973008,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.001666944490749,
+          "Maximum": 10.001666944490749,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.017167525042918,
+          "Maximum": 10.017167525042918,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.985996265670845,
+          "Maximum": 9.985996265670845,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.99700089973008,
+          "Maximum": 9.99700089973008,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.000833402783567,
+          "Maximum": 10.000833402783567,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.999833336111065,
+          "Maximum": 9.999833336111065,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.999666677777407,
+          "Maximum": 9.999666677777407,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.998000399920016,
+          "Maximum": 9.998000399920016,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.00283413633863,
+          "Maximum": 10.00283413633863,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.016499725004584,
+          "Maximum": 10.016499725004584,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.999333377774816,
+          "Maximum": 9.999333377774816,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.98449819145567,
+          "Maximum": 9.98449819145567,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.014663733919882,
+          "Maximum": 10.014663733919882,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.984331766509984,
+          "Maximum": 9.984331766509984,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.00050002500125,
+          "Maximum": 10.00050002500125,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 9.9965012245714,
+          "Maximum": 9.9965012245714,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 10.002500625156289,
+          "Maximum": 10.002500625156289,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 4.200910197209395,
+          "Maximum": 4.200910197209395,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:30:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:31:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:32:00-06:00",
+          "Unit": "Count/Second"
+        }
+      ],
+      "label": "neptune.TotalRequestsPerSec",
+      "metric": "TotalRequestsPerSec",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:30:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:31:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:32:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "neptune.MainRequestQueuePendingRequests",
+      "metric": "MainRequestQueuePendingRequests",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:30:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:31:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:32:00-06:00",
+          "Unit": "Count/Second"
+        }
+      ],
+      "label": "neptune.TotalClientErrorsPerSec",
+      "metric": "TotalClientErrorsPerSec",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:49:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:50:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:51:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:52:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:53:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:54:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:55:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:56:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:57:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:19:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:20:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:21:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:22:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:23:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:24:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:25:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:26:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:27:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:28:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:29:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:30:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:31:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-26T11:32:00-06:00",
+          "Unit": "Count/Second"
+        }
+      ],
+      "label": "neptune.TotalServerErrorsPerSec",
+      "metric": "TotalServerErrorsPerSec",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 2.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 12.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1196.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1204.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1200.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 1188.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "None"
+        }
+      ],
+      "label": "apigateway.Count",
+      "metric": "Count",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "None"
+        }
+      ],
+      "label": "apigateway.4xx",
+      "metric": "4xx",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "None"
+        }
+      ],
+      "label": "apigateway.5xx",
+      "metric": "5xx",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 106.0,
+          "Maximum": 176.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 100.33333333333333,
+          "Maximum": 261.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 15.696488294314381,
+          "Maximum": 105.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 16.87873754152824,
+          "Maximum": 207.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 15.744166666666667,
+          "Maximum": 90.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.366666666666667,
+          "Maximum": 71.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.899166666666666,
+          "Maximum": 76.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.211666666666666,
+          "Maximum": 69.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.798333333333334,
+          "Maximum": 93.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.484166666666667,
+          "Maximum": 67.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.285,
+          "Maximum": 92.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.295,
+          "Maximum": 82.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.356666666666667,
+          "Maximum": 69.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.146666666666667,
+          "Maximum": 75.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.223333333333333,
+          "Maximum": 80.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.8275,
+          "Maximum": 75.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.048333333333334,
+          "Maximum": 133.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.545,
+          "Maximum": 104.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.151666666666667,
+          "Maximum": 72.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.420833333333333,
+          "Maximum": 107.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.959166666666667,
+          "Maximum": 64.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 15.20875420875421,
+          "Maximum": 80.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Milliseconds"
+        }
+      ],
+      "label": "apigateway.Latency",
+      "metric": "Latency",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 69.5,
+          "Maximum": 135.0,
+          "Timestamp": "2026-11-26T10:48:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 64.16666666666667,
+          "Maximum": 226.0,
+          "Timestamp": "2026-11-26T10:58:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.66304347826087,
+          "Maximum": 76.0,
+          "Timestamp": "2026-11-26T10:59:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 15.65033222591362,
+          "Maximum": 207.0,
+          "Timestamp": "2026-11-26T11:00:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.4825,
+          "Maximum": 90.0,
+          "Timestamp": "2026-11-26T11:01:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.2,
+          "Maximum": 71.0,
+          "Timestamp": "2026-11-26T11:02:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.325,
+          "Maximum": 66.0,
+          "Timestamp": "2026-11-26T11:03:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.118333333333334,
+          "Maximum": 69.0,
+          "Timestamp": "2026-11-26T11:04:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.260833333333334,
+          "Maximum": 93.0,
+          "Timestamp": "2026-11-26T11:05:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.92,
+          "Maximum": 67.0,
+          "Timestamp": "2026-11-26T11:06:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.74,
+          "Maximum": 81.0,
+          "Timestamp": "2026-11-26T11:07:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.211666666666666,
+          "Maximum": 81.0,
+          "Timestamp": "2026-11-26T11:08:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.2575,
+          "Maximum": 69.0,
+          "Timestamp": "2026-11-26T11:09:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.0475,
+          "Maximum": 75.0,
+          "Timestamp": "2026-11-26T11:10:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.660833333333333,
+          "Maximum": 80.0,
+          "Timestamp": "2026-11-26T11:11:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.298333333333334,
+          "Maximum": 75.0,
+          "Timestamp": "2026-11-26T11:12:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.455833333333333,
+          "Maximum": 78.0,
+          "Timestamp": "2026-11-26T11:13:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.088333333333333,
+          "Maximum": 104.0,
+          "Timestamp": "2026-11-26T11:14:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.0175,
+          "Maximum": 72.0,
+          "Timestamp": "2026-11-26T11:15:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.9075,
+          "Maximum": 107.0,
+          "Timestamp": "2026-11-26T11:16:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 13.824166666666667,
+          "Maximum": 63.0,
+          "Timestamp": "2026-11-26T11:17:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 14.026094276094277,
+          "Maximum": 80.0,
+          "Timestamp": "2026-11-26T11:18:00-06:00",
+          "Unit": "Milliseconds"
+        }
+      ],
+      "label": "apigateway.IntegrationLatency",
+      "metric": "IntegrationLatency",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    }
+  ],
+  "window": {
+    "end_utc": "2026-11-26T17:33:04.901Z",
+    "start_utc": "2026-11-26T16:48:59.467Z"
+  }
+}

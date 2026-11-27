@@ -1,0 +1,310 @@
+[
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/attributes",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/identifiers",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/mentions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/venues",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/works",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/attributes",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/identifiers",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/institutions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mention-institutions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mentions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/topics",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/venues",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/works",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/attributes",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/citations",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/identifiers",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run1/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/attributes",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/identifiers",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/mentions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/venues",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/works",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J01-DblpExtract/dataset=dblp/snapshot=dblp-2026-10-03-prefix-33554431+dblp-2026-10-03-sample-19516/run=hmac-5a7be8c58f6965090d5510c4df776927/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/attributes",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/identifiers",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/institutions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mention-institutions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/mentions",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/topics",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/venues",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/works",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=openalex/snapshot=openalex-api-2026-11-05b-sample-4000/run=hmac-47b2bd7dda7ce747f7e0c395fa368a34/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/attributes",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/citations",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/identifiers",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  },
+  {
+    "files": 0,
+    "found": false,
+    "lines": 0,
+    "sidecar": "run2/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1",
+    "uri_path_relative": "modules/hadoop/target/bounded-run/raw-dblp-prefix-spread/pipeline/J02-SourceNormalize/dataset=opencitations/snapshot=opencitations-api-2026-10-28-sample-248/run=hmac-339b68c3ccde526c76c3878a406c6850/rejected/v1"
+  }
+]

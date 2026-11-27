@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "ecs_at_end": {
+      "desired": 1,
+      "pending": 0,
+      "running": 1
+    },
+    "end_utc": "2026-11-26T15:39:48.368Z",
+    "start_utc": "2026-11-26T15:29:48.367Z"
+  },
+  "cpu_target_percent": 20,
+  "ecs_at_end": {
+    "desired": 1,
+    "pending": 0,
+    "running": 1
+  },
+  "load": {
+    "end_utc": "2026-11-26T15:59:52.284Z",
+    "per_route": {
+      "graph_neighbors": {
+        "sent": 6000,
+        "skipped_inflight_bound": 0
+      },
+      "graph_node": {
+        "sent": 6000,
+        "skipped_inflight_bound": 0
+      },
+      "healthz": {
+        "sent": 6000,
+        "skipped_inflight_bound": 0
+      },
+      "readyz": {
+        "sent": 6000,
+        "skipped_inflight_bound": 0
+      }
+    },
+    "start_utc": "2026-11-26T15:39:48.368Z"
+  },
+  "post_load": {
+    "end_reason": "no scale-out observed",
+    "end_utc": "2026-11-26T16:09:53.029Z",
+    "start_utc": "2026-11-26T15:59:52.284Z"
+  }
+}

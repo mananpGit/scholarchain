@@ -1,0 +1,2965 @@
+{
+  "stage": "phase06-round4-windows-summaries-export",
+  "runId": "run:hmac-c3a3610ad3ee1a3b8cfec21bcf328ab4",
+  "configHash": "hmac-sha256:1d8176836240d12cb13868a88039338c5e0ad8759e9d86466d156ae3592489e9",
+  "gitCommit": "4c5123cd9f75473965b6dea0556c691080a91650",
+  "gitDirty": true,
+  "localExportUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export",
+  "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export",
+  "uploaded": false,
+  "awsCalls": "none",
+  "layout": "<root>/<role>/<table>/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>/part-*.parquet, plus _provenance.json per <role>/<table>",
+  "requiredColumns": [
+    "includeProbabilisticMerges",
+    "windowStart",
+    "windowEnd",
+    "exportRole",
+    "windowed",
+    "coreContractViolation",
+    "brokenRules",
+    "flaggedResearcherCount",
+    "metricsFlagScope"
+  ],
+  "unwindowedFacts": "tables with windowed=false are filed under the baseline window 1000-2027; that window is a filing location, not a time filter",
+  "primary": {
+    "role": "primary-refined",
+    "includeProbabilisticMerges": false,
+    "tables": [
+      {
+        "table": "researcher",
+        "kind": "node:RESEARCHER",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 445088,
+        "parquetFiles": 9,
+        "contentHashSum": "2732282595058462945942",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/researcher",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/researcher",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "componentCount:bigint",
+          "refinedKey:string",
+          "phase5ClusterCount:bigint",
+          "phase5ClusterId:string",
+          "anchorKind:string",
+          "anchorSource:string",
+          "anchorKey:string",
+          "displayName:string",
+          "mentionCount:bigint",
+          "mentionIds:array<string>",
+          "componentsSharingAnchor:bigint",
+          "invalidAnchorCount:bigint",
+          "orcid:string",
+          "workCount:bigint",
+          "datedWorkCount:bigint",
+          "institutionIds:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "work",
+        "kind": "node:WORK",
+        "key": [
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296425,
+        "parquetFiles": 9,
+        "contentHashSum": "-2811027874077683027624",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/work",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/work",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "phase5WorkClusterId:string",
+          "memberWorkIds:array<string>",
+          "sourceRecords:array<struct<workId:string,source:string,sourceWorkKey:string>>",
+          "sourceRecordCount:bigint",
+          "title:string",
+          "dois:array<string>",
+          "years:array<int>",
+          "venueIds:array<string>",
+          "topicIds:array<string>",
+          "sources:array<string>",
+          "year:int",
+          "yearConflict:boolean",
+          "maxSourceTeamSize:int",
+          "mentionCount:bigint",
+          "teamRecordCount:bigint",
+          "distinctResearcherCount:bigint",
+          "researchersExceedLargestSourceTeam:boolean",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "venue",
+        "kind": "node:VENUE",
+        "key": [
+          "venueId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 13189,
+        "parquetFiles": 8,
+        "contentHashSum": "686742314926167822669",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/venue",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/venue",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "venueId:string",
+          "source:string",
+          "sourceVenueKey:string",
+          "name:string",
+          "acronym:string",
+          "inputRunId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "topic",
+        "kind": "node:TOPIC",
+        "key": [
+          "topicId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 1601,
+        "parquetFiles": 8,
+        "contentHashSum": "-133280437095917402774",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/topic",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/topic",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "topicId:string",
+          "source:string",
+          "sourceTopicKey:string",
+          "name:string",
+          "parentTopicId:string",
+          "inputRunId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "institution",
+        "kind": "node:INSTITUTION",
+        "key": [
+          "institutionId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 2764,
+        "parquetFiles": 8,
+        "contentHashSum": "-1053115119766628641954",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/institution",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/institution",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "institutionId:string",
+          "source:string",
+          "sourceInstitutionKey:string",
+          "name:string",
+          "rorId:string",
+          "countryCode:string",
+          "inputRunId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "authored",
+        "kind": "edge:AUTHORED",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 937877,
+        "parquetFiles": 9,
+        "contentHashSum": "1746842834962777971731",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/authored",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/authored",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "workId:string",
+          "year:int",
+          "mentionIds:array<string>",
+          "mentionCount:bigint",
+          "slots:array<struct<source:string,sourceWorkKey:string,position:int,mentionId:string>>",
+          "sourceRecordCount:bigint",
+          "minPosition:int",
+          "multipleSlotsOnOneSourceRecord:boolean",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "coauthor_edge",
+        "kind": "edge:COAUTHORED_WITH",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 2308634,
+        "parquetFiles": 172,
+        "contentHashSum": "-18177093924136701990751",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/coauthor_edge",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/coauthor_edge",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "lowResearcherId:string",
+          "highResearcherId:string",
+          "jointPublicationCount:bigint",
+          "firstCollaborationYear:int",
+          "lastCollaborationYear:int",
+          "representativeWorkIds:array<string>",
+          "policyVersion:string",
+          "weight:double",
+          "edgeId:string",
+          "inputSupportingWorksUri:string",
+          "supportingWorksUri:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "published_in",
+        "kind": "edge:PUBLISHED_IN",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296476,
+        "parquetFiles": 9,
+        "contentHashSum": "-3454407025229554250607",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/published_in",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/published_in",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "venueId:string",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "has_topic",
+        "kind": "edge:HAS_TOPIC",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 11952,
+        "parquetFiles": 9,
+        "contentHashSum": "-503382688083207916124",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/has_topic",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/has_topic",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "topicId:string",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "affiliated_with",
+        "kind": "edge:AFFILIATED_WITH",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 14613,
+        "parquetFiles": 9,
+        "contentHashSum": "281126330018477706642",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/affiliated_with",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/affiliated_with",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "institutionId:string",
+          "mentionIds:array<string>",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "resolves_to",
+        "kind": "lineage:RESOLVES_TO (mention to researcher; mentions are not exported as nodes)",
+        "key": [
+          "mentionId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 942309,
+        "parquetFiles": 9,
+        "contentHashSum": "2640080614073459929691",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/resolves_to",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/resolves_to",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "mentionId:string",
+          "workId:string",
+          "source:string",
+          "sourceWorkKey:string",
+          "position:int",
+          "rawName:string",
+          "orcid:string",
+          "sourceAuthorKey:string",
+          "researcherId:string",
+          "phase5ClusterId:string",
+          "refinedKey:string",
+          "componentSize:int",
+          "edgeId:string",
+          "resolution:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "work_member",
+        "kind": "lineage:source work to canonical work",
+        "key": [
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296549,
+        "parquetFiles": 9,
+        "contentHashSum": "3505374981472738339223",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/work_member",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/work_member",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "phase5WorkClusterId:string",
+          "canonicalWorkId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "coauthor_supporting_work",
+        "kind": "evidence:supporting works of COAUTHORED_WITH edges",
+        "key": [
+          "edgeId",
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 2836268,
+        "parquetFiles": 64,
+        "contentHashSum": "-16087850482318309686204",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/coauthor_supporting_work",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/coauthor_supporting_work",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "lowResearcherId:string",
+          "highResearcherId:string",
+          "workId:string",
+          "year:int",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_metrics",
+        "kind": "analytics:jobs 3, 4, 8 (flagged rows kept)",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 838398,
+        "parquetFiles": 52,
+        "contentHashSum": "8519618728658934559370",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/researcher_metrics",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/researcher_metrics",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "publicationCount:bigint",
+          "distinctCoauthorCount:bigint",
+          "totalCoauthorOccurrences:bigint",
+          "averageCoauthorsPerPaper:double",
+          "maximumCoauthorsOnOnePaper:int",
+          "maximumTeamWorkCount:bigint",
+          "maximumTeamWorkIds:array<string>",
+          "weightedDegree:double",
+          "teamSizeDisagreementWorkCount:bigint",
+          "componentId:string",
+          "componentSize:bigint",
+          "coreness:int",
+          "inputMaximumTeamWorksUri:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "maximumTeamWorksUri:string",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_max_team_work",
+        "kind": "analytics:full maximum-team work lists",
+        "key": [
+          "researcherId",
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 918453,
+        "parquetFiles": 36,
+        "contentHashSum": "1906708293652015350648",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/researcher_max_team_work",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/researcher_max_team_work",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "workId:string",
+          "year:int",
+          "coauthorsOnPaper:int",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "component",
+        "kind": "analytics:job 4 connected components",
+        "key": [
+          "componentId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 94942,
+        "parquetFiles": 36,
+        "contentHashSum": "-241176200050354108086",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/component",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/component",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "componentId:string",
+          "componentSize:bigint",
+          "edgeCount:bigint",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "community",
+        "kind": "analytics:job 6 communities (approximate; singletons are not groups)",
+        "key": [
+          "communityId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 211074,
+        "parquetFiles": 36,
+        "contentHashSum": "-2569933321072374266644",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/community",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/community",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "communityId:string",
+          "componentId:string",
+          "communitySize:bigint",
+          "internalEdgeCount:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "isMultiMemberGroup:boolean",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_community",
+        "kind": "analytics:job 6 membership",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 838398,
+        "parquetFiles": 36,
+        "contentHashSum": "7027185166221412527630",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/researcher_community",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/researcher_community",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "componentId:string",
+          "communityId:string",
+          "communitySize:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "cross_community_edge",
+        "kind": "analytics:job 6 coauthor edges between communities",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 719719,
+        "parquetFiles": 36,
+        "contentHashSum": "-2310793486289040786541",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/cross_community_edge",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/cross_community_edge",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "edgeId:string",
+          "lowResearcherId:string",
+          "highResearcherId:string",
+          "weight:double",
+          "componentId:string",
+          "lowCommunityId:string",
+          "highCommunityId:string",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_bridge",
+        "kind": "analytics:job 7 bridges",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 838398,
+        "parquetFiles": 36,
+        "contentHashSum": "-3268937458059533225435",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/researcher_bridge",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/researcher_bridge",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "communityId:string",
+          "degree:bigint",
+          "crossCommunityDegree:bigint",
+          "distinctNeighbourCommunities:bigint",
+          "distinctOtherCommunities:bigint",
+          "participationCoefficient:double",
+          "bridgeRank:int",
+          "selected:boolean",
+          "componentId:string",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "benchmark_pair",
+        "kind": "evidence:job 5 benchmark pairs",
+        "key": [
+          "pairId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 20,
+        "parquetFiles": 8,
+        "contentHashSum": "-13208699159473841042",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/benchmark_pair",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/benchmark_pair",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "pairId:string",
+          "kind:string",
+          "source:string",
+          "target:string",
+          "sourceComponentId:string",
+          "targetComponentId:string",
+          "status:string",
+          "length:int",
+          "nodes:array<string>",
+          "selectionSeed:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "path_hop",
+        "kind": "evidence:job 5 path hops (COAUTHORED_WITH edges only)",
+        "key": [
+          "pairId",
+          "hopIndex",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 80,
+        "parquetFiles": 9,
+        "contentHashSum": "-32707668191239420614",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/path_hop",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/path_hop",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "pairId:string",
+          "hopIndex:int",
+          "fromResearcherId:string",
+          "toResearcherId:string",
+          "edgeId:string",
+          "supportingWorkIds:array<string>",
+          "supportingWorkCount:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "supportingWorksUri:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "path_length_sample",
+        "kind": "analytics:job 5 sampled distances",
+        "key": [
+          "source",
+          "dist",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 178,
+        "parquetFiles": 7,
+        "contentHashSum": "-67869645155955966952",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/path_length_sample",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/path_length_sample",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "source:string",
+          "dist:int",
+          "reachable:bigint",
+          "componentId:string",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "window_profile",
+        "kind": "analytics:job 9 per-window profile",
+        "key": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 4,
+        "parquetFiles": 4,
+        "contentHashSum": "-661222093649713162",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/window_profile",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/window_profile",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researchers:bigint",
+          "flaggedResearchers:bigint",
+          "coauthorEdges:bigint",
+          "components:bigint",
+          "largestComponentSize:bigint",
+          "singletonComponents:bigint",
+          "communitiesApproximate:bigint",
+          "singletonCommunities:bigint",
+          "multiMemberCommunitiesApproximate:bigint",
+          "largestCommunitySize:bigint",
+          "windowRole:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "window_comparison",
+        "kind": "analytics:job 9 peer comparisons",
+        "key": [
+          "kind",
+          "compareWindowStart",
+          "compareWindowEnd",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 15,
+        "parquetFiles": 5,
+        "contentHashSum": "-48366553523742218689",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/window_comparison",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/window_comparison",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "kind:string",
+          "comparisonKind:string",
+          "inclusionRule:string",
+          "compareWindowStart:int",
+          "compareWindowEnd:int",
+          "sizeA:bigint",
+          "sizeB:bigint",
+          "intersection:bigint",
+          "union:bigint",
+          "jaccard:double",
+          "retainedShareOfA:double",
+          "retainedShareOfB:double",
+          "retainedResearchers:bigint",
+          "groupsA:bigint",
+          "groupsB:bigint",
+          "pairsTogetherA:bigint",
+          "pairsTogetherB:bigint",
+          "pairsTogetherBoth:bigint",
+          "shareOfAPairsKeptTogether:double",
+          "shareOfBPairsAlreadyTogether:double",
+          "adjustedRandIndex:double",
+          "weightedBestMatchJaccardAtoB:double",
+          "weightedBestMatchJaccardBtoA:double",
+          "groupIdsAlsoUsedInB:bigint",
+          "groupIdsAlsoUsedInBWithOtherMembers:bigint",
+          "flaggedResearchersA:bigint",
+          "flaggedResearchersB:bigint",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "group_best_match",
+        "kind": "analytics:job 9 best matches",
+        "key": [
+          "kind",
+          "groupId",
+          "toWindowStart",
+          "toWindowEnd",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 118346,
+        "parquetFiles": 14,
+        "contentHashSum": "-2887708148929307993784",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/group_best_match",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/group_best_match",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "kind:string",
+          "groupId:string",
+          "bestMatchGroupId:string",
+          "toWindowStart:int",
+          "toWindowEnd:int",
+          "retainedSize:bigint",
+          "bestMatchRetainedSize:bigint",
+          "overlap:bigint",
+          "jaccard:double",
+          "shareKeptTogether:double",
+          "direction:string",
+          "groupSize:bigint",
+          "bestMatchGroupSize:bigint",
+          "inclusionRule:string",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "window_baseline_share",
+        "kind": "analytics:job 9 containment in the baseline",
+        "key": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 3,
+        "parquetFiles": 3,
+        "contentHashSum": "16209741399504099619",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/window_baseline_share",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/window_baseline_share",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "comparisonKind:string",
+          "baselineWindowStart:int",
+          "baselineWindowEnd:int",
+          "windowResearchers:bigint",
+          "baselineResearchers:bigint",
+          "windowResearchersInBaselineShare:double",
+          "baselineResearchersInWindowShare:double",
+          "windowCoauthorPairs:bigint",
+          "baselineCoauthorPairs:bigint",
+          "baselinePairsInWindowShare:double",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_summary",
+        "kind": "summary:job 10",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 838398,
+        "parquetFiles": 16,
+        "contentHashSum": "11470571334011912117061",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/researcher_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/researcher_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "community_summary",
+        "kind": "summary:job 10 (multi-member communities only)",
+        "key": [
+          "communityId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 177730,
+        "parquetFiles": 17,
+        "contentHashSum": "-631991838272363549008",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/community_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/community_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "communityId:string",
+          "communitySize:bigint",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "paper_summary",
+        "kind": "summary:job 10 (baseline window)",
+        "key": [
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296425,
+        "parquetFiles": 11,
+        "contentHashSum": "-3031951697822204991659",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/paper_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/paper_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "topic_summary",
+        "kind": "summary:job 10 (baseline window)",
+        "key": [
+          "topicId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 1601,
+        "parquetFiles": 1,
+        "contentHashSum": "62435324065401474390",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/topic_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/topic_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "topicId:string",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "path_summary",
+        "kind": "summary:job 10 (20 benchmark pairs per mode)",
+        "key": [
+          "pairId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 20,
+        "parquetFiles": 9,
+        "contentHashSum": "11334483857960894752",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/primary-refined/path_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/primary-refined/path_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "pairId:string",
+          "kind:string",
+          "source:string",
+          "target:string",
+          "status:string",
+          "length:int",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      }
+    ]
+  },
+  "secondary": {
+    "role": "secondary-full",
+    "includeProbabilisticMerges": true,
+    "label": "full Phase 5 clusters including probabilistic merges; secondary, for comparison only",
+    "tables": [
+      {
+        "table": "researcher",
+        "kind": "node:RESEARCHER",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 419446,
+        "parquetFiles": 9,
+        "contentHashSum": "-4121678532461544432899",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/researcher",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/researcher",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "componentCount:bigint",
+          "refinedKey:string",
+          "phase5ClusterCount:bigint",
+          "phase5ClusterId:string",
+          "anchorKind:string",
+          "anchorSource:string",
+          "anchorKey:string",
+          "displayName:string",
+          "mentionCount:bigint",
+          "mentionIds:array<string>",
+          "componentsSharingAnchor:bigint",
+          "invalidAnchorCount:bigint",
+          "orcid:string",
+          "workCount:bigint",
+          "datedWorkCount:bigint",
+          "institutionIds:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "work",
+        "kind": "node:WORK",
+        "key": [
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296425,
+        "parquetFiles": 9,
+        "contentHashSum": "-521815637106893013592",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/work",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/work",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "phase5WorkClusterId:string",
+          "memberWorkIds:array<string>",
+          "sourceRecords:array<struct<workId:string,source:string,sourceWorkKey:string>>",
+          "sourceRecordCount:bigint",
+          "title:string",
+          "dois:array<string>",
+          "years:array<int>",
+          "venueIds:array<string>",
+          "topicIds:array<string>",
+          "sources:array<string>",
+          "year:int",
+          "yearConflict:boolean",
+          "maxSourceTeamSize:int",
+          "mentionCount:bigint",
+          "teamRecordCount:bigint",
+          "distinctResearcherCount:bigint",
+          "researchersExceedLargestSourceTeam:boolean",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "venue",
+        "kind": "node:VENUE",
+        "key": [
+          "venueId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 13189,
+        "parquetFiles": 8,
+        "contentHashSum": "-419075201174467657606",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/venue",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/venue",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "venueId:string",
+          "source:string",
+          "sourceVenueKey:string",
+          "name:string",
+          "acronym:string",
+          "inputRunId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "topic",
+        "kind": "node:TOPIC",
+        "key": [
+          "topicId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 1601,
+        "parquetFiles": 8,
+        "contentHashSum": "-51438735090045021039",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/topic",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/topic",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "topicId:string",
+          "source:string",
+          "sourceTopicKey:string",
+          "name:string",
+          "parentTopicId:string",
+          "inputRunId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "institution",
+        "kind": "node:INSTITUTION",
+        "key": [
+          "institutionId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 2764,
+        "parquetFiles": 8,
+        "contentHashSum": "524840124652152655113",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/institution",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/institution",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "institutionId:string",
+          "source:string",
+          "sourceInstitutionKey:string",
+          "name:string",
+          "rorId:string",
+          "countryCode:string",
+          "inputRunId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "authored",
+        "kind": "edge:AUTHORED",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 930846,
+        "parquetFiles": 9,
+        "contentHashSum": "3777496293418213170771",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/authored",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/authored",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "workId:string",
+          "year:int",
+          "mentionIds:array<string>",
+          "mentionCount:bigint",
+          "slots:array<struct<source:string,sourceWorkKey:string,position:int,mentionId:string>>",
+          "sourceRecordCount:bigint",
+          "minPosition:int",
+          "multipleSlotsOnOneSourceRecord:boolean",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "coauthor_edge",
+        "kind": "edge:COAUTHORED_WITH",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 2247325,
+        "parquetFiles": 132,
+        "contentHashSum": "3613805564822546689521",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/coauthor_edge",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/coauthor_edge",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "lowResearcherId:string",
+          "highResearcherId:string",
+          "jointPublicationCount:bigint",
+          "firstCollaborationYear:int",
+          "lastCollaborationYear:int",
+          "representativeWorkIds:array<string>",
+          "policyVersion:string",
+          "weight:double",
+          "edgeId:string",
+          "inputSupportingWorksUri:string",
+          "supportingWorksUri:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "published_in",
+        "kind": "edge:PUBLISHED_IN",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296476,
+        "parquetFiles": 9,
+        "contentHashSum": "-3828378003478405268960",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/published_in",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/published_in",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "venueId:string",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "has_topic",
+        "kind": "edge:HAS_TOPIC",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 11952,
+        "parquetFiles": 9,
+        "contentHashSum": "326449256398909754076",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/has_topic",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/has_topic",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "topicId:string",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "affiliated_with",
+        "kind": "edge:AFFILIATED_WITH",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 14602,
+        "parquetFiles": 9,
+        "contentHashSum": "79348378229266852952",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/affiliated_with",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/affiliated_with",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "institutionId:string",
+          "mentionIds:array<string>",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "resolves_to",
+        "kind": "lineage:RESOLVES_TO (mention to researcher; mentions are not exported as nodes)",
+        "key": [
+          "mentionId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 942309,
+        "parquetFiles": 9,
+        "contentHashSum": "7099133695196581039992",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/resolves_to",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/resolves_to",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "mentionId:string",
+          "workId:string",
+          "source:string",
+          "sourceWorkKey:string",
+          "position:int",
+          "rawName:string",
+          "orcid:string",
+          "sourceAuthorKey:string",
+          "researcherId:string",
+          "phase5ClusterId:string",
+          "refinedKey:string",
+          "componentSize:int",
+          "edgeId:string",
+          "resolution:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "work_member",
+        "kind": "lineage:source work to canonical work",
+        "key": [
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296549,
+        "parquetFiles": 9,
+        "contentHashSum": "4075435360531096901998",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/work_member",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/work_member",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "phase5WorkClusterId:string",
+          "canonicalWorkId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "coauthor_supporting_work",
+        "kind": "evidence:supporting works of COAUTHORED_WITH edges",
+        "key": [
+          "edgeId",
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 2806607,
+        "parquetFiles": 56,
+        "contentHashSum": "-9221742406029348197006",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/coauthor_supporting_work",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/coauthor_supporting_work",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "lowResearcherId:string",
+          "highResearcherId:string",
+          "workId:string",
+          "year:int",
+          "edgeId:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_metrics",
+        "kind": "analytics:jobs 3, 4, 8 (flagged rows kept)",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 795961,
+        "parquetFiles": 52,
+        "contentHashSum": "-4898984365391837362674",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/researcher_metrics",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/researcher_metrics",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "publicationCount:bigint",
+          "distinctCoauthorCount:bigint",
+          "totalCoauthorOccurrences:bigint",
+          "averageCoauthorsPerPaper:double",
+          "maximumCoauthorsOnOnePaper:int",
+          "maximumTeamWorkCount:bigint",
+          "maximumTeamWorkIds:array<string>",
+          "weightedDegree:double",
+          "teamSizeDisagreementWorkCount:bigint",
+          "componentId:string",
+          "componentSize:bigint",
+          "coreness:int",
+          "inputMaximumTeamWorksUri:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "maximumTeamWorksUri:string",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_max_team_work",
+        "kind": "analytics:full maximum-team work lists",
+        "key": [
+          "researcherId",
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 878610,
+        "parquetFiles": 36,
+        "contentHashSum": "-2028784936736887159561",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/researcher_max_team_work",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/researcher_max_team_work",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "workId:string",
+          "year:int",
+          "coauthorsOnPaper:int",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "component",
+        "kind": "analytics:job 4 connected components",
+        "key": [
+          "componentId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 87298,
+        "parquetFiles": 36,
+        "contentHashSum": "2053615713662653937120",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/component",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/component",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "componentId:string",
+          "componentSize:bigint",
+          "edgeCount:bigint",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "community",
+        "kind": "analytics:job 6 communities (approximate; singletons are not groups)",
+        "key": [
+          "communityId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 200645,
+        "parquetFiles": 36,
+        "contentHashSum": "-3471977244438957870421",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/community",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/community",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "communityId:string",
+          "componentId:string",
+          "communitySize:bigint",
+          "internalEdgeCount:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "isMultiMemberGroup:boolean",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_community",
+        "kind": "analytics:job 6 membership",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 795961,
+        "parquetFiles": 36,
+        "contentHashSum": "-12034254991842279473417",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/researcher_community",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/researcher_community",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "componentId:string",
+          "communityId:string",
+          "communitySize:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "cross_community_edge",
+        "kind": "analytics:job 6 coauthor edges between communities",
+        "key": [
+          "edgeId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 737066,
+        "parquetFiles": 36,
+        "contentHashSum": "-706836892993593480758",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/cross_community_edge",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/cross_community_edge",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "edgeId:string",
+          "lowResearcherId:string",
+          "highResearcherId:string",
+          "weight:double",
+          "componentId:string",
+          "lowCommunityId:string",
+          "highCommunityId:string",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_bridge",
+        "kind": "analytics:job 7 bridges",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 795961,
+        "parquetFiles": 36,
+        "contentHashSum": "-1721334021422669446060",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/researcher_bridge",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/researcher_bridge",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "communityId:string",
+          "degree:bigint",
+          "crossCommunityDegree:bigint",
+          "distinctNeighbourCommunities:bigint",
+          "distinctOtherCommunities:bigint",
+          "participationCoefficient:double",
+          "bridgeRank:int",
+          "selected:boolean",
+          "componentId:string",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "benchmark_pair",
+        "kind": "evidence:job 5 benchmark pairs",
+        "key": [
+          "pairId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 20,
+        "parquetFiles": 6,
+        "contentHashSum": "-7928903800315746076",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/benchmark_pair",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/benchmark_pair",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "pairId:string",
+          "kind:string",
+          "source:string",
+          "target:string",
+          "sourceComponentId:string",
+          "targetComponentId:string",
+          "status:string",
+          "length:int",
+          "nodes:array<string>",
+          "selectionSeed:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "path_hop",
+        "kind": "evidence:job 5 path hops (COAUTHORED_WITH edges only)",
+        "key": [
+          "pairId",
+          "hopIndex",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 81,
+        "parquetFiles": 9,
+        "contentHashSum": "-35412240815227936845",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/path_hop",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/path_hop",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "pairId:string",
+          "hopIndex:int",
+          "fromResearcherId:string",
+          "toResearcherId:string",
+          "edgeId:string",
+          "supportingWorkIds:array<string>",
+          "supportingWorkCount:bigint",
+          "algorithm:string",
+          "parameters:string",
+          "supportingWorksUri:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "path_length_sample",
+        "kind": "analytics:job 5 sampled distances",
+        "key": [
+          "source",
+          "dist",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 176,
+        "parquetFiles": 7,
+        "contentHashSum": "104633896444151055266",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/path_length_sample",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/path_length_sample",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "source:string",
+          "dist:int",
+          "reachable:bigint",
+          "componentId:string",
+          "algorithm:string",
+          "parameters:string",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "window_profile",
+        "kind": "analytics:job 9 per-window profile",
+        "key": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 4,
+        "parquetFiles": 4,
+        "contentHashSum": "7116936126241763476",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/window_profile",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/window_profile",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researchers:bigint",
+          "flaggedResearchers:bigint",
+          "coauthorEdges:bigint",
+          "components:bigint",
+          "largestComponentSize:bigint",
+          "singletonComponents:bigint",
+          "communitiesApproximate:bigint",
+          "singletonCommunities:bigint",
+          "multiMemberCommunitiesApproximate:bigint",
+          "largestCommunitySize:bigint",
+          "windowRole:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "window_comparison",
+        "kind": "analytics:job 9 peer comparisons",
+        "key": [
+          "kind",
+          "compareWindowStart",
+          "compareWindowEnd",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 15,
+        "parquetFiles": 5,
+        "contentHashSum": "35651047356307745756",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/window_comparison",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/window_comparison",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "kind:string",
+          "comparisonKind:string",
+          "inclusionRule:string",
+          "compareWindowStart:int",
+          "compareWindowEnd:int",
+          "sizeA:bigint",
+          "sizeB:bigint",
+          "intersection:bigint",
+          "union:bigint",
+          "jaccard:double",
+          "retainedShareOfA:double",
+          "retainedShareOfB:double",
+          "retainedResearchers:bigint",
+          "groupsA:bigint",
+          "groupsB:bigint",
+          "pairsTogetherA:bigint",
+          "pairsTogetherB:bigint",
+          "pairsTogetherBoth:bigint",
+          "shareOfAPairsKeptTogether:double",
+          "shareOfBPairsAlreadyTogether:double",
+          "adjustedRandIndex:double",
+          "weightedBestMatchJaccardAtoB:double",
+          "weightedBestMatchJaccardBtoA:double",
+          "groupIdsAlsoUsedInB:bigint",
+          "groupIdsAlsoUsedInBWithOtherMembers:bigint",
+          "flaggedResearchersA:bigint",
+          "flaggedResearchersB:bigint",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "group_best_match",
+        "kind": "analytics:job 9 best matches",
+        "key": [
+          "kind",
+          "groupId",
+          "toWindowStart",
+          "toWindowEnd",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 117250,
+        "parquetFiles": 14,
+        "contentHashSum": "304143617348020380689",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/group_best_match",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/group_best_match",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "kind:string",
+          "groupId:string",
+          "bestMatchGroupId:string",
+          "toWindowStart:int",
+          "toWindowEnd:int",
+          "retainedSize:bigint",
+          "bestMatchRetainedSize:bigint",
+          "overlap:bigint",
+          "jaccard:double",
+          "shareKeptTogether:double",
+          "direction:string",
+          "groupSize:bigint",
+          "bestMatchGroupSize:bigint",
+          "inclusionRule:string",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "window_baseline_share",
+        "kind": "analytics:job 9 containment in the baseline",
+        "key": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 3,
+        "parquetFiles": 3,
+        "contentHashSum": "-134519345267702105",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/window_baseline_share",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/window_baseline_share",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "comparisonKind:string",
+          "baselineWindowStart:int",
+          "baselineWindowEnd:int",
+          "windowResearchers:bigint",
+          "baselineResearchers:bigint",
+          "windowResearchersInBaselineShare:double",
+          "baselineResearchersInWindowShare:double",
+          "windowCoauthorPairs:bigint",
+          "baselineCoauthorPairs:bigint",
+          "baselinePairsInWindowShare:double",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "researcher_summary",
+        "kind": "summary:job 10",
+        "key": [
+          "researcherId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 795961,
+        "parquetFiles": 16,
+        "contentHashSum": "-541456215389040776000",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/researcher_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/researcher_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "researcherId:string",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "community_summary",
+        "kind": "summary:job 10 (multi-member communities only)",
+        "key": [
+          "communityId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 167570,
+        "parquetFiles": 16,
+        "contentHashSum": "569497757791130762675",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/community_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/community_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "communityId:string",
+          "communitySize:bigint",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "paper_summary",
+        "kind": "summary:job 10 (baseline window)",
+        "key": [
+          "workId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 296425,
+        "parquetFiles": 11,
+        "contentHashSum": "-206162589411750065393",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/paper_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/paper_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "workId:string",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "topic_summary",
+        "kind": "summary:job 10 (baseline window)",
+        "key": [
+          "topicId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": false,
+        "rows": 1601,
+        "parquetFiles": 1,
+        "contentHashSum": "78249650981025163370",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/topic_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/topic_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "topicId:string",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "flaggedResearcherCount:bigint",
+          "brokenRules:array<string>",
+          "coreContractViolation:boolean",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      },
+      {
+        "table": "path_summary",
+        "kind": "summary:job 10 (20 benchmark pairs per mode)",
+        "key": [
+          "pairId",
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "windowed": true,
+        "rows": 20,
+        "parquetFiles": 7,
+        "contentHashSum": "8895309426546652002",
+        "localUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-4/export/secondary-full/path_summary",
+        "targetUri": "s3a://<literal-redacted>/scholarchain/phase-06/export/secondary-full/path_summary",
+        "partitionColumns": [
+          "includeProbabilisticMerges",
+          "windowStart",
+          "windowEnd"
+        ],
+        "columns": [
+          "pairId:string",
+          "kind:string",
+          "source:string",
+          "target:string",
+          "status:string",
+          "length:int",
+          "facts:array<struct<name:string,value:string,sourceColumns:array<string>>>",
+          "summary:string",
+          "sourceColumns:array<string>",
+          "coreContractViolation:boolean",
+          "brokenRules:array<string>",
+          "flaggedResearcherCount:bigint",
+          "metricsFlagScope:string",
+          "exportRole:string",
+          "windowed:boolean",
+          "includeProbabilisticMerges:boolean",
+          "windowStart:int",
+          "windowEnd:int"
+        ]
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "table": "possible_same",
+      "reason": "accepted cross-cluster pairs that were not merged; never merged and never an edge, so never exported"
+    },
+    {
+      "table": "accepted_link",
+      "reason": "entity-resolution decisions, not graph content"
+    },
+    {
+      "table": "coauthor_pair_work",
+      "reason": "unwindowed pair-work list; the windowed coauthor_edge and coauthor_supporting_work are exported instead"
+    },
+    {
+      "table": "*_quarantine",
+      "reason": "all Round 1 quarantine tables have 0 rows"
+    },
+    {
+      "table": "researcher_component, researcher_coreness, work_team_size",
+      "reason": "their columns are already in researcher_metrics and work"
+    }
+  ],
+  "loaderRules": [
+    "windowed=false means no window: load the record with window None. Its windowStart/windowEnd (the baseline 1000-2027) only say where it is filed, and its edge ID is core StableIds.graphEdgeId(type, from, to, None, None) (checked: export-unwindowed-edge-id).",
+    "Load the primary role (primary-refined) only, or load the two roles into separate stores or graphs.",
+    "A mode property alone is not enough: the same node or edge ID (for example a researcherId or a COAUTHORED_WITH edgeId) exists in both roles with different values, and one ID can hold only one value in a store keyed by ID.",
+    "A reader that follows supportingWorksUri or maximumTeamWorksUri filters the partition by the fragment key, checks that the row count equals jointPublicationCount or maximumTeamWorkCount of the owning row, and rejects the list if not."
+  ],
+  "loaders": {
+    "neptune": {
+      "status": "BLOCKED-ON storage-engineer",
+      "reason": "no Neptune load format or adapter contract is defined in modules/storage or modules/core; spark-engineer does not invent one",
+      "storageEngineerMustDefine": [
+        "bulk-load file format (Gremlin CSV ~id/~label/~from/~to or openCypher CSV) and the column-to-property mapping",
+        "which export tables become vertices and edges, and how windowed COAUTHORED_WITH edges are represented; the two roles are loaded as primary only or into separate graphs (loaderRules)",
+        "how supportingWorksUri and the metrics-flag columns are stored as properties",
+        "whether AUTHOR_MENTION vertices are loaded (resolves_to is exported as lineage only)"
+      ],
+      "candidateExportTables": [
+        "researcher",
+        "work",
+        "venue",
+        "topic",
+        "institution",
+        "authored",
+        "coauthor_edge",
+        "published_in",
+        "has_topic",
+        "affiliated_with",
+        "resolves_to"
+      ],
+      "filesChecked": [
+        "modules/storage/src/main/scala/.gitkeep (storage module holds no source: no loader, adapter or format)",
+        "modules/storage/src/test/scala/.gitkeep",
+        "modules/core/src/main/scala/scholarchain/core/model/Graph.scala (GraphNode/GraphEdge JSON record contracts; no bulk-load file format)",
+        "modules/core/src/main/scala/scholarchain/core/model/Enums.scala (NodeType/EdgeType wire names, documented as Neptune labels)",
+        "modules/core/src/main/scala/scholarchain/core/ids/StableIds.scala (edge ID is the idempotent upsert key for Neptune and DynamoDB)",
+        "modules/core/src/main/resources/reference.conf and core/config/ConfigKeys.scala (storage.curated-bucket, neptune-endpoint, dynamodb-table, vector-bucket, vector-index: placeholders only)",
+        "modules/core/src/main/scala/scholarchain/core/model/Rag.scala (EvidenceItem, EvidenceBundle; no vector record or embedding contract)"
+      ],
+      "loaderRules": [
+        "windowed=false means no window: load the record with window None. Its windowStart/windowEnd (the baseline 1000-2027) only say where it is filed, and its edge ID is core StableIds.graphEdgeId(type, from, to, None, None) (checked: export-unwindowed-edge-id).",
+        "Load the primary role (primary-refined) only, or load the two roles into separate stores or graphs.",
+        "A mode property alone is not enough: the same node or edge ID (for example a researcherId or a COAUTHORED_WITH edgeId) exists in both roles with different values, and one ID can hold only one value in a store keyed by ID.",
+        "A reader that follows supportingWorksUri or maximumTeamWorksUri filters the partition by the fragment key, checks that the row count equals jointPublicationCount or maximumTeamWorkCount of the owning row, and rejects the list if not."
+      ],
+      "uriConvention": {
+        "status": "ACCEPTED (human decision, Round 5a, option A; sorting A')",
+        "supportingWorksUri": {
+          "form": "<target>/<role>/coauthor_supporting_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#edgeId=<id>",
+          "rule": "a dataset partition URI plus an #edgeId=<id> fragment. The partition is per window; the rows of that partition matching the fragment are the list, and their count equals jointPublicationCount. A reader that ignores the fragment would read every list in the window; the count rule is the guard.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Graph.scala, GraphEdge.CoauthorKeys",
+          "usedBy": [
+            "coauthor_edge.supportingWorksUri",
+            "path_hop.supportingWorksUri"
+          ]
+        },
+        "maximumTeamWorksUri": {
+          "form": "<target>/<role>/researcher_max_team_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#researcherId=<id>",
+          "rule": "a dataset partition URI plus a #researcherId=<id> fragment; the partition is per window. The rows of that partition matching the fragment are the list, and their count equals maximumTeamWorkCount. Present exactly when maximumTeamWorkCount > 0.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Bibliographic.scala, ResearcherMetrics.maximumTeamWorksUri",
+          "usedBy": [
+            "researcher_metrics.maximumTeamWorksUri"
+          ]
+        },
+        "checkedBy": [
+          "export-supporting-work-count",
+          "export-maximum-team-count"
+        ],
+        "sorting": "coauthor_supporting_work is sorted by edgeId and researcher_max_team_work by researcherId inside every written file; a list is not guaranteed to lie in one file",
+        "inputValuesKept": [
+          "coauthor_edge.inputSupportingWorksUri",
+          "researcher_metrics.inputMaximumTeamWorksUri"
+        ]
+      }
+    },
+    "dynamodb": {
+      "status": "BLOCKED-ON storage-engineer",
+      "reason": "no DynamoDB load format or adapter contract is defined in modules/storage or modules/core; spark-engineer does not invent one",
+      "storageEngineerMustDefine": [
+        "table key design (partition and sort keys) and item attribute names",
+        "which records are stored (researcher profiles, metrics, summaries, path evidence)",
+        "item size limits for list attributes (facts, mentionIds)"
+      ],
+      "candidateExportTables": [
+        "researcher_metrics",
+        "researcher_summary",
+        "community_summary",
+        "paper_summary",
+        "topic_summary",
+        "path_summary",
+        "benchmark_pair",
+        "path_hop"
+      ],
+      "filesChecked": [
+        "modules/storage/src/main/scala/.gitkeep (storage module holds no source: no loader, adapter or format)",
+        "modules/storage/src/test/scala/.gitkeep",
+        "modules/core/src/main/scala/scholarchain/core/model/Graph.scala (GraphNode/GraphEdge JSON record contracts; no bulk-load file format)",
+        "modules/core/src/main/scala/scholarchain/core/model/Enums.scala (NodeType/EdgeType wire names, documented as Neptune labels)",
+        "modules/core/src/main/scala/scholarchain/core/ids/StableIds.scala (edge ID is the idempotent upsert key for Neptune and DynamoDB)",
+        "modules/core/src/main/resources/reference.conf and core/config/ConfigKeys.scala (storage.curated-bucket, neptune-endpoint, dynamodb-table, vector-bucket, vector-index: placeholders only)",
+        "modules/core/src/main/scala/scholarchain/core/model/Rag.scala (EvidenceItem, EvidenceBundle; no vector record or embedding contract)"
+      ],
+      "loaderRules": [
+        "windowed=false means no window: load the record with window None. Its windowStart/windowEnd (the baseline 1000-2027) only say where it is filed, and its edge ID is core StableIds.graphEdgeId(type, from, to, None, None) (checked: export-unwindowed-edge-id).",
+        "Load the primary role (primary-refined) only, or load the two roles into separate stores or graphs.",
+        "A mode property alone is not enough: the same node or edge ID (for example a researcherId or a COAUTHORED_WITH edgeId) exists in both roles with different values, and one ID can hold only one value in a store keyed by ID.",
+        "A reader that follows supportingWorksUri or maximumTeamWorksUri filters the partition by the fragment key, checks that the row count equals jointPublicationCount or maximumTeamWorkCount of the owning row, and rejects the list if not."
+      ],
+      "uriConvention": {
+        "status": "ACCEPTED (human decision, Round 5a, option A; sorting A')",
+        "supportingWorksUri": {
+          "form": "<target>/<role>/coauthor_supporting_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#edgeId=<id>",
+          "rule": "a dataset partition URI plus an #edgeId=<id> fragment. The partition is per window; the rows of that partition matching the fragment are the list, and their count equals jointPublicationCount. A reader that ignores the fragment would read every list in the window; the count rule is the guard.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Graph.scala, GraphEdge.CoauthorKeys",
+          "usedBy": [
+            "coauthor_edge.supportingWorksUri",
+            "path_hop.supportingWorksUri"
+          ]
+        },
+        "maximumTeamWorksUri": {
+          "form": "<target>/<role>/researcher_max_team_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#researcherId=<id>",
+          "rule": "a dataset partition URI plus a #researcherId=<id> fragment; the partition is per window. The rows of that partition matching the fragment are the list, and their count equals maximumTeamWorkCount. Present exactly when maximumTeamWorkCount > 0.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Bibliographic.scala, ResearcherMetrics.maximumTeamWorksUri",
+          "usedBy": [
+            "researcher_metrics.maximumTeamWorksUri"
+          ]
+        },
+        "checkedBy": [
+          "export-supporting-work-count",
+          "export-maximum-team-count"
+        ],
+        "sorting": "coauthor_supporting_work is sorted by edgeId and researcher_max_team_work by researcherId inside every written file; a list is not guaranteed to lie in one file",
+        "inputValuesKept": [
+          "coauthor_edge.inputSupportingWorksUri",
+          "researcher_metrics.inputMaximumTeamWorksUri"
+        ]
+      }
+    },
+    "s3Vectors": {
+      "status": "BLOCKED-ON storage-engineer",
+      "reason": "no S3 Vectors load format or adapter contract is defined in modules/storage or modules/core; spark-engineer does not invent one",
+      "storageEngineerMustDefine": [
+        "embedding model and dimension (rag.embedding-model-id is CHANGE_ME)",
+        "vector key and metadata keys",
+        "which text is embedded (the job 10 summary column is the candidate)",
+        "chunking rules and the chunkId mapping (core StableIds.chunkId)"
+      ],
+      "candidateExportTables": [
+        "researcher_summary",
+        "community_summary",
+        "paper_summary",
+        "topic_summary",
+        "path_summary"
+      ],
+      "filesChecked": [
+        "modules/storage/src/main/scala/.gitkeep (storage module holds no source: no loader, adapter or format)",
+        "modules/storage/src/test/scala/.gitkeep",
+        "modules/core/src/main/scala/scholarchain/core/model/Graph.scala (GraphNode/GraphEdge JSON record contracts; no bulk-load file format)",
+        "modules/core/src/main/scala/scholarchain/core/model/Enums.scala (NodeType/EdgeType wire names, documented as Neptune labels)",
+        "modules/core/src/main/scala/scholarchain/core/ids/StableIds.scala (edge ID is the idempotent upsert key for Neptune and DynamoDB)",
+        "modules/core/src/main/resources/reference.conf and core/config/ConfigKeys.scala (storage.curated-bucket, neptune-endpoint, dynamodb-table, vector-bucket, vector-index: placeholders only)",
+        "modules/core/src/main/scala/scholarchain/core/model/Rag.scala (EvidenceItem, EvidenceBundle; no vector record or embedding contract)"
+      ],
+      "loaderRules": [
+        "windowed=false means no window: load the record with window None. Its windowStart/windowEnd (the baseline 1000-2027) only say where it is filed, and its edge ID is core StableIds.graphEdgeId(type, from, to, None, None) (checked: export-unwindowed-edge-id).",
+        "Load the primary role (primary-refined) only, or load the two roles into separate stores or graphs.",
+        "A mode property alone is not enough: the same node or edge ID (for example a researcherId or a COAUTHORED_WITH edgeId) exists in both roles with different values, and one ID can hold only one value in a store keyed by ID.",
+        "A reader that follows supportingWorksUri or maximumTeamWorksUri filters the partition by the fragment key, checks that the row count equals jointPublicationCount or maximumTeamWorkCount of the owning row, and rejects the list if not."
+      ],
+      "uriConvention": {
+        "status": "ACCEPTED (human decision, Round 5a, option A; sorting A')",
+        "supportingWorksUri": {
+          "form": "<target>/<role>/coauthor_supporting_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#edgeId=<id>",
+          "rule": "a dataset partition URI plus an #edgeId=<id> fragment. The partition is per window; the rows of that partition matching the fragment are the list, and their count equals jointPublicationCount. A reader that ignores the fragment would read every list in the window; the count rule is the guard.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Graph.scala, GraphEdge.CoauthorKeys",
+          "usedBy": [
+            "coauthor_edge.supportingWorksUri",
+            "path_hop.supportingWorksUri"
+          ]
+        },
+        "maximumTeamWorksUri": {
+          "form": "<target>/<role>/researcher_max_team_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#researcherId=<id>",
+          "rule": "a dataset partition URI plus a #researcherId=<id> fragment; the partition is per window. The rows of that partition matching the fragment are the list, and their count equals maximumTeamWorkCount. Present exactly when maximumTeamWorkCount > 0.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Bibliographic.scala, ResearcherMetrics.maximumTeamWorksUri",
+          "usedBy": [
+            "researcher_metrics.maximumTeamWorksUri"
+          ]
+        },
+        "checkedBy": [
+          "export-supporting-work-count",
+          "export-maximum-team-count"
+        ],
+        "sorting": "coauthor_supporting_work is sorted by edgeId and researcher_max_team_work by researcherId inside every written file; a list is not guaranteed to lie in one file",
+        "inputValuesKept": [
+          "coauthor_edge.inputSupportingWorksUri",
+          "researcher_metrics.inputMaximumTeamWorksUri"
+        ]
+      }
+    },
+    "s3": {
+      "status": "GENERIC PARQUET EXPORT ONLY; adapter BLOCKED-ON storage-engineer",
+      "reason": "the Parquet export below is ready to copy unchanged; no S3 adapter, key layout or curated-bucket prefix convention is defined in modules/storage or modules/core, so the target prefix is a spark-engineer placeholder (--export-bucket, --export-prefix)",
+      "storageEngineerMustDefine": [
+        "curated-bucket key layout for graph exports, or acceptance of <prefix>/<role>/<table>/<partitions>",
+        "whether both roles are uploaded or only primary-refined"
+      ],
+      "filesChecked": [
+        "modules/storage/src/main/scala/.gitkeep (storage module holds no source: no loader, adapter or format)",
+        "modules/storage/src/test/scala/.gitkeep",
+        "modules/core/src/main/scala/scholarchain/core/model/Graph.scala (GraphNode/GraphEdge JSON record contracts; no bulk-load file format)",
+        "modules/core/src/main/scala/scholarchain/core/model/Enums.scala (NodeType/EdgeType wire names, documented as Neptune labels)",
+        "modules/core/src/main/scala/scholarchain/core/ids/StableIds.scala (edge ID is the idempotent upsert key for Neptune and DynamoDB)",
+        "modules/core/src/main/resources/reference.conf and core/config/ConfigKeys.scala (storage.curated-bucket, neptune-endpoint, dynamodb-table, vector-bucket, vector-index: placeholders only)",
+        "modules/core/src/main/scala/scholarchain/core/model/Rag.scala (EvidenceItem, EvidenceBundle; no vector record or embedding contract)"
+      ],
+      "loaderRules": [
+        "windowed=false means no window: load the record with window None. Its windowStart/windowEnd (the baseline 1000-2027) only say where it is filed, and its edge ID is core StableIds.graphEdgeId(type, from, to, None, None) (checked: export-unwindowed-edge-id).",
+        "Load the primary role (primary-refined) only, or load the two roles into separate stores or graphs.",
+        "A mode property alone is not enough: the same node or edge ID (for example a researcherId or a COAUTHORED_WITH edgeId) exists in both roles with different values, and one ID can hold only one value in a store keyed by ID.",
+        "A reader that follows supportingWorksUri or maximumTeamWorksUri filters the partition by the fragment key, checks that the row count equals jointPublicationCount or maximumTeamWorkCount of the owning row, and rejects the list if not."
+      ],
+      "uriConvention": {
+        "status": "ACCEPTED (human decision, Round 5a, option A; sorting A')",
+        "supportingWorksUri": {
+          "form": "<target>/<role>/coauthor_supporting_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#edgeId=<id>",
+          "rule": "a dataset partition URI plus an #edgeId=<id> fragment. The partition is per window; the rows of that partition matching the fragment are the list, and their count equals jointPublicationCount. A reader that ignores the fragment would read every list in the window; the count rule is the guard.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Graph.scala, GraphEdge.CoauthorKeys",
+          "usedBy": [
+            "coauthor_edge.supportingWorksUri",
+            "path_hop.supportingWorksUri"
+          ]
+        },
+        "maximumTeamWorksUri": {
+          "form": "<target>/<role>/researcher_max_team_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#researcherId=<id>",
+          "rule": "a dataset partition URI plus a #researcherId=<id> fragment; the partition is per window. The rows of that partition matching the fragment are the list, and their count equals maximumTeamWorkCount. Present exactly when maximumTeamWorkCount > 0.",
+          "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Bibliographic.scala, ResearcherMetrics.maximumTeamWorksUri",
+          "usedBy": [
+            "researcher_metrics.maximumTeamWorksUri"
+          ]
+        },
+        "checkedBy": [
+          "export-supporting-work-count",
+          "export-maximum-team-count"
+        ],
+        "sorting": "coauthor_supporting_work is sorted by edgeId and researcher_max_team_work by researcherId inside every written file; a list is not guaranteed to lie in one file",
+        "inputValuesKept": [
+          "coauthor_edge.inputSupportingWorksUri",
+          "researcher_metrics.inputMaximumTeamWorksUri"
+        ]
+      }
+    }
+  },
+  "supportingWorksUriConvention": {
+    "status": "ACCEPTED (human decision, Round 5a, option A; sorting A')",
+    "supportingWorksUri": {
+      "form": "<target>/<role>/coauthor_supporting_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#edgeId=<id>",
+      "rule": "a dataset partition URI plus an #edgeId=<id> fragment. The partition is per window; the rows of that partition matching the fragment are the list, and their count equals jointPublicationCount. A reader that ignores the fragment would read every list in the window; the count rule is the guard.",
+      "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Graph.scala, GraphEdge.CoauthorKeys",
+      "usedBy": [
+        "coauthor_edge.supportingWorksUri",
+        "path_hop.supportingWorksUri"
+      ]
+    },
+    "maximumTeamWorksUri": {
+      "form": "<target>/<role>/researcher_max_team_work/includeProbabilisticMerges=<m>/windowStart=<s>/windowEnd=<e>#researcherId=<id>",
+      "rule": "a dataset partition URI plus a #researcherId=<id> fragment; the partition is per window. The rows of that partition matching the fragment are the list, and their count equals maximumTeamWorkCount. Present exactly when maximumTeamWorkCount > 0.",
+      "coreSource": "modules/core/src/main/scala/scholarchain/core/model/Bibliographic.scala, ResearcherMetrics.maximumTeamWorksUri",
+      "usedBy": [
+        "researcher_metrics.maximumTeamWorksUri"
+      ]
+    },
+    "checkedBy": [
+      "export-supporting-work-count",
+      "export-maximum-team-count"
+    ],
+    "sorting": "coauthor_supporting_work is sorted by edgeId and researcher_max_team_work by researcherId inside every written file; a list is not guaranteed to lie in one file",
+    "inputValuesKept": [
+      "coauthor_edge.inputSupportingWorksUri",
+      "researcher_metrics.inputMaximumTeamWorksUri"
+    ]
+  }
+}

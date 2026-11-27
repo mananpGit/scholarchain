@@ -1,0 +1,1902 @@
+{
+  "stage": "phase06-round1-graph-build",
+  "status": "COMPLETE",
+  "startedAt": "2026-11-25T23:10:59.294690596Z",
+  "finishedAt": "2026-11-25T23:23:51.617150491Z",
+  "runId": "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5",
+  "configHash": "sha256:f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5",
+  "params": {
+    "phase6.coauthor.policy-version": "phase6-coauthor-v1",
+    "phase6.coauthor.representative-work-cap": "5",
+    "phase6.coauthor.weight": "joint-publication-count",
+    "phase6.include-probabilistic-merges": "false,true",
+    "phase6.merging-paths": "deterministic-bibliographic,exact-id",
+    "phase6.undated-works": "excluded-from-windows",
+    "phase6.windows": "1000-2027,2011-2015,2016-2020,2021-2025",
+    "phase6.work.year": "earliest-member-year"
+  },
+  "gitCommit": "4c5123cd9f75473965b6dea0556c691080a91650",
+  "gitDirty": true,
+  "versions": {
+    "spark": "4.1.1-amzn-0",
+    "scalaLibrary": "2.13.17",
+    "scala3Library": "0.1.0",
+    "java": "<ip-redacted>",
+    "javaVendor": "Amazon.com Inc.",
+    "master": "yarn",
+    "defaultParallelism": 8,
+    "shufflePartitions": "64",
+    "driverMaxHeapMiB": "8192",
+    "availableProcessors": 4,
+    "scalaLibraryRuntime": "2.13.17",
+    "scalaLibraryLocal": "2.13.17",
+    "scalaLibraryJar": "file:/usr/lib/spark/jars/scala-library-2.13.17.jar",
+    "scalaLibraryEmrTarget": "2.13.17",
+    "scalaLibraryEmrTargetSource": "Round 5b work order (EMR emr-spark-8.1.0 / Spark 4.1.1); not recorded elsewhere in the repository. Orchestrator experiment (Round 5c): with a session-only dependencyOverrides to that version, the sparkAnalytics test classpath held only that scala-library and all 66 tests passed.",
+    "scalaLibraryFatJar": "sbt-assembly default includeScala=true is not overridden in project/Packaging.scala:21-38, so the sparkAnalytics fat jar bundles scala-library (read-only finding; no build change)",
+    "sparkSqlAnsiEnabled": "true",
+    "sparkSqlLegacySizeOfNull": "true"
+  },
+  "provenanceRule": "inputUris = every input the run reads (identity evidence such as upstream run manifests and sidecars, and every record input); every sidecar of a run lists the same run-level inputUris. inputRecordCount = the number of records of every record input in inputUris (Parquet rows; JSON lines; TSV lines minus the header), counted on the whole input as stored, before any mode filter. The input ledger records every read; at the end of the run it fails if a read input is missing from inputUris or a listed input was not read, recounts every record input by a fresh read, and compares every written sidecar's inputRecordCount with that recount.",
+  "pathScheme": "s3a",
+  "inputs": {
+    "erRunUri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b",
+    "erRunId": "run:hmac-26c6edc1d5ebfe47f46e2f5b85a6243b",
+    "erAcceptedRunId": "run:hmac-26c6edc1d5ebfe47f46e2f5b85a6243b",
+    "hadoopExportUri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01",
+    "hadoopExportRunId": "run:hmac-be6dfe70ff4cdafdcbdf2e6417409e01",
+    "datasetId": "crossref+dblp+openalex+opencitations+ror",
+    "manifestVersion": "2026-11-06.1",
+    "manifestChecksum": "sha256:fc2ea70956b8aef7eb77deea36b821386378eb2b8795152ce4fcb66b1d2f5860",
+    "files": [
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/resolved-entities/researcher-clusters.tsv.gz",
+        "bytes": "44547833"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/resolved-entities/work-clusters.tsv.gz",
+        "bytes": "27128655"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/_provenance.json",
+        "bytes": "5625"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00000.jsonl.gz",
+        "bytes": "45449900"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00001.jsonl.gz",
+        "bytes": "45307857"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00002.jsonl.gz",
+        "bytes": "45256751"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00003.jsonl.gz",
+        "bytes": "45189036"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00004.jsonl.gz",
+        "bytes": "45425862"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00005.jsonl.gz",
+        "bytes": "45353411"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00006.jsonl.gz",
+        "bytes": "45413131"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-c-00007.jsonl.gz",
+        "bytes": "45335920"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-w-00000.jsonl.gz",
+        "bytes": "16506"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted/part-x-00000.jsonl.gz",
+        "bytes": "14403874"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/_provenance.json",
+        "bytes": "5295"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00000.jsonl.gz",
+        "bytes": "61813"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00001.jsonl.gz",
+        "bytes": "56136"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00002.jsonl.gz",
+        "bytes": "57133"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00003.jsonl.gz",
+        "bytes": "54855"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00004.jsonl.gz",
+        "bytes": "60466"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00005.jsonl.gz",
+        "bytes": "53504"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00006.jsonl.gz",
+        "bytes": "60530"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-c-00007.jsonl.gz",
+        "bytes": "53971"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-w-00000.jsonl.gz",
+        "bytes": "7955"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/conflict/part-x-00000.jsonl.gz",
+        "bytes": "1952"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/_provenance.json",
+        "bytes": "5717"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00000.jsonl.gz",
+        "bytes": "117797826"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00001.jsonl.gz",
+        "bytes": "117419962"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00002.jsonl.gz",
+        "bytes": "117864213"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00003.jsonl.gz",
+        "bytes": "117697211"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00004.jsonl.gz",
+        "bytes": "117629582"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00005.jsonl.gz",
+        "bytes": "117766044"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00006.jsonl.gz",
+        "bytes": "117828966"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-c-00007.jsonl.gz",
+        "bytes": "117704941"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-w-00000.jsonl.gz",
+        "bytes": "18485050"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/rejected/part-x-00000.jsonl.gz",
+        "bytes": "3856"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/_provenance.json",
+        "bytes": "5435"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00000.jsonl.gz",
+        "bytes": "10330269"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00001.jsonl.gz",
+        "bytes": "10264696"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00002.jsonl.gz",
+        "bytes": "10274907"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00003.jsonl.gz",
+        "bytes": "10273866"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00004.jsonl.gz",
+        "bytes": "10247996"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00005.jsonl.gz",
+        "bytes": "10325874"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00006.jsonl.gz",
+        "bytes": "10275152"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-c-00007.jsonl.gz",
+        "bytes": "10269675"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/unresolved/part-w-00000.jsonl.gz",
+        "bytes": "1304"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/_provenance.json",
+        "bytes": "11482"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00000",
+        "bytes": "163160346"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00001",
+        "bytes": "162719022"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00002",
+        "bytes": "162125218"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00003",
+        "bytes": "162513394"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00004",
+        "bytes": "162398313"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00005",
+        "bytes": "161732448"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00006",
+        "bytes": "161587426"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention/part-r-00007",
+        "bytes": "162615964"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/_provenance.json",
+        "bytes": "11480"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00000",
+        "bytes": "177042866"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00001",
+        "bytes": "176555860"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00002",
+        "bytes": "175914732"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00003",
+        "bytes": "176336929"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00004",
+        "bytes": "176215420"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00005",
+        "bytes": "175493905"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00006",
+        "bytes": "175321074"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper/part-r-00007",
+        "bytes": "176441100"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/_provenance.json",
+        "bytes": "11472"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00000",
+        "bytes": "59070518"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00001",
+        "bytes": "59124720"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00002",
+        "bytes": "58262348"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00003",
+        "bytes": "58968877"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00004",
+        "bytes": "58653746"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00005",
+        "bytes": "58156978"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00006",
+        "bytes": "58534325"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work/part-r-00007",
+        "bytes": "58576351"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/_provenance.json",
+        "bytes": "11472"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00000",
+        "bytes": "71797655"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00001",
+        "bytes": "71153520"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00002",
+        "bytes": "71731711"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00003",
+        "bytes": "71790641"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00004",
+        "bytes": "72370320"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00005",
+        "bytes": "72329280"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00006",
+        "bytes": "71419008"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team/part-r-00007",
+        "bytes": "72164804"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/_provenance.json",
+        "bytes": "11483"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00000",
+        "bytes": "306344764"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00001",
+        "bytes": "306445906"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00002",
+        "bytes": "306129538"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00003",
+        "bytes": "306614258"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00004",
+        "bytes": "306427797"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00005",
+        "bytes": "306391930"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00006",
+        "bytes": "307877161"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate/part-r-00007",
+        "bytes": "306805549"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/_provenance.json",
+        "bytes": "11472"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00000",
+        "bytes": "2114789"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00001",
+        "bytes": "2157729"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00002",
+        "bytes": "2101462"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00003",
+        "bytes": "2128658"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00004",
+        "bytes": "2180412"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00005",
+        "bytes": "2164838"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00006",
+        "bytes": "2018307"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue/part-r-00007",
+        "bytes": "2091496"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/_provenance.json",
+        "bytes": "11471"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00000",
+        "bytes": "228764"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00001",
+        "bytes": "215581"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00002",
+        "bytes": "223815"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00003",
+        "bytes": "256708"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00004",
+        "bytes": "246781"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00005",
+        "bytes": "237348"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00006",
+        "bytes": "274863"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic/part-r-00007",
+        "bytes": "254348"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/_provenance.json",
+        "bytes": "11477"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00000",
+        "bytes": "407075"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00001",
+        "bytes": "408207"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00002",
+        "bytes": "384543"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00003",
+        "bytes": "408666"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00004",
+        "bytes": "424998"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00005",
+        "bytes": "418262"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00006",
+        "bytes": "465725"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution/part-r-00007",
+        "bytes": "393178"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/_provenance.json",
+        "bytes": "11497"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00000",
+        "bytes": "2064946"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00001",
+        "bytes": "2033642"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00002",
+        "bytes": "2182336"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00003",
+        "bytes": "2069418"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00004",
+        "bytes": "2028052"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00005",
+        "bytes": "2118610"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00006",
+        "bytes": "2118610"
+      },
+      {
+        "uri": "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution/part-r-00007",
+        "bytes": "2045940"
+      }
+    ]
+  },
+  "outputUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1",
+  "tablesUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables",
+  "windows": [
+    {
+      "startYear": 1000,
+      "endYear": 2027
+    },
+    {
+      "startYear": 2011,
+      "endYear": 2015
+    },
+    {
+      "startYear": 2016,
+      "endYear": 2020
+    },
+    {
+      "startYear": 2021,
+      "endYear": 2025
+    }
+  ],
+  "windowInclusionRule": "a joint publication is in window [start, end] when its canonical work year y satisfies start <= y <= end; works without a year are in no window",
+  "counts": {
+    "input.decisions-accepted.decoded": "2797769",
+    "input.decisions-conflict.decoded": "3117",
+    "input.author-mention.decoded": "942309",
+    "input.author-paper.decoded": "942309",
+    "input.work.decoded": "300261",
+    "input.team.decoded": "300261",
+    "input.pair-candidate.decoded": "1634334",
+    "input.venue.decoded": "13189",
+    "input.topic.decoded": "1601",
+    "input.institution.decoded": "2764",
+    "input.enrichment-mention-institution.decoded": "14903",
+    "input.decisions-rejected.lines": "6082201",
+    "input.decisions-unresolved.lines": "523886",
+    "input.runIds": {
+      "decisions-accepted": [
+        "run:hmac-26c6edc1d5ebfe47f46e2f5b85a6243b"
+      ],
+      "decisions-conflict": [
+        "run:hmac-26c6edc1d5ebfe47f46e2f5b85a6243b"
+      ],
+      "author-mention": [
+        "run:hmac-72bdb386eaf6073c06637a16d53fc1e7",
+        "run:hmac-81f99a53884272b854e4a4cb9a0ad140",
+        "run:hmac-b5475cf49b16cec0bda09e96adbfb9c9"
+      ],
+      "author-paper": [
+        "run:hmac-b3dc47bd6f57a94b38f2ab02340d7f28",
+        "run:hmac-69183ae77956fef0ae3933e7057f29c1",
+        "run:hmac-1c7b1c56707154657acbc070bf36007e"
+      ],
+      "work": [
+        "run:hmac-72bdb386eaf6073c06637a16d53fc1e7",
+        "run:hmac-81f99a53884272b854e4a4cb9a0ad140",
+        "run:hmac-b5475cf49b16cec0bda09e96adbfb9c9"
+      ],
+      "team": [
+        "run:hmac-b3dc47bd6f57a94b38f2ab02340d7f28",
+        "run:hmac-69183ae77956fef0ae3933e7057f29c1",
+        "run:hmac-1c7b1c56707154657acbc070bf36007e"
+      ],
+      "pair-candidate": [
+        "run:hmac-778938686e94a91893bdb92398bf3d82",
+        "run:hmac-9ffa696c59b1900ee782edb46c92c131",
+        "run:hmac-a2a4ad10c0acdffdd173ef178a8420b2"
+      ],
+      "venue": [
+        "run:hmac-72bdb386eaf6073c06637a16d53fc1e7",
+        "run:hmac-81f99a53884272b854e4a4cb9a0ad140",
+        "run:hmac-b5475cf49b16cec0bda09e96adbfb9c9"
+      ],
+      "topic": [
+        "run:hmac-b5475cf49b16cec0bda09e96adbfb9c9"
+      ],
+      "institution": [
+        "run:hmac-0a5deaf25a70af4c74f3fe5adbc0c13e",
+        "run:hmac-b5475cf49b16cec0bda09e96adbfb9c9"
+      ],
+      "enrichment-mention-institution": [
+        "run:hmac-b5475cf49b16cec0bda09e96adbfb9c9"
+      ]
+    },
+    "decisions.accepted.byKindPath.beforeDedupe": [
+      {
+        "kind": "researcher",
+        "path": "deterministic-bibliographic",
+        "count": "2157464"
+      },
+      {
+        "kind": "researcher",
+        "path": "exact-id",
+        "count": "570453"
+      },
+      {
+        "kind": "researcher",
+        "path": "probabilistic",
+        "count": "69704"
+      },
+      {
+        "kind": "work",
+        "path": "deterministic-bibliographic",
+        "count": "124"
+      },
+      {
+        "kind": "work",
+        "path": "exact-id",
+        "count": "24"
+      }
+    ],
+    "decisions.accepted.byFileKindPath.beforeDedupe": [
+      {
+        "file": "part-c",
+        "kind": "researcher",
+        "path": "deterministic-bibliographic",
+        "count": "2157464"
+      },
+      {
+        "file": "part-c",
+        "kind": "researcher",
+        "path": "exact-id",
+        "count": "453317"
+      },
+      {
+        "file": "part-c",
+        "kind": "researcher",
+        "path": "probabilistic",
+        "count": "69704"
+      },
+      {
+        "file": "part-w",
+        "kind": "work",
+        "path": "deterministic-bibliographic",
+        "count": "124"
+      },
+      {
+        "file": "part-x",
+        "kind": "researcher",
+        "path": "exact-id",
+        "count": "117136"
+      },
+      {
+        "file": "part-x",
+        "kind": "work",
+        "path": "exact-id",
+        "count": "24"
+      }
+    ],
+    "decisions.accepted.byKindPath.afterDedupe": [
+      {
+        "kind": "researcher",
+        "path": "deterministic-bibliographic",
+        "count": "2157464"
+      },
+      {
+        "kind": "researcher",
+        "path": "exact-id",
+        "count": "570265"
+      },
+      {
+        "kind": "researcher",
+        "path": "probabilistic",
+        "count": "69704"
+      },
+      {
+        "kind": "work",
+        "path": "deterministic-bibliographic",
+        "count": "124"
+      },
+      {
+        "kind": "work",
+        "path": "exact-id",
+        "count": "24"
+      }
+    ],
+    "decisions.accepted.duplicates": [
+      {
+        "kind": "researcher",
+        "keptPath": "exact-id",
+        "pathConflict": false,
+        "pairs": "188",
+        "rowsDropped": "188"
+      }
+    ],
+    "decisions.accepted.pathConflictCombos": [],
+    "decisions.conflict.byKind": {
+      "researcher": 3071,
+      "work": 46
+    },
+    "input.researcher-clusters.rows": "942309",
+    "researcher.mentions": "942309",
+    "researcher.phase5Clusters": "419446",
+    "researcher.links.byPathAndPhase5Placement": [
+      {
+        "path": "deterministic-bibliographic",
+        "samePhase5Cluster": false,
+        "pairs": "21367"
+      },
+      {
+        "path": "deterministic-bibliographic",
+        "samePhase5Cluster": true,
+        "pairs": "2136097"
+      },
+      {
+        "path": "exact-id",
+        "samePhase5Cluster": false,
+        "pairs": "66"
+      },
+      {
+        "path": "exact-id",
+        "samePhase5Cluster": true,
+        "pairs": "570199"
+      },
+      {
+        "path": "probabilistic",
+        "samePhase5Cluster": false,
+        "pairs": "12188"
+      },
+      {
+        "path": "probabilistic",
+        "samePhase5Cluster": true,
+        "pairs": "57516"
+      }
+    ],
+    "input.work-clusters.rows": "300261",
+    "work.sourceRecords": "300261",
+    "work.memberWorkIds": "296549",
+    "work.canonical": "296425",
+    "work.canonicalMergingSeveralWorkIds": "124",
+    "work.canonicalWithSeveralSourceRecords": "3832",
+    "work.sourceRecordsSharingAWorkId": "7420",
+    "work.undated": "0",
+    "work.yearConflict": "595",
+    "work.links.byPathAndPhase5Placement": [
+      {
+        "path": "deterministic-bibliographic",
+        "samePhase5Cluster": true,
+        "pairs": "124"
+      },
+      {
+        "path": "exact-id",
+        "samePhase5Cluster": false,
+        "pairs": "24"
+      }
+    ],
+    "work.links.crossCluster.examples": [
+      "work:23d229274669d38decb96b91578117e0 work:f5a211155adc9bc7a957839b31781544 exact-id",
+      "work:671887057cdb3461dc2d5c4cc5971055 work:f1bf4f9d779cce2ec4c681b7f3634614 exact-id",
+      "work:c196004a3c1c6f82d1afe33d098195cf work:d5864e0ef8b35feb466eafeb61763add exact-id",
+      "work:cb1c703b14840634c97d4f77929dc2e2 work:ef1c8b452c966055a13846e477a1ce5b exact-id",
+      "work:79d6a33e048ca50a951b129da7b3c0f0 work:e025650fede5426c7af8249a983d2a94 exact-id",
+      "work:522325f4c88bd37732410a159f3aecfc work:97f4d440636ee7c5b05a77dee2e069bb exact-id",
+      "work:b2078c6169781ed9348e1fc2d4057285 work:bd06e566afe6c9609126afb0940dff23 exact-id",
+      "work:3e463d12c5a5d22dd568b0973755f3f9 work:8a19ebd91d5edc1c733ae1b16c002b2b exact-id",
+      "work:7bc828609c14b7c49e401267432c8499 work:eee8dd0b204812382a43c6115c2db96e exact-id",
+      "work:4bc0725983c452eacdd68a4848dad5a2 work:a1819f26e86f657882b8255ede7844ed exact-id"
+    ],
+    "gaps.venue.rowsBySource": {
+      "crossref": 9,
+      "dblp": 11950,
+      "openalex": 1230
+    },
+    "gaps.topic.rowsBySource": {
+      "openalex": 1601
+    },
+    "gaps.institution.rowsBySource": {
+      "ror": 2764
+    },
+    "gaps.work.coverageBySource": [
+      {
+        "source": "crossref",
+        "records": "10",
+        "withVenue": "10",
+        "withTopic": "0",
+        "withYear": "8"
+      },
+      {
+        "source": "dblp",
+        "records": "296247",
+        "withVenue": "292519",
+        "withTopic": "0",
+        "withYear": "296247"
+      },
+      {
+        "source": "openalex",
+        "records": "4004",
+        "withVenue": "3947",
+        "withTopic": "3986",
+        "withYear": "4004"
+      }
+    ],
+    "gaps.mention.institutionCoverageBySource": [
+      {
+        "source": "crossref",
+        "mentions": "32",
+        "withInstitution": "0"
+      },
+      {
+        "source": "dblp",
+        "mentions": "928422",
+        "withInstitution": "0"
+      },
+      {
+        "source": "openalex",
+        "mentions": "13855",
+        "withInstitution": "12508"
+      }
+    ],
+    "table.venue": {
+      "rows": "13189",
+      "parquetFiles": 8,
+      "contentHashSum": "-229281750528411537559",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/venue",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue"
+      ]
+    },
+    "table.topic": {
+      "rows": "1601",
+      "parquetFiles": 8,
+      "contentHashSum": "-170263421806030907039",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/topic",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic"
+      ]
+    },
+    "table.institution": {
+      "rows": "2764",
+      "parquetFiles": 8,
+      "contentHashSum": "-115980415424929801588",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/institution",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution"
+      ]
+    },
+    "table.work_member": {
+      "rows": "296549",
+      "parquetFiles": 9,
+      "contentHashSum": "3992094143415759169515",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/work_member",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/resolved-entities/work-clusters.tsv.gz"
+      ]
+    },
+    "table.accepted_link": {
+      "rows": "2797581",
+      "parquetFiles": 32,
+      "contentHashSum": "12380081213662016886121",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/accepted_link",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted"
+      ]
+    },
+    "table.published_in_quarantine": {
+      "rows": "0",
+      "parquetFiles": 1,
+      "contentHashSum": "null",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/published_in_quarantine",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue"
+      ]
+    },
+    "table.published_in": {
+      "rows": "296476",
+      "parquetFiles": 9,
+      "contentHashSum": "-970959965478067370437",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/published_in",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/venue"
+      ]
+    },
+    "table.has_topic_quarantine": {
+      "rows": "0",
+      "parquetFiles": 1,
+      "contentHashSum": "null",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/has_topic_quarantine",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic"
+      ]
+    },
+    "table.has_topic": {
+      "rows": "11952",
+      "parquetFiles": 9,
+      "contentHashSum": "-797925278451466362555",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/has_topic",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/topic"
+      ]
+    },
+    "pairs.sourcePairs": "1634334",
+    "pairs.expectedFromTeams": "1634334",
+    "pairs.oversizeTeamPairs": "0",
+    "pairs.sameAuthorKeyPairs": "20",
+    "[false] cluster.assignedMentions": "942309",
+    "[false] cluster.summary": {
+      "researchers": "445088",
+      "singletons": "303938",
+      "largest": 241,
+      "phase5ClustersSplit": "16319",
+      "mentionsMoved": "31431",
+      "partsFromSplitClusters": "41961"
+    },
+    "[false] cluster.sizeDistribution": [
+      {
+        "bucket": "1",
+        "clusters": "303938",
+        "members": "303938"
+      },
+      {
+        "bucket": "2",
+        "clusters": "64708",
+        "members": "129416"
+      },
+      {
+        "bucket": "3-5",
+        "clusters": "49992",
+        "members": "181732"
+      },
+      {
+        "bucket": "6-10",
+        "clusters": "16697",
+        "members": "123937"
+      },
+      {
+        "bucket": "11-20",
+        "clusters": "6739",
+        "members": "95402"
+      },
+      {
+        "bucket": "21-50",
+        "clusters": "2623",
+        "members": "77690"
+      },
+      {
+        "bucket": "51-100",
+        "clusters": "325",
+        "members": "21472"
+      },
+      {
+        "bucket": "101-300",
+        "clusters": "66",
+        "members": "8722"
+      }
+    ],
+    "[false] researcher.anchorKind": {
+      "mention-fallback-shared-anchor": 26259,
+      "orcid": 102671,
+      "mention-fallback-no-anchor": 664,
+      "source-author-key": 315494
+    },
+    "[false] researcher.invalidAnchors": "0",
+    "[false] authored.quarantineByReason": {},
+    "[false] authored.multipleSlotsOnOneSourceRecord": "6",
+    "[false] authored.severalSourceRecords": "4426",
+    "[false] work.researchersExceedLargestSourceTeam": "3251",
+    "[false] work.withoutAuthors": "11985",
+    "[false] possibleSame.byReason": [
+      {
+        "reason": "cross-phase5-cluster",
+        "sameResearcher": false,
+        "pairs": "33621"
+      },
+      {
+        "reason": "probabilistic-not-merged",
+        "sameResearcher": false,
+        "pairs": "51915"
+      },
+      {
+        "reason": "probabilistic-not-merged",
+        "sameResearcher": true,
+        "pairs": "5601"
+      }
+    ],
+    "[false] coauthor.selfPairsDropped": "6",
+    "[false] coauthor.selfPairsDropped.sameAuthorKey": "0",
+    "[false] coauthor.sourcePairsMapped": "1634334",
+    "[false] coauthor.nonSelfSourcePairs": "1634328",
+    "[false] coauthor.pairWorkRows": "1629500",
+    "[false] coauthor.duplicateSourcePairsAggregated": "4828",
+    "[false] coauthor.distinctPairsAllYears": "1296642",
+    "[false] coauthor.undatedPairWorkRowsExcluded": "0",
+    "[false] coauthor.undatedWorksExcluded": "0",
+    "[false] coauthor.longestResearcherWorkList": {
+      "researcherId": "res:fa538e035c343c75ca6998db03dd2589",
+      "works": "238"
+    },
+    "[false] authored.longestResearcherWorkList": {
+      "researcherId": "res:fa538e035c343c75ca6998db03dd2589",
+      "works": "238"
+    },
+    "[false] coauthor.edgesByWindow": [
+      {
+        "windowStart": 1000,
+        "windowEnd": 2027,
+        "edges": "1296642",
+        "maxJointPublicationCount": "144",
+        "sumJointPublicationCount": "1629500"
+      },
+      {
+        "windowStart": 2011,
+        "windowEnd": 2015,
+        "edges": "246439",
+        "maxJointPublicationCount": "38",
+        "sumJointPublicationCount": "298147"
+      },
+      {
+        "windowStart": 2016,
+        "windowEnd": 2020,
+        "edges": "347828",
+        "maxJointPublicationCount": "52",
+        "sumJointPublicationCount": "420402"
+      },
+      {
+        "windowStart": 2021,
+        "windowEnd": 2025,
+        "edges": "417725",
+        "maxJointPublicationCount": "58",
+        "sumJointPublicationCount": "488219"
+      }
+    ],
+    "table.researcher": {
+      "rows": "864534",
+      "parquetFiles": 18,
+      "contentHashSum": "-2914571641898128727101",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/researcher",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/resolved-entities/researcher-clusters.tsv.gz",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution"
+      ]
+    },
+    "table.resolves_to": {
+      "rows": "1884618",
+      "parquetFiles": 18,
+      "contentHashSum": "-6255025683463848635825",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/resolves_to",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/resolved-entities/researcher-clusters.tsv.gz",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-mention"
+      ]
+    },
+    "table.work": {
+      "rows": "592850",
+      "parquetFiles": 18,
+      "contentHashSum": "4180315303809049046960",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/work",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/work",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/team",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/resolved-entities/work-clusters.tsv.gz"
+      ]
+    },
+    "table.authored_quarantine": {
+      "rows": "0",
+      "parquetFiles": 0,
+      "contentHashSum": "null",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/authored_quarantine",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper"
+      ]
+    },
+    "table.authored": {
+      "rows": "1868723",
+      "parquetFiles": 128,
+      "contentHashSum": "3570960574607351170309",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/authored",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/author-paper",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/resolved-entities/work-clusters.tsv.gz"
+      ]
+    },
+    "table.affiliated_with_quarantine": {
+      "rows": "0",
+      "parquetFiles": 0,
+      "contentHashSum": "null",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/affiliated_with_quarantine",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution"
+      ]
+    },
+    "table.affiliated_with": {
+      "rows": "29215",
+      "parquetFiles": 4,
+      "contentHashSum": "2269953424585726330294",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/affiliated_with",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/enrichment-mention-institution",
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/institution"
+      ]
+    },
+    "table.possible_same": {
+      "rows": "124758",
+      "parquetFiles": 18,
+      "contentHashSum": "-633530846522811551131",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/possible_same",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/er-run/run=hmac-26c6edc1d5ebfe47f46e2f5b85a6243b/decisions/accepted"
+      ]
+    },
+    "table.coauthor_pair_quarantine": {
+      "rows": "0",
+      "parquetFiles": 0,
+      "contentHashSum": "null",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/coauthor_pair_quarantine",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate"
+      ]
+    },
+    "table.coauthor_pair_work": {
+      "rows": "3242672",
+      "parquetFiles": 26,
+      "contentHashSum": "-2306486542870726328569",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/coauthor_pair_work",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate"
+      ]
+    },
+    "table.coauthor_edge": {
+      "rows": "4555959",
+      "parquetFiles": 26,
+      "contentHashSum": "-11428211778656129051605",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/coauthor_edge",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate"
+      ]
+    },
+    "table.coauthor_supporting_work": {
+      "rows": "5642875",
+      "parquetFiles": 128,
+      "contentHashSum": "20034820005128556190780",
+      "uri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/tables/coauthor_supporting_work",
+      "mainInputs": [
+        "s3a://scholarchain-dev-emr-<account-redacted>/inputs/phase6/j09/run=hmac-be6dfe70ff4cdafdcbdf2e6417409e01/pair-candidate"
+      ]
+    },
+    "[true] cluster.assignedMentions": "942309",
+    "[true] cluster.summary": {
+      "researchers": "419446",
+      "singletons": "272224",
+      "largest": 252,
+      "phase5ClustersSplit": "0",
+      "mentionsMoved": "null",
+      "partsFromSplitClusters": "null"
+    },
+    "[true] cluster.sizeDistribution": [
+      {
+        "bucket": "1",
+        "clusters": "272224",
+        "members": "272224"
+      },
+      {
+        "bucket": "2",
+        "clusters": "67891",
+        "members": "135782"
+      },
+      {
+        "bucket": "3-5",
+        "clusters": "51542",
+        "members": "187307"
+      },
+      {
+        "bucket": "6-10",
+        "clusters": "17333",
+        "members": "128592"
+      },
+      {
+        "bucket": "11-20",
+        "clusters": "7241",
+        "members": "102733"
+      },
+      {
+        "bucket": "21-50",
+        "clusters": "2783",
+        "members": "82402"
+      },
+      {
+        "bucket": "51-100",
+        "clusters": "361",
+        "members": "23878"
+      },
+      {
+        "bucket": "101-300",
+        "clusters": "71",
+        "members": "9391"
+      }
+    ],
+    "[true] researcher.anchorKind": {
+      "mention-fallback-shared-anchor": 14502,
+      "orcid": 102671,
+      "mention-fallback-no-anchor": 139,
+      "source-author-key": 302134
+    },
+    "[true] researcher.invalidAnchors": "0",
+    "[true] authored.quarantineByReason": {},
+    "[true] authored.multipleSlotsOnOneSourceRecord": "7",
+    "[true] authored.severalSourceRecords": "11455",
+    "[true] work.researchersExceedLargestSourceTeam": "1001",
+    "[true] work.withoutAuthors": "11985",
+    "[true] possibleSame.byReason": [
+      {
+        "reason": "cross-phase5-cluster",
+        "sameResearcher": false,
+        "pairs": "33621"
+      }
+    ],
+    "[true] coauthor.selfPairsDropped": "8",
+    "[true] coauthor.selfPairsDropped.sameAuthorKey": "0",
+    "[true] coauthor.sourcePairsMapped": "1634334",
+    "[true] coauthor.nonSelfSourcePairs": "1634326",
+    "[true] coauthor.pairWorkRows": "1613172",
+    "[true] coauthor.duplicateSourcePairsAggregated": "21154",
+    "[true] coauthor.distinctPairsAllYears": "1261127",
+    "[true] coauthor.undatedPairWorkRowsExcluded": "0",
+    "[true] coauthor.undatedWorksExcluded": "0",
+    "[true] coauthor.longestResearcherWorkList": {
+      "researcherId": "res:fa538e035c343c75ca6998db03dd2589",
+      "works": "249"
+    },
+    "[true] authored.longestResearcherWorkList": {
+      "researcherId": "res:fa538e035c343c75ca6998db03dd2589",
+      "works": "249"
+    },
+    "[true] coauthor.edgesByWindow": [
+      {
+        "windowStart": 1000,
+        "windowEnd": 2027,
+        "edges": "1261127",
+        "maxJointPublicationCount": "146",
+        "sumJointPublicationCount": "1613172"
+      },
+      {
+        "windowStart": 2011,
+        "windowEnd": 2015,
+        "edges": "241004",
+        "maxJointPublicationCount": "38",
+        "sumJointPublicationCount": "295337"
+      },
+      {
+        "windowStart": 2016,
+        "windowEnd": 2020,
+        "edges": "339054",
+        "maxJointPublicationCount": "54",
+        "sumJointPublicationCount": "416592"
+      },
+      {
+        "windowStart": 2021,
+        "windowEnd": 2025,
+        "edges": "406140",
+        "maxJointPublicationCount": "59",
+        "sumJointPublicationCount": "481506"
+      }
+    ],
+    "provenance.inputRecordCountRecount": "14801474"
+  },
+  "invariants": [
+    {
+      "name": "core-decode-errors.decisions-accepted",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "decisions-accepted lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.decisions-conflict",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "decisions-conflict lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.author-mention",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "author-mention lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.author-paper",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "author-paper lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.work",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "work lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.team",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "team lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.pair-candidate",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "pair-candidate lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.venue",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "venue lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.topic",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "topic lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.institution",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "institution lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "core-decode-errors.enrichment-mention-institution",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "enrichment-mention-institution lines that core's codec rejects",
+      "examples": []
+    },
+    {
+      "name": "decision-path-rule",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "accepted decisions with zero or several path: entries, an unknown path, an unknown or mismatched kind, a non-ACCEPTED outcome, or a self pair",
+      "examples": []
+    },
+    {
+      "name": "conflict-decision-shape",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "conflict decisions that fail the path or kind rule",
+      "examples": []
+    },
+    {
+      "name": "mention-sets-equal",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "mentions in only one of researcher-clusters.tsv.gz and J09 author-mention",
+      "examples": []
+    },
+    {
+      "name": "mention-slot-agrees",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researcher-clusters rows whose source slot differs from the J09 mention",
+      "examples": []
+    },
+    {
+      "name": "mention-one-cluster",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "mentions listed in more than one Phase 5 cluster",
+      "examples": []
+    },
+    {
+      "name": "researcher-link-endpoints-exist",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "accepted researcher pairs whose mention is not in researcher-clusters",
+      "examples": []
+    },
+    {
+      "name": "conflict-pair-in-one-phase5-cluster",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researcher CONFLICT pairs that Phase 5 put in one cluster",
+      "examples": []
+    },
+    {
+      "name": "work-one-cluster",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "work IDs listed in more than one Phase 5 work cluster",
+      "examples": []
+    },
+    {
+      "name": "work-records-equal",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "source work records in only one of J09 work and work-clusters.tsv.gz",
+      "examples": []
+    },
+    {
+      "name": "work-id-unique",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "canonical work IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "work-link-endpoints-exist",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "accepted work pairs whose work ID is not in work-clusters",
+      "examples": []
+    },
+    {
+      "name": "venue-id-unique",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "venue IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "topic-id-unique",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "topic IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "institution-id-unique",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "institution IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "published-in-dangling",
+      "mode": "-",
+      "violations": "0",
+      "hard": false,
+      "result": "PASS",
+      "description": "PUBLISHED_IN rows whose venue is not a Venue node (quarantined)",
+      "examples": []
+    },
+    {
+      "name": "has-topic-dangling",
+      "mode": "-",
+      "violations": "0",
+      "hard": false,
+      "result": "PASS",
+      "description": "HAS_TOPIC rows whose topic is not a Topic node (quarantined)",
+      "examples": []
+    },
+    {
+      "name": "pairs-complete-vs-teams",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "|pair-candidate rows - sum over teams of n(n-1)/2|",
+      "examples": []
+    },
+    {
+      "name": "pairs-equal-author-paper-self-join",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "slot pairs in only one of J09 pair-candidate and the author-paper self-join on (source, sourceWorkKey)",
+      "examples": []
+    },
+    {
+      "name": "refined-spans-one-phase5-cluster",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "refined clusters that span two Phase 5 clusters",
+      "examples": []
+    },
+    {
+      "name": "researcher-id-unique",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researcher IDs shared by two refined clusters",
+      "examples": []
+    },
+    {
+      "name": "mention-assigned-once",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "mentions assigned to more than one researcher",
+      "examples": []
+    },
+    {
+      "name": "conflict-pair-shares-researcher",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researcher CONFLICT pairs whose two mentions resolve to one researcher",
+      "examples": []
+    },
+    {
+      "name": "mention-has-researcher",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "mentions without a researcher",
+      "examples": []
+    },
+    {
+      "name": "authored-quarantined",
+      "mode": "false",
+      "violations": "0",
+      "hard": false,
+      "result": "PASS",
+      "description": "author-paper rows quarantined because a node is missing",
+      "examples": []
+    },
+    {
+      "name": "authored-edge-id-unique",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "AUTHORED edge IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "authored-dangling",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "AUTHORED edges whose researcher or work node is missing",
+      "examples": []
+    },
+    {
+      "name": "coauthor-pairs-quarantined",
+      "mode": "false",
+      "violations": "0",
+      "hard": false,
+      "result": "PASS",
+      "description": "source pairs quarantined because a mention or work does not map",
+      "examples": []
+    },
+    {
+      "name": "coauthor-dangling",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges with an endpoint that is not a Researcher node",
+      "examples": []
+    },
+    {
+      "name": "coauthor-edge-id-unique",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edge IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "coauthor-core-contract",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges rejected by core CoauthorEdge.validateWithCap",
+      "examples": []
+    },
+    {
+      "name": "researcher-core-contract",
+      "mode": "false",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researchers rejected by core CanonicalResearcher validation",
+      "examples": []
+    },
+    {
+      "name": "refined-spans-one-phase5-cluster",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "refined clusters that span two Phase 5 clusters",
+      "examples": []
+    },
+    {
+      "name": "researcher-id-unique",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researcher IDs shared by two refined clusters",
+      "examples": []
+    },
+    {
+      "name": "mention-assigned-once",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "mentions assigned to more than one researcher",
+      "examples": []
+    },
+    {
+      "name": "phase5-clusters-reproduced",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "Phase 5 clusters that the full-mode components split (all intra-cluster accepts must reproduce them)",
+      "examples": []
+    },
+    {
+      "name": "conflict-pair-shares-researcher",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researcher CONFLICT pairs whose two mentions resolve to one researcher",
+      "examples": []
+    },
+    {
+      "name": "mention-has-researcher",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "mentions without a researcher",
+      "examples": []
+    },
+    {
+      "name": "authored-quarantined",
+      "mode": "true",
+      "violations": "0",
+      "hard": false,
+      "result": "PASS",
+      "description": "author-paper rows quarantined because a node is missing",
+      "examples": []
+    },
+    {
+      "name": "authored-edge-id-unique",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "AUTHORED edge IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "authored-dangling",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "AUTHORED edges whose researcher or work node is missing",
+      "examples": []
+    },
+    {
+      "name": "coauthor-pairs-quarantined",
+      "mode": "true",
+      "violations": "0",
+      "hard": false,
+      "result": "PASS",
+      "description": "source pairs quarantined because a mention or work does not map",
+      "examples": []
+    },
+    {
+      "name": "coauthor-dangling",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges with an endpoint that is not a Researcher node",
+      "examples": []
+    },
+    {
+      "name": "coauthor-edge-id-unique",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edge IDs that occur more than once",
+      "examples": []
+    },
+    {
+      "name": "coauthor-core-contract",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "coauthor edges rejected by core CoauthorEdge.validateWithCap",
+      "examples": []
+    },
+    {
+      "name": "researcher-core-contract",
+      "mode": "true",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "researchers rejected by core CanonicalResearcher validation",
+      "examples": []
+    },
+    {
+      "name": "provenance-inputs-declared",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "inputs the run read (recorded by the input ledger) that are missing from the declared inputUris",
+      "examples": []
+    },
+    {
+      "name": "provenance-inputs-read",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "declared inputUris the run never read",
+      "examples": []
+    },
+    {
+      "name": "provenance-input-uris-counted",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "declared record inputs with no independent recount",
+      "examples": []
+    },
+    {
+      "name": "provenance-checked-equals-recount",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "record inputs whose in-run checked count differs from a fresh recount from storage",
+      "examples": []
+    },
+    {
+      "name": "provenance-input-record-count",
+      "mode": "-",
+      "violations": "0",
+      "hard": true,
+      "result": "PASS",
+      "description": "written sidecars (read back) whose inputRecordCount differs from the independent recount, or whose inputUris differ from the declared list",
+      "examples": []
+    }
+  ],
+  "constructionGuards": [
+    {
+      "name": "coauthor-canonical-order",
+      "mode": "false",
+      "kind": "construction-guard",
+      "violations": "0",
+      "result": "PASS",
+      "whyItCannotFail": "Round 1: pairs are stored with least/greatest of the two IDs"
+    },
+    {
+      "name": "coauthor-canonical-order",
+      "mode": "true",
+      "kind": "construction-guard",
+      "violations": "0",
+      "result": "PASS",
+      "whyItCannotFail": "Round 1: pairs are stored with least/greatest of the two IDs"
+    }
+  ],
+  "joinAndExchangeOperators": {
+    "SortMergeJoin": 58,
+    "BroadcastHashJoin": 122,
+    "ShuffledHashJoin": 25118,
+    "BroadcastNestedLoopJoin": 0,
+    "CartesianProduct": 0,
+    "Exchange hashpartitioning": 82301,
+    "Exchange rangepartitioning": 30,
+    "Exchange SinglePartition": 402,
+    "BroadcastExchange": 122
+  },
+  "stageMetricsUri": "s3a://scholarchain-dev-emr-<account-redacted>/pipeline/dev/a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a/a01/round-1/stage-metrics.tsv",
+  "longestStageMs": "84039",
+  "totalShuffleReadBytes": "17868179866",
+  "totalShuffleWriteBytes": "17395039076"
+}

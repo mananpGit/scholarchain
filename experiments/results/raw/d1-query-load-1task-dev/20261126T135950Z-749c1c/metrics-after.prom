@@ -1,0 +1,43 @@
+# TYPE scholarchain_http_request_millis_total counter
+scholarchain_http_request_millis_total{route="GET /healthz"} 16
+scholarchain_http_request_millis_total{route="GET /metrics"} 17
+scholarchain_http_request_millis_total{route="GET /readyz"} 13
+scholarchain_http_request_millis_total{route="GET /v1/explain/:queryId"} 37
+scholarchain_http_request_millis_total{route="GET /v1/graph/nodes/:nodeId"} 714
+scholarchain_http_request_millis_total{route="GET /v1/jobs/:jobId"} 35
+scholarchain_http_request_millis_total{route="GET /v1/jobs/:jobId/result"} 244
+scholarchain_http_request_millis_total{route="POST /v1/query"} 299994
+scholarchain_http_request_millis_total{route="unmatched"} 9
+# TYPE scholarchain_http_requests_total counter
+scholarchain_http_requests_total{route="GET /healthz",status="200"} 2
+scholarchain_http_requests_total{route="GET /metrics",status="200"} 3
+scholarchain_http_requests_total{route="GET /readyz",status="200"} 3
+scholarchain_http_requests_total{route="GET /v1/explain/:queryId",status="200"} 60
+scholarchain_http_requests_total{route="GET /v1/graph/nodes/:nodeId",status="200"} 2
+scholarchain_http_requests_total{route="GET /v1/jobs/:jobId",status="200"} 60
+scholarchain_http_requests_total{route="GET /v1/jobs/:jobId",status="404"} 2
+scholarchain_http_requests_total{route="GET /v1/jobs/:jobId/result",status="200"} 59
+scholarchain_http_requests_total{route="GET /v1/jobs/:jobId/result",status="202"} 281
+scholarchain_http_requests_total{route="POST /v1/query",status="200"} 1
+scholarchain_http_requests_total{route="POST /v1/query",status="202"} 59
+scholarchain_http_requests_total{route="POST /v1/query",status="400"} 2
+scholarchain_http_requests_total{route="POST /v1/query",status="401"} 4
+scholarchain_http_requests_total{route="unmatched",status="404"} 4
+# TYPE scholarchain_jobs_finished_total counter
+scholarchain_jobs_finished_total{state="SUCCEEDED"} 60
+# TYPE scholarchain_jobs_submitted_total counter
+scholarchain_jobs_submitted_total 60
+# TYPE scholarchain_circuit_breaker_open gauge
+scholarchain_circuit_breaker_open{breaker="graph"} 0
+scholarchain_circuit_breaker_open{breaker="query"} 0
+# TYPE scholarchain_circuit_breaker_opened_total gauge
+scholarchain_circuit_breaker_opened_total{breaker="graph"} 0
+scholarchain_circuit_breaker_opened_total{breaker="query"} 0
+# TYPE scholarchain_evidence_items gauge
+scholarchain_evidence_items 16
+# TYPE scholarchain_jobs_queued gauge
+scholarchain_jobs_queued 0
+# TYPE scholarchain_jobs_retained gauge
+scholarchain_jobs_retained 60
+# TYPE scholarchain_jobs_running gauge
+scholarchain_jobs_running 0

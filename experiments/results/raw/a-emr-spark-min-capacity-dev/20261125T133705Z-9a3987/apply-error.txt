@@ -1,0 +1,2 @@
+pbpaste > "$TMPDIR/apply-error.txt"
+python3 experiments/collectors/redact.py --in "$TMPDIR/apply-error.txt" --out "$HOME/scholarchain-data/experiments/a-emr-spark-min-capacity-dev/20261125T133704Z/output/raw/a-emr-spark-min-capacity-dev/20261125T133705Z-9a3987/apply-error.txt" --redact-literal "$SCHOLARCHAIN_REDACT_LITERALS"

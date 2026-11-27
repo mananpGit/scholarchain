@@ -1,0 +1,27 @@
+{
+  "dimension": "JobFlowId",
+  "metric_names": [
+    "AppsCompleted",
+    "AppsPending",
+    "AppsRunning",
+    "AutoTerminationIsClusterIdle",
+    "ContainerAllocated",
+    "ContainerPending",
+    "ContainerPendingRatio",
+    "IsIdle",
+    "MRActiveNodes",
+    "MemoryAvailableMB",
+    "OnClusterUIRequests",
+    "TotalNotebookKernels",
+    "YARNMemoryAvailablePercentage",
+    "YarnContainersTotalMemoryGBSeconds",
+    "YarnContainersTotalVCPUSeconds",
+    "YarnContainersUsedMemoryGBSeconds",
+    "YarnContainersUsedVCPUSeconds",
+    "YarnNodesTotalMemoryGBSeconds",
+    "YarnNodesTotalVCPUSeconds",
+    "YarnNodesUsedMemoryGBSeconds",
+    "YarnNodesUsedVCPUSeconds"
+  ],
+  "namespace": "AWS/ElasticMapReduce"
+}
