@@ -563,7 +563,7 @@ variable "emr_task_instance_type" {
 }
 
 variable "emr_max_task_units" {
-  description = "COSTS MONEY. Upper bound of On-Demand task nodes managed scaling may add on top of the core nodes (no Spot: a lost node would lose localCheckpoint blocks). 0 removes the task fleet and the managed scaling policy (EMR refuses a maximum equal to the minimum). Default 1 (about 0.48 USD per hour at m5.2xlarge, estimate)."
+  description = "COSTS MONEY. Upper bound of On-Demand task units on top of the core nodes (no Spot: a lost node would lose localCheckpoint blocks). When > 0 the task fleet starts at 1 unit (EMR refuses a fleet whose targets are both 0, InstanceFleetConfig) and managed scaling, minimum = core units, is expected to release the idle unit; every task-node hour is billed. 0 removes the task fleet and the managed scaling policy (EMR refuses a maximum equal to the minimum). Default 1 (about 0.48 USD per hour at m5.2xlarge, estimate)."
   type        = number
   default     = 1
 
@@ -574,7 +574,7 @@ variable "emr_max_task_units" {
 }
 
 variable "emr_idle_timeout_seconds" {
-  description = "Auto-termination after this many idle seconds (no running step or YARN application). Does not fire while a step hangs; emr_max_lifetime_minutes covers that. Phase 6 used 15 minutes."
+  description = "Auto-termination after this many idle seconds, idle as EMR defines it (Management Guide emr-auto-termination-policy.html: no active YARN application, HDFS use under 10%, no notebook or application-UI connection, no pending step). Measured in Phase 15 A version 2 (cloudwatch-emr.json): IsIdle stayed 1 from Ready (17:00:13) to 17:10 although command-runner steps ran 17:04:31-17:04:46, and went to 0 only after a Spark step started (17:10:36), so short command-runner steps do not reset the clock and it effectively starts at Ready. Does not fire while a step hangs; emr_max_lifetime_minutes covers that. Default 900 (Phase 6 used 15 minutes); B version 2 sets 1800 in tfvars (human decision, README B history). API range 60-604800."
   type        = number
   default     = 900
 
@@ -585,7 +585,7 @@ variable "emr_idle_timeout_seconds" {
 }
 
 variable "emr_max_lifetime_minutes" {
-  description = "HARD cluster lifetime. The bootstrap action schedules a power-off of every node this many minutes after that node bootstraps, so a hung step or a forgotten cluster cannot run overnight. Cluster creation fails if the timer cannot be scheduled. Default 130: about 2.9 USD for the Phase 6 shape and about 3.9 USD with one task node held the whole time (estimates). Experiments A and B set 150 in tfvars (human decision, Phase 15), with cost ceilings of 4.0 USD for A and 5.5 USD for B."
+  description = "HARD cluster lifetime. The bootstrap action schedules a power-off of every node this many minutes after that node bootstraps, so a hung step or a forgotten cluster cannot run overnight. Cluster creation fails if the timer cannot be scheduled. Default 130: about 2.9 USD for the Phase 6 shape and about 3.9 USD with one task node held the whole time (estimates). Experiments A and B set 150 in tfvars (human decision, Phase 15), with cost ceilings of 4.0 USD for A and 6.0 USD for B version 2."
   type        = number
   default     = 130
 

@@ -22,6 +22,21 @@ Definitions:
   scale_out_ready_s    pending signal -> ReadyDateTime of the first TASK instance
   scale_in_request_s   end of the step that held the task node -> TASK requested back to 0
   scale_in_release_s   same start -> EndDateTime of that TASK instance
+  TASK fleet starting at 1 (B version 2; detected when the first TASK sample has requested or
+  provisioned > 0, or a TASK instance was created before round 1 was submitted): the first
+  decrease is the INITIAL scale-in and the first task instance is the STARTING node. Then
+  initial_scale_in = apply-complete proxy (first sample with the TASK fleet and the scaling
+  compute limits) -> TASK provisioned 0 (also -> requested 0 and -> starting node end), censored
+  at round-1 submit if not reached; an end point first seen after round-1 submit (even within the
+  gate's sample tolerance) is null with the reason, so it never includes round-1 time; the four delays above come from the first cycle after round 1
+  is submitted (cycles_after_round1_submit lists every cycle). Round-1 gate outcome: the
+  'result:' line of gate-notes.txt (written by the gate in every case: 'passed' or 'bound hit:
+  prepare+10 | ready+25 | lifetime') is authoritative when present; otherwise it is inferred from
+  the samples, passed when TASK provisioned is 0 at or before round-1 submit + one sample
+  interval (the human may submit after seeing provisioned 0 but before the collector's next
+  sample). If the bound was hit, or the outcome cannot be determined, the four delays are null
+  with the reason. A fleet starting at 0 (A, B version 1) or with no TASK fleet (A) keeps the
+  definitions above unchanged.
   sample resolution    sample_interval_seconds (requested times are sample times, not API events)
 Per round (from evidence/<attempt>/<round>/run-manifest.json and stage-metrics.tsv, written by the
 Spark runners): status, runtime (startedAt -> finishedAt), step duration (EMR step timeline),
@@ -39,9 +54,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import gzip
 import io
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -95,7 +112,231 @@ def step_table(steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
-def scaling_events(cap: List[Dict[str, Any]], instances: List[Dict[str, Any]], fleets: List[Dict[str, Any]], steps: List[Dict[str, Any]], cw: Any) -> Dict[str, Any]:
+def _round1_submit(steps: List[Dict[str, Any]]):
+    """Submission time of the round-1 step (EMR step CreationDateTime; StartDateTime if absent)."""
+    r1 = [s for s in steps if str(s.get("name", "")).endswith("-round-1")]
+    ts = [S.parse_ts(s.get("created")) or S.parse_ts(s.get("started")) for s in r1]
+    ts = [t for t in ts if t]
+    return min(ts) if ts else None
+
+
+def task_starts_at_one(cap: List[Dict[str, Any]], tinst: List[Dict[str, Any]], steps: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """B version 2 detection: the TASK fleet started at 1 unit when its first sample shows
+    requested or provisioned > 0, or when a TASK instance was created before round 1 was
+    submitted (the starting node released before the collector first saw the fleet). A run
+    whose TASK fleet starts at 0 (A has no TASK fleet; B version 1) is neither."""
+    first = next((r for r in cap if r.get("task_requested") is not None or r.get("task_provisioned") is not None), None)
+    by_sample = bool(first) and ((first.get("task_requested") or 0) > 0 or (first.get("task_provisioned") or 0) > 0)
+    r1 = _round1_submit(steps)
+    early = [i for i in tinst if S.parse_ts(i.get("created")) and r1 and S.parse_ts(i.get("created")) < r1]
+    return {"starts_at_one": by_sample or bool(early), "by_first_sample": by_sample, "task_instance_before_round1": bool(early),
+            "first_task_sample_utc": first.get("t_utc") if first else None}
+
+
+def _holder(steps: List[Dict[str, Any]], ready):
+    """The step that held the task node: the one running when the node became ready, else the
+    first step that ended after that moment."""
+    if not ready:
+        return None
+    timed = [(S.parse_ts(s.get("started")), S.parse_ts(s.get("ended")), s) for s in steps]
+    timed = sorted([x for x in timed if x[0] and x[1]], key=lambda x: x[0])
+    h = next((s for st, en, s in timed if st <= ready <= en), None)
+    return h if h is not None else next((s for st, en, s in timed if en >= ready), None)
+
+
+GATE_RESULT = re.compile(r"^\s*result\s*:\s*(.*?)\s*$", re.IGNORECASE)
+GATE_BOUND = re.compile(r"^bound hit\s*:\s*(prepare\+10|ready\+25|lifetime)$")
+
+
+def read_gate_notes(raw: Optional[Path]) -> Optional[Dict[str, Any]]:
+    """The round-1 gate's gate-notes.txt (B version 2, operator_commands 6c), or None when absent.
+    Only the 'result:' line is parsed: 'passed', or 'bound hit: prepare+10 | ready+25 | lifetime'.
+    The note's free text is never copied into derived outputs."""
+    p = raw / "gate-notes.txt" if raw else None
+    if p is None or not p.is_file():
+        return None
+    try:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return {"result": None, "bound": None, "parse": "unreadable"}
+    found = [m.group(1).lower() for m in (GATE_RESULT.match(x) for x in lines) if m]
+    if len(found) != 1:
+        return {"result": None, "bound": None, "parse": "no result line" if not found else "more than one result line"}
+    if found[0] == "passed":
+        return {"result": "passed", "bound": None, "parse": "ok"}
+    m = GATE_BOUND.match(found[0])
+    if m:
+        return {"result": "bound hit", "bound": m.group(1), "parse": "ok"}
+    return {"result": None, "bound": None, "parse": "unrecognised result line"}
+
+
+def scaling_events_start1(cap, tinst, steps, pending, ev, samples, raw: Optional[Path], start: Dict[str, Any], interval: float = 30.0) -> Dict[str, Any]:
+    """Version 2 (TASK fleet starts at 1 unit). The first decrease is the INITIAL scale-in and the
+    first task instance is the STARTING node, so neither is used for the scale-out and scale-in
+    delays. Those come from the cycles that start after round 1 is submitted. If the round-1 gate
+    bound was hit (gate-notes.txt in the raw run, or TASK provisioned never 0 before round-1
+    submit), round 1's delays are null with the reason; later cycles are listed as usual.
+
+    Invariant of initial_scale_in: observed is True only when provisioned_0_s is reported (a
+    number). Every branch that leaves provisioned_0_s null sets observed False, including the
+    left-censored branch (left_censored True: released before the collector first saw the fleet)."""
+    ev["task_start_mode"] = "starts_at_1"
+    ev["task_start_detection"] = start
+    r1_submit = _round1_submit(steps)
+    ev["round1_submit_utc"] = r1_submit.isoformat() if r1_submit else None
+    # Apply-complete proxy: first sample with the TASK fleet AND the scaling compute limits present.
+    proxy = None
+    for s in samples:
+        if s.get("kind") != "sample":
+            continue
+        has_task = any(f.get("type") == "TASK" for f in s.get("fleets") or [])
+        if has_task and s.get("managed_scaling"):
+            proxy = S.parse_ts(s.get("t_utc"))
+            break
+    ev["apply_complete_proxy_utc"] = proxy.isoformat() if proxy else None
+    starting = tinst[0] if tinst and (not r1_submit or (S.parse_ts(tinst[0].get("created")) and S.parse_ts(tinst[0].get("created")) < r1_submit)) else None
+    ev["starting_task_instance"] = {k: starting.get(k) for k in ("id", "created", "ready", "ended")} if starting else None
+    s_end = S.parse_ts(starting.get("ended")) if starting else None
+    s_created = S.parse_ts(starting.get("created")) if starting else None
+    def first_at(col: str, lower) -> Any:
+        return next((S.parse_ts(r["t_utc"]) for r in cap if S.parse_ts(r["t_utc"]) and (lower is None or S.parse_ts(r["t_utc"]) >= lower)
+                     and r.get(col) == 0), None)
+
+    # From the proxy on when there is one; without a proxy the TASK samples alone still show the
+    # gate outcome (the initial scale-in delay then has no start and is not observed).
+    prov0 = first_at("task_provisioned", proxy)
+    req0 = first_at("task_requested", proxy)
+    task_sampled = any(r.get("task_provisioned") is not None for r in cap)
+    tol = dt.timedelta(seconds=float(interval))
+    deadline = r1_submit + tol if r1_submit else None
+    released_by_samples = bool(prov0) and (deadline is None or prov0 <= deadline)
+    notes = read_gate_notes(raw)
+    gate: Dict[str, Any] = {"gate_notes_present": notes is not None, "gate_notes_result": (notes or {}).get("result"),
+                            "gate_notes_bound": (notes or {}).get("bound"), "gate_notes_parse": (notes or {}).get("parse"),
+                            "sample_tolerance_s": float(interval),
+                            "samples_task_provisioned_0_utc": prov0.isoformat() if prov0 else None,
+                            "samples_released_by_round1_submit_plus_tolerance": released_by_samples if task_sampled and r1_submit else None}
+    if notes is not None and notes.get("result") in ("passed", "bound hit"):
+        bound_hit: Optional[bool] = notes["result"] == "bound hit"
+        gate["source"] = "gate-notes.txt result line (authoritative)"
+        gate["reason"] = "gate-notes.txt: " + ("passed" if not bound_hit else "bound hit: " + str(notes.get("bound")))
+        gate["samples_agree"] = (released_by_samples == (not bound_hit)) if task_sampled and r1_submit else None
+    elif r1_submit is None:
+        bound_hit = False
+        gate["source"] = "none"
+        gate["reason"] = "no round-1 step found: no round-1 gate to evaluate"
+    elif not task_sampled:
+        bound_hit = None
+        gate["source"] = "none"
+        gate["reason"] = "gate outcome unknown: no TASK fleet sample and no gate-notes.txt result line"
+    else:
+        bound_hit = not released_by_samples
+        gate["source"] = "samples (no gate-notes.txt result line; tolerance one sample interval)"
+        why = (f"TASK provisioned 0 at {prov0.isoformat()}, at or before round-1 submit + {float(interval):g} s" if released_by_samples else
+               f"TASK provisioned not 0 by round-1 submit + {float(interval):g} s")
+        gate["reason"] = why + ("" if proxy else "; no apply-complete proxy sample (scaling compute limits never seen with the TASK fleet), TASK samples used without it")
+    gate["bound_hit"] = bound_hit
+    ev["round1_gate"] = gate
+    isi: Dict[str, Any] = {"definition": "apply-complete proxy (first sample with the TASK fleet and the scaling compute limits) -> TASK provisioned 0",
+                           "left_censored": False}
+    if bound_hit is False and r1_submit is not None and proxy and prov0 and not start.get("by_first_sample"):
+        # Detected only by a TASK instance created before round 1: the first TASK sample already
+        # shows 0, so the release happened before the collector first saw the fleet. No delay is
+        # reported, so observed is False (invariant: observed only with provisioned_0_s).
+        isi.update(provisioned_0_s=None, requested_0_s=None, starting_instance_end_s=None, observed=False, censored_at_utc=None, left_censored=True,
+                   reason="TASK provisioned already 0 at the first TASK sample: released before the collector first saw the fleet (left-censored; no delay)")
+    elif bound_hit is False and proxy and prov0:
+        # Review finding m-c (human decision): the initial scale-in never includes round-1 time.
+        # Each end point counts only if it is at or before round-1 submit itself (not submit plus
+        # the sample tolerance: a sample after submit would add up to one interval of round 1 to
+        # the delay). A later end point is not observed (null) and the reason names it; the gate
+        # outcome is unaffected (round1_gate keeps the tolerance and the samples' view).
+        def before_r1(x):
+            return bool(x) and (r1_submit is None or x <= r1_submit)
+        late = [n for n, x in (("TASK provisioned 0", prov0), ("TASK requested 0", req0), ("starting node end", s_end)) if x and not before_r1(x)]
+        isi.update(provisioned_0_s=_secs(proxy, prov0) if before_r1(prov0) else None,
+                   requested_0_s=_secs(proxy, req0) if before_r1(req0) else None,
+                   starting_instance_end_s=_secs(proxy, s_end) if before_r1(s_end) else None,
+                   observed=before_r1(prov0), censored_at_utc=None)
+        if late:
+            isi["reason"] = ("not observed before round-1 submit (" + r1_submit.isoformat() + "): " + ", ".join(late) +
+                             " first seen after it, so that delay would include round-1 time and is null; round-1 gate per " + gate["source"])
+    elif bound_hit is False and not proxy:
+        isi.update(provisioned_0_s=None, requested_0_s=None, starting_instance_end_s=None, observed=False, censored_at_utc=None,
+                   reason="no apply-complete proxy sample (TASK fleet and scaling compute limits never both present): the initial scale-in has no start time")
+    elif bound_hit is False:
+        isi.update(provisioned_0_s=None, requested_0_s=None, starting_instance_end_s=None, observed=False, censored_at_utc=None,
+                   reason="round-1 gate passed per gate-notes.txt, but no sample shows TASK provisioned 0")
+    elif bound_hit is None:
+        isi.update(provisioned_0_s=None, requested_0_s=None, starting_instance_end_s=None, observed=False, censored_at_utc=None,
+                   reason=gate["reason"])
+    else:
+        isi.update(provisioned_0_s=None, requested_0_s=None, starting_instance_end_s=None, observed=False,
+                   censored_at_utc=r1_submit.isoformat() if r1_submit else None,
+                   reason="round-1 gate bound hit (" + gate["reason"] + "): starting unit not released before round-1 submit (censored at round-1 submit)")
+    isi["starting_instance_lifetime_s"] = _secs(s_created, s_end) if s_created and s_end else None
+    ev["initial_scale_in"] = isi
+    # Cycles after round-1 submit: each rise of TASK requested, the next fall, the first new task
+    # instance created in that window, the first ContainerPending > 0 since the previous boundary.
+    cycles = []
+    boundary = r1_submit
+    others = [i for i in tinst if i is not starting]
+    for t_ in ev["transitions"]:
+        tt = S.parse_ts(t_["t_utc"])
+        if not tt or (boundary and tt < boundary) or (t_["task_requested_to"] or 0) <= (t_["task_requested_from"] or 0):
+            continue
+        down = next((S.parse_ts(d["t_utc"]) for d in ev["transitions"] if S.parse_ts(d["t_utc"]) and S.parse_ts(d["t_utc"]) > tt
+                     and (d["task_requested_to"] or 0) < (d["task_requested_from"] or 0)), None)
+        inst = next((i for i in others if S.parse_ts(i.get("created")) and (boundary is None or S.parse_ts(i.get("created")) >= boundary)
+                     and (down is None or S.parse_ts(i.get("created")) <= down)), None)
+        # The pending signal must fall inside the step that was running when TASK requested rose
+        # (the latest step started at or before the rise), and after the previous boundary.
+        st_before = [S.parse_ts(s.get("started")) for s in steps if S.parse_ts(s.get("started")) and S.parse_ts(s.get("started")) <= tt]
+        lower = max([x for x in (boundary, max(st_before) if st_before else None) if x], default=None)
+        pend = next((pt for pt, v in sorted(pending, key=lambda x: x[0]) if v and v > 0 and (lower is None or pt >= lower) and pt <= tt), None)
+        ready = S.parse_ts(inst.get("ready")) if inst else None
+        ended = S.parse_ts(inst.get("ended")) if inst else None
+        h = _holder(steps, ready)
+        hold_end = S.parse_ts(h.get("ended")) if h else None
+        cycles.append({"up_utc": tt.isoformat(), "down_utc": down.isoformat() if down else None, "task_instance": inst.get("id") if inst else None,
+                       "pending_utc": pend.isoformat() if pend else None, "holding_step": h.get("name") if h else None,
+                       "scale_out_request_s": _secs(pend, tt), "scale_out_ready_s": _secs(pend, ready),
+                       "scale_in_request_s": _secs(hold_end, down) if down and hold_end and down >= hold_end else None,
+                       "scale_in_release_s": _secs(hold_end, ended) if ended and hold_end and ended >= hold_end else None})
+        boundary = down or tt
+    ev["cycles_after_round1_submit"] = cycles
+    first = cycles[0] if cycles and bound_hit is False else None
+    for k in ("scale_out_request_s", "scale_out_ready_s", "scale_in_request_s", "scale_in_release_s"):
+        ev[k] = first.get(k) if first else None
+    ev["holding_step"] = first.get("holding_step") if first else None
+    ev["scale_out_observed"] = bool(cycles)
+    ev["round1_scale_out"] = ("null: round-1 gate bound hit, the starting task node was still present at round-1 submit, so round 1 is not a scale-out test"
+                              if bound_hit else
+                              ("null: round-1 gate outcome unknown (" + gate["reason"] + ")") if bound_hit is None else
+                              ("first cycle after round-1 submit" if cycles else "null: no TASK requested rise after round-1 submit"))
+    ev["first_container_pending_utc"] = first.get("pending_utc") if first else None
+    ev["notes"] = []
+    if not pending:
+        ev["notes"].append("ContainerPending not available in cloudwatch-emr.json (metric absent or not collected)")
+    ev["notes"].append("version 2: TASK fleet started at 1 unit; the first decrease is the initial scale-in and the first task instance is the starting node; "
+                       "the scale-out and scale-in delays use the first cycle after round-1 submit (cycles_after_round1_submit lists every cycle)")
+    if bound_hit:
+        ev["notes"].append("round-1 gate bound hit: summary delays are null (round 1 is a null scale-out); later cycles are in cycles_after_round1_submit")
+    if bound_hit is None:
+        ev["notes"].append("round-1 gate outcome unknown: summary delays are null; cycles are in cycles_after_round1_submit")
+    if gate.get("samples_agree") is False:
+        ev["notes"].append("gate-notes.txt result and the samples disagree (the note is used; both are reported in round1_gate)")
+    if notes is not None and notes.get("result") is None:
+        ev["notes"].append(f"gate-notes.txt present but its result line could not be used ({notes.get('parse')}); outcome inferred from the samples")
+    if not cycles:
+        ev["notes"].append("TASK requested capacity never rose after round-1 submit: no scale-out observed")
+    if r1_submit is None:
+        ev["notes"].append("no round-1 step found: cycles counted from the start of the samples")
+    return ev
+
+
+def scaling_events(cap: List[Dict[str, Any]], instances: List[Dict[str, Any]], fleets: List[Dict[str, Any]], steps: List[Dict[str, Any]], cw: Any,
+                   samples: Optional[List[Dict[str, Any]]] = None, raw: Optional[Path] = None, interval: float = 30.0) -> Dict[str, Any]:
     ev: Dict[str, Any] = {"transitions": []}
     prev = None
     for r in cap:
@@ -113,6 +354,10 @@ def scaling_events(cap: List[Dict[str, Any]], instances: List[Dict[str, Any]], f
             pending = [(S.parse_ts(p["t"]), p["v"]) for p in res.get("points", [])]
     first_pending = next((t for t, v in sorted(pending, key=lambda x: x[0]) if v and v > 0), None)
     ev["first_container_pending_utc"] = first_pending.isoformat() if first_pending else None
+    start = task_starts_at_one(cap, tinst, steps)
+    if start["starts_at_one"]:
+        return scaling_events_start1(cap, tinst, steps, pending, ev, samples or [], raw, start, interval)
+    ev["task_start_mode"] = "starts_at_0"
     up = next((S.parse_ts(t["t_utc"]) for t in ev["transitions"] if (t["task_requested_to"] or 0) > (t["task_requested_from"] or 0)), None)
     down = next((S.parse_ts(t["t_utc"]) for t in ev["transitions"] if (t["task_requested_to"] or 0) < (t["task_requested_from"] or 0)), None)
     ready = S.parse_ts(tinst[0].get("ready")) if tinst else None
@@ -242,8 +487,6 @@ def eventlog_failures(raw: Path, steps: List[Dict[str, Any]]) -> Dict[str, Dict[
         if app_start is None:
             UNREADABLE.append(str(p.relative_to(raw)) + " (no SparkListenerApplicationStart)")
             continue
-        import datetime as dt
-
         t = dt.datetime.fromtimestamp(app_start / 1000.0, dt.timezone.utc)
         for s in steps:
             st, en = S.parse_ts(s.get("started")), S.parse_ts(s.get("ended"))
@@ -331,7 +574,8 @@ def derive(raw: Path, out: Path) -> Dict[str, Any]:
         steps = last.get("steps") or []
     UNREADABLE.clear()
     cap = capacity_rows(samples)
-    ev = scaling_events(cap, instances, fleets, steps, cw)
+    interval = _num((meta.get("parameters") or {}).get("sample_interval_seconds")) or 30.0  # gate tolerance: one sample interval
+    ev = scaling_events(cap, instances, fleets, steps, cw, samples, raw, interval)
     rounds = round_metrics(raw, steps)
     ref = (meta.get("parameters") or {}).get("phase6_emr_reference") or {}
     for r in rounds:

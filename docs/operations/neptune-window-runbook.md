@@ -4,15 +4,18 @@
 commit, plan, apply, image build or push, roll, upload, load, Session Manager session, experiment
 run, task stop, video recording, publish, or teardown.
 
-Scope: the Phase 15 run window against the dev runtime stack. The API service, ingress and NAT are
-on from the turn-on at Z to teardown. Neptune and the temporary loader host are on only in the
-Neptune window. Ceiling: 5 USD combined for Neptune, NAT, the service and the loader host
-(human-approved; D1, D2 and F manifests, "preconditions"). Model (LLM) cost is budgeted separately
-in each manifest (`resource_limits.est_model_cost_cap_usd`).
+Scope: the Phase 15 run window against the dev runtime stack. Neptune and the temporary loader
+host are on only in the Neptune window (Thursday). The API service, ingress and NAT are on from
+the turn-on at Z; this week they stay on overnight after Thursday's P10T-i and go off at Friday's
+P15-i, after B version 2 (section 7; README:582-586). Ceiling: 5 USD combined for Neptune, NAT,
+the service and the loader host (human-approved; D1, D2 and F manifests, "preconditions"); the
+overnight keep: section 8. Model (LLM) cost is budgeted separately in each manifest
+(`resource_limits.est_model_cost_cap_usd`).
 
 Plan expectations for every apply in this window are in the runtime README,
 [`infra/terraform/runtime/README.md`](../../infra/terraform/runtime/README.md), section "Expected
-plan counts", subsection "Phase 15 run-window applies, dev" (rows P1 to P10; derived from source,
+plan counts", subsection "Phase 15 run-window applies, dev" (rows P1 to P11, including the
+this-week teardown rows P10T-i, P10T-ii, P15-i and P15-ii; README:594-614; derived from source,
 not from a real plan).
 
 Human decisions applied:
@@ -30,12 +33,18 @@ Human decisions applied:
 - F1 (c): no final Neptune snapshot at teardown, intended; the graph is rebuilt from the load files.
 - Order: turn-on at Z; A (EMR on, EMR off); B (EMR on, EMR off); H; Neptune-on apply; D1, then D2
   (restore max capacity 1 and CPU target 60, confirm running = 1), then F; demo video; teardown.
+  This week (human schedule decision; README:582-586): Thursday P6, D1, D2 (P7, P8), F, video,
+  then P9 -> P10T-i (Neptune off; ingress, service and NAT kept overnight) -> roll -> smoke -> P11
+  (section 7.2). Friday: P4 -> B version 2 -> P5 -> P11 -> P15-i -> P11 (section 7.3a).
 - Option (i): no commit from the image build at Z to the end of the whole run window. Raw and
-  redacted results stay in the data root; one publish commit follows the window (section 10).
+  redacted results stay in the data root; one publish commit follows the window (section 10;
+  this week: see section 10, This week).
   Amended by human decision (Phase 15): the human accepted fix commits during the window
   (67ae57a, the EMR service-role fix, and the A fix), so HEAD is no longer Z (steps 1.2 and 4.1a).
-- After each EMR run only enable_emr is turned off; Neptune, the loader host (if still on), the
-  service, ingress and NAT are switched off at teardown (section 7). create_emr_bucket stays true.
+- After each EMR run only enable_emr is turned off. Neptune and the loader host (if still on) go
+  off at Thursday's P10T-i (section 7.2); the service, ingress and NAT go off at Friday's P15-i,
+  after B version 2's P5 and its drift check (section 7.3a; README:609). create_emr_bucket stays
+  true.
 
 Run-window experiments: A (a-emr-spark-min-capacity-dev), B (b-emr-spark-scaleout-dev),
 H (h-hadoop-local-export, `experiments/manifests/h-hadoop-local-export.json`, a local run),
@@ -49,19 +58,19 @@ D1 (d1-query-load-1task-dev), D2 (d2-scaling-observation-dev), F (f-task-recover
   runners, docs). The tree is clean after it.
 - Approval commit Z: approves A, B, H, D1, D2 and F together, each approval block naming X
   (each manifest's operator step "0 approval and image (once, for all six manifests)";
-  `scripts/run-experiment.sh:25-41`).
+  `scripts/run-experiment.sh:26-43`).
 - `modules/`, `project/`, `build.sbt` and `packaging/` are unchanged between each manifest's
   git_commit_under_test and Z: the runners accept a deployed image built at Z only then
   (`experiments/collectors/sc_exp.py`, `same_production_code` and `PRODUCTION_PATHS`, about lines
   417-439, called from `preflight` at about lines 557-559 and 602-606; the runner makes the same
-  comparison, `scripts/run-experiment.sh` about lines 182-190).
+  comparison, `scripts/run-experiment.sh` about lines 186-197, the diff at :188).
 
 **1.2** No-commit rule (option (i)): no commit between the image build at Z and the end of the
 whole window, amended by human decision (Phase 15): the human accepted fix commits during the
 window (67ae57a, the EMR service-role fix, and the A fix), so HEAD is no longer Z.
 `deploy.sh --phase roll` requires image_tag == HEAD (`deploy.sh:315`), so the Neptune window first
 pushes an image at the then-current HEAD (step 4.1a). The runner
-keeps raw results in the data root (`scripts/run-experiment.sh:62-69`), so the tree stays clean
+keeps raw results in the data root (`scripts/run-experiment.sh:68-75`), so the tree stays clean
 for every run and every in-window plan (`plan.sh:93-95`).
 
 **1.3** tfvars keys in `infra/terraform/runtime/env/dev.tfvars` (human only; git-ignored, so
@@ -345,7 +354,7 @@ inject step once per repetition after READY FOR INJECTION, derive, reproduction.
 **6.4** Demo video (human only; placement: human decision): after F and before teardown, while
 Neptune and the service are still on.
 
-## 7. Teardown (the same day)
+## 7. Teardown (Neptune the same day; this week service, ingress and NAT on Friday)
 
 **7.1** Apply 1: dev.tfvars neptune_deletion_protection = false; plan; expected: README row P9 (one
 in-place change of aws_neptune_cluster.this[0]: deletion_protection true -> false,
@@ -353,19 +362,86 @@ skip_final_snapshot false -> true, backup_retention_period 7 -> 1); apply. As in
 (F1 (c)), the removal in 7.2 takes no final snapshot; the graph is rebuilt from the load files
 if needed (neptune.tf header).
 
-**7.2** Apply 2: enable_neptune = false, enable_neptune_loader_host = false (if still on),
-enable_service = false, enable_ingress = false, enable_nat = false (image_tag and
-create_emr_bucket kept). NAT can go off only together with the service (ecs.tf precondition).
-Plan:
+**7.2** Apply 2. Which README row applies depends on what runs after the window (README
+"Phase 15 run-window applies, dev", lead-in, README:580-592). Row and line references below are
+to `infra/terraform/runtime/README.md`.
 
-```
-infra/scripts/deploy/plan.sh --env dev --accept-destroy 'aws_neptune_cluster.this[0]' --accept-destroy 'aws_neptune_cluster_instance.primary[0]'
-```
+This week (human schedule decision): Thursday runs **P10T-i** (README:607, ingress kept). Neptune
+goes off the same day; NAT, the dev service and ingress stay on overnight for B version 2 on
+Friday.
 
-Expected: README row P10 (about 1 add, 1 change, about 42 destroys; exact count UNKNOWN). Apply.
+- dev.tfvars: enable_neptune = false, enable_neptune_loader_host = false (if still on);
+  enable_service, enable_ingress and enable_nat stay true; image_tag and create_emr_bucket kept.
+- Plan:
 
-**7.3** Afterwards: no ECS service, no API, no NAT, no Neptune, no loader host; the EMR bucket
-remains.
+  ```
+  infra/scripts/deploy/plan.sh --env dev --accept-destroy 'aws_neptune_cluster.this[0]' --accept-destroy 'aws_neptune_cluster_instance.primary[0]'
+  ```
+
+- Expected: README row P10T-i, 1 / 1 / 8 (Neptune 7 plus the task-definition replacement, which
+  is already counted; 8 more destroys if the loader host is still on). Destroy the Neptune 7,
+  replace `aws_ecs_task_definition.services[0]` (the Neptune endpoint reverts to the
+  placeholder), change in place `aws_iam_role_policy.ecs_task` (README:741-743).
+- Must NOT appear (README:743-748): any service, ingress or NAT resource, any EMR resource or
+  `aws_kms_key`, the EMR bucket set, storage-stack resources, ECR, secrets, QueryAudit,
+  `loader_neptune_load[0]`, or a change to `aws_vpc_endpoint.s3`. If any of these shows, do not
+  apply (section 9).
+- Apply (human).
+- Roll (human decision): `infra/scripts/deploy/deploy.sh --env dev --phase roll`
+  (`infra/scripts/deploy/deploy.sh:14-16`, usage :61). Reason: the running service ignores
+  `task_definition` and keeps the revision it was rolled to (README:845-846), which points at the
+  Neptune endpoint just destroyed; the roll moves it to the new revision with the placeholder
+  endpoint. The roll requires image_tag == HEAD (`deploy.sh:315`): image_tag is the HEAD pushed at
+  step 4.1a, so this holds only if nothing was committed since; otherwise it refuses with exit 3
+  (`deploy.sh:25`, :315) and nothing is rolled: stop and ask infra-engineer. The roll also needs a
+  committed, clean tree (`deploy.sh:96-98`; every phase except verify refuses a dirty tree with
+  exit 3); make no edits between the P10T-i apply and the roll. The roll waits for a
+  stable service and then runs verify itself (`deploy.sh:330-351`).
+- Smoke: `scripts/smoke-test.sh --env dev` with SCHOLARCHAIN_SMOKE_API_KEY set
+  (`scripts/smoke-test.sh:41`; no LLM call; never `--base-url`, which the script refuses,
+  `scripts/smoke-test.sh:81`). Do not use `deploy.sh --phase verify` as the check after P10T-i:
+  after an apply not followed by a roll it fails on the revision alone, and the smoke test is the
+  check of the running service (README:847-856).
+- Then the P11 drift plan: `infra/scripts/deploy/plan.sh --env dev` (no tfvars change; README:611,
+  notes README:688-690).
+
+Not chosen this week: P10T-ii (README:608, ingress off overnight, 1 / 2 / 29, followed by P15-ii
+on Friday, README:610).
+
+Pattern for weeks with nothing after the window (not applied this week): **P10** (README:606, notes
+and destroy list README:714-720). enable_neptune, enable_service, enable_ingress and enable_nat all
+false (and enable_neptune_loader_host = false if still on), with the same plan command as above.
+Expected about 1 / 1 / about 41 (derived: Neptune 7 + service 9 + ingress 21 + NAT 3 = 40, plus the
+task-definition replacement; earlier text said about 42, which the code does not support;
+approximate, README:606). NAT can go off only together with the service (ecs.tf:224-227).
+
+**7.3** After Thursday's P10T-i: no Neptune and no loader host. The ECS service, the API (ingress)
+and NAT stay on overnight, at an estimated 0.10 USD per hour from P10T to P15, with ingress billed
+per request (README:767-769). The EMR bucket remains. Neptune still never runs overnight.
+
+**7.3a** Friday morning (human schedule decision): P4 (B version 2 EMR on), the B version 2 run, P5
+(EMR off), P11 (drift check), then **P15-i** (README:609), then P11 again (README:611). Follow B
+operator_commands (`experiments/manifests/b-emr-spark-scaleout-dev.json`) for every step of the
+run: it also covers the steps this list omits, the spend-limit raise before P4 (B operator step 3)
+and its restore after P5 and the drift check (step 13b), and the hand deletion of the EMR-created
+service VPC endpoint before P5 (step 11; section 3.1).
+
+- Run P15-i only after B version 2's P5 and its drift check. With enable_emr = true the cluster
+  precondition requires NAT (emr.tf:370-373), and NAT can go off only together with the service
+  (ecs.tf:224-227) (README:759-761).
+- dev.tfvars: enable_service = false, enable_ingress = false, enable_nat = false; image_tag and
+  create_emr_bucket kept.
+- Plan: `infra/scripts/deploy/plan.sh --env dev` (no `--accept-destroy`).
+- Expected: README row P15-i, 0 / 0 / 33 † (service 9 + ingress 21 + NAT 3). † means the known
+  perpetual task-definition replacement may also show and is not in the count (README:616-619).
+  Groups: README:721-740. P10T-i plus P15-i destroy the same 41 as P10 (README:736).
+- Must NOT appear (README:761-764): any EMR resource or `aws_kms_key`, the EMR bucket set, any
+  Neptune or loader-host resource, `aws_ecs_task_definition` other than the † replacement,
+  `aws_iam_role_policy.ecs_task`, storage-stack resources, ECR, secrets, QueryAudit, a change to
+  `aws_vpc_endpoint.s3`, or any stateful destroy.
+- Apply, then the P11 drift check.
+
+Afterwards: no ECS service, no API, no NAT, no Neptune, no loader host; the EMR bucket remains.
 
 **7.4** S3 gateway endpoint drift check: a new plan shows no change to aws_vpc_endpoint.s3 (README
 "Check on the first EMR run", review M2).
@@ -394,18 +470,76 @@ Neptune and host: expected about 7 h x 0.10 = about 0.7 USD; worst about 13 h x 
 1.3 USD (host only until D2, about 0.01 USD more). NAT and the service run from the turn-on at Z to
 teardown, including A, B and H (UNKNOWN durations) at about 0.10 USD/h, plus at most about 0.08 USD
 for the second D2 task. For a 16 h day, about 1.6 USD; for 20 h, about 2.0 USD. Expected total
-about 2.3 to 2.5 USD; worst about 3.4 USD at 20 h; within the 5 USD ceiling.
+about 2.4 to 2.8 USD; worst about 3.4 USD at 20 h; within the 5 USD ceiling. These totals end at
+Thursday's P10T-i.
 
-Check afterwards (read-only): no Neptune cluster or instance; no snapshot expected (F1 (c));
-automated backups of the deleted cluster (UNKNOWN whether any remain; check); no NAT gateway or
-unattached Elastic IP; no leftover network interfaces from Neptune, Fargate, the VPC link or the
-loader host; only the stack's S3 and DynamoDB gateway endpoints, and no EMR-created service
-endpoint (README "After an emr-spark-8.x run"). UNKNOWN: exact read-only commands and the billing
-console path beyond "the Budgets page".
+Sum of the expected total, addend by addend: Neptune and host about 0.7 USD (7 h x 0.10, the
+first sentence of this paragraph) + NAT and service about 1.6 to 2.0 USD (16 h or 20 h day at
+0.10 USD/h, the sentence before the totals) + the second D2 task at most about 0.08 USD (same
+paragraph) = 0.7 + 1.6 + 0.08 = 2.38 to 0.7 + 2.0 + 0.08 = 2.78, about 2.4 to 2.8 USD. (Worst,
+unchanged: 1.3 + 0.01 + 2.0 + 0.08 = 3.39, about 3.4 USD.)
+
+Note: the "day from Z" framing above is stale for this week's split: A and B attempt 1 ran
+before Thursday (`infra/terraform/runtime/README.md:583`), so they are not in Thursday's hours.
+
+Pre-window hours (human decision, with the human's evidence): NAT and the service were on from the
+turn-on at Z until Thursday. These hours are outside the window sum above and are not part of the
+2.4 to 2.8 USD expected or the 3.39 USD worst totals, nor of the H_keep bound below, which
+concerns the window ceiling only. Recorded separately:
+
+| Item | Hours | Cost | Rate | Source |
+| --- | --- | --- | --- | --- |
+| NAT before Thursday (Nov 24: 18 h; Nov 25: 20+ h) | about 42 h | about 1.9 USD (42 x 0.045 = 1.89) | 0.045 USD/h, recalled (not checked against a price list) | Cost Explorer (human), hours only |
+
+The figure is NAT only. The service's pre-window cost is not stated. The binding limit for these
+hours is the monthly budget (see below), not the 5 USD window ceiling.
+
+Overnight keep this week (human schedule decision): from the P10T-i apply on Thursday to the P15-i
+apply on Friday, NAT, its public IPv4 and one Fargate task stay on at about 0.10 USD per hour, and
+ingress bills per request (README:767-769). The hours are not stated in the README or this
+runbook; call them H_keep (P10T-i apply to P15-i apply, including B version 2's P4, run, P5 and
+P11). Overnight cost: about 0.10 x H_keep USD. Totals with it: expected about 2.4 to 2.8 + 0.10 x
+H_keep USD; worst about 3.4 + 0.10 x H_keep USD. Against the 5 USD ceiling, the worst case stays
+within it while 0.10 x H_keep <= 5 - 3.4 = 1.6 USD, that is H_keep <= 16 h. The B manifest puts
+the overnight keep outside its own cost model
+(`experiments/manifests/b-emr-spark-scaleout-dev.json:333`, spend_limit_note).
+Human decision: the 5 USD ceiling covers the overnight keep only if H_keep <= 16 h, and that is
+accepted as written; the real H_keep is not yet measured and is recorded after the window from
+the human's timestamps. The binding limit is the monthly budget (25 USD monthly limit, same
+manifest :333; README "Project spend limit"), not this ceiling.
+B version 2's EMR cost is bounded by its own 6.0 USD ceiling (same manifest, :352), not by this
+one.
+
+Check afterwards (read-only), in two parts this week.
+
+After Thursday's P10T-i, its roll, smoke and P11 (section 7.2): the service, the API (ingress)
+and NAT are still up (README:607, :741-748), so their resources are expected, not leftovers.
+
+- No Neptune cluster or instance; no snapshot expected (F1 (c)); automated backups of the deleted
+  cluster (UNKNOWN whether any remain; check).
+- No loader host instance; no leftover network interfaces from Neptune or the loader host.
+- Expected still present: the NAT gateway and its Elastic IP, the Fargate task's network
+  interface, the VPC link and the API; the service at 1 desired and 1 running task on the new
+  revision (the roll's verify, `deploy.sh:17-19`, :351), and smoke passing
+  (`scripts/smoke-test.sh --env dev`).
+- Only the stack's S3 and DynamoDB gateway endpoints, and no EMR-created service endpoint (README
+  "After an emr-spark-8.x run").
+
+After Friday's P15-i and its P11 (section 7.3a): the service, ingress and NAT are gone
+(README:609, :758-764).
+
+- Everything in the Thursday list above that says "no" still holds.
+- No NAT gateway or unattached Elastic IP; no leftover network interfaces from Fargate or the VPC
+  link; no API Gateway API or VPC link; no ECS service.
+- Only the stack's S3 and DynamoDB gateway endpoints, and no EMR-created service endpoint left
+  from B version 2 (README "After an emr-spark-8.x run"). The EMR bucket remains.
+
+UNKNOWN for both parts: exact read-only commands and the billing console path beyond "the Budgets
+page".
 
 ## 9. Rollback or abort
 
-- Unexpected plan content (against README rows P1 to P10), plan.sh exit 4 or 5,
+- Unexpected plan content (against README rows P1 to P11, including P10T and P15), plan.sh exit 4 or 5,
   aws_iam_role_policy.loader_neptune_load[0] in any form, or any Neptune or loader-host resource in
   an apply before step 4: do not apply; discard the saved plan; ask infra-engineer.
 - A failed apply: re-run plan.sh and review; never hand-delete resources.
@@ -420,17 +554,37 @@ console path beyond "the Budgets page".
 - F: exit 4 on no stop within 900 s or no recovery within 600 s (F manifest stopping_rule); confirm
   desired = running = 1 before continuing.
 - The day is running out before teardown: stop starting runs (UNKNOWN: the runners' behaviour on
-  interrupt; ask experiment-engineer), restore D2 if active, and tear down (section 7); Neptune
-  never runs overnight.
+  interrupt; ask experiment-engineer), restore D2 if active, and tear down: on Thursday, 7.1 and
+  then 7.2 (P10T-i) only, never the P10 pattern, which would remove the NAT and service that B
+  version 2's P4 needs on Friday; on Friday, 7.3a. Neptune never runs overnight.
 - Ceiling approached (above about 4 USD): as above.
 - Any doubt: teardown first, investigate after.
 
-## 10. After the whole run window (the only commit step)
+## 10. After the whole run window (commit steps)
 
-Only after the manifests' run_window steps 1-12 (sections 2 to 7 of this runbook plus the EMR runs) are done (A, B, H, the Neptune window with D1, D2 and F, the
+General pattern: only after the manifests' run_window steps 1-12 (sections 2 to 7 of this runbook plus the EMR runs) are done (A, B, H, the Neptune window with D1, D2 and F, the
 teardown and its drift check) does anything get committed, and then in one commit. The per-run
 arguments are in each experiment manifest's "post-window publish" step
 (`experiments/manifests/<id>.json`, operator_commands); follow that step for every experiment.
+
+This week (human schedule decision), three commits reach main, in this order:
+
+- (a) Thursday's post-window publish commit: steps 1 to 4 below, as the general pattern above
+  describes, after Thursday's P10T-i, its roll, smoke and P11 (section 7.2). Nothing
+  reaches main before it (`experiments/manifests/b-emr-spark-scaleout-dev.json:399`, and
+  run_window, :520).
+- (b) The B version 2 bundle is merged into main. Before (c), on main, the human runs
+  `python3 -I experiments/collectors/validate_manifest.py experiments/manifests/b-emr-spark-scaleout-dev.json`
+  and requires "OK" and exit 0; it requires approval.approved = false, so it runs before (c),
+  not after (B operator_commands step 0, same manifest :408-410).
+- (c) B version 2's OWN approval commit on main: approval.approved = true, approved_by,
+  approved_commit = the main commit that contains the bundle, cost_approved = true (same
+  manifest :399 and :410). From (c) to the end of B version 2's run window nothing is committed
+  and nothing may dirty the tree or move HEAD (run_window, :520).
+
+B version 2's own results are published later, in its own single commit after its run, P5, P11,
+the spend-limit restore and P15 (B operator_commands "post-run publish", same manifest :498-500).
+That commit follows the same steps 1 to 4 below with B's arguments and is not part of (a) to (c).
 
 1. Publish the raw runs, once, for every run of every experiment:
 

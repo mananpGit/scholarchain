@@ -10,15 +10,15 @@
 #   - primary: 1 On-Demand node (emr_primary_instance_type); core: emr_core_instance_count
 #     On-Demand nodes (emr_core_instance_type), one fleet unit each. Defaults are the Phase 6
 #     shape: 1 x m5.xlarge primary, 2 x m5.2xlarge core.
-#   - task: an On-Demand fleet, 0 units at start, at most emr_max_task_units, added only by
-#     managed scaling. No Spot: a lost executor would lose the localCheckpoint blocks the
-#     iterative Spark rounds keep on executors.
-#   - managed scaling exists only when emr_max_task_units > 0. It counts core and task units only
-#     (the primary is outside the limits): minimum = core units (no idle task node), maximum =
-#     core + emr_max_task_units, all On-Demand. EMR refuses a policy whose maximum is not above
-#     its minimum (PutManagedScalingPolicy ValidationException "max capacity must be greater than
-#     min capacity", Phase 15 A attempt 2), so with emr_max_task_units = 0 there is no policy and
-#     no task fleet: the cluster stays at its fixed core size.
+#   - task (only when emr_max_task_units > 0): On-Demand, no Spot (a lost executor loses its
+#     localCheckpoint blocks). It STARTS AT 1 UNIT: EMR refuses a fleet whose On-Demand and Spot
+#     targets are both 0 (API InstanceFleetConfig; B attempt 1 AddInstanceFleet error). Managed
+#     scaling (minimum = core units, maximum = core + emr_max_task_units, maximum core = core
+#     units, all On-Demand) is expected to release the idle unit down to the minimum (Management
+#     Guide managed-scaling-allocation-strategy.html, "Scenario 2: Scale task nodes only"). Each
+#     task-node hour COSTS MONEY. EMR refuses a policy with maximum = minimum (Phase 15 A attempt
+#     2), so at emr_max_task_units = 0 there is no fleet and no policy (fixed core size, path A).
+#     The primary is outside the scaling limits (emr-managed-scaling.html).
 #   - auto-termination after emr_idle_timeout_seconds idle. Idle detection does not fire while a
 #     step hangs, so the bootstrap action also schedules a HARD power-off of every node
 #     emr_max_lifetime_minutes after it bootstraps (files/emr-bootstrap.sh); the cluster fails to
@@ -402,14 +402,20 @@ resource "aws_emr_cluster" "this" {
   ]
 }
 
-# On-Demand task fleet, starting at 0 units; only managed scaling adds capacity, up to
-# emr_max_task_units. No Spot (localCheckpoint blocks live on executors).
+# On-Demand task fleet, starting at 1 unit. Not 0: EMR refuses a fleet whose targets are both 0
+# (EMR API Reference, InstanceFleetConfig: "At least one of TargetSpotCapacity and
+# TargetOnDemandCapacity should be greater than 0"; RunJobFlow uses the same structure). B attempt 1
+# (run 20261125T221413Z-8fc3d7) failed here with target 0: AddInstanceFleet InvalidRequestException.
+# Managed scaling (policy below, minimum = core units) is expected to release the idle unit down to
+# the minimum and add it back up to emr_max_task_units (managed-scaling-allocation-strategy.html,
+# "Scenario 2: Scale task nodes only"). Until it does, the unit bills: every task-node hour COSTS
+# MONEY. No Spot (localCheckpoint blocks live on executors).
 resource "aws_emr_instance_fleet" "task" {
   count = local.emr_on && var.emr_max_task_units > 0 ? 1 : 0
 
   cluster_id                = aws_emr_cluster.this[0].id
   name                      = "task-on-demand"
-  target_on_demand_capacity = 0
+  target_on_demand_capacity = 1
   target_spot_capacity      = 0
 
   instance_type_configs {
@@ -436,8 +442,8 @@ resource "aws_emr_instance_fleet" "task" {
 }
 
 # Managed scaling limits apply to core and task nodes only; the primary node is outside them
-# (emr-managed-scaling.html, "Managed scaling parameters"). Minimum = core units, so no task
-# node idles. Every unit is On-Demand (MaximumOnDemandCapacityUnits = MaximumCapacityUnits).
+# (emr-managed-scaling.html, "Managed scaling parameters"). Minimum = core units, so the task
+# fleet's starting unit can be released. All On-Demand (MaximumOnDemandCapacityUnits = maximum).
 # Only with task units: with emr_max_task_units = 0 the maximum would equal the minimum, which
 # EMR refuses (PutManagedScalingPolicy ValidationException, Phase 15 A attempt 2).
 resource "aws_emr_managed_scaling_policy" "this" {

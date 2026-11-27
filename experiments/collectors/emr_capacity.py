@@ -368,26 +368,45 @@ class Collector:
     def bootstrap_args(self) -> None:
         """Read-only: the bootstrap action's arguments (<environment> <image_tag> <lifetime
         minutes>, emr.tf bootstrap_action). Records the deployed image_tag and whether the hard
-        lifetime equals the manifest's tfvars value; a mismatch is recorded as a gap."""
-        rec: Dict[str, Any] = {"t_utc": X.utc_now()}
+        lifetime equals the manifest's tfvars value; a mismatch is recorded as a gap.
+
+        Source: `aws emr describe-cluster`, field Cluster.BootstrapActions. AWS CLI v2 has no
+        `emr list-bootstrap-actions` subcommand (exit 252 "Found invalid choice" in every EMR
+        run so far; the installed CLI's command index lists no such emr command, though the
+        ListBootstrapActions API is in its service model). The CLI's describe-cluster output
+        carries BootstrapActions (CLI example output), which the API's Cluster shape does not, so
+        the CLI adds them itself. Element shape assumed {Name, ScriptPath, Args} (the API Command
+        shape): UNVERIFIED against a live cluster.
+
+        Human rule: any failure here records a gap and never aborts the collector."""
+        rec: Dict[str, Any] = {"t_utc": X.utc_now(), "source": "emr describe-cluster Cluster.BootstrapActions"}
         try:
-            r = X.aws(self.region, "emr", "list-bootstrap-actions", "--cluster-id", self.cluster_id or "")
-            acts = r.get("BootstrapActions", [])
-            rec["actions"] = [{"name": a.get("Name"), "args": [X.redact(str(x))[:200] for x in a.get("Args", [])]} for a in acts]
+            r = X.aws(self.region, "emr", "describe-cluster", "--cluster-id", self.cluster_id or "")
+            cl = r.get("Cluster") if isinstance(r, dict) else None
+            acts = cl.get("BootstrapActions") if isinstance(cl, dict) else None
+            if not isinstance(acts, list):
+                raise ValueError("describe-cluster output has no Cluster.BootstrapActions list")
+            acts = [a for a in acts if isinstance(a, dict)]
+            rec["actions"] = [{"name": a.get("Name"), "args": [X.redact(str(x))[:200] for x in a.get("Args") or []]} for a in acts]
             lt = next((a for a in acts if "lifetime" in str(a.get("Name", ""))), None)
-            if lt and len(lt.get("Args", [])) >= 3:
-                rec["deployed_image_tag"] = lt["Args"][1]
-                rec["lifetime_minutes"] = lt["Args"][2]
+            lt_args = (lt or {}).get("Args") or []
+            if lt and isinstance(lt_args, list) and len(lt_args) >= 3:
+                rec["deployed_image_tag"] = str(lt_args[1])
+                rec["lifetime_minutes"] = str(lt_args[2])
                 want = str((self.p.get("tfvars") or {}).get("emr_max_lifetime_minutes"))
                 rec["lifetime_matches_manifest"] = rec["lifetime_minutes"] == want
                 if not rec["lifetime_matches_manifest"]:
                     self.gap("lifetime_mismatch", bootstrap=rec["lifetime_minutes"], manifest=want)
             else:
                 rec["note"] = "no bootstrap action with 'lifetime' in its name and 3 arguments"
-        except X.AwsError as e:
-            rec["error"] = str(e)
-            self.gap("call_failed", call="list-bootstrap-actions", error=str(e))
-        self.run.write_json("bootstrap-actions.json", rec)
+        except Exception as e:  # AwsError, malformed output, anything: a gap, never an abort
+            err = X.redact(str(e))[:500]
+            rec["error"] = err
+            self.gap("call_failed", call="describe-cluster (bootstrap actions)", error=err)
+        try:
+            self.run.write_json("bootstrap-actions.json", rec)
+        except Exception as e:
+            self.gap("finalize_failed", part="bootstrap-actions.json", error=X.redact(str(e))[:300])
 
 
 def main() -> int:

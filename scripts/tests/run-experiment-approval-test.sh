@@ -47,6 +47,10 @@
 #        output folder relative to the data root and that file's sha256; no absolute path  0
 #   RX5b --mode run; experiments/noop.sh writes nothing: sha256sums [] plus a warning      0
 #   RX6 a file under packaging/ added after git_commit_under_test                     3
+#   PH1 a price placeholder <P_...> nested in a parameters array                     3
+#   PH2 a placeholder <MAX_USD> in a resource_limits string                           3
+#   PH3 pass: <git-sha>, <X> outside parameters and resource_limits, an upper-case
+#       object key, and resolved prices                                               0
 # RX5a and RX5b are the only cases that use --mode run. Their commands write only under the
 # output folder of a data root inside the work directory.
 # Case 5c also requires exactly one "==> [FAIL]" line in the runner output.
@@ -587,6 +591,33 @@ case_RX6() {
   expect RX6 3 "production code (modules/, project/, build.sbt, packaging/) changed between"
 }
 
+# placeholder_case CASE JQ_EDIT WANT_RC WANT_TEXT: as case 1, with JQ_EDIT applied to the manifest
+# at both commits, so the body is unchanged and only the placeholder check can decide.
+placeholder_case() {
+  new_repo "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  manifest "h" local "" null | jq "$2" | put
+  C1="$(commit manifest)"
+  manifest "h" local "" "$(approval "$C1" false)" | jq "$2" | put
+  commit approve >/dev/null
+  expect "$1" "$3" "$4"
+}
+
+# Case PH1: an unresolved price placeholder inside a parameters array element.
+case_PH1() {
+  placeholder_case PH1 '.parameters.prices = [{ec2: "P_ec2 = <P_EC2_M5_2XLARGE_USD_PER_HOUR> USD/h"}]' 3 "unresolved placeholder(s) in parameters or resource_limits: <P_EC2_M5_2XLARGE_USD_PER_HOUR>"
+}
+
+# Case PH2: a placeholder in a resource_limits string.
+case_PH2() {
+  placeholder_case PH2 '.resource_limits.cost_estimate_usd = "ceiling <MAX_USD>"' 3 "unresolved placeholder(s) in parameters or resource_limits: <MAX_USD>"
+}
+
+# Case PH3: nothing unresolved in scope: a lower-case layout name, an upper-case object key,
+# resolved prices, and <X> in the hypothesis (outside parameters and resource_limits).
+case_PH3() {
+  placeholder_case PH3 '.hypothesis = "h <X>" | .parameters = {layout: "jars/<git-sha>/<jar>", "<KEY>": 1, price: "0.384 USD/h"} | .resource_limits.cost_estimate_usd = "about 3.44 USD"' 0 "APPROVED id=selftest-approval"
+}
+
 run_case 1 case_1
 run_case 2 case_2
 run_case 3 case_3
@@ -618,6 +649,9 @@ run_case RX3b case_RX3b
 run_case RX5a case_RX5a
 run_case RX5b case_RX5b
 run_case RX6 case_RX6
+run_case PH1 case_PH1
+run_case PH2 case_PH2
+run_case PH3 case_PH3
 
 echo "SUMMARY passed:${PASSED_IDS:- none} failed:${FAILED_IDS:- none}"
 if [ -z "$FAILED_IDS" ]; then

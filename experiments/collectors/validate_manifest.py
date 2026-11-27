@@ -4,7 +4,13 @@
 max_wall_seconds, 40-hex commit, dataset_manifest_version equal to datasets/dataset-manifest.yaml,
 command[0] under experiments/ or load-tests/, executable, no ".."). Owner: experiment-engineer.
 
-It does NOT check git state (ancestor, clean tree, committed files) or approval; the runner does.
+It also refuses (an error, exit 1) any placeholder such as <NAME> in a string under parameters or
+resource_limits, the same scope as scripts/run-experiment.sh check-approval, which refuses them
+with exit 3.
+
+It does NOT check git state (ancestor, clean tree, committed files); the runner does. It requires
+approval.approved = false, so it is a pre-approval check: run it before the approval commit (B's
+operator_commands step 0); after that commit the runner's --mode check covers the manifest.
 No network.
 
   python3 -I experiments/collectors/validate_manifest.py experiments/manifests/<id>.json [...]
@@ -90,6 +96,11 @@ def check(rel: str) -> list:
     ap = m.get("approval") or {}
     if ap.get("approved") is not False:
         errs.append("approval.approved must be false until the human approves")
+    # The same scope as scripts/run-experiment.sh check-approval, which refuses (exit 3) any
+    # placeholder in a string under parameters or resource_limits.
+    ph = sorted(set(placeholders(m.get("parameters")) + placeholders(m.get("resource_limits"))))
+    if ph:
+        errs.append("placeholders in parameters or resource_limits (resolve before the content commit; the runner refuses them): " + ", ".join(ph))
     return errs
 
 
@@ -99,10 +110,6 @@ def main() -> int:
         e = check(rel)
         print(f"{'OK  ' if not e else 'FAIL'} {rel}" + ("" if not e else ": " + ", ".join(e)))
         rc |= 1 if e else 0
-        if not e:
-            ph = sorted(set(placeholders(json.loads((REPO / rel).read_text(encoding="utf-8")).get("parameters"))))
-            if ph:
-                print(f"     PLACEHOLDERS in parameters (resolve before the content commit): {', '.join(ph)}")
     return rc
 
 

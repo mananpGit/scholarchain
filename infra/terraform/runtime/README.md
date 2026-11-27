@@ -258,9 +258,9 @@ prefix marked read-only below, whatever its IAM policy says.
 
 ## EMR run sequence (human only, Phase 15)
 
-Every step below is run by a human. Agents run none of them. Neptune and the loader host stay
-off during the EMR runs (human decision, Phase 15); they go on only after A, B and H, in their own
-apply (see "Neptune loader host" and the Neptune window runbook,
+Every step below is run by a human. Agents run none of them. Neptune and the loader host stay off
+during the EMR runs (human decision, Phase 15); they go on only after A, B attempt 1 and H, in
+their own apply and are off again for B version 2 (see "Neptune loader host" and the runbook,
 [`docs/operations/neptune-window-runbook.md`](../../../docs/operations/neptune-window-runbook.md)).
 
 1. **EMR work bucket while EMR is off.** Set `create_emr_bucket = true` (with `enable_emr = false`)
@@ -286,11 +286,11 @@ apply (see "Neptune loader host" and the Neptune window runbook,
    `enable_nat`, `enable_service` (the dev API) and `create_emr_bucket` stay true, so NAT and the
    service keep running and uploads and run outputs remain for the next run. Plan with
    `infra/scripts/deploy/plan.sh --env dev --accept-destroy 'aws_kms_key.emr[0]'`, review, apply.
-   - Expected removals: the EMR cluster (already terminated) with its task fleet and
-     managed-scaling policy (both only when `emr_max_task_units > 0`), the security configuration, the EMR service and node roles and
-     instance profile, the three EMR security groups and their rules, the dedicated EMR disk key
-     and its alias. Expected in-place changes: the VPC loses the EMR managed-policy tag, and the
-     S3 gateway endpoint policy loses the two EMR system-bucket write statements.
+   - Expected removals: the terminated EMR cluster, its task fleet and managed-scaling policy (both
+     only when `emr_max_task_units > 0`; refresh may drop any of the three, P3, P5 notes), the
+     security configuration, the EMR service and node roles and instance profile, the three EMR
+     security groups and their rules, the EMR disk key and its alias. Expected in-place changes:
+     the VPC loses its EMR tag, the S3 gateway endpoint policy its two EMR system-bucket writes.
    - The EMR disk key (`aws_kms_key.emr`, `kms.tf`): plan.sh refuses a key destroy unless it is
      named with `--accept-destroy` (`aws_kms_key` is a stateful type, `plan.sh`). Destroying it
      schedules the key for deletion with a 7-day waiting period (`deletion_window_in_days = 7`,
@@ -449,7 +449,8 @@ authentication, so bulk-load jobs are started from a temporary host in the VPC
   parameter is not read.
 
 Steps:
-1. In the Neptune-on apply, which comes after experiments A, B and H and immediately before the
+1. In the Neptune-on apply, which comes after experiments A, B attempt 1 and H (B version 2 runs
+   on Friday, after Thursday's teardown, P10T rows) and immediately before the
    Neptune window (human decision, Phase 15; never overnight, never during the EMR runs; start it
    only if the rest of the Neptune window fits in the same day), set
    `enable_neptune_loader_host = true` together with `enable_neptune = true` (`enable_nat` is
@@ -576,8 +577,14 @@ change when toggled on its own) and `create_dashboard` true, `create_emr_bucket`
 
 ### Phase 15 run-window applies, dev (derived from the code, not from a plan)
 
-One row per apply of the Phase 15 window, in order, plus the drift-check plan (P11); every row is
-derived from the code, not from a plan. Counts are add / change / destroy as plan.sh
+One row per apply of the Phase 15 window, plus the drift-check plan (P11); every row is derived
+from the code, not from a plan. Row numbers name applies; they are not the order. P10 is the
+pattern when nothing runs after the window. This week (human schedule decision) the order is
+instead: A (P2, P3) and B attempt 1 (P4, P5) done; Thursday P6, P7, P8, P9, then **P10T** (P10
+with NAT and the dev service kept on overnight; variant (i) or (ii) by the human's ingress
+decision); Friday morning B version 2 (P4, the run, P5, P11), then **P15** (service, ingress if
+still on, and NAT off; the variant matching Thursday's). P10 itself is not applied this week.
+P12-P14 (Hadoop smoke) are not scheduled this week. Counts are add / change / destroy as plan.sh
 summarises them; a replacement counts as 1 add + 1 destroy (also with `skip_destroy`). Where a
 count depends on what earlier applies already did, or on how the AWS provider refreshes a
 resource changed outside Terraform, it is given as a range and marked UNKNOWN; the human's plan
@@ -589,15 +596,19 @@ arguments listed.
 | P1 | Turn-on at Z (EMR off, Neptune off) | `image_tag = Z`; `create_emr_bucket = true` if not yet applied | 1-11 / 0-2 / 1 (UNKNOWN which earlier changes are still pending; the task-definition replacement is already counted) | none |
 | P2 | A: EMR on (A version 2: no managed-scaling policy at `emr_max_task_units = 0`) | `enable_emr = true`, `emr_max_task_units = 0`, `emr_max_lifetime_minutes = 150` (A manifest `parameters.tfvars`) | 27 / 2-3 / 0 † | none |
 | P2r | OBSOLETE: superseded by A version 2 (it planned the retry after A attempt 1's service-role failure) | — | — | — |
-| P3 | A: EMR off | `enable_emr = false` | 0 / 2-3 / 27 † (measured after A attempt 2: 27 destroyed, the terminated cluster stayed in state) | `aws_kms_key.emr[0]` |
-| P4 | B: EMR on | `enable_emr = true`, `emr_max_task_units = 1`, `emr_max_lifetime_minutes = 150` (B manifest `parameters.tfvars`) | 29 / 2-3 / 0 † | none |
-| P5 | B: EMR off | `enable_emr = false` | 0 / 2-3 / 26-29 † (29 expected: as measured at P3, refresh keeps the terminated cluster) | `aws_kms_key.emr[0]` |
-| P6 | Neptune on (after A, B and H) | `enable_neptune = true`, `enable_neptune_loader_host = true`, `image_tag = <HEAD>` (the image pushed at the then-current HEAD that morning) | 16 / 1-2 / 1 (the task-definition replacement is already counted; it carries both the Neptune endpoint and the image at HEAD) | none |
+| P3 | A: EMR off | `enable_emr = false` | 0 / 2-3 / 27 or 26 † (27 if the terminated cluster stays in state, 26 if refresh drops it; both measured, see the P3, P5 notes) | `aws_kms_key.emr[0]` |
+| P4 | B: EMR on | `enable_emr = true`, `emr_max_task_units = 1`, `emr_max_lifetime_minutes = 150` (B manifest `parameters.tfvars`); B version 2 also `emr_idle_timeout_seconds = 1800` (human decision, B history) | 29 / 2-3 / 0 † (unchanged by the idle timeout: the cluster is created fresh, and 1800 is its create-time `auto_termination_policy.idle_timeout`) | none |
+| P5 | B: EMR off | `enable_emr = false` | 0 / 2-3 / 26-29 † (29 minus however many of the cluster, the scaling policy and the task fleet refresh dropped from state; see the P3, P5 notes) | `aws_kms_key.emr[0]` |
+| P6 | Neptune on (Thursday; after A, B attempt 1 and H; B version 2 follows on Friday, after P10T) | `enable_neptune = true`, `enable_neptune_loader_host = true`, `image_tag = <HEAD>` (the image pushed at the then-current HEAD that morning) | 16 / 1-2 / 1 (the task-definition replacement is already counted; it carries both the Neptune endpoint and the image at HEAD) | none |
 | P7 | D2 scaling | `ecs_service_max_capacity = 2`, `ecs_cpu_target_percent = 20`, `enable_neptune_loader_host = false` | 0 / 2 / 8 † | none |
 | P8 | D2 restore | `ecs_service_max_capacity = 1`, `ecs_cpu_target_percent = 60` | 0 / 2 / 0 † | none |
 | P9 | Teardown 1 | `neptune_deletion_protection = false` | 0 / 1 / 0 † | none |
-| P10 | Teardown 2 | `enable_neptune = false`, `enable_service = false`, `enable_ingress = false`, `enable_nat = false` (and `enable_neptune_loader_host = false` if still on) | about 1 / 1 / about 42 (UNKNOWN exact; the task-definition replacement is already counted) | `aws_neptune_cluster.this[0]`, `aws_neptune_cluster_instance.primary[0]` |
-| P11 | Drift check (a plan only, never applied): after each EMR-off (P3, P5; README "EMR run sequence" step 9) and after P10 | none | 0 / 0 / 0 † expected; in any case no change to `aws_vpc_endpoint.s3` | none |
+| P10 | Teardown 2, PATTERN when nothing runs after the window (not applied this week; see P10T and P15) | `enable_neptune = false`, `enable_service = false`, `enable_ingress = false`, `enable_nat = false` (and `enable_neptune_loader_host = false` if still on) | about 1 / 1 / about 41 (derived: Neptune 7 + service 9 + ingress 21 + NAT 3 = 40, plus the task-definition replacement, already counted; earlier text said about 42, which the code does not support; approximate, see the P10T, P15 notes) | `aws_neptune_cluster.this[0]`, `aws_neptune_cluster_instance.primary[0]` |
+| P10T-i | Thursday teardown 2 this week, ingress KEPT overnight: Neptune off; NAT, service and ingress stay on for B version 2 | `enable_neptune = false` (and `enable_neptune_loader_host = false` if still on); `enable_service`, `enable_ingress`, `enable_nat` stay `true` | 1 / 1 / 8 (Neptune 7 + the task-definition replacement, already counted; +8 destroys if the loader host is still on) | `aws_neptune_cluster.this[0]`, `aws_neptune_cluster_instance.primary[0]` |
+| P10T-ii | Thursday teardown 2 this week, ingress OFF overnight: Neptune and ingress off; NAT and service stay on | `enable_neptune = false`, `enable_ingress = false` (and `enable_neptune_loader_host = false` if still on); `enable_service`, `enable_nat` stay `true` | 1 / 2 / 29 (Neptune 7 + ingress 21 + the task-definition replacement, already counted; +8 if the loader host is still on). UNKNOWN: if the provider replaces `aws_ecs_service.services[0]` instead of updating it, 2 / 1 / 30: stop (P10T notes) | `aws_neptune_cluster.this[0]`, `aws_neptune_cluster_instance.primary[0]` |
+| P15-i | Friday, after B version 2's P5 and its drift check, following P10T-i: service, ingress and NAT off | `enable_service = false`, `enable_ingress = false`, `enable_nat = false` (`image_tag`, `create_emr_bucket` kept) | 0 / 0 / 33 † (service 9 + ingress 21 + NAT 3) | none |
+| P15-ii | Friday, after B version 2's P5 and its drift check, following P10T-ii: service and NAT off | `enable_service = false`, `enable_nat = false` (`enable_ingress` already `false`; `image_tag`, `create_emr_bucket` kept) | 0 / 0 / 12 † (service 9 + NAT 3) | none |
+| P11 | Drift check (a plan only, never applied): after each EMR-off (P3, P5; README "EMR run sequence" step 9) and after P10, P10T and P15 | none | 0 / 0 / 0 † expected; in any case no change to `aws_vpc_endpoint.s3` | none |
 | P12 | Hadoop smoke on emr-7.x (planned, after the driver's s3:// input mapping lands): NAT on, alone, after P10 | `enable_nat = true` | 3 / 0 / 0 † | none |
 | P13 | Hadoop smoke: EMR on, emr-7.x, no task units | `enable_emr = true`, `emr_release_label = "emr-7.13.0"`, `emr_core_instance_count = 1`, `emr_primary_instance_type` and `emr_core_instance_type = "m5.xlarge"`, `emr_max_task_units = 0`, `emr_worker_ebs_size_gb = 64`, `emr_max_lifetime_minutes = 90` | 26 / 1-2 / 0 † | none |
 | P14 | Hadoop smoke: EMR off and NAT off | `enable_emr = false`, `enable_nat = false` | 0 / 1-2 / 29 † (26 EMR + 3 NAT; 26 is derived by analogy with the 27 measured at P3 on emr-spark-8.x, one fewer because 7.x has no https rule; not measured) | `aws_kms_key.emr[0]` |
@@ -641,13 +652,33 @@ Addresses and what must NOT appear:
   NOT appear: the EMR bucket set (`create_emr_bucket` stays true), the service, NAT, Neptune, a
   task-definition change other than the known perpetual replacement (†). Under the decided
   pattern (below) the cluster has normally ended by itself (idle timeout, step completion or the
-  hard lifetime) before EMR-off is applied. **Measured (A attempt 2 teardown): the terminated
-  cluster stayed in state and the plan destroyed it; 27 destroyed** (that attempt's state held 27
-  addresses, because its scaling-policy create had failed). So expect the full address list: P3
-  27 and P5 29 destroys. The other case, refresh dropping a terminated cluster from state
-  (`aws_emr_cluster.this[0]`, and in P5 possibly the scaling policy and the task fleet, then not
-  appearing; P3 26, P5 26 to 28), was not observed and is kept only as a range for P5. Neither
-  case needs anything beyond `--accept-destroy 'aws_kms_key.emr[0]'`. A plan that fails
+  hard lifetime) before EMR-off is applied. Measured teardowns (Phase 15):
+  - A attempt 2: the terminated cluster stayed in state and the plan destroyed it; 27 destroyed
+    (that attempt's state held 27 addresses, because its scaling-policy create had failed).
+  - A version 2 (P3): measured 1 / 2 / 27. A v2 has 27 EMR-on addresses (no fleet, no policy).
+    The 1 add and 1 of the 27 destroys are the task-definition replacement (†), so 26 EMR
+    addresses were destroyed: refresh dropped the terminated cluster from state.
+  - B attempt 1 (P5): the task fleet and the scaling policy were never created, so 27 addresses
+    were in state. Measured: plan add=0 change=2 destroy=26 replace=1; apply 1 added, 2 changed,
+    27 destroyed (the replacement is counted in the 27, so 26 EMR addresses were destroyed:
+    refresh again dropped the terminated cluster).
+
+  Both cluster cases occur, so either is expected from now on. In P5 the provider's read of
+  `aws_emr_managed_scaling_policy.this[0]`, and possibly of `aws_emr_instance_fleet.task[0]`,
+  may also drop them from state once the cluster is terminated (not measured, but allowed; the
+  B attempt 1 teardown could not show it, because neither was ever created):
+
+  | Apply | Nothing dropped | Allowed to be dropped by refresh | Destroys |
+  | --- | --- | --- | --- |
+  | P3 (A off, 27 EMR-on addresses) | 27 destroys | the cluster | 27 or 26 |
+  | P5 (B off, 29 EMR-on addresses) | 29 destroys | any of the cluster, the scaling policy, the task fleet | 26-29 (29 minus the number dropped) |
+
+  Add the known task-definition replacement (†, +1 add / +1 destroy) to every case. Each count
+  also comes with the 2 or 3 in-place changes above. The only destroys that may be missing are
+  `aws_emr_cluster.this[0]` (P3, P5), `aws_emr_managed_scaling_policy.this[0]` and
+  `aws_emr_instance_fleet.task[0]` (P5 only); any other set of destroys (anything else missing,
+  or anything outside the P2 or P4 address list) is a stop. No case needs anything beyond
+  `--accept-destroy 'aws_kms_key.emr[0]'`. A plan that fails
   while refreshing the EMR resources is a stop: report it, do not edit state. All configured and
   documented writes to the EMR bucket use the storage key (emr.tf:96, :235, :345-346);
   `aws_kms_key.emr` encrypts only cluster disks (emr.tf:239). A step that explicitly names another
@@ -687,6 +718,55 @@ Addresses and what must NOT appear:
   (1 add, 1 destroy), because the Neptune endpoint in the container environment reverts to the
   placeholder (`ecs.tf`). Change in place: `aws_iam_role_policy.ecs_task`. Must NOT appear:
   storage-stack resources, ECR, secrets, QueryAudit, the EMR bucket set, `loader_neptune_load[0]`.
+- **Groups used by P10, P10T and P15** (counted from the `.tf` files; gates in `providers.tf`:
+  `ingress_on = enable_service && enable_ingress`):
+  - Neptune 7: as in P6 (`neptune_loader_grant = false` in dev, so no `loader_neptune_load[0]`).
+  - Service 9 (`local.service_on`): `aws_ecs_service.services[0]`,
+    `aws_appautoscaling_target.services[0]`, `aws_appautoscaling_policy.services_cpu[0]`,
+    `aws_cloudwatch_metric_alarm.ecs_cpu[0]`, `.ecs_memory[0]`, `.ddb_read_throttle` (3 keys:
+    `researcher-metric-cache`, `entity-link-cache`, `query-audit`) and `.ddb_write_throttle[0]`
+    (`monitoring.tf`).
+  - Ingress 21 (`local.ingress_on`): `aws_service_discovery_private_dns_namespace.this[0]`,
+    `aws_service_discovery_service.services[0]`, `aws_apigatewayv2_vpc_link.this[0]`,
+    `aws_apigatewayv2_api.this[0]`, `aws_apigatewayv2_integration.services[0]`,
+    `aws_apigatewayv2_route.default[0]`, 9 `aws_apigatewayv2_route.throttled`,
+    `aws_cloudwatch_log_group.api_access[0]`, `aws_apigatewayv2_stage.default[0]`, and
+    `aws_cloudwatch_metric_alarm.api_5xx[0]`, `.api_count[0]`, `.api_4xx[0]`, `.api_latency[0]`.
+  - NAT 3: `aws_eip.nat[0]`, `aws_nat_gateway.this[0]`, `aws_route.app_nat[0]` (as P12).
+  - Consistency: P10T-i + P15-i and P10T-ii + P15-ii each destroy the same 41 as P10.
+  - Why approximate: the real `dev.tfvars` is not read. The counts assume
+    `create_query_audit_table = true` (the default; `false` makes the service group 7) and
+    `create_dashboard = false` (as `dev.tfvars.example`; `true` adds 1 in-place change to every
+    row here). Not measured.
+- **P10T-i (Thursday, ingress kept).** Destroy the Neptune 7; replace
+  `aws_ecs_task_definition.services[0]` (the Neptune endpoint reverts to the placeholder). Change
+  in place: `aws_iam_role_policy.ecs_task` (loses the Neptune read statements). Must NOT appear:
+  any service, ingress or NAT resource (no `aws_ecs_service`, `aws_appautoscaling_*`,
+  `aws_apigatewayv2_*`, `aws_service_discovery_*`, `aws_eip`, `aws_nat_gateway`,
+  `aws_route.app_nat`), any EMR resource or `aws_kms_key`, the EMR bucket set, storage-stack
+  resources, ECR, secrets, QueryAudit, `loader_neptune_load[0]`, a change to
+  `aws_vpc_endpoint.s3`.
+- **P10T-ii (Thursday, ingress off).** As P10T-i, plus destroy the ingress 21. Change in place
+  also `aws_ecs_service.services[0]`: its `service_registries` block is removed (the dynamic block
+  in `ecs.tf` follows `local.ingress_on`). UNKNOWN whether AWS provider 6.73.0 updates that
+  block in place or replaces the service: the registry page for `aws_ecs_service` does not say.
+  If the plan shows `aws_ecs_service.services[0]` replaced (2 / 1 / 30), STOP and report before
+  applying: the effect on the autoscaling target is not derived here. Variant (i) avoids the
+  question, because the service is then removed only in P15. Must NOT appear: the same list as
+  P10T-i, except the ingress 21 (expected here); no NAT resource, and no
+  `aws_appautoscaling_*` destroy.
+- **P15-i (Friday, after P10T-i).** Destroy the service 9, the ingress 21 and the NAT 3. No
+  in-place change. Only after B version 2's P5 and drift check: with `enable_emr = true` the
+  cluster precondition requires NAT (`emr.tf`), and NAT can go off only with the service (`ecs.tf`
+  precondition). Must NOT appear: any EMR resource or `aws_kms_key`, the EMR bucket set, any
+  Neptune or loader-host resource, `aws_ecs_task_definition` other than the known perpetual
+  replacement (†), `aws_iam_role_policy.ecs_task`, storage-stack resources, ECR, secrets,
+  QueryAudit, a change to `aws_vpc_endpoint.s3`, any stateful destroy.
+- **P15-ii (Friday, after P10T-ii).** Destroy the service 9 and the NAT 3. No in-place change.
+  Must NOT appear: the P15-i list, and any ingress resource (already gone on Thursday).
+- **Cost of the overnight keep (estimate, us-east-2, rates from the Neptune window runbook,
+  section 8):** NAT and its public IPv4 about 0.05 USD per hour and one Fargate task about 0.05
+  USD per hour, so about 0.10 USD per hour from P10T to P15; ingress bills per request.
 
 **A and B: one EMR-on and EMR-off pair each (human decision Phase 15).** A and B never share a
 cluster. After every run, in this order: the human deletes the EMR-created service VPC endpoint by
@@ -696,13 +776,22 @@ operator steps 5b-7 and 18-19; B steps 3b-5 and 11-12), with A at `emr_max_task_
 at 1. Counts for exactly this pattern:
 - P2 (A on, A version 2): 27 adds, 2 or 3 in-place changes (`aws_vpc.this`,
   `aws_vpc_endpoint.s3`, the dashboard if on), 0 destroys; no scaling policy and no task fleet.
-- P3 (A off): 0 adds, the same 2 or 3 in-place changes, 27 destroys (the terminated cluster stays
-  in state, measured after A attempt 2); `--accept-destroy 'aws_kms_key.emr[0]'`.
+- P3 (A off): 0 adds, the same 2 or 3 in-place changes, 27 destroys, or 26 if refresh drops the
+  terminated cluster (both measured, P3, P5 notes); `--accept-destroy 'aws_kms_key.emr[0]'`.
 - P4 (B on, after a completed P3): a clean 29 adds, 2 or 3 in-place changes, 0 destroys. No EMR
   resource is left in state, so nothing else appears. It creates a new `aws_kms_key.emr[0]` and a
-  new alias with the same name; A's key stays pending deletion (`kms.tf`, 7-day window).
-- P5 (B off): 0 adds, the same 2 or 3 in-place changes, 26 to 29 destroys, 29 expected (the
-  terminated cluster stayed in state at A's teardown); `--accept-destroy 'aws_kms_key.emr[0]'`.
+  new alias with the same name; A's key stays pending deletion (`kms.tf`, 7-day window). For B
+  version 2 the plan's `aws_emr_cluster.this[0]` create shows `auto_termination_policy` with
+  `idle_timeout = 1800` (B history); the counts do not change.
+- B EMR run (after P4): `aws emr list-instance-fleets` shows the TASK fleet (`task-on-demand`)
+  with target On-Demand capacity 1, because the fleet starts at 1 unit (`emr.tf`,
+  `aws_emr_instance_fleet.task`). Managed scaling is expected to bring it to 0 before round 1;
+  that check is B version 2's gate and is owned by the B manifest, not by this README.
+- P5 (B off): 0 adds, the same 2 or 3 in-place changes, 26-29 destroys: 29 minus however many of
+  the terminated cluster, the scaling policy and the task fleet refresh dropped from state (P3, P5
+  notes; any other missing destroy is a stop); `--accept-destroy 'aws_kms_key.emr[0]'`.
+  This week, after B version 2's P5 and its drift check (P11), apply P15 (i or ii, matching
+  Thursday's P10T) to turn the service, ingress if still on, and NAT off.
 - Every row above may also show the known perpetual task-definition replacement (†).
 
 **A history (Phase 15).** Attempt 1 failed at the cluster (the EMR service role lacked EC2
@@ -710,6 +799,32 @@ permissions; fixed in commit 67ae57a by the cluster tag and `aws_iam_role_policy
 attempt 2 failed at `aws_emr_managed_scaling_policy.this[0]` (EMR refuses a maximum equal to the
 minimum at `emr_max_task_units = 0`); A version 2 has no scaling policy at 0 task units. The
 former P2r retry row is obsolete.
+
+**B history (Phase 15).** Attempt 1 (run ID 20261125T221413Z-8fc3d7) failed at
+`aws_emr_instance_fleet.task[0]`: AddInstanceFleet returned InvalidRequestException "The instance
+fleet (task-on-demand) should have a value of one or greater for either targetOnDemandCapacity or
+targetSpotCapacity". The fleet was declared with both targets 0, which the EMR API refuses
+(API Reference, InstanceFleetConfig: "At least one of TargetSpotCapacity and
+TargetOnDemandCapacity should be greater than 0"; RunJobFlow uses the same structure, so a
+zero-target task fleet is impossible at cluster creation too). Fix (human decision, option (a)):
+the task fleet starts at 1 On-Demand unit (`target_on_demand_capacity = 1`), Spot target 0, the
+same count gate and `ignore_changes`. The scaling policy is unchanged (minimum = core units,
+maximum = core + task units, maximum core = core units), so managed scaling is expected to release
+the idle unit down to the minimum (EMR Management Guide, `managed-scaling-allocation-strategy.html`,
+"Scenario 2: Scale task nodes only"). Until it does, the unit bills by the hour. P4 stays at 29
+addresses; P5 destroys 26-29 of them (cluster, scaling policy and task fleet may each have been
+dropped by refresh; P3, P5 notes). The A path (`emr_max_task_units = 0`) is unchanged: no fleet, no policy.
+B version 2 sets `emr_idle_timeout_seconds = 1800` in tfvars (human decision; the human edits the
+tfvars), a deviation from A's 900 s (the default). Reason, an A version 2 measurement (its
+`cloudwatch-emr.json`): the cluster was Ready at 17:00:13 and `IsIdle` was 1 continuously from
+17:01 to 17:10; the command-runner prepare steps (17:04:31-17:04:46) did not register as
+activity; `IsIdle` went to 0 at 17:11, after round 1 (a Spark step) started at 17:10:36. So the
+idle clock effectively starts at the cluster's ReadyDateTime, and 900 s would leave B's round-1
+gate (waiting for the starting task unit to scale in, no step running) about 15 minutes from
+Ready. 1800 is inside the variable's validation range (60-7200, `variables.tf`) and the EMR API
+range (`AutoTerminationPolicy.IdleTimeout`, 60-604800 s). The 150-minute hard lifetime is
+unchanged. Side effect: the `emr_idle` alarm (`monitoring.tf`, 6 x 300 s of `IsIdle`, 30 min) may
+now fire at about the time of the idle termination; at 900 s the cluster ended first.
 
 **Hadoop smoke on emr-7.x (P12-P14, planned).** Derived from the code: on emr-7.x there is no
 `emr_service_access_https_from_vpc` rule and no VPC tag (both emr-spark-8.x only), and at
@@ -863,7 +978,8 @@ None of these was checked against AWS in this cycle (no AWS calls, no plan).
    `neptune_deletion_protection = false` in a reviewed change first. After EMR auto-terminates,
    set `enable_emr = false`, or the next plan creates a new cluster. Turning EMR off schedules
    the dedicated EMR disk key for deletion (7-day window; it protects only the cluster's own
-   disks), so plan.sh needs `--accept-destroy 'aws_kms_key.emr[0]'`.
+   disks), so plan.sh needs `--accept-destroy 'aws_kms_key.emr[0]'`. In dev this week (Phase 15)
+   the gates go off in two applies, P10T on Thursday and P15 after B version 2 (run-window table).
 6. Course teardown: `cleanup_mode = true` (course only), apply, then
    `infra/scripts/cleanup/cleanup.sh --env course --mode plan-destroy` and a human-run apply of
    that saved plan.

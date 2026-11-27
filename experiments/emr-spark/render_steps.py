@@ -15,8 +15,12 @@ pipeline/<env>/, infra/terraform/runtime/iam.tf), and event logs go to S3 (runbo
 
 Upstream identity (runbook 4.0): pass each upstream run-manifest.json as a LOCAL file the human
 downloaded with `aws s3 cp` (no reformatting). This tool reads its raw bytes, computes the
-sha256, takes runId, and refuses unless status is COMPLETE and outputUri is the expected round of
-the SAME attempt (runbook retry rule: never mix attempts).
+sha256, takes runId, and refuses unless the file is one JSON object, runId is a run:<32 hex>
+string, the round's shape matches its writer (round 1: no checkpoint; rounds 2, 2-flagged, 3: no
+outputUri), status is COMPLETE and the manifest's output location
+(outputUri for round 1; checkpoint.dir minus /checkpoints for rounds 2, 2-flagged and 3) is the
+expected round of the SAME attempt, and every counts table URI lies under that round's tables/
+(runbook retry rule: never mix attempts).
 
 Subcommands:
   prepare   steps, in order: check-lifetime-timer (systemctl list-timers on the primary must show
@@ -77,14 +81,52 @@ def upstream(path: str, rnd: str, prefix_b: str) -> Dict[str, str]:
         j = json.loads(raw.decode("utf-8"))
     except Exception:
         refuse(f"{path} is not JSON")
+    # F10: type-check before any .get(), so a non-object (array, string, number) is refused with
+    # exit 3 rather than failing with a traceback.
+    if not isinstance(j, dict):
+        refuse(f"{path}: not a JSON object")
     if j.get("status") != "COMPLETE":
         refuse(f"{path}: status is {j.get('status')!r}, not COMPLETE")
     rid = j.get("runId", "")
-    if not RUN_ID.match(rid):
+    if not isinstance(rid, str) or not RUN_ID.match(rid):
         refuse(f"{path}: runId {rid!r} is not run:<32 hex>")
+    # F11: per-round shape of the real writers. Round1GraphBuild writes outputUri and no
+    # checkpoint; Round2GraphAnalytics and Round3GraphAnalytics write checkpoint and no outputUri.
+    if rnd == "r1" and "checkpoint" in j:
+        refuse(f"{path}: a round-1 manifest carries no checkpoint (Round1GraphBuild); this is another round's manifest")
+    if rnd != "r1" and "outputUri" in j:
+        refuse(f"{path}: a {ROUND_DIR[rnd]} manifest carries no outputUri (only Round1GraphBuild writes it)")
     want = f"{prefix_b}/{ROUND_DIR[rnd]}"
-    if str(j.get("outputUri", "")).rstrip("/") != want:
-        refuse(f"{path}: outputUri is not {want} (another attempt, round or run; runbook retry rule)")
+    # Only round 1 writes outputUri (Round1GraphBuild "outputUri"). Rounds 2, 2-flagged and 3
+    # write checkpoint.dir = <output-uri>/checkpoints (Round2GraphAnalytics / Round3GraphAnalytics
+    # "checkpoint" -> "dir"). Every round writes its tables as FLAT keys "table.<name>" in
+    # "counts", each {rows, parquetFiles, contentHashSum, uri = <output-uri>/tables/<name>}
+    # (Round1 put(s"table.$name"), Round2 and Round3 likewise), so the table check applies to
+    # round 1 as well. Anything unexpected refuses (fail closed). The location is only CHECKED
+    # here; the URIs passed to Spark are built from the prefix, never read from the manifest.
+
+    def _out_dir(m: Dict[str, Any]) -> str:
+        if "outputUri" in m:  # round 1
+            return str(m["outputUri"]).rstrip("/")
+        cp_obj = m.get("checkpoint")
+        if not isinstance(cp_obj, dict):  # absent, null, or not an object
+            return ""
+        cp = str(cp_obj.get("dir", "")).rstrip("/")  # rounds 2, 2-flagged, 3
+        return cp[: -len("/checkpoints")] if cp.endswith("/checkpoints") else ""
+
+    if _out_dir(j) != want:
+        refuse(f"{path}: output location is not {want} (another attempt, round or run; runbook retry rule)")
+    cp_obj = j.get("checkpoint")
+    if cp_obj is not None and (not isinstance(cp_obj, dict) or str(cp_obj.get("dir", "")).rstrip("/") != want + "/checkpoints"):
+        refuse(f"{path}: checkpoint.dir is not {want}/checkpoints")
+    counts = j.get("counts")
+    if not isinstance(counts, dict):
+        refuse(f"{path}: counts is missing or not an object")
+    tables = {k: v for k, v in counts.items() if str(k).startswith("table.")}
+    uris = [v.get("uri") if isinstance(v, dict) else None for v in tables.values()]
+    uris += [v["uri"] for k, v in counts.items() if k not in tables and isinstance(v, dict) and "uri" in v]
+    if not uris or any(not isinstance(u, str) or not u.startswith(want + "/tables/") or u == want + "/tables/" for u in uris):
+        refuse(f"{path}: table URIs are not all under {want}/tables/")
     return {"id": rid, "sha": hashlib.sha256(raw).hexdigest()}
 
 

@@ -34,7 +34,8 @@
 #   }
 # "Approved" means all of: approval.approved is true, approved_by is set, approved_commit is an
 # ancestor of HEAD that contains the manifest, the manifest apart from its approval block is
-# unchanged since approved_commit (compared as jq -S 'del(.approval)'), the tree is clean, and
+# unchanged since approved_commit (compared as jq -S 'del(.approval)'), the tree is clean,
+# parameters and resource_limits hold no unresolved placeholder (see "Placeholders" below), and
 # (cloud) cost_approved is true and region is set. So the human first commits the manifest, then
 # commits the approval block that names that first commit. Any later change outside the approval
 # block needs a new commit and a new approval naming it. Agents never commit, so a committed
@@ -52,6 +53,11 @@
 # experiments/hadoop-local/, experiments/failure-recovery/, load-tests/ and the command[0] file:
 # any change to them after approved_commit refuses (exit 3). experiments/analysis/ is not pinned.
 # Command elements may not contain a NUL or a newline.
+# Placeholders: any string value anywhere under parameters or resource_limits that contains an
+# unresolved placeholder, <[A-Z][A-Z0-9_]*> (the pattern of experiments/collectors/
+# validate_manifest.py, for example <P_EC2_M5_2XLARGE_USD_PER_HOUR>), refuses (exit 3) in
+# check-approval, so in both --mode check and --mode run. Object keys and text outside those two
+# blocks are not checked; lower-case names such as <git-sha> do not match.
 #
 # Modes: --mode check (default) validates and prints what would run; --mode run runs it.
 # The command runs from the repository root under a wall-clock limit (resource_limits.
@@ -250,6 +256,15 @@ HEAD_BODY="$(manifest_body HEAD)" || refuse "cannot read the manifest at HEAD as
 [ -n "$APPROVED_BODY" ] && [ -n "$HEAD_BODY" ] || refuse "the manifest is empty at approval.approved_commit or at HEAD"
 [ "$APPROVED_BODY" = "$HEAD_BODY" ] ||
   refuse "the manifest (outside its approval block) changed after approval.approved_commit; commit the change, then re-approve with an approval block that names that commit"
+# No unresolved placeholder in parameters or resource_limits (human decision, Phase 15). The
+# pattern is experiments/collectors/validate_manifest.py's PLACEHOLDER, <[A-Z][A-Z0-9_]*>, so the
+# validator's warning and this refusal agree; it is matched in every string value (object values
+# and array elements at any depth, not object keys), as the validator's placeholders() does, but
+# over resource_limits too. Lower-case layout names such as <git-sha> do not match. Text outside
+# these two blocks (hypothesis, notes, operator commands) is not checked.
+PH_EXPR='[(.parameters, .resource_limits) | .. | strings | scan("<[A-Z][A-Z0-9_]*>")] | unique'
+PH_LIST="$(jq -r "$PH_EXPR | join(\" \")" "$M")" || refuse "cannot scan parameters and resource_limits for placeholders"
+jcheck "$PH_EXPR | length == 0" "unresolved placeholder(s) in parameters or resource_limits: $PH_LIST; resolve them, commit, and re-approve"
 if [ "$ENVIRONMENT" = "cloud" ]; then
   [ -n "$REGION" ] || refuse "region is required for a cloud experiment"
   jcheck '.approval.cost_approved == true' "approval.cost_approved must be true (boolean) for a cloud experiment"

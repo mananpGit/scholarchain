@@ -393,16 +393,22 @@ def test_emr_capacity(tmp: Path) -> list:
             raise AssertionError(f"mutating call {service} {op}")
         if op == "get-caller-identity":
             return {"Account": "123456789012"}
-        if op == "list-bootstrap-actions":
-            return {"BootstrapActions": [{"Name": "scholarchain-node-provenance-and-hard-lifetime", "Args": ["dev", UNDER_TEST, "150"]}]}
+        if op == "list-bootstrap-actions":  # what aws-cli 2.38.x does: no such emr subcommand (WO-2 c)
+            raise X.AwsError("emr list-bootstrap-actions exit 252: ParamValidation: argument operation: Found invalid choice 'list-bootstrap-actions'")
         if op == "list-clusters":
             st["lc"] += 1
             return {"Clusters": [] if st["lc"] < 2 else [{"Id": "j-TEST", "Name": "scholarchain-dev-pipeline", "Status": {"State": "STARTING", "Timeline": {"CreationDateTime": "2000-01-01T00:00:00+00:00"}}}]}
         if op == "describe-cluster":
-            st["dc"] += 1
+            # The CLI's describe-cluster carries Cluster.BootstrapActions. The first call is the
+            # collector's bootstrap read; it does not advance the scripted cluster life.
+            st["dcall"] = st.get("dcall", 0) + 1
+            if st["dcall"] > 1:
+                st["dc"] += 1
             state = "RUNNING" if st["dc"] < 6 else "TERMINATED"
             return {"Cluster": {"Id": "j-TEST", "Name": "scholarchain-dev-pipeline", "LogUri": "s3n://bucket-123456789012/logs/", "ReleaseLabel": "emr-spark-8.1.0",
-                                "Status": {"State": state, "Timeline": {"CreationDateTime": "2000-01-01T00:00:00+00:00"}}, "Tags": [{"Key": "Project", "Value": "scholarchain"}]}}
+                                "Status": {"State": state, "Timeline": {"CreationDateTime": "2000-01-01T00:00:00+00:00"}}, "Tags": [{"Key": "Project", "Value": "scholarchain"}],
+                                "BootstrapActions": [{"Name": "scholarchain-node-provenance-and-hard-lifetime", "ScriptPath": "s3://bucket-123456789012/bootstrap/x.sh",
+                                                      "Args": ["dev", UNDER_TEST, "150"]}]}}
         if op == "list-instance-fleets":
             t = 1 if 2 <= st["dc"] < 5 else 0
             return {"InstanceFleets": [{"Id": "f-core", "InstanceFleetType": "CORE", "TargetOnDemandCapacity": 2, "ProvisionedOnDemandCapacity": 2},
@@ -566,7 +572,11 @@ def test_emr_capacity(tmp: Path) -> list:
         (not any("123456789012" in json.dumps(r) for r in rm["rules"]), "BX1: rules recorded without the literal account ID"),
         (any(g["kind"] == "unsafe_key_refused" for g in gaps) and not escaped, "BX6: a key with .. is refused and nothing is written outside the run"),
         ((raw / "SHA256SUMS").exists(), "raw run ends with SHA256SUMS"),
-        (boot.get("deployed_image_tag") == UNDER_TEST and boot.get("lifetime_matches_manifest") is True, "bootstrap args: deployed image_tag recorded, lifetime 150 matches"),
+        (boot.get("deployed_image_tag") == UNDER_TEST and boot.get("lifetime_matches_manifest") is True and "error" not in boot,
+         "bootstrap args (call succeeds): deployed image_tag recorded, lifetime 150 matches"),
+        (("emr", "list-bootstrap-actions") not in calls and boot.get("source") == "emr describe-cluster Cluster.BootstrapActions"
+         and not any(g.get("call", "").startswith("describe-cluster (bootstrap") or g.get("call") == "list-bootstrap-actions" for g in gaps),
+         "WO-2: bootstrap actions are read from describe-cluster, never the nonexistent list-bootstrap-actions subcommand; no bootstrap gap"),
         (rc == 0, f"EMR collector exit 0 (got {rc})"),
         (samples[0]["kind"] == "discovery" and any(x.get("kind") == "sample" for x in samples), "discovery then samples"),
         (out["stop_reason"] == "cluster TERMINATED", f"stops on cluster termination ({out['stop_reason']})"),
@@ -577,9 +587,354 @@ def test_emr_capacity(tmp: Path) -> list:
         (not (raw / "evidence" / "a01" / "round-1" / "tables").exists(), "table data not fetched"),
         (json.loads((raw / "cloudwatch-emr.json").read_text())["requested_not_available"] != [], "unavailable metric names listed"),
         (s["scaling"]["scale_out_observed"] is True, "derivation sees the TASK scale cycle"),
+        (s["scaling"].get("task_start_mode") == "starts_at_0", "F4: a TASK fleet starting at 0 (this fixture) keeps the starts-at-0 derivation"),
         (any("stderr.gz" in u for u in s["unreadable_raw_files"]), "a non-gzip step log is reported as unreadable, not counted as zero"),
         (any(r["round"] == "round-2" and r.get("status") == "UNREADABLE run-manifest.json" for r in s["rounds"])
          and s["rounds"][0].get("stage_metrics") == "UNREADABLE stage-metrics.tsv", "corrupt round evidence is reported per round"),
+    ]
+
+
+def test_derive_start1(tmp: Path) -> list:
+    """F4: derive_emr_run.py on SYNTHETIC B version 2 raw runs whose TASK fleet starts at 1 unit
+    (the existing EMR fixture, test_emr_capacity, starts at 0). Case N: the starting node is
+    released before round 1 (gate passed), one scale cycle in round 1. Case G: the round-1 gate
+    bound is hit (starting node still present at round-1 submit), with and without
+    gate-notes.txt; the scale cycle happens in round 2."""
+    import contextlib
+    import io
+
+    import derive_emr_run as E  # noqa: E402
+
+    def t(m, s=0):
+        return "2000-01-01T00:%02d:%02d.000Z" % (m, s)
+
+    bm = json.loads((REPO / "experiments" / "manifests" / "b-emr-spark-scaleout-dev.json").read_text(encoding="utf-8"))
+    summaries = {}
+
+    def build(name, task_req, task_prov, steps, inst, pending, gate_notes, policy=True, task_fleet=True):
+        """gate_notes: None (no file) or the file's text. policy=False: the scaling compute limits
+        never appear (no apply-complete proxy). task_fleet=False: no TASK fleet at all (A's shape).
+        run-meta.json carries B's real resource_limits and price table (the copy the collector
+        makes), with sample_interval_seconds 60 to match these minute samples."""
+        raw = tmp / "derive-start1" / name
+        raw.mkdir(parents=True)
+        samples = []
+        for minute in range(0, 60):
+            fl = [{"id": "f-core", "type": "CORE", "target_on_demand": 2, "provisioned_on_demand": 2}]
+            ms = None
+            if minute >= 2 and task_fleet:  # TASK fleet and scaling policy appear after the cluster (apply-complete proxy t(2))
+                fl.append({"id": "f-task", "type": "TASK", "target_on_demand": task_req(minute), "provisioned_on_demand": task_prov(minute)})
+                ms = {"UnitType": "InstanceFleetUnits", "MinimumCapacityUnits": 2, "MaximumCapacityUnits": 3} if policy else None
+            rec = {"kind": "sample", "seq": minute + 1, "t_utc": t(minute), "cluster_view": {"state": "RUNNING"}, "fleets": fl,
+                   "instances": [{"id": "ci-1", "fleet": "f-core", "state": "RUNNING"}]}
+            if ms:
+                rec["managed_scaling"] = ms
+            else:
+                rec["managed_scaling_absent"] = True
+            samples.append(rec)
+        (raw / "samples.jsonl").write_text("".join(json.dumps(s) + "\n" for s in samples))
+        (raw / "gaps.jsonl").write_text("")
+        (raw / "final-steps.json").write_text(json.dumps(steps))
+        (raw / "final-fleets.json").write_text(json.dumps(samples[-1]["fleets"]))
+        (raw / "final-instances.json").write_text(json.dumps([{"id": "ci-p", "type": "m5.xlarge", "created": t(0), "ended": t(59)},
+                                                              {"id": "ci-1", "fleet": "f-core", "type": "m5.2xlarge", "created": t(0), "ended": t(59)}] + inst))
+        (raw / "final-cluster.json").write_text(json.dumps({"created": t(0), "ended": t(59)}))
+        (raw / "cloudwatch-emr.json").write_text(json.dumps({"results": [{"label": "ContainerPending.Maximum", "points": pending}]}))
+        (raw / "run-meta.json").write_text(json.dumps({"experiment_id": "synthetic-b-v2", "resource_limits": bm["resource_limits"],
+                                                       "parameters": {"sample_interval_seconds": 60,
+                                                                      "price_estimates_usd_per_hour": bm["parameters"]["price_estimates_usd_per_hour"]}}))
+        (raw / "outcome.json").write_text(json.dumps({"outcome": "collected", "ended_utc": t(59)}))
+        if gate_notes is not None:
+            (raw / "gate-notes.txt").write_text(gate_notes)
+        with contextlib.redirect_stdout(io.StringIO()):
+            summaries[name] = E.derive(raw, tmp / "derive-start1-out" / name)
+        return summaries[name]["scaling"]
+
+    def step(sid, rd, c, s, e):
+        def ts(x):
+            return t(*x) if isinstance(x, tuple) else t(x)
+        return {"id": sid, "name": f"exp-run-a01-{rd}", "state": "COMPLETED", "created": ts(c), "started": ts(s), "ended": ts(e),
+                "args": ["spark-submit", "--num-executors", "6"]}
+
+    # m-e: identifier-like free text a human might add to gate-notes.txt (a cluster ID, a host name,
+    # an IP). None of it may reach any derived output. FREE_MARKERS are checked in every file the
+    # derivation writes, for every fixture that has a gate-notes.txt.
+    free_markers = ("j-FREETEXT7Q3Z", "ip-10-9-8-7.ec2.internal", "10.9.8.7")
+    free_tokens = ("freetext7q3z", "ip-10-9-8-7", "10.9.8.7")
+
+    def notes(result, bound="00:16:00 UTC (prepare+10)", free_text=True):
+        return ("ready: 00:01:00 UTC\nlast prepare end: 00:06:00 UTC\nbound: " + bound + "\ngate start: 00:06:30 UTC\n"
+                "gate end: 00:12:00 UTC\nlast target: 1, last provisioned: 1\nremaining lifetime at round-1 submit: 130 min\n"
+                + ("operator note: cluster j-FREETEXT7Q3Z, task node ip-10-9-8-7.ec2.internal (10.9.8.7) still listed\n" if free_text else "")
+                + (f"result: {result}\n" if result else "bound hit (synthetic, old format without a result line)\n"))
+
+    prep = {"id": "s-p", "name": "exp-run-a01-inspect-yarn", "state": "COMPLETED", "created": t(4), "started": t(4), "ended": t(6), "args": ["bash"]}
+    start_node = {"id": "ci-s", "fleet": "f-task", "type": "m5.2xlarge", "created": t(1), "ready": t(3)}
+    # Case N: starting node requested 0 at 00:07, provisioned 0 at 00:09, ended 00:09; round 1
+    # created 00:12, started 00:13, ended 00:35; pending 00:14; TASK requested 1 at 00:15, 0 at
+    # 00:40; scale-out node created 00:16, ready 00:18, ended 00:41. An earlier pending point at
+    # 00:05 (before round 1) must be ignored.
+    ev_n = build("normal", lambda m: 1 if m < 7 or 15 <= m < 40 else 0, lambda m: 1 if m < 9 or 17 <= m < 41 else 0,
+                 [prep, step("s-1", "round-1", 12, 13, 35)],
+                 [dict(start_node, ended=t(9)), {"id": "ci-t", "fleet": "f-task", "type": "m5.2xlarge", "created": t(16), "ready": t(18), "ended": t(41)}],
+                 [{"t": t(5), "v": 3}, {"t": t(6), "v": 0}, {"t": t(14), "v": 2}, {"t": t(20), "v": 0}], None)
+    # M3 race: the human submits round 1 at 00:12:40, right after seeing provisioned 0 and before
+    # the collector's next sample, which first shows provisioned 0 at 00:13 (20 s later, inside one
+    # sample interval). Otherwise as case N (cycle: pending 00:14, requested 1 at 00:15).
+    race = (lambda m: 1 if m < 7 or 15 <= m < 40 else 0, lambda m: 1 if m < 13 or 17 <= m < 41 else 0,
+            [prep, step("s-1", "round-1", (12, 40), 13, 35)],
+            [dict(start_node, ended=t(13)), {"id": "ci-t", "fleet": "f-task", "type": "m5.2xlarge", "created": t(16), "ready": t(18), "ended": t(41)}],
+            [{"t": t(14), "v": 2}, {"t": t(20), "v": 0}])
+    ev_r = build("race-no-notes", *race, None)
+    ev_rn = build("race-notes-passed", *race, notes("passed"))
+    # gate-notes.txt is authoritative: the note says passed, the samples first show provisioned 0
+    # at 00:14, 80 s after the 00:12:40 submit (beyond one 60 s interval).
+    ev_rd = build("notes-passed-samples-late", lambda m: 1 if m < 7 or 15 <= m < 40 else 0, lambda m: 1 if m < 14 or 17 <= m < 41 else 0,
+                  race[2], race[3], race[4], notes("passed"))
+    # No apply-complete proxy: the scaling compute limits never appear in the samples; otherwise case N.
+    ev_p = build("no-proxy", lambda m: 1 if m < 7 or 15 <= m < 40 else 0, lambda m: 1 if m < 9 or 17 <= m < 41 else 0,
+                 [prep, step("s-1", "round-1", 12, 13, 35)],
+                 [dict(start_node, ended=t(9)), {"id": "ci-t", "fleet": "f-task", "type": "m5.2xlarge", "created": t(16), "ready": t(18), "ended": t(41)}],
+                 [{"t": t(14), "v": 2}, {"t": t(20), "v": 0}], None, policy=False)
+    # Detection by instance only: the starting node (created 00:01) ended at 00:01:50, before the
+    # first TASK sample (00:02), which already shows requested 0 and provisioned 0.
+    ev_i = build("instance-only", lambda m: 1 if 15 <= m < 40 else 0, lambda m: 1 if 17 <= m < 41 else 0,
+                 [prep, step("s-1", "round-1", 12, 13, 35)],
+                 [dict(start_node, ready=t(1, 30), ended=t(1, 50)), {"id": "ci-t", "fleet": "f-task", "type": "m5.2xlarge", "created": t(16), "ready": t(18), "ended": t(41)}],
+                 [{"t": t(14), "v": 2}, {"t": t(20), "v": 0}], notes("passed"))
+    # m5 (a): end points exactly at round-1 submit (00:12): TASK provisioned first 0 at 00:12 and
+    # the starting node ended 00:12. x <= submit counts as before submit, so both are reported.
+    ev_b0 = build("end-at-submit", lambda m: 1 if m < 7 or 15 <= m < 40 else 0, lambda m: 1 if m < 12 or 17 <= m < 41 else 0,
+                  [prep, step("s-1", "round-1", 12, 13, 35)],
+                  [dict(start_node, ended=t(12)), {"id": "ci-t", "fleet": "f-task", "type": "m5.2xlarge", "created": t(16), "ready": t(18), "ended": t(41)}],
+                  [{"t": t(14), "v": 2}, {"t": t(20), "v": 0}], None)
+    # m5 (b1): provisioned 0 at 00:09 (before submit 00:12), the starting node ended 00:13 (after).
+    ev_m1 = build("mixed-end-late", lambda m: 1 if m < 7 or 15 <= m < 40 else 0, lambda m: 1 if m < 9 or 17 <= m < 41 else 0,
+                  [prep, step("s-1", "round-1", 12, 13, 35)],
+                  [dict(start_node, ended=t(13)), {"id": "ci-t", "fleet": "f-task", "type": "m5.2xlarge", "created": t(16), "ready": t(18), "ended": t(41)}],
+                  [{"t": t(14), "v": 2}, {"t": t(20), "v": 0}], None)
+    # m5 (b2): provisioned 0 at 00:09 (before submit), requested first 0 at 00:14 and the starting
+    # node ended 00:13 (both after submit).
+    ev_m2 = build("mixed-req-end-late", lambda m: 1 if m < 14 or 15 <= m < 40 else 0, lambda m: 1 if m < 9 or 17 <= m < 41 else 0,
+                  [prep, step("s-1", "round-1", 12, 13, 35)],
+                  [dict(start_node, ended=t(13)), {"id": "ci-t", "fleet": "f-task", "type": "m5.2xlarge", "created": t(16), "ready": t(18), "ended": t(41)}],
+                  [{"t": t(14), "v": 2}, {"t": t(20), "v": 0}], None)
+
+    def late_reason(ev, names):
+        return ("not observed before round-1 submit (" + str(ev.get("round1_submit_utc")) + "): " + ", ".join(names) +
+                " first seen after it, so that delay would include round-1 time and is null; round-1 gate per " + str((ev.get("round1_gate") or {}).get("source")))
+    # m4: no TASK fleet at all (A's shape): no fleet, no policy, no task instance.
+    ev_a = build("no-task-fleet", lambda m: 0, lambda m: 0, [prep, step("s-1", "round-1", 12, 13, 35)], [], [{"t": t(14), "v": 0}], None,
+                 policy=False, task_fleet=False)
+    # Case G: the starting node stays until 00:38 (requested 0 at 00:37), so it is present at
+    # round-1 submit (00:12). Round 2 created 00:38, started 00:39, ended 00:55; pending 00:40;
+    # TASK requested 1 at 00:42, 0 at 00:58; node created 00:43, ready 00:45, ended 00:59.
+    g_args = (lambda m: 1 if m < 37 or 42 <= m < 58 else 0, lambda m: 1 if m < 38 or 44 <= m < 59 else 0,
+              [prep, step("s-1", "round-1", 12, 13, 35), step("s-2", "round-2", 38, 39, 55)],
+              [dict(start_node, ended=t(38)), {"id": "ci-t2", "fleet": "f-task", "type": "m5.2xlarge", "created": t(43), "ready": t(45), "ended": t(59)}],
+              [{"t": t(14), "v": 0}, {"t": t(40), "v": 2}, {"t": t(46), "v": 0}])
+    ev_g = build("bound-hit-notes", *g_args, notes("bound hit: prepare+10"))
+    ev_g2 = build("bound-hit-no-notes", *g_args, None)
+    ev_g3 = build("bound-hit-old-notes", *g_args, notes(None))
+    ev_gr = build("bound-hit-ready25", *g_args, notes("bound hit: ready+25", bound="00:26:00 UTC (ready+25)"))
+    notes_fixtures = sorted(n for n in summaries if (tmp / "derive-start1" / n / "gate-notes.txt").is_file())
+    leaked = {}
+    for n in notes_fixtures:
+        out_dir = tmp / "derive-start1-out" / n
+        files = sorted(p for p in out_dir.rglob("*") if p.is_file())
+        # n1: case-insensitive, and each marker's distinctive token on its own, so a lower-cased
+        # or partial copy of the free text also counts as a leak.
+        texts = [(p, p.read_bytes().decode("utf-8", errors="replace").lower()) for p in files]
+        hits = [f"{p.name}:{m}" for p, txt in texts for m in free_markers + free_tokens if m.lower() in txt]
+        if hits or not files:
+            leaked[n] = hits or ["no derived files"]
+    written = sorted(p.name for p in (tmp / "derive-start1-out" / "bound-hit-notes").rglob("*") if p.is_file())
+    isi_rd = ev_rd.get("initial_scale_in") or {}
+    isi_r = ev_r.get("initial_scale_in") or {}
+    isi_n, isi_g = ev_n.get("initial_scale_in") or {}, ev_g.get("initial_scale_in") or {}
+    cyc_g = (ev_g.get("cycles_after_round1_submit") or [{}])[0]
+    with contextlib.redirect_stdout(io.StringIO()):
+        st0 = E.self_test()
+    return [
+        (ev_n.get("task_start_mode") == "starts_at_1" and ev_n["task_start_detection"]["by_first_sample"] is True,
+         "F4: a TASK fleet whose first sample shows requested 1 is detected as starting at 1"),
+        (ev_n.get("apply_complete_proxy_utc", "").startswith("2000-01-01T00:02:00"), f"F4: apply-complete proxy = first sample with the TASK fleet and scaling limits (got {ev_n.get('apply_complete_proxy_utc')})"),
+        (isi_n.get("observed") is True and isi_n.get("provisioned_0_s") == 420.0 and isi_n.get("requested_0_s") == 300.0
+         and isi_n.get("starting_instance_end_s") == 420.0 and isi_n.get("starting_instance_lifetime_s") == 480.0,
+         f"F4 normal: initial scale-in 00:02 -> provisioned 0 at 00:09 = 420 s, requested 0 at 00:07 = 300 s, starting node ended 420 s, lifetime 480 s (got {isi_n})"),
+        (ev_n.get("round1_gate", {}).get("bound_hit") is False, "F4 normal: round-1 gate passed (provisioned 0 before round-1 submit, no gate-notes.txt)"),
+        (ev_n.get("scale_out_request_s") == 60.0 and ev_n.get("scale_out_ready_s") == 240.0,
+         f"F4 normal: round-1 scale-out from the first cycle after round-1 submit: pending 00:14 -> requested 00:15 = 60 s, -> ready 00:18 = 240 s; the starting node and the 00:05 pending point are not used (got {ev_n.get('scale_out_request_s')}, {ev_n.get('scale_out_ready_s')})"),
+        (ev_n.get("holding_step") == "exp-run-a01-round-1" and ev_n.get("scale_in_request_s") == 300.0 and ev_n.get("scale_in_release_s") == 360.0,
+         f"F4 normal: holding step round-1; scale-in 00:35 -> requested 0 at 00:40 = 300 s, -> node ended 00:41 = 360 s; the initial scale-in is not used (got {ev_n.get('holding_step')}, {ev_n.get('scale_in_request_s')}, {ev_n.get('scale_in_release_s')})"),
+        (ev_g.get("round1_gate", {}).get("bound_hit") is True and ev_g["round1_gate"]["gate_notes_present"] is True,
+         "F4 bound hit: gate-notes.txt and the samples mark the round-1 gate bound as hit"),
+        (all(ev_g.get(k) is None for k in ("scale_out_request_s", "scale_out_ready_s", "scale_in_request_s", "scale_in_release_s", "holding_step"))
+         and str(ev_g.get("round1_scale_out", "")).startswith("null: round-1 gate bound hit"),
+         "F4 bound hit: round-1 delays are explicit nulls with the reason (null scale-out), never numbers from the starting node"),
+        (isi_g.get("observed") is False and isi_g.get("provisioned_0_s") is None and isi_g.get("censored_at_utc", "").startswith("2000-01-01T00:12:00"),
+         f"F4 bound hit: initial scale-in not observed, censored at round-1 submit 00:12 (got {isi_g})"),
+        (cyc_g.get("holding_step") == "exp-run-a01-round-2" and cyc_g.get("scale_out_request_s") == 120.0 and cyc_g.get("scale_out_ready_s") == 300.0
+         and cyc_g.get("scale_in_request_s") == 180.0 and cyc_g.get("scale_in_release_s") == 240.0 and cyc_g.get("task_instance") == "ci-t2",
+         f"F4 bound hit: the later round's cycle is reported as usual in cycles_after_round1_submit (round-2: 120 / 300 / 180 / 240 s; got {cyc_g})"),
+        (ev_g2.get("round1_gate", {}).get("bound_hit") is True and ev_g2["round1_gate"]["gate_notes_present"] is False and ev_g2.get("scale_out_request_s") is None,
+         "F4 bound hit without gate-notes.txt: detected from the samples (provisioned never 0 before round-1 submit); delays null"),
+        (ev_g["round1_gate"].get("source", "").startswith("gate-notes.txt") and ev_g["round1_gate"].get("gate_notes_bound") == "prepare+10"
+         and ev_g["round1_gate"].get("reason") == "gate-notes.txt: bound hit: prepare+10" and ev_g["round1_gate"].get("samples_agree") is True,
+         f"M3: gate-notes.txt 'result: bound hit: prepare+10' is the authoritative source and names the bound; the samples agree (got {ev_g.get('round1_gate')})"),
+        (ev_gr["round1_gate"].get("bound_hit") is True and ev_gr["round1_gate"].get("gate_notes_bound") == "ready+25",
+         "M3: 'result: bound hit: ready+25' is read as a bound hit naming ready+25"),
+        (ev_g3["round1_gate"].get("bound_hit") is True and ev_g3["round1_gate"].get("gate_notes_parse") == "no result line"
+         and ev_g3["round1_gate"].get("source", "").startswith("samples") and any("could not be used" in n for n in ev_g3.get("notes", [])),
+         "M3: a gate-notes.txt without a result line is reported and the outcome is inferred from the samples (bound hit here)"),
+        (not any("synthetic" in json.dumps(v) for v in (ev_g, ev_g3, ev_rn)),
+         "M3: the free text of gate-notes.txt is never copied into the derived scaling events"),
+        (len(notes_fixtures) >= 6 and not leaked and {"scaling-events.json", "summary.json", "tables.md", "capacity.csv", "rounds.csv"} <= set(written),
+         f"m-e: identifier-like free text in gate-notes.txt ({', '.join(free_markers)}; case-insensitive, and the tokens {', '.join(free_tokens)} alone) appears in no derived output (every file written, "
+         f"incl. scaling-events.json, summary.json, tables.md) for any of the {len(notes_fixtures)} gate-notes fixtures (leaks: {leaked}; files: {written})"),
+        (ev_r["round1_gate"].get("bound_hit") is False and ev_r["round1_gate"].get("gate_notes_present") is False
+         and ev_r["round1_gate"].get("source", "").startswith("samples") and ev_r["round1_gate"].get("sample_tolerance_s") == 60.0,
+         f"M3 race: round 1 submitted 00:12:40 after the human saw provisioned 0, first sample with provisioned 0 at 00:13 (inside one 60 s interval): gate passed, not a bound hit (got {ev_r.get('round1_gate')})"),
+        (ev_r.get("scale_out_request_s") == 60.0 and ev_r.get("scale_out_ready_s") == 240.0 and ev_r.get("scale_in_request_s") == 300.0
+         and ev_r.get("scale_in_release_s") == 360.0 and ev_r.get("holding_step") == "exp-run-a01-round-1",
+         f"M3 race: the round-1 delays are kept, not nulled (60 / 240 / 300 / 360 s; got {ev_r.get('scale_out_request_s')}, {ev_r.get('scale_out_ready_s')}, {ev_r.get('scale_in_request_s')}, {ev_r.get('scale_in_release_s')})"),
+        (isi_r.get("observed") is False and isi_r.get("provisioned_0_s") is None and isi_r.get("starting_instance_end_s") is None
+         and isi_r.get("requested_0_s") == 300.0 and isi_r.get("censored_at_utc") is None and isi_r.get("starting_instance_lifetime_s") == 720.0
+         and "TASK provisioned 0" in str(isi_r.get("reason", "")) and "round-1 time" in str(isi_r.get("reason", ""))
+         and ev_r["round1_gate"].get("bound_hit") is False,
+         f"m-c (replaces M3 race 660 s): provisioned 0 first sampled at 00:13, 20 s after the 00:12:40 submit, so the initial scale-in to it would include round-1 time: null with the reason (gate still passed within the tolerance); requested 0 at 00:07 = 300 s kept (got {isi_r})"),
+        (isi_rd.get("observed") is False and isi_rd.get("provisioned_0_s") is None and isi_rd.get("starting_instance_end_s") is None
+         and isi_rd.get("requested_0_s") == 300.0 and isi_rd.get("censored_at_utc") is None and isi_rd.get("left_censored") is False
+         and "TASK provisioned 0" in str(isi_rd.get("reason", "")) and "round-1 time" in str(isi_rd.get("reason", ""))
+         and ev_rd["round1_gate"].get("samples_task_provisioned_0_utc", "").startswith("2000-01-01T00:14:00"),
+         f"m-c: note says passed but provisioned 0 is first sampled at 00:14 (after round-1 submit + tolerance): provisioned_0_s is null with the reason, never 720 s including round-1 time; requested 0 at 00:07 = 300 s kept (got {isi_rd})"),
+        (ev_rn["round1_gate"].get("bound_hit") is False and ev_rn["round1_gate"].get("source", "").startswith("gate-notes.txt")
+         and ev_rn["round1_gate"].get("samples_agree") is True and ev_rn.get("scale_out_request_s") == 60.0,
+         "M3 race with gate-notes.txt 'result: passed': the note decides, the samples agree, the delays are kept"),
+        (ev_rd["round1_gate"].get("bound_hit") is False and ev_rd["round1_gate"].get("samples_agree") is False
+         and ev_rd["round1_gate"].get("samples_released_by_round1_submit_plus_tolerance") is False and ev_rd.get("scale_out_request_s") == 60.0
+         and any("disagree" in n for n in ev_rd.get("notes", [])),
+         f"M3: gate-notes.txt 'result: passed' is authoritative over samples that show provisioned 0 only 80 s after submit; the disagreement is reported (got {ev_rd.get('round1_gate')})"),
+        (ev_p.get("apply_complete_proxy_utc") is None and ev_p["round1_gate"].get("bound_hit") is False
+         and "no apply-complete proxy" in ev_p["round1_gate"].get("reason", "") and "not 0" not in ev_p["round1_gate"].get("reason", ""),
+         f"M3 no proxy: the gate is inferred from the TASK samples (passed) with its own reason, not 'did not reach 0' (got {ev_p['round1_gate'].get('reason')})"),
+        ((ev_p.get("initial_scale_in") or {}).get("observed") is False and (ev_p.get("initial_scale_in") or {}).get("censored_at_utc") is None
+         and str((ev_p.get("initial_scale_in") or {}).get("reason", "")).startswith("no apply-complete proxy sample")
+         and ev_p.get("scale_out_request_s") == 60.0 and ev_p.get("scale_out_ready_s") == 240.0,
+         f"M3 no proxy: initial scale-in not observed because it has no start (not censored); round-1 delays kept (got {ev_p.get('initial_scale_in')})"),
+        (ev_i.get("task_start_mode") == "starts_at_1" and ev_i["task_start_detection"].get("by_first_sample") is False
+         and ev_i["task_start_detection"].get("task_instance_before_round1") is True,
+         "M3 instance only: first TASK sample 0, a TASK instance created before round 1: detected as starting at 1 by the instance"),
+        ((ev_i.get("initial_scale_in") or {}).get("observed") is False and (ev_i.get("initial_scale_in") or {}).get("left_censored") is True
+         and "left-censored" in str((ev_i.get("initial_scale_in") or {}).get("reason", "")),
+         f"m4: instance-only (left-censored) initial scale-in is not observed: observed False because provisioned_0_s is null; left_censored and the reason kept (got {ev_i.get('initial_scale_in')})"),
+        (all((ev.get("initial_scale_in") or {}).get("observed") is not True or isinstance((ev.get("initial_scale_in") or {}).get("provisioned_0_s"), float)
+             for ev in (ev_n, ev_r, ev_rn, ev_rd, ev_p, ev_i, ev_g, ev_g2, ev_g3, ev_gr, ev_b0, ev_m1, ev_m2)),
+         "m4: invariant over every starts-at-1 fixture: initial_scale_in.observed is True only when provisioned_0_s is reported"),
+        ((ev_b0.get("initial_scale_in") or {}) == {"definition": (ev_b0.get("initial_scale_in") or {}).get("definition"), "left_censored": False,
+                                                    "provisioned_0_s": 600.0, "requested_0_s": 300.0, "starting_instance_end_s": 600.0,
+                                                    "observed": True, "censored_at_utc": None, "starting_instance_lifetime_s": 660.0}
+         and str(ev_b0.get("round1_submit_utc", "")).startswith("2000-01-01T00:12:00") and ev_b0["round1_gate"].get("bound_hit") is False,
+         f"m5 (a): end points exactly at round-1 submit 00:12 count as before it: provisioned 0 = 600 s, starting node end = 600 s, requested 0 = 300 s, observed, no reason (got {ev_b0.get('initial_scale_in')})"),
+        ((ev_m1.get("initial_scale_in") or {}) == {"definition": (ev_m1.get("initial_scale_in") or {}).get("definition"), "left_censored": False,
+                                                    "provisioned_0_s": 420.0, "requested_0_s": 300.0, "starting_instance_end_s": None,
+                                                    "observed": True, "censored_at_utc": None, "starting_instance_lifetime_s": 720.0,
+                                                    "reason": late_reason(ev_m1, ["starting node end"])}
+         and ev_m1["round1_gate"].get("bound_hit") is False,
+         f"m5 (b1): provisioned 0 at 00:09 before submit = 420 s, observed; the starting node end (00:13, after submit) is null and is the only end point the reason names (got {ev_m1.get('initial_scale_in')})"),
+        ((ev_m2.get("initial_scale_in") or {}) == {"definition": (ev_m2.get("initial_scale_in") or {}).get("definition"), "left_censored": False,
+                                                    "provisioned_0_s": 420.0, "requested_0_s": None, "starting_instance_end_s": None,
+                                                    "observed": True, "censored_at_utc": None, "starting_instance_lifetime_s": 720.0,
+                                                    "reason": late_reason(ev_m2, ["TASK requested 0", "starting node end"])}
+         and "TASK provisioned 0" not in str((ev_m2.get("initial_scale_in") or {}).get("reason", "")) and ev_m2["round1_gate"].get("bound_hit") is False,
+         f"m5 (b2): provisioned 0 at 00:09 before submit = 420 s, observed; requested 0 (00:14) and the starting node end (00:13), both after submit, are null and named, provisioned 0 is not (got {ev_m2.get('initial_scale_in')})"),
+        ((ev_i.get("initial_scale_in") or {}).get("left_censored") is True and (ev_i.get("initial_scale_in") or {}).get("provisioned_0_s") is None
+         and (ev_i.get("initial_scale_in") or {}).get("starting_instance_lifetime_s") == 50.0 and ev_i["round1_gate"].get("bound_hit") is False
+         and (ev_i.get("starting_task_instance") or {}).get("id") == "ci-s" and (ev_i.get("cycles_after_round1_submit") or [{}])[0].get("task_instance") == "ci-t"
+         and ev_i.get("scale_out_request_s") == 60.0,
+         f"M3 instance only: released before the first TASK sample (left-censored, no delay; starting node lifetime 50 s); the round-1 cycle uses the new node (got {ev_i.get('initial_scale_in')})"),
+        (ev_a.get("task_start_mode") == "starts_at_0" and ev_a.get("transitions") == [] and ev_a.get("task_instances") == []
+         and ev_a.get("scale_out_observed") is False and "round1_gate" not in ev_a and ev_a.get("scale_out_request_s") is None,
+         "m4: no TASK fleet at all (A's shape): the starts-at-0 derivation, no transitions, no scale-out, no round-1 gate"),
+        (all(s["cost_estimate"].get("ceiling_usd") == 6.0 == bm["resource_limits"]["cost_ceiling_usd"]
+             and s["cost_estimate"].get("prices_used") == bm["parameters"]["price_estimates_usd_per_hour"] for s in summaries.values()),
+         "fix round 2: the derivation compares with B's manifest ceiling (6.0 USD) and prices with B's price table, as copied into run-meta.json"),
+        (st0 == 0, "F4: derive_emr_run.py --self-test (TASK fleet starting at 0, A and B version 1 shape) still passes unchanged"),
+    ]
+
+
+def test_emr_bootstrap_failure(tmp: Path) -> list:
+    """WO-2 (c), human rule: a failed bootstrap-actions read records a gap and never aborts the
+    collector; samples, final snapshots, outcome and SHA256SUMS are still written."""
+    import contextlib
+    import io
+    import os
+
+    mod = load(REPO / "experiments" / "collectors" / "emr_capacity.py", "emrcap_bootfail")
+    man = json.loads((REPO / "experiments" / "manifests" / "b-emr-spark-scaleout-dev.json").read_text())
+    man["parameters"].update(sample_interval_seconds=0.05, cluster_wait_minutes=0.05, max_collect_minutes=0.2, cloudwatch_settle_seconds=0)
+    X.load_manifest = lambda rel: man
+    X.sha256_file = lambda p: "synthetic"
+    X.RAW_ROOT = tmp / "bootfail-raw"
+    os.environ["SCHOLARCHAIN_EXPERIMENT_OUTPUT"] = str(tmp / "bootfail-output")
+    os.environ["SCHOLARCHAIN_REDACT_LITERALS"] = "synthetic-export-bucket-7q"
+    calls = []
+    st = {"dc": 0}
+
+    def fake_aws(region, service, op, *args, timeout=60):
+        calls.append((service, op))
+        if not op.startswith(("describe-", "list-", "get-")):
+            raise AssertionError(f"mutating call {service} {op}")
+        if op == "get-caller-identity":
+            return {"Account": "123456789012"}
+        if op == "describe-cluster":
+            st["dc"] += 1
+            if st["dc"] == 1:  # the collector's bootstrap read (first describe-cluster with --cluster-id)
+                raise X.AwsError("emr describe-cluster exit 254: AccessDenied for elasticmapreduce:ListBootstrapActions (synthetic)")
+            return {"Cluster": {"Id": "j-BOOT", "Name": "scholarchain-dev-pipeline", "LogUri": "s3n://bucket-123456789012/logs/",
+                                "Status": {"State": "TERMINATED", "Timeline": {"CreationDateTime": "2000-01-01T00:00:00+00:00"}}}}
+        if op == "list-instance-fleets":
+            return {"InstanceFleets": []}
+        if op in ("list-instances", "list-steps"):
+            return {"Instances": [], "Steps": []}
+        if op == "get-managed-scaling-policy":
+            return {}
+        if op == "list-metrics":
+            return {"Metrics": []}
+        if op == "get-metric-data":
+            return {"MetricDataResults": []}
+        if op == "list-objects-v2":
+            return {"Contents": []}
+        raise AssertionError(op)
+
+    X.aws = fake_aws
+    mod.STATE.update(signal=None, hard=False)
+    sys.argv = ["emr_capacity.py", "--manifest", "experiments/manifests/b-emr-spark-scaleout-dev.json", "--cluster-id", "j-BOOT"]
+    err = None
+    rc = None
+    with contextlib.redirect_stdout(io.StringIO()):
+        try:
+            rc = mod.main()
+        except Exception as e:  # an abort is exactly what this test must not see
+            err = f"{type(e).__name__}: {e}"
+    del os.environ["SCHOLARCHAIN_EXPERIMENT_OUTPUT"]
+    del os.environ["SCHOLARCHAIN_REDACT_LITERALS"]
+    runs = list((tmp / "bootfail-raw" / "b-emr-spark-scaleout-dev").iterdir()) if (tmp / "bootfail-raw" / "b-emr-spark-scaleout-dev").is_dir() else []
+    raw = runs[0] if runs else tmp / "bootfail-missing"
+    gaps = [json.loads(l) for l in (raw / "gaps.jsonl").read_text().splitlines()] if (raw / "gaps.jsonl").is_file() else []
+    boot = json.loads((raw / "bootstrap-actions.json").read_text()) if (raw / "bootstrap-actions.json").is_file() else {}
+    samples = (raw / "samples.jsonl").read_text().splitlines() if (raw / "samples.jsonl").is_file() else []
+    out = json.loads((raw / "outcome.json").read_text()) if (raw / "outcome.json").is_file() else {}
+    written = all((raw / f).is_file() for f in ("final-cluster.json", "final-steps.json", "outcome.json", "SHA256SUMS", "run-meta.json"))
+    return [
+        (err is None and rc == 0, f"WO-2: the collector does not abort when the bootstrap-actions read fails (rc={rc}, exception={err})"),
+        (any(g.get("kind") == "call_failed" and g.get("call") == "describe-cluster (bootstrap actions)" for g in gaps),
+         "WO-2: the failed bootstrap-actions read is recorded as a call_failed gap"),
+        ("error" in boot and "deployed_image_tag" not in boot, "WO-2: bootstrap-actions.json records the error and no invented values"),
+        (len(samples) >= 1 and out.get("stop_reason") == "cluster TERMINATED" and written,
+         "WO-2: after the failure the collector samples, stops on termination, and writes final snapshots, outcome and SHA256SUMS"),
+        ("123456789012" not in json.dumps(gaps) + json.dumps(boot), "WO-2: the recorded error is redacted (no account ID)"),
+        (("emr", "list-bootstrap-actions") not in calls, "WO-2: list-bootstrap-actions is never called"),
     ]
 
 
@@ -665,6 +1020,8 @@ def test_render_steps(tmp: Path) -> list:
                 code = mod.main()
             except SystemExit as e:
                 code = e.code
+            except Exception:  # F10: a traceback is exit 1 for the CLI, never the documented 3
+                code = 1
         return code, buf.getvalue()
 
     base = ["--manifest", "experiments/manifests/a-emr-spark-min-capacity-dev.json", "--bucket", "synthetic-bucket", "--run-name", "20000101T000000Z-abcdef"]
@@ -679,11 +1036,36 @@ def test_render_steps(tmp: Path) -> list:
     c1, out1 = run(["prepare"] + base)
     c2, out2 = run(["round", "--round", "r1"] + base)
     root = "s3a://synthetic-bucket/pipeline/dev/a-emr-spark-min-capacity-dev/20000101T000000Z-abcdef/a01"
-    up = tmp / "r1.json"
-    up.write_bytes(json.dumps({"status": "COMPLETE", "runId": "run:" + "1" * 32, "outputUri": f"{root}/round-1"}).encode())
+
+    def run_manifest(name, digit, rdir, at=root, extra=None, **over):
+        """A synthetic upstream run-manifest.json in the REAL writer shape. Round 1
+        (Round1GraphBuild): outputUri and tablesUri. Rounds 2, 2-flagged, 3 (Round2/Round3
+        GraphAnalytics): NO outputUri; checkpoint.dir = <output-uri>/checkpoints. Every round:
+        counts is a FLAT object, tables under keys "table.<name>" = {rows, parquetFiles,
+        contentHashSum, uri = <output-uri>/tables/<name>}, beside scalar and object counts
+        without a uri. `over` replaces top-level keys (None deletes)."""
+        d = f"{at}/{rdir}"
+        j = {"stage": rdir, "status": "COMPLETE", "runId": "run:" + digit * 32, "configHash": "sha256:" + "0" * 64}
+        if rdir == "round-1":
+            j.update(outputUri=d, tablesUri=f"{d}/tables")
+        else:
+            j["checkpoint"] = {"dir": f"{d}/checkpoints", "reliableEvery": 5, "localEveryIteration": True}
+        j["counts"] = {"researcher.mentions": 7, "gaps.venue.rowsBySource": {"openalex": 3},
+                       "table.researcher": {"rows": 3, "parquetFiles": 1, "contentHashSum": "11", "uri": f"{d}/tables/researcher"},
+                       "table.coauthor_edge": {"rows": 2, "parquetFiles": 1, "contentHashSum": "22", "uri": f"{d}/tables/coauthor_edge"}}
+        j.update(extra or {})
+        for k, v in over.items():
+            if v is None:
+                j.pop(k, None)
+            else:
+                j[k] = v
+        p_ = tmp / name
+        p_.write_bytes(json.dumps(j, indent=2).encode())
+        return p_
+
+    up = run_manifest("r1.json", "1", "round-1")
     c3, out3 = run(["round", "--round", "r2", "--upstream", f"r1={up}"] + base)
-    bad = tmp / "r1-other.json"
-    bad.write_bytes(json.dumps({"status": "COMPLETE", "runId": "run:" + "1" * 32, "outputUri": f"{root.replace('a01', 'a02')}/round-1"}).encode())
+    bad = run_manifest("r1-other.json", "1", "round-1", at=root.replace("/a01", "/a02"))
     c4, _ = run(["round", "--round", "r2", "--upstream", f"r1={bad}"] + base)
     c5, _ = run(["round", "--round", "r3", "--upstream", f"r1={up}"] + base)
     bbase = list(base)
@@ -731,18 +1113,80 @@ def test_render_steps(tmp: Path) -> list:
     c17, _ = run(["round", "--round", "r2", "--upstream", f"r1={tmp / 'does-not-exist.json'}"] + base)
     c18, _ = run(["round", "--round", "r2", "--upstream", str(up)] + base)
     # Round 2-flagged: program arguments exactly as PHASE6-EMR-RUNBOOK.md section 4.3 (EMR column).
-    up2 = tmp / "r2.json"
-    up2.write_bytes(json.dumps({"status": "COMPLETE", "runId": "run:" + "2" * 32, "outputUri": f"{root}/round-2"}).encode())
+    up2 = run_manifest("r2.json", "2", "round-2", extra={"originalRound2": None, "round1": {"uri": f"{root}/round-1", "runId": "run:" + "1" * 32}})
     c13, out13 = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={up2}"] + base)
-    a13 = json.loads(out13)[0]["Args"] if c13 == 0 else []
-    prog13 = a13[a13.index("--class"):] if a13 else []
+
+    def prog(out, code):
+        a_ = json.loads(out)[0]["Args"] if code == 0 else []
+        return a_[a_.index("--class"):] if a_ else []
+
+    prog13 = prog(out13, c13)
     sha1, sha2 = hashlib_sha(up), hashlib_sha(up2)
-    want13 = ["--class", "scholarchain.spark.phase6.Round2GraphAnalytics", "/home/hadoop/scholarchain-spark-0.1.0-0df545cf.jar",
-              "--round1-uri", f"{root}/round-1", "--round1-run-id", "run:" + "1" * 32, "--round1-manifest-sha256", sha1,
-              "--output-uri", f"{root}/round-2-flagged", "--maximum-team-work-cap", "100", "--checkpoint-every", "5", "--max-iterations", "200",
-              "--git-commit", "4c5123cd9f75473965b6dea0556c691080a91650", "--git-dirty", "true", "--include-probabilistic-merges", "both",
-              "--shuffle-partitions", "64",
-              "--previous-round2-uri", f"{root}/round-2", "--previous-round2-run-id", "run:" + "2" * 32, "--previous-round2-manifest-sha256", sha2]
+    jar = "/home/hadoop/scholarchain-spark-0.1.0-0df545cf.jar"
+    common = ["--git-commit", "4c5123cd9f75473965b6dea0556c691080a91650", "--git-dirty", "true", "--include-probabilistic-merges", "both",
+              "--shuffle-partitions", "64"]
+    r1_args = ["--round1-uri", f"{root}/round-1", "--round1-run-id", "run:" + "1" * 32, "--round1-manifest-sha256", sha1]
+    want3 = (["--class", "scholarchain.spark.phase6.Round2GraphAnalytics", jar] + r1_args
+             + ["--output-uri", f"{root}/round-2", "--maximum-team-work-cap", "100", "--checkpoint-every", "5", "--max-iterations", "200"] + common)
+    want13 = (["--class", "scholarchain.spark.phase6.Round2GraphAnalytics", jar] + r1_args
+              + ["--output-uri", f"{root}/round-2-flagged", "--maximum-team-work-cap", "100", "--checkpoint-every", "5", "--max-iterations", "200"]
+              + common
+              + ["--previous-round2-uri", f"{root}/round-2", "--previous-round2-run-id", "run:" + "2" * 32, "--previous-round2-manifest-sha256", sha2])
+    # Rounds 3 and 4 (runbook 4.4 and 4.5): upstream round-2-flagged and round-3 in the real shape.
+    up2f = run_manifest("r2f.json", "3", "round-2-flagged",
+                        extra={"originalRound2": {"uri": f"{root}/round-2", "runId": "run:" + "2" * 32, "manifestSha256": sha2},
+                               "round1": {"uri": f"{root}/round-1", "runId": "run:" + "1" * 32}})
+    up3 = run_manifest("r3.json", "4", "round-3", extra={"round1": {"uri": f"{root}/round-1"}, "round2Flagged": {"uri": f"{root}/round-2-flagged"}})
+    sha2f, sha3 = hashlib_sha(up2f), hashlib_sha(up3)
+    r2f_args = ["--round2-uri", f"{root}/round-2-flagged", "--round2-run-id", "run:" + "3" * 32, "--round2-manifest-sha256", sha2f]
+    c19, out19 = run(["round", "--round", "r3", "--upstream", f"r1={up}", "--upstream", f"r2f={up2f}"] + base)
+    want19 = ["--class", "scholarchain.spark.phase6.Round3GraphAnalytics", jar] + r1_args + r2f_args + ["--output-uri", f"{root}/round-3"] + common
+    c20, out20 = run(["round", "--round", "r4", "--upstream", f"r1={up}", "--upstream", f"r2f={up2f}", "--upstream", f"r3={up3}",
+                      "--round4-export-bucket", "synthetic-export-bucket"] + base)
+    want20 = (["--class", "scholarchain.spark.phase6.Round4Exports", jar] + r1_args + r2f_args
+              + ["--round3-uri", f"{root}/round-3", "--round3-run-id", "run:" + "4" * 32, "--round3-manifest-sha256", sha3,
+                 "--output-uri", f"{root}/round-4", "--export-bucket", "synthetic-export-bucket"] + common)
+    # WO-2 refusals: upstream round 2 whose output location or tables are not this attempt's round-2.
+    r2_a02 = run_manifest("r2-a02.json", "2", "round-2", at=root.replace("/a01", "/a02"))
+    c21, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_a02}"] + base)
+    r2_noloc = run_manifest("r2-noloc.json", "2", "round-2", checkpoint=None)
+    c22, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_noloc}"] + base)
+    good_counts = json.loads(up2.read_text())["counts"]
+    stray = dict(good_counts, **{"table.coauthor_edge": dict(good_counts["table.coauthor_edge"], uri=f"{root}/round-1/tables/coauthor_edge")})
+    r2_stray = run_manifest("r2-stray-table.json", "2", "round-2", counts=stray)
+    c23, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_stray}"] + base)
+    r2_nosuffix = run_manifest("r2-nosuffix.json", "2", "round-2", checkpoint={"dir": f"{root}/round-2", "reliableEvery": 5})
+    c24, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_nosuffix}"] + base)
+    r2_cpstr = run_manifest("r2-checkpoint-string.json", "2", "round-2", checkpoint=f"{root}/round-2/checkpoints")
+    c25, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_cpstr}"] + base)
+    r2_notables = run_manifest("r2-no-tables.json", "2", "round-2", counts={"researcher.mentions": 7})
+    c26, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_notables}"] + base)
+    r1_stray = run_manifest("r1-stray-table.json", "1", "round-1",
+                            counts=dict(json.loads(up.read_text())["counts"], **{"table.researcher": {"rows": 3, "uri": f"{root.replace('/a01', '/a02')}/round-1/tables/researcher"}}))
+    c27, _ = run(["round", "--round", "r2", "--upstream", f"r1={r1_stray}"] + base)
+    # F9/F10/F11: upstream() refusals and the trailing-slash acceptance.
+    c28, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={up2f}"] + base)  # round-2-flagged given as r2
+    c29, _ = run(["round", "--round", "r3", "--upstream", f"r1={up}", "--upstream", f"r2f={up2}"] + base)  # round-2 given as r2f
+    r1_a010 = run_manifest("r1-a010.json", "1", "round-1", at=root.replace("/a01", "/a010"))
+    c30, _ = run(["round", "--round", "r2", "--upstream", f"r1={r1_a010}"] + base)
+    r1_other_run = run_manifest("r1-other-run.json", "1", "round-1", at=root.replace("20000101T000000Z-abcdef", "20000101T000000Z-123456"))
+    c31, _ = run(["round", "--round", "r2", "--upstream", f"r1={r1_other_run}"] + base)
+    r1_failed = run_manifest("r1-failed.json", "1", "round-1", status="FAILED")
+    c32, _ = run(["round", "--round", "r2", "--upstream", f"r1={r1_failed}"] + base)
+    (tmp / "r1-array.json").write_text(json.dumps([json.loads(up.read_text())]))
+    c33, _ = run(["round", "--round", "r2", "--upstream", f"r1={tmp / 'r1-array.json'}"] + base)
+    (tmp / "r1-string.json").write_text(json.dumps("COMPLETE"))
+    c34, _ = run(["round", "--round", "r2", "--upstream", f"r1={tmp / 'r1-string.json'}"] + base)
+    r1_intid = run_manifest("r1-int-runid.json", "1", "round-1", runId=12345)
+    c35, _ = run(["round", "--round", "r2", "--upstream", f"r1={r1_intid}"] + base)
+    r1_slash = run_manifest("r1-slash.json", "1", "round-1", outputUri=f"{root}/round-1/")
+    c36, out36 = run(["round", "--round", "r2", "--upstream", f"r1={r1_slash}"] + base)
+    r2_slash = run_manifest("r2-slash.json", "2", "round-2", checkpoint={"dir": f"{root}/round-2/checkpoints/", "reliableEvery": 5})
+    c36b, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_slash}"] + base)
+    r1_with_cp = run_manifest("r1-with-checkpoint.json", "1", "round-1", checkpoint={"dir": f"{root}/round-1/checkpoints"})
+    c37, _ = run(["round", "--round", "r2", "--upstream", f"r1={r1_with_cp}"] + base)
+    r2_with_out = run_manifest("r2-with-outputuri.json", "2", "round-2", outputUri=f"{root}/round-2")
+    c38, _ = run(["round", "--round", "r2f", "--upstream", f"r1={up}", "--upstream", f"r2={r2_with_out}"] + base)
     # A manifest whose round list leaves out round-2-flagged is refused.
     bad_repo = tmp / "repo-badrounds"
     (bad_repo / "experiments" / "manifests").mkdir(parents=True)
@@ -766,7 +1210,30 @@ def test_render_steps(tmp: Path) -> list:
     import hashlib
 
     return [
-        (c13 == 0 and prog13 == want13, "round-2-flagged renders exactly the runbook 4.3 arguments"),
+        (c3 == 0 and prog(out3, c3) == want3, "round-2 renders exactly the runbook 4.2 arguments (round-1 upstream in the real shape)"),
+        (c13 == 0 and prog13 == want13, "round-2-flagged renders exactly the runbook 4.3 arguments (round-2 upstream without outputUri, checkpoint.dir and counts tables)"),
+        (c19 == 0 and prog(out19, c19) == want19, "round-3 renders exactly the runbook 4.4 arguments (round-2-flagged upstream in the real shape)"),
+        (c20 == 0 and prog(out20, c20) == want20, "round-4 renders the runbook 4.5 arguments (round-3 upstream in the real shape)"),
+        (c21 == 3, "WO-2: an upstream round-2 whose checkpoint.dir and tables are under attempt a02 is refused"),
+        (c22 == 3, "WO-2: an upstream manifest with neither outputUri nor checkpoint.dir is refused"),
+        (c23 == 3, "WO-2: an upstream round-2 with one table URI outside round-2/tables/ is refused"),
+        (c24 == 3, "WO-2: an upstream checkpoint.dir without the /checkpoints suffix is refused"),
+        (c25 == 3, "WO-2: a non-object checkpoint is refused"),
+        (c26 == 3, "WO-2: an upstream manifest with no counts table URI is refused"),
+        (c27 == 3, "WO-2: a round-1 manifest with a table URI from another attempt is refused (round 1 also carries counts tables)"),
+        (c28 == 3, "F9: a round-2-flagged manifest given as --upstream r2= is refused (exit 3)"),
+        (c29 == 3, "F9: a round-2 manifest given as --upstream r2f= is refused (exit 3)"),
+        (c30 == 3, "F9: an upstream under an a010-style attempt prefix (a01 is a prefix of it) is refused (exit 3)"),
+        (c31 == 3, "F9: an upstream under another run's prefix is refused (exit 3)"),
+        (c32 == 3, "F9: an upstream with status FAILED (not COMPLETE) is refused (exit 3)"),
+        (c33 == 3, f"F9/F10: an upstream whose top-level JSON value is an array is refused with exit 3, not a traceback (got {c33})"),
+        (c34 == 3, f"F9/F10: an upstream whose top-level JSON value is a string is refused with exit 3, not a traceback (got {c34})"),
+        (c35 == 3, f"F10: an upstream whose runId is not a string is refused with exit 3, not a traceback (got {c35})"),
+        (c36 == 0 and prog(out36, c36)[prog(out36, c36).index("--round1-uri") + 1] == f"{root}/round-1",
+         "F9: a round-1 outputUri with a trailing slash is accepted, and the URI passed to Spark is built from the prefix"),
+        (c36b == 0, "F9: a round-2 checkpoint.dir with a trailing slash is accepted"),
+        (c37 == 3, "F11: a round-1 manifest that carries a checkpoint (even at round-1/checkpoints) is refused"),
+        (c38 == 3, "F11: a round-2 manifest that carries an outputUri (even at round-2) is refused"),
         (c14 == 3, "a round list without round-2-flagged is refused"),
         (ne(out6, c6) == "6", "B: 24576 MiB / 8 vcores -> 2 per node -> 4 + 2 = 6 executors"),
         (c6_missing == 3, "B refuses without measured values"),
@@ -1637,6 +2104,57 @@ def test_no_absolute_paths(tmp: Path) -> list:
     return [(checked > 20 and not bad, f"no published-kind file holds an absolute or home path ({checked} files checked; offenders: {bad[:5]})")]
 
 
+def test_validate_manifest(tmp: Path) -> list:
+    """m3 (B version 2 fix round 2): validate_manifest.py makes a placeholder under parameters or
+    resource_limits an ERROR (exit 1), the runner's scope; outside that scope it is not checked.
+    It keeps requiring approval.approved = false, which is why B runs it before the approval
+    commit (operator_commands 0)."""
+    import contextlib
+    import io
+    import os
+    import shutil
+
+    V = load(HERE / "validate_manifest.py", "validate_manifest_t")
+    rel = "experiments/manifests/b-emr-spark-scaleout-dev.json"
+    real = V.check(rel)
+    repo = tmp / "repo-validate"
+    (repo / "datasets").mkdir(parents=True)
+    (repo / "experiments" / "manifests").mkdir(parents=True)
+    (repo / "experiments" / "collectors").mkdir(parents=True)
+    shutil.copy(REPO / "datasets" / "dataset-manifest.yaml", repo / "datasets" / "dataset-manifest.yaml")
+    shutil.copy(REPO / "experiments" / "collectors" / "emr_capacity.py", repo / "experiments" / "collectors" / "emr_capacity.py")
+    os.chmod(repo / "experiments" / "collectors" / "emr_capacity.py", 0o755)
+    base = json.loads((REPO / rel).read_text(encoding="utf-8"))
+
+    def variant(mut):
+        m = json.loads(json.dumps(base))
+        mut(m)
+        (repo / rel).write_text(json.dumps(m))
+        V.REPO = repo
+        try:
+            sys.argv = ["validate_manifest.py", rel]
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                rc = V.main()
+            return rc, buf.getvalue()
+        finally:
+            V.REPO = REPO
+
+    rc_ok, _ = variant(lambda m: None)
+    rc_p, out_p = variant(lambda m: m["parameters"].__setitem__("inputs_prefix", "<INPUTS_PREFIX>/phase6"))
+    rc_r, out_r = variant(lambda m: m["resource_limits"].__setitem__("cost_ceiling_note", "<CEILING> pending"))
+    rc_o, _ = variant(lambda m: m.__setitem__("run_window", m["run_window"] + " <OUTSIDE_SCOPE>"))
+    rc_a, out_a = variant(lambda m: m["approval"].__setitem__("approved", True))
+    return [
+        (real == [], f"m3: the committed B manifest passes validate_manifest.py (got {real})"),
+        (rc_ok == 0, "m3: an unchanged copy of B passes in the temporary repository"),
+        (rc_p == 1 and "FAIL" in out_p and "<INPUTS_PREFIX>" in out_p, "m3: a placeholder under parameters is an error (exit 1), not a warning"),
+        (rc_r == 1 and "<CEILING>" in out_r, "m3: a placeholder under resource_limits is an error (exit 1)"),
+        (rc_o == 0, "m3: a placeholder outside parameters and resource_limits is out of the runner's scope and not refused"),
+        (rc_a == 1 and "approval.approved must be false" in out_a,
+         "m3: the 'approved must be false' rule is unchanged, so B runs the validator before its approval commit (operator_commands 0)"),
+    ]
+
+
 def main() -> int:
     import os
 
@@ -1647,9 +2165,9 @@ def main() -> int:
         # The data-root HMAC key for every synthetic run (outside the repository; created by the first run).
         os.environ[RD.KEY_ENV] = str(tmp / "keyroot" / RD.KEY_NAME)
         checks = (test_identity() + test_packaging(tmp) + test_d(tmp) + test_f(tmp) + test_d2(tmp) + test_preflight(tmp)
-                  + test_emr_requires_literal(tmp) + test_emr_capacity(tmp) + test_render_steps(tmp)
+                  + test_emr_requires_literal(tmp) + test_emr_capacity(tmp) + test_derive_start1(tmp) + test_emr_bootstrap_failure(tmp) + test_render_steps(tmp)
                   + test_hadoop_local(tmp) + test_interrupt(tmp) + test_redact_rules(tmp) + test_publish(tmp) + test_provenance(tmp)
-                  + test_key_refusal(tmp) + test_redact_cli(tmp))
+                  + test_key_refusal(tmp) + test_redact_cli(tmp) + test_validate_manifest(tmp))
         del os.environ[RD.KEY_ENV]
         checks += test_no_absolute_paths(tmp)  # last: scans what every test above wrote
     for ok, m in checks:
