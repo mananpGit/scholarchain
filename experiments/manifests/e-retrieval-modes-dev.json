@@ -191,10 +191,10 @@
     {"step": "post-window publish", "run_by": "human", "command": "python3 -I experiments/collectors/publish_raw.py --output <data root>/experiments/e-retrieval-modes-dev/<stamp>/output for every run, after teardown and drift check; review git status; ONE commit"}
   ],
   "approval": {
-    "approved": false,
-    "approved_by": null,
-    "approved_commit": null,
-    "cost_approved": false
+    "approved": true,
+    "approved_by": "Manan Patel",
+    "approved_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "cost_approved": true
   },
   "run_window": "A Neptune run window chosen by the human (no commit from the approval commit until the post-window publish): E runs after the Neptune-on apply, load and smoke, at max capacity 1, before any scaling apply. Raw and derived outputs stay in the runner's data root until the publish."
 }
