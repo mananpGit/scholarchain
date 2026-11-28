@@ -1,0 +1,200 @@
+{
+  "schema": "scholarchain-experiment-manifest.v1",
+  "id": "e-retrieval-modes-dev",
+  "hypothesis": "On the in-scope questions of experiments/retrieval-modes/benchmark-v1.json (23 of 37: collaborator, community, topic, institution; path, metric and abstention items are out of E's retrieval scoring), against the same loaded graph and the same vector indexes, three retrieval modes differ in recall and ranking quality for the labelled relevant IDs: graph-only (GET /v1/graph/nodes/{seed}/neighbors, COAUTHORED_WITH, depth 1, limit 25, the question's window), vector-only (voyage-4-lite query embedding, S3 Vectors QueryVectors top_k 30 on the index for the question type, chunks deduplicated by result ID), and fused (reciprocal rank fusion of the two, k = 60, computed after the run). Prediction, stated before any run: (1) fused recall@10 is at least the higher of the two single modes on the questions that have both inputs; (2) graph-only and vector-only top-10 lists overlap only partly (mean Jaccard below 0.5); (3) on collaborator questions graph-only recall is close to 1.0 by construction, because the labels are the same COAUTHORED_WITH rows the route ranks, so that number is a correctness check and not comparative evidence. Any prediction may be refuted; the result is reported as measured, including a null or negative result and a probe stop.",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "cloud",
+  "region": "us-east-2",
+  "command": [
+    "experiments/retrieval-modes/run.py",
+    "--manifest",
+    "experiments/manifests/e-retrieval-modes-dev.json"
+  ],
+  "parameters": {
+    "env": "dev",
+    "require_neptune": true,
+    "require_single_task_at_start": true,
+    "expect_autoscaling": {
+      "max_capacity": 1,
+      "cpu_target_percent": null
+    },
+    "precheck_node_id": "res:fa538e035c343c75ca6998db03dd2589",
+    "precheck_note": "sc_exp.preflight reads this node (GET /v1/graph/nodes/{id}); run.py then calls the neighbors route on it with the exact benchmark parameters (edgeType COAUTHORED_WITH, depth 1, limit 25, window 1000-2027) and requires 200, schemaVersion scholarchain-graph-neighbors.v1 and the four parameters echoed. The parameterised form has not run live before (D2 run 1 ran only the bare form). A failure stops the run with exit 3 before any paid call.",
+    "question_set_path": "experiments/retrieval-modes/benchmark-v1.json",
+    "question_set_schema": "scholarchain-retrieval-benchmark.v1",
+    "question_set_sha256": "79b0e72940e2fd87b6b96f0bb5f9013d3eb2f58c7a59198647dedc73b24fb963",
+    "question_set_note": "The human fills question_set_sha256 with the sha256 of the committed benchmark-v1.json (after filling its review block) in the content commit; run.py refuses null or a mismatch, and refuses a benchmark whose review.reviewed_by, reviewed_on or method is null. run-meta.json does not repeat this value (a plain 64-hex value outside the hex allowlist); manifest_sha256 pins it.",
+    "max_question_chars": 500,
+    "in_scope_types": ["collaborator", "community", "topic", "institution"],
+    "out_of_scope_types": ["path", "metric", "abstention"],
+    "modes_collected": ["graph_only", "vector_only"],
+    "graph_collection_rule": "graph is collected for an in-scope question whose seed is a res: ID and whose modes include graph or fused (C01-C14 for graph-only and fused, M01-M02 as the fused input). Topic and institution seeds (topic:, inst:) are not traversable researcher nodes: a not_applicable row is written and no request is sent. A failed request (transport error, non-200, malformed body) is a results row with status error, never a crash.",
+    "fusion": {
+      "method": "rrf",
+      "k": 60,
+      "inputs": ["graph_only", "vector_only"],
+      "computed_in": "experiments/analysis/derive_retrieval_modes.py",
+      "tie_break": "ID ascending",
+      "single_input_note": "Where only vector_only exists (topic, institution), fused_rrf equals the vector order; summary.json records fused_inputs per question."
+    },
+    "graph": {
+      "route": "/v1/graph/nodes/{seed}/neighbors",
+      "edge_type": "COAUTHORED_WITH",
+      "depth": 1,
+      "limit": 25,
+      "window_from_question": true,
+      "window_when_null": "omitted",
+      "precheck_window": "1000-2027",
+      "cursor": "never",
+      "request_rate_rps": 1
+    },
+    "vector": {
+      "embedding_provider": "voyage",
+      "embedding_model": "voyage-4-lite",
+      "input_type": "query",
+      "output_dimension": 1024,
+      "output_dtype": "float",
+      "truncation": false,
+      "endpoint": "https://api.voyageai.com/v1/embeddings",
+      "api_key_env": "SCHOLARCHAIN_EXPERIMENT_VOYAGE_API_KEY",
+      "top_k": 30,
+      "probe_top_k": 5,
+      "top_k_rule": "top_k and probe_top_k must be integers in [1, 30]; run.py refuses a larger value in validation and again in its QueryVectors wrapper",
+      "return_metadata": true,
+      "return_distance": true,
+      "filter": "none",
+      "metadata_allowlist": ["schemaVersion", "documentType", "entityId", "chunkOrdinal", "researcherId", "windowStart", "windowEnd", "communityId", "embeddingModelVersion", "topicIds", "institutionIds"],
+      "metadata_dropped": "textUri (holds the bucket), textSha256 (a plain hash), runId, sourceDataset and any other key",
+      "result_key": {
+        "researcher-profile-v1": "metadata.researcherId (res:)",
+        "collaboration-community-v1": "metadata.researcherId (res:); entityId and communityId are community IDs, not members, and never count",
+        "paper-abstract-v1": "metadata.entityId (work:)"
+      },
+      "dedupe": "by result ID, best rank kept (in derive_retrieval_modes.py)",
+      "embedding_record": "HMAC-SHA256 of the canonical vector JSON under the data-root redaction key, written as hmac-sha256:<64 hex>; the vector itself and any plain hash of it are never written",
+      "wrapper": "run.py's own aws s3vectors wrapper runs query-vectors only and refuses every other operation; get-index goes through sc_exp.aws (read-only verbs); no put, delete or create call exists in the code"
+    },
+    "index_by_type": {
+      "collaborator": "researcher-profile-v1",
+      "institution": "researcher-profile-v1",
+      "topic": "paper-abstract-v1",
+      "community": {
+        "preferred": "collaboration-community-v1",
+        "fallback": "researcher-profile-v1",
+        "rule": "collaboration-community-v1 only if every probe hit (at least one) carries metadata.researcherId of the form res:<32 hex>; otherwise researcher-profile-v1. The decision and its reason are written to probe.json and to every community row of vectors.jsonl.",
+        "expected_from_code": "fallback. modules/rag/src/main/scala/scholarchain/rag/render/Templates.scala:285-291 builds collaboration-community documents with researcherId = None and communityId = Some(communityId); modules/core/src/main/scala/scholarchain/core/model/StoreRecords.scala:28 requires entityId = communityId for this type. Members appear only in the text. The probe decides at run time; this expectation is recorded, not assumed."
+      }
+    },
+    "required_iam_permissions": ["s3vectors:GetIndex", "s3vectors:QueryVectors", "s3vectors:GetVectors"],
+    "required_iam_permissions_note": "On the dev vector bucket and its three indexes. GetVectors because QueryVectors is sent with returnMetadata; without it the request fails with 403 (human requirement).",
+    "probe": {
+      "permission_check": "Step 1, FIRST, before any embedding, per-question call or citable-ID check: per needed index, GetIndex (dimension 1024, cosine) and one QueryVectors with returnMetadata and returnDistance (top_k 1, a fixed unit vector, no paid call). A 403 / AccessDeniedException on any of them, for any index including collaboration-community-v1, STOPS the run with outcome stopped_permission_denied and exit 5, a one-line message naming the failing operation and the three required permissions, and the redacted error in probe.json and outcome.json. No retry, no request without returnMetadata, and a 403 is never a community-index fallback. Window rule (human): on any 403 the operator STOPS, keeps the run as evidence and goes to teardown; IAM is never changed live during the window, only after it. A non-403 GetIndex failure or a wrong dimension or metric is recorded and never skips that index's QueryVectors permission check or the later indexes; after all indexes are checked, on a required index it is precondition_failed (exit 3). The same 403 rule holds everywhere: a 403 / AccessDenied from S3 Vectors in probe step 2 (any index, including the community probe) or on any per-question QueryVectors also ends the run at once with stopped_permission_denied and exit 5 (outcome.json where = probe step 1, probe step 2 or question <id>): no further call, never exit 4, never a community-index fallback, never an error row; outcome.json, probe.json and SHA256SUMS are written.",
+      "what": "Step 2: one Voyage embedding of the first in-scope question and one QueryVectors (probe_top_k) on every index the run needs (researcher-profile-v1, paper-abstract-v1, collaboration-community-v1).",
+      "stop_rule": "STOP the run (outcome stopped_probe_no_citable_id, exit 4) if researcher-profile-v1, or paper-abstract-v1 when a topic question is in scope, returns no hit with a citable res:/work: result ID; STOP (stopped_probe_failed, exit 4) if the probe embedding fails. No per-question call is made after a stop. The stop is reported as a negative result.",
+      "mapping_check": "Step 3, after step 2 passes, in the probe-only run and in every full run: for each distinct citable res: ID in the step-2 probe hits (reused; no extra QueryVectors or embedding; at most probe_top_k per res:-bearing probe index, so at most 10 for benchmark-v1: 5 researcher-profile-v1 + 5 collaboration-community-v1), one GET /v1/graph/nodes/{id}, one attempt (run.py has no retry policy for graph requests; sc_exp.Api makes one request). 200 means mapped. Each result (id, http_status, mapped, kind, graph_route_failure) is written to probe.json mapping_check. work: IDs (paper-abstract-v1 hits) are NOT requested and are recorded as not_checkable: the v1 node route reads researcher nodes only and answers a work: ID with 422 GRAPH_QUERY_UNSUPPORTED (modules/services GraphService.parseResearcher), so requesting them would stop every run that has a topic question; whether work: hits resolve in the graph is therefore not checked live.",
+      "mapping_stop_rule": "STOP the run (outcome stopped_probe_unmapped_ids, exit 6) if any checked res: ID is not mapped: 404, any other non-200, a 5xx or transport failure of the graph route (recorded with graph_route_failure true, same exit code, because either way the run cannot show that its hits resolve), or an ID left not_run by the graph cap or by 3 consecutive graph-route failures. One-line message: '<n> IDs checked, <m> mapped, first unmapped <id> (<detail>)'. No per-question call is made after a stop. Reported as a negative result.",
+      "probe_only": "run.py --manifest experiments/manifests/e-retrieval-modes-dev.json --probe-only: the same validation and refusal gates as a full run, and the same approval gates (run.py approval_gates, applied to every network run), then the same preflight including the parameterised neighbors precheck (exit 3), the permission check (exit 5), the citable-ID probe (exit 4) and the mapping check (exit 6). On success: exit 0, outcome probe_only_ok, no per-question call; the raw run directory (run-meta.json mode probe_only, preflight.json, e-preflight.json, probe.json, cloudwatch.json, outcome.json, redaction-manifest.json, SHA256SUMS) is kept as evidence and published with the full runs."
+    },
+    "metric_k": [5, 10, 25],
+    "exclude_seed_from_results": true,
+    "abort_after_consecutive_failures": 3,
+    "abort_rule": "After 3 consecutive failures in one mode (graph or vector), that mode stops; its remaining questions are recorded as not_run with the reason, and the other mode continues.",
+    "http_timeout_seconds": 15,
+    "aws_cli_timeout_seconds": 60,
+    "wall_margin_seconds": 600,
+    "wall_margin_note": "run.py starts no new per-question call after max_wall_seconds - wall_margin_seconds = 1800 - 600 = 1200 s from its start. The margin covers what can still run after the last passing check: one in-flight question (Voyage http_timeout_seconds 15 + QueryVectors aws_cli_timeout_seconds 60 = 75 s), cloudwatch_settle_seconds 180, the CloudWatch collection (12 fixed get-metric-statistics calls: 2 ECS, 5 Neptune, 5 API Gateway, plus 4 per DynamoDB table in the task definition; budgeted 300 s, about 12 s per call for 24 calls; typical call time assumed, not measured), and 45 s for outcome.json, SHA256SUMS and process exit: 75 + 180 + 300 + 45 = 600. It does not cover the pathological case where every CloudWatch call runs to its 60 s timeout (at least 12 x 60 = 720 s); then the runner's 1800 s kill records the run as interrupted. The 1200 s left for preflight, probe and the 23 questions is well above the planned request count at 1 rps.",
+    "cloudwatch_settle_seconds": 180,
+    "cloudwatch_period_seconds": 60,
+    "notes_rule": "Never put host names, IP addresses, account IDs, bucket names or other identifiers in notes written during a run.",
+    "reredaction_route": "As in d2-scaling-observation-dev: python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>]; never edit originals, redacted copies or SHA256SUMS."
+  },
+  "seed": 4421,
+  "metrics": [
+    "per mode (graph_only, vector_only, fused_rrf): recall@5/10/25, nDCG@5/10/25 (graded gain 2^g - 1 with relevance_grades on collaborator questions, binary otherwise), MRR, hit@1; mean over questions with seeded bootstrap 95% CIs; precision@K only where labels_complete is true",
+    "the same metrics by group (collaborator; non-collaborator), because collaborator labels are circular for graph_only",
+    "paired bootstrap CI of fused_rrf minus each single mode (recall@10, nDCG@10)",
+    "per mode: coverage (share of questions with at least one non-seed citable result), error counts by kind, not_run and not_applicable counts",
+    "graph/vector top-10 overlap (Jaccard) per question",
+    "latency p50/p95 (graph: HTTP round trip through API Gateway; Voyage: HTTP round trip; S3 Vectors: aws CLI wall time including process start, not comparable to in-service latency)",
+    "Voyage usage tokens per request and total; requests per kind against the caps",
+    "embedding HMAC per question (determinism across runs under the same data-root key; recorded, not gated)",
+    "community index decision and its probe evidence",
+    "probe mapping check: res: IDs checked, mapped, first unmapped, unmapped by kind, graph-route failures, work: IDs not checkable (probe-only run and every full run)",
+    "ECS CPU/memory, Neptune CPU and request rate, API Gateway Count/4xx/5xx for the run window"
+  ],
+  "stopping_rule": "run.py refuses before creating a raw run (exit 3) unless the manifest and question set validate: question_set_sha256 non-null and equal to the file, schema scholarchain-retrieval-benchmark.v1, review fields non-null, at most max_questions questions, unique IDs, valid seeds and windows, non-empty relevant lists and label_provenance on in-scope questions, every est_*_usd non-null, top_k and probe_top_k in [1, 30], and a plan that fits the count caps. Preflight must then pass (sc_exp.preflight gates, image identity, max capacity 1 and one task, /readyz 200, graph node read 200; parameterised neighbors precheck 200 with echoed parameters; task-definition vector settings; get-index dimension 1024 and cosine; Voyage key set) or the run stops with exit 3 before any paid call. Then the probe: first the S3 Vectors permission check (a 403 on GetIndex or QueryVectors with returnMetadata stops with exit 5, outcome stopped_permission_denied; the operator then stops, keeps the run and goes to teardown, and IAM is changed only after the window), then the citable-ID stop rule (exit 4), then the mapping check (any probe-hit res: ID that is not 200 on GET /v1/graph/nodes/{id} stops with exit 6, outcome stopped_probe_unmapped_ids) (parameters.probe). A --probe-only run ends here with exit 0 and outcome probe_only_ok and makes no per-question call; every network run, full or probe-only, direct or under the runner, first passes run.py's copy of the runner's approval gates (approval_gates; refusal exit 3, no raw run; --validate-only stays offline and ungated); the runner's environment markers are not trusted because anyone can set them. SIGINT or SIGTERM records outcome interrupted and exits 4. Any other exception after the raw run exists records outcome failed_exception (exception_type, redacted message, stage), writes SHA256SUMS (no cloudwatch.json) and exits 7. Questions run sequentially in file order, graph then vector for each. The run ends when all questions are done; a count cap reached, the wall margin reached, or 3 consecutive failures in one mode turn the remaining calls of that kind into not_run rows. No parameter changes during a run. On every end after the raw run exists, outcome.json (with the stop details) is written and the one-line message printed BEFORE CloudWatch is collected; a failing or malformed CloudWatch response is recorded in cloudwatch.json (error field) and changes neither the exit code nor the outcome. Every run, including refused, failed, stopped and interrupted runs, is kept and reported.",
+  "resource_limits": {
+    "max_wall_seconds": 1800,
+    "max_questions": 60,
+    "max_graph_requests": 30,
+    "max_request_rate_rps": 1,
+    "max_embedding_requests": 30,
+    "max_embedding_input_tokens": 3000,
+    "max_vector_queries": 30,
+    "max_paid_queries": 0,
+    "max_ecs_tasks": 1,
+    "est_model_cost_cap_usd": 0,
+    "est_embedding_cost_cap_usd": 0.01,
+    "est_aws_cost_cap_usd": 0.05,
+    "cost_note": "Planned per full run for benchmark-v1 (37 questions, 23 in scope): at most 27 graph requests (1 neighbors precheck + at most 10 mapping-check node GETs + 14 collaborator + 2 community), 24 Voyage embeddings (1 probe + 23), 29 QueryVectors (3 permission-check + 3 probe + 23). Planned per probe-only run: at most 11 graph requests (1 precheck + at most 10 node GETs), 1 Voyage embedding, 6 QueryVectors (3 permission-check + 3 probe). Both under max_embedding_input_tokens 3000. sc_exp.preflight's GET /readyz and one node read of precheck_node_id are extra free requests outside the budget, in both modes. max_graph_requests was raised from 25 to 30 for the mapping check: it adds at most 10 node GETs (probe_top_k 5 x 2 res:-bearing probe indexes), so the full plan goes from 17 to 27, and the cap leaves a margin of 3 (30 - 27; it was 25 - 17 = 8 before), so the full plan still fits; QueryVectors are unchanged at 29 of 30 because the check reuses the probe hits; caps above. The USD estimates are null until the human fills them from the Voyage and AWS price lists before the content commit (run.py refuses null). No LLM call is made. Neptune hours of the window dominate AWS cost and are planned with the window."
+  },
+  "metric_locations": [
+    "<data root>/experiments/e-retrieval-modes-dev/<stamp>/output/raw/e-retrieval-modes-dev/<UTC stamp>-<hex>/ during the window; published to experiments/results/raw/e-retrieval-modes-dev/<UTC stamp>-<hex>/ by experiments/collectors/publish_raw.py with SHA256SUMS. Contents: run-meta.json, preflight.json, e-preflight.json, probe.json, graph.jsonl, embeddings.jsonl (usage, latency, embedding HMAC; no vector, no key), vectors.jsonl (allowlisted metadata, distance, rank, result ID), cloudwatch.json, outcome.json, redaction-manifest.json",
+    "<data root>/experiments/e-retrieval-modes-dev/<UTC stamp>-probe/output/raw/e-retrieval-modes-dev/<UTC stamp>-<hex>/ for the S3 probe-only run (run-meta.json mode probe_only, preflight.json, e-preflight.json, probe.json with mapping_check, cloudwatch.json, outcome.json, redaction-manifest.json, SHA256SUMS); published with the full runs by publish_raw.py --output <that output dir>",
+    "<data root>/experiments/e-retrieval-modes-dev/<stamp>/output/originals/e-retrieval-modes-dev/<run>/ (UNREDACTED originals; never committed)",
+    "<data root>/.scholarchain-redaction.key (never published)",
+    "<data root>/experiments/e-retrieval-modes-dev/<UTC stamp>/run.json, stdout.log and manifest.json (written by scripts/run-experiment.sh, outside the repository)"
+  ],
+  "derivation": [
+    "python3 -I experiments/analysis/derive_retrieval_modes.py --raw <raw run dir> [--manifest-file <data root>/experiments/e-retrieval-modes-dev/<stamp>/manifest.json]",
+    "outputs (create-only) next to the raw run: summary.json (modes.<mode>.<metric>.mean, by_group, paired, overlap, latency), per-question.csv, tables.md, provenance.json"
+  ],
+  "reproduction": {
+    "plan": "Run twice in the same window with the same parameters and seed. Graph-only reads a fixed graph with a deterministic order (jointPublicationCount DESC, coauthorId ASC), so its metrics must match exactly; vector-only may vary through approximate search or embedding variation. Tolerances are declared here before any run.",
+    "command": "python3 -I experiments/analysis/compare_runs.py --manifest experiments/manifests/e-retrieval-modes-dev.json --a <derived dir of run 1>/summary.json --b <derived dir of run 2>/summary.json --out <data root>/experiments/e-retrieval-modes-dev/<stamp of run 2>/output/derived/e-retrieval-modes-dev/reproduction-<run1>-<run2>.json",
+    "tolerances": [
+      {"path": "modes.graph_only.recall_at_10.mean", "absolute": 0},
+      {"path": "modes.graph_only.ndcg_at_10.mean", "absolute": 0},
+      {"path": "modes.vector_only.recall_at_10.mean", "absolute": 0.05},
+      {"path": "modes.vector_only.ndcg_at_10.mean", "absolute": 0.05},
+      {"path": "modes.fused_rrf.recall_at_10.mean", "absolute": 0.05},
+      {"path": "modes.fused_rrf.ndcg_at_10.mean", "absolute": 0.05},
+      {"path": "modes.*.coverage", "absolute": 0}
+    ],
+    "categorical_expectation": "probe_stop, community_index.chosen and probe_mapping (ids_checked, ids_mapped) must be equal in both runs; if a run stops at the probe, the metric comparisons are NOT COMPARABLE and the verdict is NOT REPRODUCIBLE by construction, stated as such."
+  },
+  "preconditions": [
+    "Neptune is ON for dev and the graph is loaded (window steps 2-3); the vector indexes exist and are populated (preflight get-index; population is checked by the probe, not assumed).",
+    "Max capacity 1 and one task: E runs before any scaling apply.",
+    "The human's AWS_PROFILE allows read-only ECS, Application Auto Scaling, CloudWatch and terraform output, and on the dev vector bucket and its three indexes (researcher-profile-v1, paper-abstract-v1, collaboration-community-v1) all three of s3vectors:GetIndex, s3vectors:QueryVectors and s3vectors:GetVectors. GetVectors is needed because run.py sends QueryVectors with returnMetadata (human requirement): without it QueryVectors fails with 403. An IAM decision by the human; UNVERIFIED whether the current profile has these actions. run.py checks them first in the probe and stops with exit 5 (outcome stopped_permission_denied) on a 403.",
+    "The human exports AWS_REGION=us-east-2, SCHOLARCHAIN_EXPERIMENT_API_KEY and SCHOLARCHAIN_EXPERIMENT_VOYAGE_API_KEY; neither value is ever printed, logged or written. Optionally SCHOLARCHAIN_REDACT_LITERALS with the vector bucket name (defence in depth; run.py never writes the name).",
+    "The human has reviewed the benchmark labels and filled benchmark-v1.json review (reviewed_by, reviewed_on, method), then question_set_sha256, est_embedding_cost_cap_usd and est_aws_cost_cap_usd here, before the content commit.",
+    "python3 3.9+, aws CLI v2 with the s3vectors commands, terraform, git, jq and shasum are installed.",
+    "No other load on the dev graph routes during the run."
+  ],
+  "operator_commands": [
+    {"step": "0 content and approval", "run_by": "human", "command": "FIRST HALF (runbook S0.3), the content commit, with approval still false (approved = false, approved_by null, approved_commit null, cost_approved false): this manifest (question_set_sha256 and the USD estimates filled), experiments/retrieval-modes/run.py (executable), selftest.py, benchmark-v1.json (review filled) and experiments/analysis/derive_retrieval_modes.py. The second half is the approval commit, step '0 approval commit' below, made only after 'pre-approval validation' and 'offline self-test (no network)' pass on the content commit."},
+    {"step": "pre-approval validation", "run_by": "human or experiment-engineer", "command": "Runbook S0.4, on the content commit and BEFORE the approval commit (validate_manifest.py requires approval.approved = false). Each command must exit 0: python3 -I experiments/collectors/validate_manifest.py experiments/manifests/e-retrieval-modes-dev.json && python3 -I experiments/retrieval-modes/run.py --manifest experiments/manifests/e-retrieval-modes-dev.json --validate-only && python3 -I experiments/retrieval-modes/selftest.py && python3 -I experiments/analysis/derive_retrieval_modes.py --self-test && python3 -I experiments/retrieval-modes/selftest.py --draft $HOME/scholarchain-data/bench-drafts/benchmark-draft.json . --validate-only must print 'validate-only: OK'. On any failure, do not make the approval commit."},
+    {"step": "offline self-test (no network)", "run_by": "human or experiment-engineer", "command": "Runbook S0.4, with the step above: python3 -I experiments/analysis/compare_runs.py --self-test (selftest.py and derive --self-test are run in 'pre-approval validation'). The self-tests block every process start; network sockets are not blocked but are avoided by stubbing."},
+    {"step": "review", "run_by": "human", "command": "git diff 77d33763eb9982d3ad972d59fb4a02738989756b <content commit> -- experiments/manifests/e-retrieval-modes-dev.json experiments/retrieval-modes/ experiments/collectors/ experiments/analysis/"},
+    {"step": "0 approval commit", "run_by": "human", "command": "SECOND HALF of operator step 0 (runbook S0.4a), after 'pre-approval validation' and 'offline self-test (no network)' passed: the approval commit sets approval.approved = true, approved_by, approved_commit = the content commit, cost_approved = true. From here to the post-window publish nothing is committed and the tree stays clean; validate_manifest.py is not run again (it requires approved = false)."},
+    {"step": "permissions", "run_by": "human", "command": "BEFORE the window, confirm the AWS_PROFILE used for the run allows s3vectors:GetIndex, s3vectors:QueryVectors and s3vectors:GetVectors on the dev vector bucket and its three indexes (GetVectors because run.py requests returnMetadata; without it QueryVectors returns 403). During the window, IAM is never changed: if a run stops with exit 5 (stopped_permission_denied), or any step sees a 403, STOP, keep the run as evidence (it is reported), go to teardown, and change IAM only after the window; a new run needs a new window."},
+    {"step": "check", "run_by": "human", "command": "scripts/run-experiment.sh --manifest experiments/manifests/e-retrieval-modes-dev.json --mode check"},
+    {"step": "S3 probe-only", "run_by": "human", "command": "Run run.py directly, NOT through scripts/run-experiment.sh (the runner runs the manifest's command verbatim, passes no extra argument and maps any non-zero exit to its own exit 4), with the output directory set outside the repository in the runner's layout so the data-root redaction key is the same: SCHOLARCHAIN_EXPERIMENT_OUTPUT=$HOME/scholarchain-data/experiments/e-retrieval-modes-dev/<UTC stamp>-probe/output experiments/retrieval-modes/run.py --manifest experiments/manifests/e-retrieval-modes-dev.json --probe-only . run.py applies its own copy of the runner's approval gates, as it does for every network run (exit 3 on refusal, no raw run). Exit 0 (probe_only_ok): continue to run 1. Exit 3 (refused or precondition failed, including a failed neighbors precheck), 4 (citable-ID stop, probe failure or interrupt), 5 (403: stop, keep, teardown, IAM after the window) 6 (stopped_probe_unmapped_ids) or 7 (failed_exception): STOP the E runs; the probe run is kept and reported. The runner's wall-clock kill, run.json and stdout.log do not apply; keep the terminal output with the window notes."},
+    {"step": "S4 run 1", "run_by": "human", "command": "Through the runner: scripts/run-experiment.sh --manifest experiments/manifests/e-retrieval-modes-dev.json --mode run . The full runs (run 1 and run 2) always go through scripts/run-experiment.sh, which enforces the approval gates and max_wall_seconds and writes run.json and stdout.log; run.py repeats the same approval gates itself and they pass again on the runner's clean tree. A direct full run of run.py without the runner is refused (exit 3) unless those gates pass. The full run repeats the permission check, the citable-ID probe and the mapping check (exits 5, 4, 6 inside run.py); the runner reports any non-zero run.py exit as its own exit 4, and run.py's code is in stdout.log and outcome.json names the outcome."},
+    {"step": "derive run 1", "run_by": "human or experiment-engineer", "command": "python3 -I experiments/analysis/derive_retrieval_modes.py --raw <raw run dir printed by the command>"},
+    {"step": "run 2 (reproduction)", "run_by": "human", "command": "the same runner command as S4 run 1, derive, then reproduction.command"},
+    {"step": "interrupt", "run_by": "human", "command": "Ctrl-C (SIGINT) or SIGTERM to run.py, in either mode, is recorded through sc_exp.record_interrupt: outcome.json gets outcome interrupted (an existing outcome is kept), SHA256SUMS is written, lines already in *.jsonl stay, and run.py exits 4 (the runner then exits 4 as well). An interrupted run is kept and reported."},
+    {"step": "exception", "run_by": "human", "command": "Any other exception inside run.py after the raw run exists (a code fault, malformed AWS CLI output, and so on) writes outcome.json with outcome failed_exception, exception_type, a redacted and hex-masked message and the stage, writes SHA256SUMS (cloudwatch.json is not collected on this path), and exits 7 (the runner exits 4). STOP the E runs; the run is kept and reported."},
+    {"step": "exit codes", "run_by": "human", "command": "run.py: 0 completed or probe_only_ok; 2 usage error; 3 refused (validation or approval gates, no raw run) or precondition_failed; 4 stopped_probe_no_citable_id, stopped_probe_failed or interrupted; 5 stopped_permission_denied (a 403 from S3 Vectors anywhere); 6 stopped_probe_unmapped_ids; 7 failed_exception. scripts/run-experiment.sh reports any non-zero run.py exit as its own exit 4; run.py's code is in stdout.log and outcome.json names the outcome."},
+    {"step": "post-window publish", "run_by": "human", "command": "python3 -I experiments/collectors/publish_raw.py --output <data root>/experiments/e-retrieval-modes-dev/<stamp>/output for every run, after teardown and drift check; review git status; ONE commit"}
+  ],
+  "approval": {
+    "approved": false,
+    "approved_by": null,
+    "approved_commit": null,
+    "cost_approved": false
+  },
+  "run_window": "A Neptune run window chosen by the human (no commit from the approval commit until the post-window publish): E runs after the Neptune-on apply, load and smoke, at max capacity 1, before any scaling apply. Raw and derived outputs stay in the runner's data root until the publish."
+}

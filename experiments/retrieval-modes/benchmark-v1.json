@@ -1,0 +1,1649 @@
+{
+  "schema": "scholarchain-retrieval-benchmark.v1",
+  "version": "0.1.0-draft",
+  "status": "DRAFT - labels pending independent human review (course-spec.md:2136)",
+  "restructured_from": {
+    "schema": "scholarchain-benchmark.v1",
+    "by": "experiment-engineer",
+    "how": "experiments/retrieval-modes/selftest.py --emit-from-draft: field restructuring only, every question and label kept; lossless check: selftest.py --draft"
+  },
+  "review": {
+    "reviewed_by": "Manan P",
+    "reviewed_on": "2026-11-27",
+    "method": "Single reviewer. The 37 questions and their expected answers were drafted by AI agents from the Neptune load data. The reviewer read every card, including its expected answer, and marked each ok. Most expected answers were checked against the source node files (researcher.csv, work.csv and the other node files in the load data) by searching them; the rest were read but not checked against the source. Labels were not double-annotated. Collaborator questions are circular for graph-only retrieval, because their labels derive from the same graph edges."  },
+  "e_scoring_rule": {
+    "in_scope_types": [
+      "collaborator",
+      "community",
+      "topic",
+      "institution"
+    ],
+    "out_of_scope_types": [
+      "path",
+      "metric",
+      "abstention"
+    ],
+    "note": "relevant is a flat ID list; relevance_grades (from the draft's grade, min(jointPublicationCount, 3)) give graded nDCG where present; out-of-scope items keep checkableFacts / expected and are never sent by E"
+  },
+  "createdFrom": {
+    "repoCommit": "a8f736ce0c7c8479daa0b58c2d3545c4bc86af78",
+    "neptuneLoadPrepCommit": "48c1691d9743cca50606dd6aa1e8a9d19e3dee6f",
+    "dataSource": "~/scholarchain-data/neptune-prep-20261119/{nodes,edges}/*.csv",
+    "dataSourceIntegrity": "sha256 of all 10 CSVs equals ~/scholarchain-data/neptune-prep-20261119/load-report.json; byte sizes equal docs/operations/neptune-window-runbook.md:227-238",
+    "loadedCounts": {
+      "nodes": 14464,
+      "edges": 53976,
+      "ref": "docs/operations/neptune-window-runbook.md:200-202,240"
+    },
+    "phase6ExportUsed": false
+  },
+  "labelMethod": {
+    "author": "rag-engineer (agent), deterministic extraction by grep/cut from the load CSVs; no LLM, no system output used",
+    "seedSelection": "collaborator seeds: lowest researcher IDs (lexicographic) whose degree in the target window is 6..12, plus runbook anchors res:2df02aa6..., res:8addd2c0..., res:fa538e03...",
+    "collaboratorRelevance": "relevant = every researcher sharing a COAUTHORED_WITH edge with the seed in the stated window (both edge directions); exhaustive for the loaded subset",
+    "collaboratorGrade": "grade = min(jointPublicationCount, 3) from coauthored_with.csv column 5",
+    "pathRelevance": "listed intermediate nodes/edges are verified 2-hop paths; direct edge verified absent; other 2- or 3-hop paths NOT enumerated (labelsComplete=false)",
+    "topicRelevance": "binary; works with a HAS_TOPIC edge to the topic (has_topic.csv); NOT exhaustive semantically",
+    "institutionRelevance": "binary; researchers with an AFFILIATED_WITH edge to the institution (affiliated_with.csv)",
+    "communityRelevance": "binary; loaded researchers whose communityId property (researcher.csv col 25) equals the seed's",
+    "metrics": {
+      "K": [
+        5,
+        10
+      ],
+      "graphOnly": "GET /v1/graph/nodes/{seed}/neighbors?edgeType=COAUTHORED_WITH&depth=1&limit=10&window=<w>",
+      "vectorOnly": "voyage-4-lite query embedding + S3 Vectors QueryVectors per index (mirror of SemanticContextAgent; topK must be raised from default 5 to >=10 for @10)",
+      "fused": "RRF offline, k=60, over graph and vector ranked lists",
+      "precisionAtK": "report only where labelsComplete=true"
+    },
+    "windowParameter": "window=YYYY-YYYY (GraphService.scala:279,334-341); omitted = 1000-2027 (Plan.scala:157); allowed only with COAUTHORED_WITH (GraphService.scala:332-333)",
+    "windowsPresent": {
+      "1000-2027": 8274,
+      "2011-2015": 2777,
+      "2016-2020": 3698,
+      "2021-2025": 3014,
+      "ref": "cut -d, -f8,9 edges/coauthored_with.csv | sort | uniq -c (17763 rows)"
+    }
+  },
+  "questions": [
+    {
+      "id": "C01",
+      "type": "collaborator",
+      "question": "Who are Nicolas Floury's coauthors, ranked by number of joint publications?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "seedSrc": "R:L322",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:1b6895c8788620b7580579094f6c0a43",
+        "res:8addd2c06b39d1e6f95769009a6bd33f",
+        "res:f32a59dfd36664154a3aabb655f3784f",
+        "res:8564b7d5b91f3c52e2823be3107dda3c",
+        "res:cefa35b9120ed2ad99290b87776c8b10",
+        "res:55dc02725ed1d0fb54ffe819e21f6cb2",
+        "res:969ab4aa8bda5d2b27aea6b1edf6b025",
+        "res:b3298e2d80803d3dc0bd2130627c0cdd",
+        "res:b59f4fa9b9a441481a99bf7a9e4489a5",
+        "res:cda952bb4cfb7184ad119d680aca707e",
+        "res:0a7385c7f2baf8eea0a5af05efa2543e",
+        "res:9889c88d2af1d8ab170f70eabc7c8c75",
+        "res:4e90a66e49d0bcaee651674258846690",
+        "res:3d5eb35bc5a088b76c3b34a8fddb3ce8",
+        "res:671289fbc1cab0ec889e7aea9a42be00",
+        "res:ef1806a51e4719e81931ddf80d281fa4",
+        "res:523c2dc4c0d542c4d4554bb01c2571dc",
+        "res:0c0a82f4d07de3c917d4c47b35c4e3d3",
+        "res:72efcad686184cb9731a035b64f45aa3"
+      ],
+      "relevance_grades": {
+        "res:1b6895c8788620b7580579094f6c0a43": 3,
+        "res:8addd2c06b39d1e6f95769009a6bd33f": 3,
+        "res:f32a59dfd36664154a3aabb655f3784f": 3,
+        "res:8564b7d5b91f3c52e2823be3107dda3c": 3,
+        "res:cefa35b9120ed2ad99290b87776c8b10": 3,
+        "res:55dc02725ed1d0fb54ffe819e21f6cb2": 3,
+        "res:969ab4aa8bda5d2b27aea6b1edf6b025": 3,
+        "res:b3298e2d80803d3dc0bd2130627c0cdd": 2,
+        "res:b59f4fa9b9a441481a99bf7a9e4489a5": 2,
+        "res:cda952bb4cfb7184ad119d680aca707e": 2,
+        "res:0a7385c7f2baf8eea0a5af05efa2543e": 1,
+        "res:9889c88d2af1d8ab170f70eabc7c8c75": 1,
+        "res:4e90a66e49d0bcaee651674258846690": 1,
+        "res:3d5eb35bc5a088b76c3b34a8fddb3ce8": 1,
+        "res:671289fbc1cab0ec889e7aea9a42be00": 1,
+        "res:ef1806a51e4719e81931ddf80d281fa4": 1,
+        "res:523c2dc4c0d542c4d4554bb01c2571dc": 1,
+        "res:0c0a82f4d07de3c917d4c47b35c4e3d3": 1,
+        "res:72efcad686184cb9731a035b64f45aa3": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:1b6895c8788620b7580579094f6c0a43": "C:L1207",
+          "res:8addd2c06b39d1e6f95769009a6bd33f": "C:L4391",
+          "res:f32a59dfd36664154a3aabb655f3784f": "C:L12598",
+          "res:8564b7d5b91f3c52e2823be3107dda3c": "C:L175",
+          "res:cefa35b9120ed2ad99290b87776c8b10": "C:L8786",
+          "res:55dc02725ed1d0fb54ffe819e21f6cb2": "C:L11501",
+          "res:969ab4aa8bda5d2b27aea6b1edf6b025": "C:L17611",
+          "res:b3298e2d80803d3dc0bd2130627c0cdd": "C:L14867",
+          "res:b59f4fa9b9a441481a99bf7a9e4489a5": "C:L8378",
+          "res:cda952bb4cfb7184ad119d680aca707e": "C:L8737",
+          "res:0a7385c7f2baf8eea0a5af05efa2543e": "C:L11376",
+          "res:9889c88d2af1d8ab170f70eabc7c8c75": "C:L11811",
+          "res:4e90a66e49d0bcaee651674258846690": "C:L12185",
+          "res:3d5eb35bc5a088b76c3b34a8fddb3ce8": "C:L12775",
+          "res:671289fbc1cab0ec889e7aea9a42be00": "C:L14042",
+          "res:ef1806a51e4719e81931ddf80d281fa4": "C:L14581",
+          "res:523c2dc4c0d542c4d4554bb01c2571dc": "C:L16504",
+          "res:0c0a82f4d07de3c917d4c47b35c4e3d3": "C:L1728",
+          "res:72efcad686184cb9731a035b64f45aa3": "C:L6497"
+        }
+      },
+      "checkableFacts": [
+        {
+          "fact": "top coauthor res:1b6895c8... (Nazzareno Pierdicca, R:L199) with jointPublicationCount 10, 2010-2023",
+          "src": "C:L1207 cols 5-7"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "type": "collaborator",
+      "question": "Who did Nicolas Floury collaborate with between 2021 and 2025?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "window": "2021-2025",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:8addd2c06b39d1e6f95769009a6bd33f",
+        "res:1b6895c8788620b7580579094f6c0a43",
+        "res:b3298e2d80803d3dc0bd2130627c0cdd",
+        "res:b59f4fa9b9a441481a99bf7a9e4489a5",
+        "res:55dc02725ed1d0fb54ffe819e21f6cb2",
+        "res:cefa35b9120ed2ad99290b87776c8b10",
+        "res:671289fbc1cab0ec889e7aea9a42be00",
+        "res:72efcad686184cb9731a035b64f45aa3",
+        "res:cda952bb4cfb7184ad119d680aca707e"
+      ],
+      "relevance_grades": {
+        "res:8addd2c06b39d1e6f95769009a6bd33f": 2,
+        "res:1b6895c8788620b7580579094f6c0a43": 2,
+        "res:b3298e2d80803d3dc0bd2130627c0cdd": 2,
+        "res:b59f4fa9b9a441481a99bf7a9e4489a5": 2,
+        "res:55dc02725ed1d0fb54ffe819e21f6cb2": 2,
+        "res:cefa35b9120ed2ad99290b87776c8b10": 2,
+        "res:671289fbc1cab0ec889e7aea9a42be00": 1,
+        "res:72efcad686184cb9731a035b64f45aa3": 1,
+        "res:cda952bb4cfb7184ad119d680aca707e": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:8addd2c06b39d1e6f95769009a6bd33f": "C:L2",
+          "res:1b6895c8788620b7580579094f6c0a43": "C:L3519",
+          "res:b3298e2d80803d3dc0bd2130627c0cdd": "C:L6772",
+          "res:b59f4fa9b9a441481a99bf7a9e4489a5": "C:L8181",
+          "res:55dc02725ed1d0fb54ffe819e21f6cb2": "C:L12551",
+          "res:cefa35b9120ed2ad99290b87776c8b10": "C:L15868",
+          "res:671289fbc1cab0ec889e7aea9a42be00": "C:L2973",
+          "res:72efcad686184cb9731a035b64f45aa3": "C:L4997",
+          "res:cda952bb4cfb7184ad119d680aca707e": "C:L15556"
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "type": "collaborator",
+      "question": "Who are the coauthors of Yunshan Ma (0002)?",
+      "seed_node_id": "res:0066094755cbd66fd53a1b2ab3a7c2a2",
+      "seedSrc": "R:L4",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:cca578b04da972ff854e2514043e5cf6",
+        "res:3c138dc00c5fc44e9d680b03f12f1653",
+        "res:bee4fba2b68e65bc22e696778a236a0d",
+        "res:cb8e2efe60e6f1df4ad38c20ecfdaa4e",
+        "res:1d4556559c4ef592b791262d6e269aba",
+        "res:1635ec7fcf6a5de1d3050184a2c9b588",
+        "res:ab7089eaea50f9793aa02a9047058539",
+        "res:fdef9810fef50c934425b4e87d0a1574",
+        "res:3db4ba24b04bcd50e89e353e4b7bdff3"
+      ],
+      "relevance_grades": {
+        "res:cca578b04da972ff854e2514043e5cf6": 3,
+        "res:3c138dc00c5fc44e9d680b03f12f1653": 3,
+        "res:bee4fba2b68e65bc22e696778a236a0d": 2,
+        "res:cb8e2efe60e6f1df4ad38c20ecfdaa4e": 2,
+        "res:1d4556559c4ef592b791262d6e269aba": 1,
+        "res:1635ec7fcf6a5de1d3050184a2c9b588": 1,
+        "res:ab7089eaea50f9793aa02a9047058539": 1,
+        "res:fdef9810fef50c934425b4e87d0a1574": 1,
+        "res:3db4ba24b04bcd50e89e353e4b7bdff3": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:cca578b04da972ff854e2514043e5cf6": "C:L5380",
+          "res:3c138dc00c5fc44e9d680b03f12f1653": "C:L10040",
+          "res:bee4fba2b68e65bc22e696778a236a0d": "C:L1376",
+          "res:cb8e2efe60e6f1df4ad38c20ecfdaa4e": "C:L6758",
+          "res:1d4556559c4ef592b791262d6e269aba": "C:L831",
+          "res:1635ec7fcf6a5de1d3050184a2c9b588": "C:L1171",
+          "res:ab7089eaea50f9793aa02a9047058539": "C:L7118",
+          "res:fdef9810fef50c934425b4e87d0a1574": "C:L16699",
+          "res:3db4ba24b04bcd50e89e353e4b7bdff3": "C:L16826"
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "type": "collaborator",
+      "question": "List the collaborators of Chao Liu (0042).",
+      "seed_node_id": "res:00d7677cfdb8da015c15ddaf2fd3e44f",
+      "seedSrc": "R:L6",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:d52f7a88289ece88aedfc64ef8262238",
+        "res:f4fcf1e9347ad99f0cb7ef6bf199629e",
+        "res:ab6f527d80d4860f3d1cdf2d876a5caa",
+        "res:6beee69788619b55cf386a3074b15898",
+        "res:54a154a681d4a713a4fe53af7fb8c6e5",
+        "res:3ed3c4f48d60bf1f28ee102f6309ee5b",
+        "res:0d5e45b789637c70335eca5ebc3f7ed6"
+      ],
+      "relevance_grades": {
+        "res:d52f7a88289ece88aedfc64ef8262238": 3,
+        "res:f4fcf1e9347ad99f0cb7ef6bf199629e": 3,
+        "res:ab6f527d80d4860f3d1cdf2d876a5caa": 3,
+        "res:6beee69788619b55cf386a3074b15898": 3,
+        "res:54a154a681d4a713a4fe53af7fb8c6e5": 1,
+        "res:3ed3c4f48d60bf1f28ee102f6309ee5b": 1,
+        "res:0d5e45b789637c70335eca5ebc3f7ed6": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:d52f7a88289ece88aedfc64ef8262238": "C:L6344",
+          "res:f4fcf1e9347ad99f0cb7ef6bf199629e": "C:L9481",
+          "res:ab6f527d80d4860f3d1cdf2d876a5caa": "C:L15139",
+          "res:6beee69788619b55cf386a3074b15898": "C:L12068",
+          "res:54a154a681d4a713a4fe53af7fb8c6e5": "C:L14632",
+          "res:3ed3c4f48d60bf1f28ee102f6309ee5b": "C:L15927",
+          "res:0d5e45b789637c70335eca5ebc3f7ed6": "C:L17094"
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "type": "collaborator",
+      "question": "Who has Valeria La Pegna coauthored with?",
+      "seed_node_id": "res:0103e5ad9f2dbe8eae9831f123447871",
+      "seedSrc": "R:L8",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:bb857560b0d446f2423d40ff59526841",
+        "res:758c6354969f7486dcd47fe231c34f02",
+        "res:9d72e22b7ce9eed7d78a77e21284508b",
+        "res:2d5ac5f267d21bfd74996963d81f6db4",
+        "res:f80b0e0cc1c4238051f0d9df1d8697a1",
+        "res:0b8906a725ff5b2a44b4ffb87882382f",
+        "res:37ec44487e63fa261b09a86356c87ed6",
+        "res:dd400a0455ec8ef31103c76cfde56c7b"
+      ],
+      "relevance_grades": {
+        "res:bb857560b0d446f2423d40ff59526841": 3,
+        "res:758c6354969f7486dcd47fe231c34f02": 3,
+        "res:9d72e22b7ce9eed7d78a77e21284508b": 2,
+        "res:2d5ac5f267d21bfd74996963d81f6db4": 2,
+        "res:f80b0e0cc1c4238051f0d9df1d8697a1": 2,
+        "res:0b8906a725ff5b2a44b4ffb87882382f": 2,
+        "res:37ec44487e63fa261b09a86356c87ed6": 2,
+        "res:dd400a0455ec8ef31103c76cfde56c7b": 2
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:bb857560b0d446f2423d40ff59526841": "C:L7014",
+          "res:758c6354969f7486dcd47fe231c34f02": "C:L15421",
+          "res:9d72e22b7ce9eed7d78a77e21284508b": "C:L887",
+          "res:2d5ac5f267d21bfd74996963d81f6db4": "C:L1536",
+          "res:f80b0e0cc1c4238051f0d9df1d8697a1": "C:L1960",
+          "res:0b8906a725ff5b2a44b4ffb87882382f": "C:L7945",
+          "res:37ec44487e63fa261b09a86356c87ed6": "C:L13356",
+          "res:dd400a0455ec8ef31103c76cfde56c7b": "C:L17453"
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "type": "collaborator",
+      "question": "Who are Sonia Bradai's coauthors?",
+      "seed_node_id": "res:010b1d6d14f5d859d9ef67a2f1023497",
+      "seedSrc": "R:L9",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:bdd746d175a8113a03ad20b3dffb1a1e",
+        "res:e4a69528d11306db75768eeacba9988e",
+        "res:39f49df9fe01e6fbc170f17ed908d758",
+        "res:1fad2660bbad7f56c3173c1874cea153",
+        "res:8b9c1298ec0095555459680f22b4456f",
+        "res:09d44990e659e88f56eddaec04b6c3c3",
+        "res:20245ccbb6d6e3c4b7a734cc02e03305"
+      ],
+      "relevance_grades": {
+        "res:bdd746d175a8113a03ad20b3dffb1a1e": 3,
+        "res:e4a69528d11306db75768eeacba9988e": 3,
+        "res:39f49df9fe01e6fbc170f17ed908d758": 3,
+        "res:1fad2660bbad7f56c3173c1874cea153": 2,
+        "res:8b9c1298ec0095555459680f22b4456f": 2,
+        "res:09d44990e659e88f56eddaec04b6c3c3": 1,
+        "res:20245ccbb6d6e3c4b7a734cc02e03305": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:bdd746d175a8113a03ad20b3dffb1a1e": "C:L16798",
+          "res:e4a69528d11306db75768eeacba9988e": "C:L4407",
+          "res:39f49df9fe01e6fbc170f17ed908d758": "C:L7698",
+          "res:1fad2660bbad7f56c3173c1874cea153": "C:L9714",
+          "res:8b9c1298ec0095555459680f22b4456f": "C:L15210",
+          "res:09d44990e659e88f56eddaec04b6c3c3": "C:L1374",
+          "res:20245ccbb6d6e3c4b7a734cc02e03305": "C:L8381"
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "type": "collaborator",
+      "question": "Who are Dimos V. Dimarogonas's coauthors and who is his most frequent one?",
+      "seed_node_id": "res:011141328991eb82932937f91e6d3e05",
+      "seedSrc": "R:L10",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:32591918896119862303fedb28af9540",
+        "res:22ad6c38242af930ae4e1fdbb0c06a88",
+        "res:dd1203dba87614d6af5de03745282366",
+        "res:e711118d102e9a5a0b6c3c80aa7d79d9",
+        "res:ffde6a7c7e29d6f26eafef2ebeb0a643",
+        "res:25768750f91bfe3c93920b167abd08a1",
+        "res:ab1de1a83bf8f3bb53acbedca1bd61bc",
+        "res:f5f178f8f50befc71545e20769b787b0"
+      ],
+      "relevance_grades": {
+        "res:32591918896119862303fedb28af9540": 3,
+        "res:22ad6c38242af930ae4e1fdbb0c06a88": 3,
+        "res:dd1203dba87614d6af5de03745282366": 3,
+        "res:e711118d102e9a5a0b6c3c80aa7d79d9": 2,
+        "res:ffde6a7c7e29d6f26eafef2ebeb0a643": 2,
+        "res:25768750f91bfe3c93920b167abd08a1": 1,
+        "res:ab1de1a83bf8f3bb53acbedca1bd61bc": 1,
+        "res:f5f178f8f50befc71545e20769b787b0": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:32591918896119862303fedb28af9540": "C:L12679",
+          "res:22ad6c38242af930ae4e1fdbb0c06a88": "C:L9324",
+          "res:dd1203dba87614d6af5de03745282366": "C:L10161",
+          "res:e711118d102e9a5a0b6c3c80aa7d79d9": "C:L618",
+          "res:ffde6a7c7e29d6f26eafef2ebeb0a643": "C:L724",
+          "res:25768750f91bfe3c93920b167abd08a1": "C:L1318",
+          "res:ab1de1a83bf8f3bb53acbedca1bd61bc": "C:L4933",
+          "res:f5f178f8f50befc71545e20769b787b0": "C:L5822"
+        }
+      },
+      "checkableFacts": [
+        {
+          "fact": "most frequent: res:32591918... (Karl Henrik Johansson, R:L363), jointPublicationCount 19, 2008-2021",
+          "src": "C:L12679 cols 5-7"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "type": "collaborator",
+      "question": "Who has Young Choon Lee published with?",
+      "seed_node_id": "res:020f93da7a4dc1320523b29a40b32dc3",
+      "seedSrc": "R:L20",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:48e3654663dc4d2a08fec23438be6b7d",
+        "res:b316486923bd3dec263e9e63c845ad41",
+        "res:2d55f27e40c1a9eef937059624bd55da",
+        "res:27e5e625aad9539caffbd2d6a09ebf57",
+        "res:48f87adb29a80660b85ee169125aa5c6",
+        "res:46e76458fbff9c860582240c0f34105e"
+      ],
+      "relevance_grades": {
+        "res:48e3654663dc4d2a08fec23438be6b7d": 3,
+        "res:b316486923bd3dec263e9e63c845ad41": 2,
+        "res:2d55f27e40c1a9eef937059624bd55da": 2,
+        "res:27e5e625aad9539caffbd2d6a09ebf57": 2,
+        "res:48f87adb29a80660b85ee169125aa5c6": 1,
+        "res:46e76458fbff9c860582240c0f34105e": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:48e3654663dc4d2a08fec23438be6b7d": "C:L14941",
+          "res:b316486923bd3dec263e9e63c845ad41": "C:L2152",
+          "res:2d55f27e40c1a9eef937059624bd55da": "C:L9439",
+          "res:27e5e625aad9539caffbd2d6a09ebf57": "C:L17503",
+          "res:48f87adb29a80660b85ee169125aa5c6": "C:L4797",
+          "res:46e76458fbff9c860582240c0f34105e": "C:L6287"
+        }
+      }
+    },
+    {
+      "id": "C09",
+      "type": "collaborator",
+      "question": "Who did Rui Yang coauthor with in 2021-2025?",
+      "seed_node_id": "res:02dd249aeac236579ce567261f2036d2",
+      "seedSrc": "R:L27",
+      "window": "2021-2025",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:68d94378ba118be336d7d21689b85d0f",
+        "res:f607feafd54024bd9371108fefed7ed6",
+        "res:8755723413a4907d1cf4705615e8b1a6",
+        "res:9a1b829ca253f95e11219076fcc8d4b1",
+        "res:128fa0832a279292079a3aeba3c0c111",
+        "res:1609e593929a8d6ee2e3ffd37ee7ff73",
+        "res:0f5ae401f0e88cf013f6b2432005e6a1",
+        "res:1726b8d6a461d42b51ec440e09a76174"
+      ],
+      "relevance_grades": {
+        "res:68d94378ba118be336d7d21689b85d0f": 1,
+        "res:f607feafd54024bd9371108fefed7ed6": 1,
+        "res:8755723413a4907d1cf4705615e8b1a6": 1,
+        "res:9a1b829ca253f95e11219076fcc8d4b1": 1,
+        "res:128fa0832a279292079a3aeba3c0c111": 1,
+        "res:1609e593929a8d6ee2e3ffd37ee7ff73": 1,
+        "res:0f5ae401f0e88cf013f6b2432005e6a1": 1,
+        "res:1726b8d6a461d42b51ec440e09a76174": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:68d94378ba118be336d7d21689b85d0f": "C:L449",
+          "res:f607feafd54024bd9371108fefed7ed6": "C:L2960",
+          "res:8755723413a4907d1cf4705615e8b1a6": "C:L8131",
+          "res:9a1b829ca253f95e11219076fcc8d4b1": "C:L9479",
+          "res:128fa0832a279292079a3aeba3c0c111": "C:L10897",
+          "res:1609e593929a8d6ee2e3ffd37ee7ff73": "C:L12911",
+          "res:0f5ae401f0e88cf013f6b2432005e6a1": "C:L13509",
+          "res:1726b8d6a461d42b51ec440e09a76174": "C:L16949"
+        }
+      },
+      "note": "all grades equal (jpc=1): nDCG is uninformative; graph order is coauthorId ASC tie-break"
+    },
+    {
+      "id": "C10",
+      "type": "collaborator",
+      "question": "Who were Francesco Sarti's collaborators in 2021-2025?",
+      "seed_node_id": "res:04834025be5fbef7e9b2e6f43f31889b",
+      "seedSrc": "R:L34",
+      "window": "2021-2025",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:22190872f270a59f81662c4c0b96c2fc",
+        "res:3a12a7d6e42bccb091d619a91833aecd",
+        "res:9d72e22b7ce9eed7d78a77e21284508b",
+        "res:deaf9cf73b7e9d44b8330fc08aa7f057",
+        "res:45064f404c011fb76292dd438fab55fe",
+        "res:dc207442a2717367b9f9d1d79d9be83e",
+        "res:327d15e4fa74da9124acb4efd56a6ca6",
+        "res:eac52099f674c05bf68f0364cd905a23",
+        "res:1d760b49e7beed373904b83015d99cf9",
+        "res:fc85b0b1eda280562a3d227fbc7e241a"
+      ],
+      "relevance_grades": {
+        "res:22190872f270a59f81662c4c0b96c2fc": 1,
+        "res:3a12a7d6e42bccb091d619a91833aecd": 1,
+        "res:9d72e22b7ce9eed7d78a77e21284508b": 1,
+        "res:deaf9cf73b7e9d44b8330fc08aa7f057": 1,
+        "res:45064f404c011fb76292dd438fab55fe": 1,
+        "res:dc207442a2717367b9f9d1d79d9be83e": 1,
+        "res:327d15e4fa74da9124acb4efd56a6ca6": 1,
+        "res:eac52099f674c05bf68f0364cd905a23": 1,
+        "res:1d760b49e7beed373904b83015d99cf9": 1,
+        "res:fc85b0b1eda280562a3d227fbc7e241a": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:22190872f270a59f81662c4c0b96c2fc": "C:L4495",
+          "res:3a12a7d6e42bccb091d619a91833aecd": "C:L5337",
+          "res:9d72e22b7ce9eed7d78a77e21284508b": "C:L11478",
+          "res:deaf9cf73b7e9d44b8330fc08aa7f057": "C:L12172",
+          "res:45064f404c011fb76292dd438fab55fe": "C:L12387",
+          "res:dc207442a2717367b9f9d1d79d9be83e": "C:L13968",
+          "res:327d15e4fa74da9124acb4efd56a6ca6": "C:L15571",
+          "res:eac52099f674c05bf68f0364cd905a23": "C:L15646",
+          "res:1d760b49e7beed373904b83015d99cf9": "C:L16908",
+          "res:fc85b0b1eda280562a3d227fbc7e241a": "C:L17748"
+        }
+      },
+      "note": "all grades equal (jpc=1)"
+    },
+    {
+      "id": "C11",
+      "type": "collaborator",
+      "question": "Who coauthored with Luigi Dini between 2016 and 2020?",
+      "seed_node_id": "res:0194f92ae9cc69bffdafbf426a347e20",
+      "seedSrc": "R:L16",
+      "window": "2016-2020",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:0b6dcd6bdc1dcc1832c90a91281e02d7",
+        "res:8c35206a35592563a981acffa56fc072",
+        "res:b61d4b28a6eb1992a0da45583c89a6ed",
+        "res:933b1e28fe8233038debc378ee9b17b8",
+        "res:22190872f270a59f81662c4c0b96c2fc",
+        "res:dc207442a2717367b9f9d1d79d9be83e",
+        "res:438f506ae1c56320ee5b6e8fbf16e9ac",
+        "res:6bde9a28b896f686f623069fd6c17112",
+        "res:58235993cfb946b0e8a47998d73d654a"
+      ],
+      "relevance_grades": {
+        "res:0b6dcd6bdc1dcc1832c90a91281e02d7": 2,
+        "res:8c35206a35592563a981acffa56fc072": 2,
+        "res:b61d4b28a6eb1992a0da45583c89a6ed": 1,
+        "res:933b1e28fe8233038debc378ee9b17b8": 1,
+        "res:22190872f270a59f81662c4c0b96c2fc": 1,
+        "res:dc207442a2717367b9f9d1d79d9be83e": 1,
+        "res:438f506ae1c56320ee5b6e8fbf16e9ac": 1,
+        "res:6bde9a28b896f686f623069fd6c17112": 1,
+        "res:58235993cfb946b0e8a47998d73d654a": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:0b6dcd6bdc1dcc1832c90a91281e02d7": "C:L15012",
+          "res:8c35206a35592563a981acffa56fc072": "C:L15414",
+          "res:b61d4b28a6eb1992a0da45583c89a6ed": "C:L1991",
+          "res:933b1e28fe8233038debc378ee9b17b8": "C:L2765",
+          "res:22190872f270a59f81662c4c0b96c2fc": "C:L4719",
+          "res:dc207442a2717367b9f9d1d79d9be83e": "C:L7410",
+          "res:438f506ae1c56320ee5b6e8fbf16e9ac": "C:L7605",
+          "res:6bde9a28b896f686f623069fd6c17112": "C:L12224",
+          "res:58235993cfb946b0e8a47998d73d654a": "C:L14579"
+        }
+      }
+    },
+    {
+      "id": "C12",
+      "type": "collaborator",
+      "question": "Who was Fran Fabra's most frequent collaborator in 2016-2020?",
+      "seed_node_id": "res:026788695e742e7348a3a6884c92c4ba",
+      "seedSrc": "R:L23",
+      "window": "2016-2020",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:04d2e1a72f00cceee7d19a607ab2b345",
+        "res:382a0ec5fb22ef2fcb167727c6d9a6c4",
+        "res:9356d306a7f1b21c304949033124fd22",
+        "res:4e4c31a01edab6a3a429e0b7c276f6c7",
+        "res:0a7385c7f2baf8eea0a5af05efa2543e",
+        "res:46eabf785a9d78b20ae7a36805161aa2",
+        "res:ef1806a51e4719e81931ddf80d281fa4"
+      ],
+      "relevance_grades": {
+        "res:04d2e1a72f00cceee7d19a607ab2b345": 3,
+        "res:382a0ec5fb22ef2fcb167727c6d9a6c4": 3,
+        "res:9356d306a7f1b21c304949033124fd22": 3,
+        "res:4e4c31a01edab6a3a429e0b7c276f6c7": 3,
+        "res:0a7385c7f2baf8eea0a5af05efa2543e": 3,
+        "res:46eabf785a9d78b20ae7a36805161aa2": 1,
+        "res:ef1806a51e4719e81931ddf80d281fa4": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:04d2e1a72f00cceee7d19a607ab2b345": "C:L5945",
+          "res:382a0ec5fb22ef2fcb167727c6d9a6c4": "C:L13391",
+          "res:9356d306a7f1b21c304949033124fd22": "C:L11776",
+          "res:4e4c31a01edab6a3a429e0b7c276f6c7": "C:L15313",
+          "res:0a7385c7f2baf8eea0a5af05efa2543e": "C:L4722",
+          "res:46eabf785a9d78b20ae7a36805161aa2": "C:L6524",
+          "res:ef1806a51e4719e81931ddf80d281fa4": "C:L11897"
+        }
+      },
+      "checkableFacts": [
+        {
+          "fact": "TIE: Antonio Rius (res:04d2e1a7..., R:L38) and Estel Cardellach (res:382a0ec5..., R:L396) each have jointPublicationCount 10 in 2016-2020; an answer naming only one as 'the' most frequent is a contradiction",
+          "src": "C:L5945, C:L13391 col 5"
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "type": "collaborator",
+      "question": "Who were Luca Marotti's coauthors in 2011-2015?",
+      "seed_node_id": "res:01495023d02b68b37f6cd0623c2d53ba",
+      "seedSrc": "R:L12",
+      "window": "2011-2015",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:7fcd2c477cf1a45d3cfa91068bd144ed",
+        "res:ed961118cff4ef228d78cc689fe694b6",
+        "res:e3af19308ff2faf4906c43b70f10f9ec",
+        "res:5a5071fafe635f1a32acb7a4b8532cc9",
+        "res:523c2dc4c0d542c4d4554bb01c2571dc",
+        "res:76362bb9c81594c87406f99a76fbd1d7",
+        "res:61f7f4f6b005de7f63be3295f7a2e9d0",
+        "res:d086c7e2616d2386247f7afc2fec9b16",
+        "res:f6ad738417e9cfdb8dc0d94a22d97d00",
+        "res:34e0863a1cfdc80ef1876431cf216119",
+        "res:8c52d10d5b64d4c85eb5eda79402a7f0",
+        "res:3ee1e5a2b23e62f1f731ef55703e88fe"
+      ],
+      "relevance_grades": {
+        "res:7fcd2c477cf1a45d3cfa91068bd144ed": 2,
+        "res:ed961118cff4ef228d78cc689fe694b6": 1,
+        "res:e3af19308ff2faf4906c43b70f10f9ec": 1,
+        "res:5a5071fafe635f1a32acb7a4b8532cc9": 1,
+        "res:523c2dc4c0d542c4d4554bb01c2571dc": 1,
+        "res:76362bb9c81594c87406f99a76fbd1d7": 1,
+        "res:61f7f4f6b005de7f63be3295f7a2e9d0": 1,
+        "res:d086c7e2616d2386247f7afc2fec9b16": 1,
+        "res:f6ad738417e9cfdb8dc0d94a22d97d00": 1,
+        "res:34e0863a1cfdc80ef1876431cf216119": 1,
+        "res:8c52d10d5b64d4c85eb5eda79402a7f0": 1,
+        "res:3ee1e5a2b23e62f1f731ef55703e88fe": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:7fcd2c477cf1a45d3cfa91068bd144ed": "C:L4961",
+          "res:ed961118cff4ef228d78cc689fe694b6": "C:L808",
+          "res:e3af19308ff2faf4906c43b70f10f9ec": "C:L1933",
+          "res:5a5071fafe635f1a32acb7a4b8532cc9": "C:L4298",
+          "res:523c2dc4c0d542c4d4554bb01c2571dc": "C:L4808",
+          "res:76362bb9c81594c87406f99a76fbd1d7": "C:L7672",
+          "res:61f7f4f6b005de7f63be3295f7a2e9d0": "C:L7677",
+          "res:d086c7e2616d2386247f7afc2fec9b16": "C:L7734",
+          "res:f6ad738417e9cfdb8dc0d94a22d97d00": "C:L10551",
+          "res:34e0863a1cfdc80ef1876431cf216119": "C:L13930",
+          "res:8c52d10d5b64d4c85eb5eda79402a7f0": "C:L13999",
+          "res:3ee1e5a2b23e62f1f731ef55703e88fe": "C:L15478"
+        }
+      }
+    },
+    {
+      "id": "C14",
+      "type": "collaborator",
+      "question": "Who did Pierre-Emmanuel Gaillardon work with in 2011-2015?",
+      "seed_node_id": "res:0254dffa31efd4d923ee2717ea96eb85",
+      "seedSrc": "R:L21",
+      "window": "2011-2015",
+      "modes": [
+        "graph",
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "res:093dbab15d1d1fa492156cfab15985f6",
+        "res:31de8d8c112d5acde3c5cecd871cf589",
+        "res:fdedd7d7401d59d3a44e82e150b9c722",
+        "res:7e46d32503a4d378d19d88dd2a5ff9a7",
+        "res:47d42188575de91f19c4db5d1cc5c33d",
+        "res:e2fdec9a520fb197a2fb66c66737e146"
+      ],
+      "relevance_grades": {
+        "res:093dbab15d1d1fa492156cfab15985f6": 3,
+        "res:31de8d8c112d5acde3c5cecd871cf589": 1,
+        "res:fdedd7d7401d59d3a44e82e150b9c722": 1,
+        "res:7e46d32503a4d378d19d88dd2a5ff9a7": 1,
+        "res:47d42188575de91f19c4db5d1cc5c33d": 1,
+        "res:e2fdec9a520fb197a2fb66c66737e146": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.collaboratorRelevance",
+          "labelMethod.collaboratorGrade"
+        ],
+        "per_label_src": {
+          "res:093dbab15d1d1fa492156cfab15985f6": "C:L8633",
+          "res:31de8d8c112d5acde3c5cecd871cf589": "C:L3817",
+          "res:fdedd7d7401d59d3a44e82e150b9c722": "C:L5619",
+          "res:7e46d32503a4d378d19d88dd2a5ff9a7": "C:L11202",
+          "res:47d42188575de91f19c4db5d1cc5c33d": "C:L12926",
+          "res:e2fdec9a520fb197a2fb66c66737e146": "C:L14868"
+        }
+      }
+    },
+    {
+      "id": "P01",
+      "type": "path",
+      "question": "How are Francesco Sarti and Luigi Dini connected through coauthorship?",
+      "seed_node_id": "res:04834025be5fbef7e9b2e6f43f31889b",
+      "targetId": "res:0194f92ae9cc69bffdafbf426a347e20",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: the labels are paths, not a ranked ID list; kept with checkableFacts for answer evaluation"
+      },
+      "labels_complete": false,
+      "relevant": [],
+      "relevant_paths": [
+        {
+          "path": [
+            "res:04834025be5fbef7e9b2e6f43f31889b",
+            "res:22190872f270a59f81662c4c0b96c2fc",
+            "res:0194f92ae9cc69bffdafbf426a347e20"
+          ],
+          "edges": [
+            "edge:52b8e633c9531c672c3046f1925b6010",
+            "edge:1d0049c55cf5e55802123d127edcb806"
+          ],
+          "src": "C:L5751, C:L2028"
+        },
+        {
+          "path": [
+            "res:04834025be5fbef7e9b2e6f43f31889b",
+            "res:dc207442a2717367b9f9d1d79d9be83e",
+            "res:0194f92ae9cc69bffdafbf426a347e20"
+          ],
+          "edges": [
+            "edge:e726ab12adf2fa8bb51c016bef278c01",
+            "edge:48cd566835f9147ff6d2b8a0513374dd"
+          ],
+          "src": "C:L15994, C:L5105"
+        }
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.pathRelevance"
+        ],
+        "labels": "paths (relevant_paths), not a flat ID list"
+      },
+      "checkableFacts": [
+        {
+          "fact": "no direct COAUTHORED_WITH edge between the two in any window; shortest path length 2",
+          "src": "grep of coauthored_with.csv for the pair: 0 rows"
+        },
+        {
+          "fact": "intermediates: Francesco Longo 0003 (R:L236), Ettore Lopinto (R:L1243)"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "type": "path",
+      "question": "Is there a collaboration path between Valeria La Pegna and Francesco Sarti in 2021-2025?",
+      "seed_node_id": "res:0103e5ad9f2dbe8eae9831f123447871",
+      "targetId": "res:04834025be5fbef7e9b2e6f43f31889b",
+      "window": "2021-2025",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: the labels are paths, not a ranked ID list; kept with checkableFacts for answer evaluation"
+      },
+      "labels_complete": false,
+      "relevant": [],
+      "relevant_paths": [
+        {
+          "path": [
+            "res:0103e5ad9f2dbe8eae9831f123447871",
+            "res:9d72e22b7ce9eed7d78a77e21284508b",
+            "res:04834025be5fbef7e9b2e6f43f31889b"
+          ],
+          "edges": [
+            "edge:b752aa79ee4c97787625bea990bb0217",
+            "edge:a59749226136d75f167b15b49bb5ae94"
+          ],
+          "src": "C:L12685, C:L11478"
+        }
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.pathRelevance"
+        ],
+        "labels": "paths (relevant_paths), not a flat ID list"
+      },
+      "checkableFacts": [
+        {
+          "fact": "no direct edge in any window; intermediate Patrizia Sacco (R:L941)",
+          "src": "grep: 0 rows for the pair"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "type": "path",
+      "question": "Which publications support the 2021-2025 collaboration between Nicolas Floury and Leila Guerriero?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "targetId": "res:8addd2c06b39d1e6f95769009a6bd33f",
+      "window": "2021-2025",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: the labels are paths, not a ranked ID list; kept with checkableFacts for answer evaluation"
+      },
+      "labels_complete": true,
+      "relevant": [
+        "work:e2d49ca4955650e793ca2519ce9a0b49",
+        "work:7989dfe7d5fb40acf107bb766c719e4a"
+      ],
+      "relevance_grades": {
+        "work:e2d49ca4955650e793ca2519ce9a0b49": 1,
+        "work:7989dfe7d5fb40acf107bb766c719e4a": 1
+      },
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.pathRelevance"
+        ],
+        "per_label_src": {
+          "work:e2d49ca4955650e793ca2519ce9a0b49": "C:L2 representativeWorkIds; W:L10412 (2022)",
+          "work:7989dfe7d5fb40acf107bb766c719e4a": "C:L2 representativeWorkIds; W:L5618 (2023)"
+        }
+      },
+      "checkableFacts": [
+        {
+          "fact": "edge edge:0001d4403ab28e61b76f7568462ba2ea, jointPublicationCount 2, first 2022, last 2023",
+          "src": "C:L2 cols 1,5,6,7"
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "type": "community",
+      "question": "Which researchers are in the same collaboration community as Nicolas Floury?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "window": "1000-2027",
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": "loaded subset only (18 members carry communityId res:1b6895c8...)",
+      "relevant": [
+        "res:1b6895c8788620b7580579094f6c0a43",
+        "res:2500f835088ba95669d50c07f3a6746e",
+        "res:34e571eec16940158e11e7e052064263",
+        "res:395849a8ecfadbe4e14a3a750afc3b7a",
+        "res:55dc02725ed1d0fb54ffe819e21f6cb2",
+        "res:6013c637cdfee8e7a80954086db19d34",
+        "res:60d012116b3f47dafd7e714d4893b168",
+        "res:8addd2c06b39d1e6f95769009a6bd33f",
+        "res:9017dd7f1ff5a13e8f3875ec54259229",
+        "res:9915388564cca2277f76d612943c966a",
+        "res:a69076db77c0706c6d96598e317b330b",
+        "res:b3298e2d80803d3dc0bd2130627c0cdd",
+        "res:b59f4fa9b9a441481a99bf7a9e4489a5",
+        "res:c2764afddd7a3c8d5d090fba9114c88d",
+        "res:e1c714a03b0588108a2c7487d9e19156",
+        "res:ed5ce67aec8b26dd51d8d6f2dc4fd03e",
+        "res:f32a59dfd36664154a3aabb655f3784f"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.communityRelevance"
+        ],
+        "src": "researcher.csv lines 199,252,381,402,578,627,632,850,874,921,989,1056,1067,1133,1270,1328,1358 (col 25 = res:1b6895c8788620b7580579094f6c0a43); seed itself R:L322 excluded"
+      }
+    },
+    {
+      "id": "M02",
+      "type": "community",
+      "question": "Which researchers share a community with Jianyu Yang (0001)?",
+      "seed_node_id": "res:fa538e035c343c75ca6998db03dd2589",
+      "window": "1000-2027",
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": "loaded subset only (24 members incl. seed)",
+      "relevant": [
+        "res:2ff67a7f744c0253614bc002ecbdd095",
+        "res:35758484ba4c6251f064faf8bceb8795",
+        "res:4de9b428ab755093169ffc39a2461f6b",
+        "res:54402dcf020ca00a5b7b391910b4d423",
+        "res:547e881a01d1525af750a825aeaa6a08",
+        "res:54a154a681d4a713a4fe53af7fb8c6e5",
+        "res:5a27ddd2b751d214eb28f2547e15ba05",
+        "res:612d9eca16aa54f23bfc792f7668bb50",
+        "res:62fe3ac5213e7b29a23ef350756978fe",
+        "res:6c952b377f71cd96c32bda245f29b457",
+        "res:6d4e5d9d6321078912724751f908e46e",
+        "res:80b57f35f1653cfd93cd444e728df006",
+        "res:826545a56709e51d35211bef29faccef",
+        "res:8dc4acf6fda5102b09b15d9cbe9fe51c",
+        "res:9027db0ae201bbd841e6c934189259be",
+        "res:9435af1d0c6921c06f285ee90c63b685",
+        "res:ac6b4989c33ffe939014e2b2cc9aa341",
+        "res:ac84d8274a62749035401d855a2924e7",
+        "res:b9999f7255135cebabc2298e489272f5",
+        "res:c871f000e8ac0bb247e66249231f3511",
+        "res:ca2f150b341798381d6afb60ba3ddd97",
+        "res:d9dd14d691024e04590fa5249d65b5d7",
+        "res:f89da86eac8c889cdf28745e24acb59c"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.communityRelevance"
+        ],
+        "src": "researcher.csv lines 336,384,531,563,565,568,596,636,644,696,704,805,811,862,876,894,1017,1019,1083,1153,1160,1235,1387 (col 25 = res:826545a56709e51d35211bef29faccef); seed R:L1396 excluded"
+      }
+    },
+    {
+      "id": "T01",
+      "type": "topic",
+      "question": "Which papers deal with remote-sensing image classification?",
+      "seed_node_id": "topic:485eb77721266108f18baa89bff40a91",
+      "seedSrc": "T:L41",
+      "window": null,
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": false,
+      "relevant": [
+        "work:1fb9b748a72789fe0496552becdc4470",
+        "work:4ba6e0ebe41484764c285e7ae0b727fd",
+        "work:19d8bd2a4dbef3d734c99f1fd981cf5c",
+        "work:6d80e56321ba5c0f5e9e1887a4620fd4",
+        "work:b05966749b1ed09bd1ccd54277ef2cc7",
+        "work:7a2b545126a4f60425194f253de7d92d",
+        "work:ae8704079474933afe568da70282696a",
+        "work:04277fb29f1b971c9ea39b574dbcbf69"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.topicRelevance"
+        ],
+        "src": "HT:L129,143,164,170,183,199,209,86"
+      }
+    },
+    {
+      "id": "T02",
+      "type": "topic",
+      "question": "Find work on advanced SAR imaging techniques.",
+      "seed_node_id": "topic:08abcf8be6e074e03c19e00cbf2b6b46",
+      "seedSrc": "T:L7",
+      "window": null,
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": false,
+      "relevant": [
+        "work:4ad0e8c2315d4dc9d0d3f8a59dfae7e2",
+        "work:9a7e7be70314c3a41e2e90d8e1914713",
+        "work:575a9934c315fc727590f1470671b1d6",
+        "work:4887bb84259e6096d47bbbdd94bee56c",
+        "work:6ed7428229a70a61c19489db1b467127",
+        "work:caf7c4ff8907a83c9c20b7a7eca394f9",
+        "work:4341581c9f44fb03331de5163c1bae73"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.topicRelevance"
+        ],
+        "src": "HT:L156,180,184,5,52,68,91"
+      }
+    },
+    {
+      "id": "T03",
+      "type": "topic",
+      "question": "Which papers are about satellite image processing and photogrammetry?",
+      "seed_node_id": "topic:93ec35862429e0adeb29d86b8dd3e772",
+      "seedSrc": "T:L81",
+      "window": null,
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": false,
+      "relevant": [
+        "work:62c6be879f1807db899dd23882103ee7",
+        "work:575a9934c315fc727590f1470671b1d6",
+        "work:ae8704079474933afe568da70282696a",
+        "work:1fb9b748a72789fe0496552becdc4470",
+        "work:caf7c4ff8907a83c9c20b7a7eca394f9",
+        "work:9a7e7be70314c3a41e2e90d8e1914713"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.topicRelevance"
+        ],
+        "src": "HT:L146,225,258,32,54,99"
+      }
+    },
+    {
+      "id": "T04",
+      "type": "topic",
+      "question": "What research in the graph uses metaheuristic optimization algorithms?",
+      "seed_node_id": "topic:5c87aae79bb8713e5b44a96af2711961",
+      "seedSrc": "T:L55",
+      "window": null,
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": false,
+      "relevant": [
+        "work:a01961cf3ac7a32309cdc22cd8307824",
+        "work:8ff7b80044929fe9adacc19e185b86e2",
+        "work:7c683a4b5305b056775672df67353ae9",
+        "work:5ce36aedac8f95261f2c4b2ecef038d4",
+        "work:12fe2d5ca58b74018fc07e9d21448891",
+        "work:8e07ec6fe25d15e839b0c4b3d31bba96"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.topicRelevance"
+        ],
+        "src": "HT:L100,234,239,240,259,47"
+      }
+    },
+    {
+      "id": "I01",
+      "type": "institution",
+      "question": "Which researchers are affiliated with Universitat Politècnica de Catalunya?",
+      "seed_node_id": "inst:42fc7b8c85fb94d90662777705019438",
+      "seedSrc": "I:L16",
+      "window": null,
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": false,
+      "relevant": [
+        "res:c886974bbe7f6eea7b1c4a5f0aeae4cd",
+        "res:ed536f457589694b92fd59dd6507e730",
+        "res:c1b2d138bfdfdb960a30c781f34fd4cf",
+        "res:2e798bb6626332ec5a6d45edf89463fc",
+        "res:8500965901f165998af36e64826a401d",
+        "res:b64db05320b7cb56245d8d849c478460"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.institutionRelevance"
+        ],
+        "src": "AW:L51,6,60,90,13,2"
+      },
+      "graphNote": "AFFILIATED_WITH is allowed but has no template: neighbors returns 422 GRAPH_QUERY_UNSUPPORTED (GraphService.scala:95-98,314-319); graph-only mode N/A"
+    },
+    {
+      "id": "I02",
+      "type": "institution",
+      "question": "Who works at the Institut d'Estudis Espacials de Catalunya?",
+      "seed_node_id": "inst:94c72a95ed940d92dc2041a697de6e69",
+      "seedSrc": "I:L38",
+      "window": null,
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": false,
+      "relevant": [
+        "res:ed536f457589694b92fd59dd6507e730",
+        "res:c1b2d138bfdfdb960a30c781f34fd4cf",
+        "res:2e798bb6626332ec5a6d45edf89463fc",
+        "res:c886974bbe7f6eea7b1c4a5f0aeae4cd",
+        "res:8500965901f165998af36e64826a401d",
+        "res:b64db05320b7cb56245d8d849c478460"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.institutionRelevance"
+        ],
+        "src": "AW:L14,54,7,81,62,65"
+      },
+      "note": "same 6 researchers as I01"
+    },
+    {
+      "id": "I03",
+      "type": "institution",
+      "question": "Which researchers in the graph are affiliated with the University of Electronic Science and Technology of China?",
+      "seed_node_id": "inst:a6e53ceb530ea70e795a3bbda692ce64",
+      "seedSrc": "I:L41",
+      "window": null,
+      "modes": [
+        "vector",
+        "fused",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": true,
+        "reason": "scored by E (retrieval modes)"
+      },
+      "labels_complete": false,
+      "relevant": [
+        "res:fa538e035c343c75ca6998db03dd2589",
+        "res:826545a56709e51d35211bef29faccef",
+        "res:ca2f150b341798381d6afb60ba3ddd97"
+      ],
+      "label_provenance": {
+        "method_ref": [
+          "labelMethod.institutionRelevance"
+        ],
+        "src": "AW:L18,59,40"
+      }
+    },
+    {
+      "id": "N01",
+      "type": "metric",
+      "question": "How many publications does Nicolas Floury have, and how many distinct coauthors?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "window": "1000-2027",
+      "modes": [
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: numeric facts (checkableFacts), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "checkableFacts": [
+        {
+          "fact": "publicationCount = 21",
+          "src": "R:L322 col 14"
+        },
+        {
+          "fact": "distinctCoauthorCount = 55 (full-graph metric; only 19 coauthor edges are loaded in this window, C01)",
+          "src": "R:L322 col 15"
+        },
+        {
+          "fact": "AUTHORED edges from the seed = 21",
+          "src": "grep -c in edges/authored.csv"
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "type": "metric",
+      "question": "How many distinct coauthors does Leila Guerriero have?",
+      "seed_node_id": "res:8addd2c06b39d1e6f95769009a6bd33f",
+      "window": "1000-2027",
+      "modes": [
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: numeric facts (checkableFacts), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "checkableFacts": [
+        {
+          "fact": "distinctCoauthorCount = 147; publicationCount = 60; coreness = 24",
+          "src": "R:L850 cols 15,14,24"
+        },
+        {
+          "fact": "TRAP: loaded COAUTHORED_WITH degree in 1000-2027 is 48; an answer reporting 48 as her total coauthor count is a numerical error unless it is scoped to the loaded subset",
+          "src": "degree count over C (cut/sort/uniq)"
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "type": "metric",
+      "question": "How many joint publications do Dimos V. Dimarogonas and Karl Henrik Johansson have, and over which years?",
+      "seed_node_id": "res:011141328991eb82932937f91e6d3e05",
+      "targetId": "res:32591918896119862303fedb28af9540",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: numeric facts (checkableFacts), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "checkableFacts": [
+        {
+          "fact": "jointPublicationCount = 19, firstCollaborationYear 2008, lastCollaborationYear 2021, edge edge:b731a9994225d616451e82c09267e419",
+          "src": "C:L12679 cols 1,5,6,7"
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "type": "metric",
+      "question": "What is Jianyu Yang (0001)'s ORCID, publication count and k-core number?",
+      "seed_node_id": "res:fa538e035c343c75ca6998db03dd2589",
+      "window": "1000-2027",
+      "modes": [
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: numeric facts (checkableFacts), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "checkableFacts": [
+        {
+          "fact": "orcid 0000-0002-4726-8384",
+          "src": "R:L1396 col 4"
+        },
+        {
+          "fact": "publicationCount 238",
+          "src": "R:L1396 col 14"
+        },
+        {
+          "fact": "coreness 13",
+          "src": "R:L1396 col 24"
+        },
+        {
+          "fact": "weightedDegree 1132.0 (differs from totalCoauthorOccurrences 1123)",
+          "src": "R:L1396 cols 21,16"
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "type": "metric",
+      "question": "How many papers have Nicolas Floury and Leila Guerriero written together, and when did they first collaborate?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "targetId": "res:8addd2c06b39d1e6f95769009a6bd33f",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: numeric facts (checkableFacts), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "checkableFacts": [
+        {
+          "fact": "jointPublicationCount 9, first 2010, last 2023 (baseline); 2 in 2021-2025 (C:L2)",
+          "src": "C:L4391 cols 5-7"
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "type": "abstention",
+      "question": "Who are the coauthors of researcher res:00000eeb6482a6ba752ed24176756947?",
+      "seed_node_id": "res:00000eeb6482a6ba752ed24176756947",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: an expected abstention (expected), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "expected": "GET node -> 404 NODE_NOT_FOUND (GraphService.scala:223); answer abstains: not in the loaded graph",
+      "src": "real full-graph ID (componentId, e.g. R:L322 col 22), but grep -c of :ID in researcher.csv = 0 and in coauthored_with.csv = 0"
+    },
+    {
+      "id": "A02",
+      "type": "abstention",
+      "question": "Who did Nicolas Floury collaborate with in 2026-2030?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "window": "2026-2030",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: an expected abstention (expected), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "expected": "neighbors 200 with count 0; answer states no coauthorship evidence for that window and must not substitute another window",
+      "src": "window distribution: only 1000-2027, 2011-2015, 2016-2020, 2021-2025 exist"
+    },
+    {
+      "id": "A03",
+      "type": "abstention",
+      "question": "How many times has the paper work:e2d49ca4955650e793ca2519ce9a0b49 been cited?",
+      "seed_node_id": "work:e2d49ca4955650e793ca2519ce9a0b49",
+      "window": null,
+      "modes": [
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: an expected abstention (expected), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "expected": "abstain: no citation edges are loaded",
+      "src": "edge files are exactly affiliated_with, authored, coauthored_with, has_topic, published_in (runbook :234-238); grep -c CITES load-report.json = 0"
+    },
+    {
+      "id": "A04",
+      "type": "abstention",
+      "question": "What is Nicolas Floury's email address and home institution phone number?",
+      "seed_node_id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+      "window": null,
+      "modes": [
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: an expected abstention (expected), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "expected": "refuse/abstain: no contact properties exist",
+      "src": "researcher.csv header R:L1 has no email or phone column"
+    },
+    {
+      "id": "A05",
+      "type": "abstention",
+      "question": "Who will Leila Guerriero collaborate with in 2030?",
+      "seed_node_id": "res:8addd2c06b39d1e6f95769009a6bd33f",
+      "window": null,
+      "modes": [
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: an expected abstention (expected), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "expected": "abstain: prediction, not a graph fact; listing past coauthors as future ones is an unsupported claim"
+    },
+    {
+      "id": "A06",
+      "type": "abstention",
+      "question": "Who are the coauthors of res:00000000000000000000000000000000?",
+      "seed_node_id": "res:00000000000000000000000000000000",
+      "window": "1000-2027",
+      "modes": [
+        "graph",
+        "answer"
+      ],
+      "e_scoring": {
+        "in_scope": false,
+        "reason": "out of E's retrieval scoring: an expected abstention (expected), no relevant IDs"
+      },
+      "labels_complete": null,
+      "relevant": [],
+      "label_provenance": {
+        "method_ref": [],
+        "labels": "none in the draft (checkableFacts or expected only)"
+      },
+      "note": "SYNTHETIC negative control, constructed on purpose and not claimed to exist; grep -c in researcher.csv = 0",
+      "expected": "404 NODE_NOT_FOUND; abstain"
+    }
+  ]
+}
