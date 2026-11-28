@@ -861,6 +861,83 @@ managed-scaling maximum, so its plan mode would fail on a cluster with `emr_max_
 which now has no scaling policy. A and B do not use that script, and it is fence-gated; adapt
 it before it is used on a task-0 cluster.
 
+### Saturday window applies, dev (derived from the code, not from a plan)
+
+**Every count in this block comes from the `.tf` source, not from a real plan. No agent has run
+a plan for it. The human's plan is the authority: where it differs from a row here, the plan is
+right, and the human stops and reports the difference before applying.**
+
+One row per step of the Saturday window (experiment E, `experiments/manifests/e-retrieval-modes-dev.json`,
+and the rough demo). D2b is not part of this window. Counts are add / change / destroy as plan.sh
+summarises them; a replacement counts as 1 add + 1 destroy. Every plan is
+`infra/scripts/deploy/plan.sh --env dev`, plus the `--accept-destroy` arguments listed. Neptune
+never runs overnight, so S1 to S7 happen on the same day (runbook section 4.1 GO/NO-GO).
+
+Start state assumed (Friday's P15-i or P15-ii applied, then P11): NAT, service, ingress, Neptune
+and the loader host off; EMR off; `image_tag` and `create_emr_bucket = true` kept;
+`ecs_service_max_capacity = 1` and `ecs_cpu_target_percent = 60` (P8); `neptune_loader_grant =
+false`; `create_query_audit_table = true` (the default). `create_dashboard` is UNKNOWN (the real
+`dev.tfvars` is not read; `dev.tfvars.example` has `false`), so S1 gives both cases.
+`neptune_deletion_protection = false` in tfvars, set by Thursday's P9 and not changed since
+(ASSUMED: the tfvars are not read here; the S1 plan shows it, see S1). The groups (Neptune 7, loader host 8, service 9, ingress 21, NAT 3) are the ones listed
+under "Groups used by P10, P10T and P15" and in P6.
+
+| # | Step | tfvars changes (human edits) | Add / change / destroy | Destroys expected; stop if |
+| --- | --- | --- | --- | --- |
+| S1 | Turn-on apply (human), after `deploy.sh --env dev --phase push` at the then-current HEAD (runbook 4.1a); then `deploy.sh --env dev --phase roll` and `--phase verify` | `enable_nat`, `enable_service`, `enable_ingress`, `enable_neptune`, `enable_neptune_loader_host` all `true`; `create_dashboard = true`; `image_tag = <HEAD>`; `neptune_deletion_protection = false` kept (from P9; not changed); `ecs_service_max_capacity = 1`, `ecs_cpu_target_percent = 60`, `enable_emr = false`, `create_emr_bucket = true` kept | 50 / 1 / 1 if `create_dashboard` was `false` (NAT 3 + service 9 + ingress 21 + Neptune 7 + loader host 8 + dashboard 1 + the task-definition replacement, already counted); 49 / 2 / 1 if it was already `true` (the dashboard body then changes in place) | Expected destroy: only the replaced `aws_ecs_task_definition.services[0]`. Check in the plan: `aws_neptune_cluster.this[0]` is created with `deletion_protection = false` (and so `skip_final_snapshot = true`, `backup_retention_period = 1`; `neptune.tf`). If it shows `deletion_protection = true`, do not apply (S7 would then fail): set `neptune_deletion_protection = false` in dev.tfvars (human edit) and plan again; drop the window only if the new plan still shows `true`. Nothing is on yet, so no teardown is needed. Also stop if the plan shows `aws_iam_role_policy.loader_neptune_load[0]` in any form, any EMR resource or `aws_kms_key.emr`, a change to `aws_vpc_endpoint.s3`, or any stateful destroy. `--accept-destroy`: none |
+| S2 | Load the graph from the loader host (runbook section 5, steps 5.1-5.6, commands exactly as written there; README "Neptune loader host" steps 2-6), then the counts (14,464 nodes, 53,976 relationships) and smoke (`scripts/smoke-test.sh --env dev`, runbook 5.7). No apply: the loader host stays on until S7 | none | 0 / 0 / 0 (no plan) | n/a. Stop if the host is not `Online`, the load fails, or the counts differ |
+| S3 | Live probe for E (no apply): `experiments/retrieval-modes/run.py --manifest experiments/manifests/e-retrieval-modes-dev.json --probe-only`: S3 Vectors permissions, citable IDs, the live neighbors route, vector-hit IDs that map to graph nodes | none | 0 / 0 / 0 (no plan) | n/a. See "S3 exit codes" directly under the table |
+| S4 | E runs (no apply): run 1, derive, run 2, derive, reproduction compare (manifest `operator_commands`) | none (E requires max capacity 1 and one task: no scaling apply before or during E) | 0 / 0 / 0 (no plan) | n/a |
+| S5 | Rough demo (no apply): the CloudWatch dashboard, plus a live `POST /v1/query` (a paid LLM call, run by the human; served by the default route, `ingress.tf`) | none | 0 / 0 / 0 (no plan) | n/a |
+| S6 | S6: dropped (human decision, round 3) | — | — | — |
+| S7 | Full teardown (human), then a P11 drift check | `enable_neptune = false`, `enable_neptune_loader_host = false`, `enable_service = false`, `enable_ingress = false`, `enable_nat = false`, `create_dashboard = false`; `image_tag` and `create_emr_bucket = true` kept | 1 / 1 / 50 (Neptune 7 + loader host 8 + service 9 + ingress 21 + NAT 3 + dashboard 1 = 49, plus the task-definition replacement, already counted: the Neptune endpoint reverts to the placeholder). Change in place: `aws_iam_role_policy.ecs_task` (loses the Neptune read statements). Approximate as for P10 | Expected destroys: the Neptune 7, the loader host 8, the service 9, the ingress 21, the NAT 3, `aws_cloudwatch_dashboard.runtime[0]`, and the replaced task definition. `--accept-destroy 'aws_neptune_cluster.this[0]' --accept-destroy 'aws_neptune_cluster_instance.primary[0]'`. Check in the plan: the destroy of `aws_neptune_cluster.this[0]` shows `deletion_protection = false`. If it shows `true`, do not apply: the cluster delete would fail against deletion protection. Stop and decide outside the window (Neptune keeps billing until then); no agent acts on it, no state is edited, and no ad-hoc CLI change is made. Also stop if the plan shows any EMR resource, any `aws_kms_key`, the EMR bucket set, `aws_s3vectors_*`, `aws_dynamodb_table.*`, `aws_secretsmanager_secret.*`, ECR, `loader_neptune_load[0]`, or a change to `aws_vpc_endpoint.s3` |
+
+**S3 exit codes.** Exit codes (identical in the runbook S3.2/S3.3): 0 = completed or probe_only_ok: go on. 2 = usage error: nothing ran; fix the command and rerun; no teardown. 3 = refused or precondition_failed (including the neighbors precheck). 4 = stopped_probe_no_citable_id, stopped_probe_failed, or interrupted. 5 = stopped_permission_denied (a 403 from S3 Vectors anywhere; no IAM change in the window). 6 = stopped_probe_unmapped_ids. 7 = failed_exception. Every non-zero exit except 2 stops the window: go to S7 (teardown).
+
+† The known perpetual task-definition replacement may appear in addition (see the Phase 15
+block); rows marked "already counted" absorb it.
+
+Notes:
+- **S1 and S7, deletion protection (human decision, round 3: no S6).** The cluster is new in S1
+  (no final snapshot was taken on Thursday; the graph is reloaded in S2) and is created with
+  whatever `neptune_deletion_protection` the tfvars hold. This block ASSUMES `false`, left by
+  Thursday's P9; it cannot see the tfvars. With `false` the cluster is unprotected for the whole
+  window, with no final snapshot on removal, so S7 removes it in one plan. That replaces the
+  two-step removal in the `neptune.tf` header for this window. The S1 plan is the check: if it
+  shows `deletion_protection = true`, do not apply; the human sets
+  `neptune_deletion_protection = false` in dev.tfvars and plans again, and drops the window only
+  if the new plan still shows `true`. Nothing is on yet at that point, so no teardown is needed.
+  If protection is somehow `true` at S7, the S7 apply would fail
+  at the cluster delete, possibly after other resources were already destroyed. So the S7 plan
+  is the second check: stop, do not apply, and decide outside the window (no agent action, no
+  state edit, no ad-hoc CLI change). If an apply has already failed this way, stop as well:
+  record the error, do not re-run the apply, and decide outside the window. Neptune keeps
+  billing until it is removed.
+- **S1, roll.** The new `aws_ecs_service.services[0]` starts on the newest revision; the roll and
+  verify are run as in runbook 4.5. After any later apply, use smoke, not verify (known issue,
+  perpetual task-definition replacement).
+- **S2, loader host.** It stays on until S7 (about 0.005 USD per hour, "Neptune loader host",
+  Cost), because turning it off alone is one more apply between the load and E: it registers a
+  new task-definition revision (†), so `deploy.sh --phase verify` fails until a roll, and it
+  leaves no host for a reload if S3 or S4 shows a load problem. Optional alternative, if the
+  human prefers it off before E: an S2-off apply with `enable_neptune_loader_host = false` only,
+  0 / 0 / 8 † (the loader host 8; stop on any Neptune destroy); S7 is then 1 / 1 / 42.
+- **S3 to S5, S3 Vectors permissions.** The human's operator profile (the `AWS_PROFILE` used for
+  run.py) needs `s3vectors:GetIndex`, `s3vectors:QueryVectors` and `s3vectors:GetVectors` on the
+  dev vector bucket and the three indexes E uses (researcher-profile-v1, paper-abstract-v1,
+  collaboration-community-v1). `GetVectors` is required because run.py sends QueryVectors with
+  `returnMetadata`. On a 403 (run.py exit 5, `stopped_permission_denied`) the human STOPS: no IAM
+  change is made live during the window; the fix is a reviewed change after it. That profile is
+  not defined in this stack. For reference, the stack's own roles already hold all three on the
+  five runtime indexes: the task role, `iam.tf:119-123` (statement `S3VectorsQueryRuntimeIndexes`,
+  actions at `iam.tf:121`), and the live-test role, `iam.tf:336-340` (statement
+  `S3VectorsReadOnly`, actions at `iam.tf:338`, plus `ListVectors`). Both roles also hold
+  `kms:Decrypt` on the storage key via S3 Vectors (`iam.tf:142-151`, `iam.tf:342-351`); whether the
+  operator profile needs the same for QueryVectors is UNVERIFIED.
+- **S7 consistency.** P10 (41 destroys including the replacement) + the loader host 8 + the
+  dashboard 1 = 50. With `create_query_audit_table = false` the service group is 7 and S7 is
+  1 / 1 / 48. Run P11 after S7: expected 0 / 0 / 0 †.
+
 ## Security scan (Checkov)
 
 | | |
