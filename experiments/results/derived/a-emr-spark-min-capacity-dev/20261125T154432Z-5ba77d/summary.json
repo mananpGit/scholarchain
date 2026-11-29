@@ -1,0 +1,254 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "available_metrics": [
+    "AppsCompleted",
+    "AppsFailed",
+    "AppsKilled",
+    "AppsPending",
+    "AppsRunning",
+    "AppsSubmitted",
+    "AutoTerminationIsClusterIdle",
+    "CapacityRemainingGB",
+    "ContainerAllocated",
+    "ContainerPending",
+    "ContainerPendingRatio",
+    "ContainerReserved",
+    "CoreNodesPending",
+    "CoreNodesRunning",
+    "CorruptBlocks",
+    "HDFSBytesRead",
+    "HDFSBytesWritten",
+    "HDFSUtilization",
+    "IsIdle",
+    "LiveDataNodes",
+    "MRActiveNodes",
+    "MRDecommissionedNodes",
+    "MRLostNodes",
+    "MRRebootedNodes",
+    "MRTotalNodes",
+    "MRUnhealthyNodes",
+    "MemoryAllocatedMB",
+    "MemoryAvailableMB",
+    "MemoryReservedMB",
+    "MemoryTotalMB",
+    "MissingBlocks",
+    "OnClusterUIRequests",
+    "PendingDeletionBlocks",
+    "S3BytesRead",
+    "S3BytesWritten",
+    "TotalLoad",
+    "TotalNotebookKernels",
+    "UnderReplicatedBlocks",
+    "YARNMemoryAvailablePercentage",
+    "YarnContainersTotalMemoryGBSeconds",
+    "YarnContainersTotalVCPUSeconds",
+    "YarnContainersUsedMemoryGBSeconds",
+    "YarnContainersUsedVCPUSeconds",
+    "YarnNodesTotalMemoryGBSeconds",
+    "YarnNodesTotalVCPUSeconds",
+    "YarnNodesUsedMemoryGBSeconds",
+    "YarnNodesUsedVCPUSeconds",
+    "dfs.FSNamesystem.PendingReplicationBlocks"
+  ],
+  "collector_outcome": {
+    "cluster_id": "j-05117483K1SSQH7MOVWD",
+    "ended_utc": "2026-11-25T16:05:43.508Z",
+    "finalize": {
+      "cloudwatch": "ok (48 metric names available)",
+      "evidence": "ok (0/0 manifests/metrics, 0/0 event-log objects, 0/0 step logs; all redacted copies)",
+      "final_snapshots": "ok"
+    },
+    "last_cluster_state": "TERMINATED",
+    "outcome": "collected",
+    "samples": 24,
+    "stop_reason": "cluster TERMINATED"
+  },
+  "cost_estimate": {
+    "ceiling_usd": 4.0,
+    "ebs_usd": 0.005,
+    "instances": [
+      {
+        "hours": 0.187,
+        "id": "ci-0304200OYI6HWR9YPQM",
+        "type": "m5.2xlarge",
+        "usd_estimate": 0.09
+      },
+      {
+        "hours": 0.187,
+        "id": "ci-0284930RBAFHAB7L5UD",
+        "type": "m5.2xlarge",
+        "usd_estimate": 0.09
+      },
+      {
+        "hours": 0.178,
+        "id": "ci-063600413XU4LBQEXYWD",
+        "type": "m5.xlarge",
+        "usd_estimate": 0.043
+      }
+    ],
+    "instances_usd": 0.222,
+    "label": "ESTIMATE from assumed list prices, not a bill",
+    "nat_note": "NAT keeps running for the dev service (human decision); counted here as the share during the cluster's life",
+    "nat_usd": 0.008,
+    "prices_used": {
+      "ebs_usd_per_gb_hour": 0.00011,
+      "ebs_worker_gb": 128,
+      "instance": {
+        "m5.2xlarge": 0.48,
+        "m5.xlarge": 0.24
+      },
+      "instance_note": "EC2 On-Demand plus EMR uplift: m5.xlarge 0.192 + 0.048; m5.2xlarge 0.384 + 0.096",
+      "label": "ESTIMATES, assumed us-east-2 On-Demand list prices recalled, not looked up or billed",
+      "nat_usd_per_hour": 0.045,
+      "primary_type": "m5.xlarge",
+      "vpce_assumed_extra_hours_after_end": 0.5,
+      "vpce_note": "EMR-created service VPC endpoint (emr-service-cell): about 0.01 USD/h per AZ x 2 AZs, estimate; billed from cluster creation until the human deletes it",
+      "vpce_usd_per_hour": 0.02
+    },
+    "total_usd": 0.25,
+    "unpriced_instance_types": [],
+    "vpce_hours_assumed": 0.687,
+    "vpce_usd": 0.014,
+    "within_ceiling": true
+  },
+  "experiment_id": "a-emr-spark-min-capacity-dev",
+  "gaps": {
+    "by_kind": {
+      "call_failed": 1
+    },
+    "count": 1
+  },
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "inputs": [
+    {
+      "path": "20261125T154432Z-5ba77d/PUBLISH-HEX-ACCEPTED.txt",
+      "sha256": "68f7827d6c7c10c39b4096f75314c0ea4909f835195d71df7f5c8b8e80722589"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/SHA256SUMS",
+      "sha256": "5bbc6397ec63bb592b0a1f6791e17a362c8f414c7d0de9b050785027ec4bbfad"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/apply-error.txt",
+      "sha256": "f3f31d93303c4b1202d52cf1ab850cd4b208435794c16a420fedcf957f4a778e"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/apply-error.txt.redaction.json",
+      "sha256": "b986851e596967898278603a6652d775ce602e6b0e7ea0166bf6b0e919209663"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/available-metrics.json",
+      "sha256": "1706c09d73acb4ae6799c13ccb195b79cb2161f4115cece09ae5b566fd4d4594"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/bootstrap-actions.json",
+      "sha256": "9e809e9cab0ce20cab8d13e35a97daa3f87872412e8b7cc940a6d2f91cedc7ae"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/cloudwatch-emr.json",
+      "sha256": "86032136345b1bb34848cc5038485f6bf241b014b7ddcb19daef74d7fdf6f5e1"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/final-cluster.json",
+      "sha256": "cc6ac1151e2da1bddfe279514cda8f9313e3c0e5908053427f942b3ea0f7e9ee"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/final-fleets.json",
+      "sha256": "c18783a66d52b09d3e14b0ce75c61f78f90d39237ada62af52007458ab435560"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/final-instances.json",
+      "sha256": "6693ccda02a89e922027a0db79e1b14606811318185c085924378734d696f07a"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/final-steps.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/gaps.jsonl",
+      "sha256": "4e9e6713ed6615626c2e1f60af60ec97b4d575d7c4f1b7ce08e5854472b3ed70"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/outcome.json",
+      "sha256": "1032c423fc61218029cb1c5b1991bf377864ebdf0e2c094b43212c5208346444"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/redaction-manifest.json",
+      "sha256": "f72ab61ce2103a1fd35a55de0f58d85d5a4bfd793c3d12dcbf88d25344ead158"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/run-meta.json",
+      "sha256": "a83031c9532cdfc81c8c4ce80f5e8778a1736e0ed2b6b7cc13c90dde970f10b4"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/s3-listing.json",
+      "sha256": "068d7eee662dd6aa968c648beca5147bd3f49fd1ecded5a96592b093aa58f0de"
+    },
+    {
+      "path": "20261125T154432Z-5ba77d/samples.jsonl",
+      "sha256": "8d1e96a7bfcdb94a3a73347533fda0fdf64596eac6119298c338b11bb26bb6c5"
+    }
+  ],
+  "raw_dir": "a-emr-spark-min-capacity-dev/20261125T154432Z-5ba77d (repository experiments/results/raw)",
+  "requested_metrics_not_available": [
+    "TaskNodesRunning",
+    "TotalNodesRequested",
+    "TotalNodesRunning",
+    "TotalUnitsRequested",
+    "TotalUnitsRunning"
+  ],
+  "rounds": [],
+  "scaling": {
+    "first_container_pending_utc": null,
+    "holding_step": null,
+    "notes": [
+      "TASK requested capacity never rose above 0: no scale-out observed"
+    ],
+    "scale_in_release_s": null,
+    "scale_in_request_s": null,
+    "scale_out_observed": false,
+    "scale_out_ready_s": null,
+    "scale_out_request_s": null,
+    "task_instances": [],
+    "task_start_mode": "starts_at_0",
+    "transitions": []
+  },
+  "schema": "scholarchain-derived-emr-run.v1",
+  "steps": [],
+  "totals": {
+    "attempts": [],
+    "cluster_wall_s": 685.0,
+    "failed_steps": [],
+    "num_executors_by_round": [],
+    "num_executors_changed_mid_run": false,
+    "rounds_complete": 0,
+    "rounds_expected": [
+      "round-1",
+      "round-2",
+      "round-2-flagged",
+      "round-3",
+      "round-4"
+    ],
+    "rounds_missing_or_incomplete": {
+      "a01": [
+        "round-1",
+        "round-2",
+        "round-2-flagged",
+        "round-3",
+        "round-4"
+      ]
+    },
+    "rounds_seen": 0,
+    "runtime_s_sum": 0,
+    "shuffle_read_bytes_sum": 0,
+    "shuffle_write_bytes_sum": 0,
+    "step_duration_s_sum": 0
+  },
+  "unreadable_raw_files": []
+}

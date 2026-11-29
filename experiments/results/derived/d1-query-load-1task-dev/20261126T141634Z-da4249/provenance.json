@@ -1,0 +1,34 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "outputs": [
+    {
+      "path": "latency.png.skipped",
+      "sha256": "df6b9f40fe4f19ae72c130cc79a2289e758f215f680c5536841518eeaefa2910"
+    },
+    {
+      "path": "levels.csv",
+      "sha256": "9e13dffc853c5239e43cd380b74a67c3f1bf78fd741edc06bf16756e450a9ef6"
+    },
+    {
+      "path": "stages.csv",
+      "sha256": "81616f49ca53ccac518c96131ec99ac77fd42f0412368516a3bc68d302f90846"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "3250f1e43a01fa046db6642923690152d1cdb591f29e191d86f016844babbf5c"
+    },
+    {
+      "path": "tables.md",
+      "sha256": "e8403079686144294ef5fbe73f281d5b7900f05c7e7a7d9110a6b352aac0d064"
+    }
+  ],
+  "raw_run": "d1-query-load-1task-dev/20261126T141634Z-da4249 (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/analysis/derive_query_load.py"
+}

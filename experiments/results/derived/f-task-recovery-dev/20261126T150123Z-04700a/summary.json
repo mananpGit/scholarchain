@@ -1,0 +1,153 @@
+{
+  "aggregate": {
+    "outage_by_probes_s": {
+      "max": 4.48,
+      "mean": 3.0,
+      "min": 1.299,
+      "n": 3,
+      "p50": 3.363,
+      "p50_ci95": [
+        1.299,
+        4.48
+      ],
+      "p95": 4.48,
+      "p95_ci95": [
+        1.299,
+        4.48
+      ],
+      "p99": 4.48,
+      "p99_estimable": false,
+      "sd": 1.6
+    },
+    "stop_to_healthy_s": {
+      "max": 49.791,
+      "mean": 36.5,
+      "min": 28.529,
+      "n": 3,
+      "p50": 31.166,
+      "p50_ci95": [
+        28.529,
+        49.791
+      ],
+      "p95": 49.791,
+      "p95_ci95": [
+        28.529,
+        49.791
+      ],
+      "p99": 49.791,
+      "p99_estimable": false,
+      "sd": 11.6
+    },
+    "stop_to_replacement_started_s": {
+      "max": 54.879,
+      "mean": 40.5,
+      "min": 31.139,
+      "n": 3,
+      "p50": 35.35,
+      "p50_ci95": [
+        31.139,
+        54.879
+      ],
+      "p95": 54.879,
+      "p95_ci95": [
+        31.139,
+        54.879
+      ],
+      "p99": 54.879,
+      "p99_estimable": false,
+      "sd": 12.7
+    }
+  },
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "experiment_id": "f-task-recovery-dev",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "inputs": [
+    {
+      "path": "20261126T150123Z-04700a/SHA256SUMS",
+      "sha256": "a4aa96326434c13bc91fe3062167608a5137e34c49adc15c41c3488068a8ac4b"
+    },
+    {
+      "path": "20261126T150123Z-04700a/ecs.jsonl",
+      "sha256": "9a2a5b347b174df4539d4db9fccd6f99f01f1fc2043dd74259154d0e850d9339"
+    },
+    {
+      "path": "20261126T150123Z-04700a/outcome.json",
+      "sha256": "877b9be82655c3e0c88671c12206dac00a01caf417032ca24edb601d22fc8a8f"
+    },
+    {
+      "path": "20261126T150123Z-04700a/preflight.json",
+      "sha256": "91a93741dc4edc30a073a7aa615a65a72f3469263f239d298972ed3ff4bc8557"
+    },
+    {
+      "path": "20261126T150123Z-04700a/probes.jsonl",
+      "sha256": "1f583bbcb86b528c93db9d138f48d82ffae2698bd9e9b1d969f27658d918690b"
+    },
+    {
+      "path": "20261126T150123Z-04700a/redaction-manifest.json",
+      "sha256": "fd30dcb30241228058ee44d829da7a9cb592c8eabbd29248fb7ca0c96dbd0d9f"
+    },
+    {
+      "path": "20261126T150123Z-04700a/run-meta.json",
+      "sha256": "52dcd314bbf35f4c7d6a30bb744fbc3a161b2d945bd21bc1390305604c8bcb03"
+    },
+    {
+      "path": "20261126T150123Z-04700a/steps.jsonl",
+      "sha256": "b7a2262d4da4908639ac1da9931ae99b12db4c57760ccef706286e49fe725c30"
+    }
+  ],
+  "raw_dir": "f-task-recovery-dev/20261126T150123Z-04700a (repository experiments/results/raw)",
+  "repetitions": [
+    {
+      "explain_after": 404,
+      "idempotency_after": false,
+      "idempotency_before": true,
+      "job_lookup_after": 404,
+      "outage_by_probes_s": 1.299,
+      "probe_statuses": "{\"500\": 2}",
+      "rep": 1,
+      "replacement_task_seen": true,
+      "result": "recovered",
+      "stop_to_healthy_s": 49.791,
+      "stop_to_replacement_started_s": 54.879
+    },
+    {
+      "explain_after": 404,
+      "idempotency_after": false,
+      "idempotency_before": true,
+      "job_lookup_after": 404,
+      "outage_by_probes_s": 3.363,
+      "probe_statuses": "{\"500\": 3}",
+      "rep": 2,
+      "replacement_task_seen": true,
+      "result": "recovered",
+      "stop_to_healthy_s": 28.529,
+      "stop_to_replacement_started_s": 31.139
+    },
+    {
+      "explain_after": 404,
+      "idempotency_after": false,
+      "idempotency_before": true,
+      "job_lookup_after": 404,
+      "outage_by_probes_s": 4.48,
+      "probe_statuses": "{\"500\": 4}",
+      "rep": 3,
+      "replacement_task_seen": true,
+      "result": "recovered",
+      "stop_to_healthy_s": 31.166,
+      "stop_to_replacement_started_s": 35.35
+    }
+  ],
+  "run_outcome": {
+    "outcome": "completed",
+    "paid_upper_bound": 6,
+    "reason": null,
+    "repetitions_not_run": null
+  },
+  "schema": "scholarchain-derived-task-recovery.v1"
+}

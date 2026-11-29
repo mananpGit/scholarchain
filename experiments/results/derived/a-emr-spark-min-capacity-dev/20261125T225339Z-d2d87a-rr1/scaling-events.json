@@ -1,0 +1,15 @@
+{
+  "first_container_pending_utc": null,
+  "holding_step": null,
+  "notes": [
+    "TASK requested capacity never rose above 0: no scale-out observed"
+  ],
+  "scale_in_release_s": null,
+  "scale_in_request_s": null,
+  "scale_out_observed": false,
+  "scale_out_ready_s": null,
+  "scale_out_request_s": null,
+  "task_instances": [],
+  "task_start_mode": "starts_at_0",
+  "transitions": []
+}

@@ -1,0 +1,4 @@
+t_utc,seq,cluster_state,master_requested,master_provisioned,master_running,core_requested,core_provisioned,core_running,task_requested,task_provisioned,task_running,errors
+2026-11-25T13:40:07.835Z,1,STARTING,1,0,0,2,0,0,,,0,
+2026-11-25T13:40:37.836Z,2,STARTING,1,0,0,2,0,0,,,0,
+2026-11-25T13:41:07.840Z,3,TERMINATED_WITH_ERRORS,1,0,0,2,0,0,,,0,

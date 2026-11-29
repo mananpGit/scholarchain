@@ -1,0 +1,38 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "outputs": [
+    {
+      "path": "capacity.csv",
+      "sha256": "1fe587bb4dc5df7c55bf3dc0ae80cee8de1d21fd4cf2fb95a70d7fb95e656cce"
+    },
+    {
+      "path": "capacity.png.skipped",
+      "sha256": "df6b9f40fe4f19ae72c130cc79a2289e758f215f680c5536841518eeaefa2910"
+    },
+    {
+      "path": "rounds.csv",
+      "sha256": "26dddded64b4a0c5aeb44f298e62028a97e85f4dc14d02dd4b45cd944455aa2a"
+    },
+    {
+      "path": "scaling-events.json",
+      "sha256": "47c193b58a0011310b83fb1cb76fb79932b86f41f7b823b354651ebe73c343b4"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "6fb75bce5efb16133929f5fce461f23a3605ec8d8862b9e1f414c98ac978aaf4"
+    },
+    {
+      "path": "tables.md",
+      "sha256": "7208534e2331f56b48f84aed10b86d369c730923830fe638f3ff0e6001d3b56b"
+    }
+  ],
+  "raw_run": "a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a-rr1 (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/analysis/derive_emr_run.py"
+}

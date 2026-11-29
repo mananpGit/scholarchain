@@ -1,0 +1,1083 @@
+{
+  "by_group": {
+    "collaborator": {
+      "fused_rrf": {
+        "coverage": 1.0,
+        "hit_at_1": {
+          "ci95": [
+            0.571429,
+            1.0
+          ],
+          "mean": 0.785714,
+          "n": 14
+        },
+        "mrr": {
+          "ci95": [
+            0.785714,
+            1.0
+          ],
+          "mean": 0.892857,
+          "n": 14
+        },
+        "n_questions": 14,
+        "ndcg_at_10": {
+          "ci95": [
+            0.661966,
+            0.784551
+          ],
+          "mean": 0.72197,
+          "n": 14
+        },
+        "ndcg_at_25": {
+          "ci95": [
+            0.744784,
+            0.869
+          ],
+          "mean": 0.807192,
+          "n": 14
+        },
+        "ndcg_at_5": {
+          "ci95": [
+            0.552717,
+            0.748784
+          ],
+          "mean": 0.648129,
+          "n": 14
+        },
+        "precision_at_10": {
+          "ci95": [
+            0.521429,
+            0.585714
+          ],
+          "mean": 0.55,
+          "n": 14
+        },
+        "precision_at_25": {
+          "ci95": [
+            0.3,
+            0.385714
+          ],
+          "mean": 0.34,
+          "n": 14
+        },
+        "precision_at_5": {
+          "ci95": [
+            0.542857,
+            0.728571
+          ],
+          "mean": 0.628571,
+          "n": 14
+        },
+        "recall_at_10": {
+          "ci95": [
+            0.576265,
+            0.75085
+          ],
+          "mean": 0.669279,
+          "n": 14
+        },
+        "recall_at_25": {
+          "ci95": [
+            0.932331,
+            1.0
+          ],
+          "mean": 0.977444,
+          "n": 14
+        },
+        "recall_at_5": {
+          "ci95": [
+            0.308703,
+            0.489662
+          ],
+          "mean": 0.39329,
+          "n": 14
+        }
+      },
+      "graph_only": {
+        "coverage": 1.0,
+        "hit_at_1": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 14
+        },
+        "mrr": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 14
+        },
+        "n_questions": 14,
+        "ndcg_at_10": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 14
+        },
+        "ndcg_at_25": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 14
+        },
+        "ndcg_at_5": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 14
+        },
+        "precision_at_10": {
+          "ci95": [
+            0.742857,
+            0.885714
+          ],
+          "mean": 0.814286,
+          "n": 14
+        },
+        "precision_at_25": {
+          "ci95": [
+            0.3,
+            0.431429
+          ],
+          "mean": 0.357143,
+          "n": 14
+        },
+        "precision_at_5": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 14
+        },
+        "recall_at_10": {
+          "ci95": [
+            0.874687,
+            1.0
+          ],
+          "mean": 0.954261,
+          "n": 14
+        },
+        "recall_at_25": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 14
+        },
+        "recall_at_5": {
+          "ci95": [
+            0.527852,
+            0.685232
+          ],
+          "mean": 0.609358,
+          "n": 14
+        }
+      },
+      "vector_only": {
+        "coverage": 1.0,
+        "hit_at_1": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "n": 14
+        },
+        "mrr": {
+          "ci95": [
+            0.060714,
+            0.2375
+          ],
+          "mean": 0.141752,
+          "n": 14
+        },
+        "n_questions": 14,
+        "ndcg_at_10": {
+          "ci95": [
+            0.032123,
+            0.109832
+          ],
+          "mean": 0.067418,
+          "n": 14
+        },
+        "ndcg_at_25": {
+          "ci95": [
+            0.039448,
+            0.15708
+          ],
+          "mean": 0.092211,
+          "n": 14
+        },
+        "ndcg_at_5": {
+          "ci95": [
+            0.009372,
+            0.085181
+          ],
+          "mean": 0.043214,
+          "n": 14
+        },
+        "precision_at_10": {
+          "ci95": [
+            0.035714,
+            0.128571
+          ],
+          "mean": 0.078571,
+          "n": 14
+        },
+        "precision_at_25": {
+          "ci95": [
+            0.02,
+            0.088571
+          ],
+          "mean": 0.051429,
+          "n": 14
+        },
+        "precision_at_5": {
+          "ci95": [
+            0.014286,
+            0.142857
+          ],
+          "mean": 0.071429,
+          "n": 14
+        },
+        "recall_at_10": {
+          "ci95": [
+            0.047024,
+            0.185232
+          ],
+          "mean": 0.1072,
+          "n": 14
+        },
+        "recall_at_25": {
+          "ci95": [
+            0.06661,
+            0.299972
+          ],
+          "mean": 0.168311,
+          "n": 14
+        },
+        "recall_at_5": {
+          "ci95": [
+            0.008929,
+            0.104167
+          ],
+          "mean": 0.050085,
+          "n": 14
+        }
+      }
+    },
+    "non_collaborator": {
+      "fused_rrf": {
+        "coverage": 1.0,
+        "hit_at_1": {
+          "ci95": [
+            0.333333,
+            0.888889
+          ],
+          "mean": 0.666667,
+          "n": 9
+        },
+        "mrr": {
+          "ci95": [
+            0.428241,
+            0.925926
+          ],
+          "mean": 0.715278,
+          "n": 9
+        },
+        "n_questions": 9,
+        "ndcg_at_10": {
+          "ci95": [
+            0.287117,
+            0.798672
+          ],
+          "mean": 0.537515,
+          "n": 9
+        },
+        "ndcg_at_25": {
+          "ci95": [
+            0.327986,
+            0.806891
+          ],
+          "mean": 0.560868,
+          "n": 9
+        },
+        "ndcg_at_5": {
+          "ci95": [
+            0.307926,
+            0.798562
+          ],
+          "mean": 0.554885,
+          "n": 9
+        },
+        "recall_at_10": {
+          "ci95": [
+            0.223197,
+            0.751208
+          ],
+          "mean": 0.469228,
+          "n": 9
+        },
+        "recall_at_25": {
+          "ci95": [
+            0.378939,
+            0.817432
+          ],
+          "mean": 0.589451,
+          "n": 9
+        },
+        "recall_at_5": {
+          "ci95": [
+            0.168845,
+            0.644122
+          ],
+          "mean": 0.392644,
+          "n": 9
+        }
+      },
+      "graph_only": {
+        "coverage": 1.0,
+        "hit_at_1": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 2
+        },
+        "mrr": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 2
+        },
+        "n_questions": 2,
+        "ndcg_at_10": {
+          "ci95": [
+            0.658181,
+            1.0
+          ],
+          "mean": 0.829091,
+          "n": 2
+        },
+        "ndcg_at_25": {
+          "ci95": [
+            0.471253,
+            0.998844
+          ],
+          "mean": 0.735049,
+          "n": 2
+        },
+        "ndcg_at_5": {
+          "ci95": [
+            0.684352,
+            1.0
+          ],
+          "mean": 0.842176,
+          "n": 2
+        },
+        "recall_at_10": {
+          "ci95": [
+            0.352941,
+            0.434783
+          ],
+          "mean": 0.393862,
+          "n": 2
+        },
+        "recall_at_25": {
+          "ci95": [
+            0.352941,
+            1.0
+          ],
+          "mean": 0.676471,
+          "n": 2
+        },
+        "recall_at_5": {
+          "ci95": [
+            0.176471,
+            0.217391
+          ],
+          "mean": 0.196931,
+          "n": 2
+        }
+      },
+      "vector_only": {
+        "coverage": 1.0,
+        "hit_at_1": {
+          "ci95": [
+            0.111111,
+            0.777778
+          ],
+          "mean": 0.444444,
+          "n": 9
+        },
+        "mrr": {
+          "ci95": [
+            0.212251,
+            0.794872
+          ],
+          "mean": 0.501603,
+          "n": 9
+        },
+        "n_questions": 9,
+        "ndcg_at_10": {
+          "ci95": [
+            0.139536,
+            0.726746
+          ],
+          "mean": 0.421837,
+          "n": 9
+        },
+        "ndcg_at_25": {
+          "ci95": [
+            0.179574,
+            0.745108
+          ],
+          "mean": 0.454028,
+          "n": 9
+        },
+        "ndcg_at_5": {
+          "ci95": [
+            0.146183,
+            0.720581
+          ],
+          "mean": 0.42232,
+          "n": 9
+        },
+        "recall_at_10": {
+          "ci95": [
+            0.142857,
+            0.722222
+          ],
+          "mean": 0.420635,
+          "n": 9
+        },
+        "recall_at_25": {
+          "ci95": [
+            0.231683,
+            0.765212
+          ],
+          "mean": 0.492265,
+          "n": 9
+        },
+        "recall_at_5": {
+          "ci95": [
+            0.124339,
+            0.62963
+          ],
+          "mean": 0.365079,
+          "n": 9
+        }
+      }
+    }
+  },
+  "community_index": {
+    "chosen": "researcher-profile-v1",
+    "reason": "0 of 5 collaboration-community-v1 probe hits carry metadata.researcherId (5 carry a res:-shaped entityId, which is a community ID, not a member); fallback researcher-profile-v1"
+  },
+  "errors": {
+    "fused_rrf": {},
+    "graph_only": {},
+    "vector_only": {}
+  },
+  "excluded": {
+    "fused_rrf": {},
+    "graph_only": {
+      "not_applicable": 7
+    },
+    "vector_only": {}
+  },
+  "fused_inputs": {
+    "C01": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C02": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C03": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C04": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C05": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C06": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C07": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C08": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C09": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C10": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C11": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C12": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C13": [
+      "graph_only",
+      "vector_only"
+    ],
+    "C14": [
+      "graph_only",
+      "vector_only"
+    ],
+    "I01": [
+      "vector_only"
+    ],
+    "I02": [
+      "vector_only"
+    ],
+    "I03": [
+      "vector_only"
+    ],
+    "M01": [
+      "graph_only",
+      "vector_only"
+    ],
+    "M02": [
+      "graph_only",
+      "vector_only"
+    ],
+    "T01": [
+      "vector_only"
+    ],
+    "T02": [
+      "vector_only"
+    ],
+    "T03": [
+      "vector_only"
+    ],
+    "T04": [
+      "vector_only"
+    ]
+  },
+  "fusion": {
+    "k": 60,
+    "method": "rrf",
+    "tie_break": "ID ascending"
+  },
+  "inputs": [
+    {
+      "path": "20261128T212103Z-0f868b/SHA256SUMS",
+      "sha256": "e68a1e225f1bf75ecebca2317ef321644fe739e89b828e8e89986826234a1202"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/cloudwatch.json",
+      "sha256": "d88f3746a960868885a692a82aa0c3b40814587c23503132e5bd33ae31cf420a"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/e-preflight.json",
+      "sha256": "f960b40abba7f70e6961c19f103d6cf04d4a4b40476fcd485f79e23a0158158e"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/embeddings.jsonl",
+      "sha256": "1cb8f591f8bd15da061adb74e0e0532a1a2592b738c7db1e64f23e463a2b4740"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/graph.jsonl",
+      "sha256": "d10650d8a3093652a8504763635b2800bf1ee2f7ec280014e64d7430b654cba8"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/outcome.json",
+      "sha256": "7373f519f043872c7a09bc7559389de45d7a901ba98d02cb4fdf78059f5d5e19"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/preflight.json",
+      "sha256": "112b1234e3138a6a5b7ca0adcd0fccf6776af76092ebb2068592d9c10b8b5584"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/probe.json",
+      "sha256": "b3b3521f802a90f22128caa7c48f87fd9178289ef23b74e7d5d0c4d1cc6a1f66"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/redaction-manifest.json",
+      "sha256": "8055fdb480ff8138ccfdd42a6890135c8e444065cf554cebf3450ffed61752fd"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/run-meta.json",
+      "sha256": "9ef888042b7ef598073c006b3ee8916c1ad543ae77f8998fdbd89cf6222b54f2"
+    },
+    {
+      "path": "20261128T212103Z-0f868b/vectors.jsonl",
+      "sha256": "9ba0b3878eb02dcbf4bcbab911206a4ace1ea34a3f8f9752b0e3afb787a0e9b0"
+    }
+  ],
+  "label_chain": {
+    "manifest": "experiments/manifests/e-retrieval-modes-dev.json",
+    "manifest_matches_run_meta": true,
+    "manifest_source": "repository working tree",
+    "question_set": "experiments/retrieval-modes/benchmark-v1.json",
+    "question_set_matches_manifest": true,
+    "question_set_source": "repository working tree"
+  },
+  "latency": {
+    "graph_http_ms": {
+      "max": 292.5,
+      "mean": 237.2,
+      "min": 188.7,
+      "n": 16,
+      "p50": 236.5,
+      "p50_ci95": [
+        212.8,
+        252.6
+      ],
+      "p95": 292.5,
+      "p95_ci95": [
+        254.5,
+        292.5
+      ],
+      "p99": 292.5,
+      "p99_estimable": false,
+      "sd": 28.4
+    },
+    "note": "graph: HTTP round trip through API Gateway; Voyage: HTTP round trip; S3 Vectors: aws CLI wall time including process start (not comparable to in-service latency)",
+    "s3vectors_cli_wall_ms": {
+      "max": 809.7,
+      "mean": 673.0,
+      "min": 608.3,
+      "n": 23,
+      "p50": 656.9,
+      "p50_ci95": [
+        639.3,
+        673.2
+      ],
+      "p95": 808.3,
+      "p95_ci95": [
+        702.9,
+        809.7
+      ],
+      "p99": 809.7,
+      "p99_estimable": false,
+      "sd": 50.7
+    },
+    "voyage_http_ms": {
+      "max": 435.2,
+      "mean": 219.9,
+      "min": 182.3,
+      "n": 23,
+      "p50": 198.3,
+      "p50_ci95": [
+        192.1,
+        214.2
+      ],
+      "p95": 323.7,
+      "p95_ci95": [
+        214.8,
+        435.2
+      ],
+      "p99": 435.2,
+      "p99_estimable": false,
+      "sd": 60.0
+    }
+  },
+  "metric_k": [
+    5,
+    10,
+    25
+  ],
+  "mode": "full",
+  "modes": {
+    "fused_rrf": {
+      "coverage": 1.0,
+      "hit_at_1": {
+        "ci95": [
+          0.565217,
+          0.913043
+        ],
+        "mean": 0.73913,
+        "n": 23
+      },
+      "mrr": {
+        "ci95": [
+          0.684783,
+          0.9375
+        ],
+        "mean": 0.82337,
+        "n": 23
+      },
+      "n_questions": 23,
+      "ndcg_at_10": {
+        "ci95": [
+          0.530741,
+          0.756022
+        ],
+        "mean": 0.649792,
+        "n": 23
+      },
+      "ndcg_at_25": {
+        "ci95": [
+          0.589894,
+          0.81664
+        ],
+        "mean": 0.710804,
+        "n": 23
+      },
+      "ndcg_at_5": {
+        "ci95": [
+          0.487417,
+          0.722444
+        ],
+        "mean": 0.611643,
+        "n": 23
+      },
+      "precision_at_10": {
+        "ci95": [
+          0.521429,
+          0.585714
+        ],
+        "mean": 0.55,
+        "n": 14
+      },
+      "precision_at_25": {
+        "ci95": [
+          0.3,
+          0.385714
+        ],
+        "mean": 0.34,
+        "n": 14
+      },
+      "precision_at_5": {
+        "ci95": [
+          0.542857,
+          0.728571
+        ],
+        "mean": 0.628571,
+        "n": 14
+      },
+      "recall_at_10": {
+        "ci95": [
+          0.464822,
+          0.708947
+        ],
+        "mean": 0.590998,
+        "n": 23
+      },
+      "recall_at_25": {
+        "ci95": [
+          0.699673,
+          0.933824
+        ],
+        "mean": 0.825621,
+        "n": 23
+      },
+      "recall_at_5": {
+        "ci95": [
+          0.286218,
+          0.505331
+        ],
+        "mean": 0.393037,
+        "n": 23
+      }
+    },
+    "graph_only": {
+      "coverage": 1.0,
+      "hit_at_1": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "n": 16
+      },
+      "mrr": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "n": 16
+      },
+      "n_questions": 16,
+      "ndcg_at_10": {
+        "ci95": [
+          0.935909,
+          1.0
+        ],
+        "mean": 0.978636,
+        "n": 16
+      },
+      "ndcg_at_25": {
+        "ci95": [
+          0.900788,
+          1.0
+        ],
+        "mean": 0.966881,
+        "n": 16
+      },
+      "ndcg_at_5": {
+        "ci95": [
+          0.940816,
+          1.0
+        ],
+        "mean": 0.980272,
+        "n": 16
+      },
+      "precision_at_10": {
+        "ci95": [
+          0.742857,
+          0.885714
+        ],
+        "mean": 0.814286,
+        "n": 14
+      },
+      "precision_at_25": {
+        "ci95": [
+          0.3,
+          0.431429
+        ],
+        "mean": 0.357143,
+        "n": 14
+      },
+      "precision_at_5": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "n": 14
+      },
+      "recall_at_10": {
+        "ci95": [
+          0.768002,
+          0.979167
+        ],
+        "mean": 0.884211,
+        "n": 16
+      },
+      "recall_at_25": {
+        "ci95": [
+          0.878676,
+          1.0
+        ],
+        "mean": 0.959559,
+        "n": 16
+      },
+      "recall_at_5": {
+        "ci95": [
+          0.461437,
+          0.650694
+        ],
+        "mean": 0.557805,
+        "n": 16
+      }
+    },
+    "vector_only": {
+      "coverage": 1.0,
+      "hit_at_1": {
+        "ci95": [
+          0.043478,
+          0.347826
+        ],
+        "mean": 0.173913,
+        "n": 23
+      },
+      "mrr": {
+        "ci95": [
+          0.141175,
+          0.445523
+        ],
+        "mean": 0.282563,
+        "n": 23
+      },
+      "n_questions": 23,
+      "ndcg_at_10": {
+        "ci95": [
+          0.082434,
+          0.347011
+        ],
+        "mean": 0.206104,
+        "n": 23
+      },
+      "ndcg_at_25": {
+        "ci95": [
+          0.108831,
+          0.377273
+        ],
+        "mean": 0.233792,
+        "n": 23
+      },
+      "ndcg_at_5": {
+        "ci95": [
+          0.067852,
+          0.3375
+        ],
+        "mean": 0.19156,
+        "n": 23
+      },
+      "precision_at_10": {
+        "ci95": [
+          0.035714,
+          0.128571
+        ],
+        "mean": 0.078571,
+        "n": 14
+      },
+      "precision_at_25": {
+        "ci95": [
+          0.02,
+          0.088571
+        ],
+        "mean": 0.051429,
+        "n": 14
+      },
+      "precision_at_5": {
+        "ci95": [
+          0.014286,
+          0.142857
+        ],
+        "mean": 0.071429,
+        "n": 14
+      },
+      "recall_at_10": {
+        "ci95": [
+          0.100052,
+          0.375207
+        ],
+        "mean": 0.229848,
+        "n": 23
+      },
+      "recall_at_25": {
+        "ci95": [
+          0.15888,
+          0.446224
+        ],
+        "mean": 0.295075,
+        "n": 23
+      },
+      "recall_at_5": {
+        "ci95": [
+          0.060507,
+          0.304555
+        ],
+        "mean": 0.173344,
+        "n": 23
+      }
+    }
+  },
+  "notes": [
+    "Collaborator labels are the COAUTHORED_WITH neighbours the graph route ranks: graph_only on collaborator questions is a correctness check, not comparative evidence (benchmark threat 1).",
+    "Topic and institution seeds are not traversable researcher nodes: no graph list, so fused_rrf equals vector_only order there (fused_inputs).",
+    "precision@K is reported only for questions whose labels_complete is true.",
+    "A mode row with status error counts as an empty list (0); not_run and not_applicable rows are excluded and counted under excluded."
+  ],
+  "outcome": "completed",
+  "overlap_top10_jaccard": {
+    "mean": {
+      "ci95": [
+        0.018204,
+        0.078014
+      ],
+      "mean": 0.04425,
+      "n": 16
+    },
+    "per_question": {
+      "C01": 0.0,
+      "C02": 0.0,
+      "C03": 0.05555555555555555,
+      "C04": 0.0,
+      "C05": 0.058823529411764705,
+      "C06": 0.0625,
+      "C07": 0.0,
+      "C08": 0.0,
+      "C09": 0.058823529411764705,
+      "C10": 0.05263157894736842,
+      "C11": 0.05555555555555555,
+      "C12": 0.13333333333333333,
+      "C13": 0.0,
+      "C14": 0.23076923076923078,
+      "M01": 0.0,
+      "M02": 0.0
+    }
+  },
+  "paired": {
+    "fused_rrf_minus_graph_only": {
+      "ndcg_at_10": {
+        "ci95": [
+          -0.334851,
+          -0.22561
+        ],
+        "mean": -0.281845,
+        "n": 16
+      },
+      "recall_at_10": {
+        "ci95": [
+          -0.319408,
+          -0.217509
+        ],
+        "mean": -0.271258,
+        "n": 16
+      }
+    },
+    "fused_rrf_minus_vector_only": {
+      "ndcg_at_10": {
+        "ci95": [
+          0.310964,
+          0.563784
+        ],
+        "mean": 0.443688,
+        "n": 23
+      },
+      "recall_at_10": {
+        "ci95": [
+          0.246685,
+          0.46971
+        ],
+        "mean": 0.36115,
+        "n": 23
+      }
+    }
+  },
+  "probe_mapping": {
+    "first_unmapped": null,
+    "graph_route_failures": 0,
+    "ids_checked": 2,
+    "ids_mapped": 2,
+    "ids_total": 2,
+    "unmapped_by_kind": {},
+    "work_ids_not_checkable": 5
+  },
+  "probe_stop": null,
+  "raw_run": "e-retrieval-modes-dev/20261128T212103Z-0f868b (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-retrieval-modes.v1",
+  "voyage_tokens": {
+    "requests": 23,
+    "total": 337
+  }
+}

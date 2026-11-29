@@ -1,0 +1,4 @@
+rep,result,outage_by_probes_s,stop_to_healthy_s,stop_to_replacement_started_s,replacement_task_seen,probe_statuses,idempotency_before,idempotency_after,job_lookup_after,explain_after
+1,recovered,1.299,49.791,54.879,True,"{""500"": 2}",True,False,404,404
+2,recovered,3.363,28.529,31.139,True,"{""500"": 3}",True,False,404,404
+3,recovered,4.48,31.166,35.35,True,"{""500"": 4}",True,False,404,404

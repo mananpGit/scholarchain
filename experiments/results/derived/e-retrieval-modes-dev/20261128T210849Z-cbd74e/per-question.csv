@@ -1,0 +1,1 @@
+question_id,type,mode,labels_complete,n_relevant,n_results,covered,fused_inputs,mrr,hit_at_1,recall_at_5,ndcg_at_5,precision_at_5,recall_at_10,ndcg_at_10,precision_at_10,recall_at_25,ndcg_at_25,precision_at_25

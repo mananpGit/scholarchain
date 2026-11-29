@@ -1,0 +1,171 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "events": {
+    "baseline_cpu_avg": {
+      "max": 2.171046351393064,
+      "mean": 0.3,
+      "min": 0.12944709261258444,
+      "n": 10,
+      "p50": 0.13810884952545166,
+      "p50_ci95": [
+        null,
+        null
+      ],
+      "p95": 2.171046351393064,
+      "p95_ci95": [
+        null,
+        null
+      ],
+      "p99": 2.171046351393064,
+      "p99_estimable": false,
+      "sd": 0.6
+    },
+    "cpu_target_percent": 20,
+    "load_cpu_avg": {
+      "max": 12.683046340942383,
+      "mean": 4.5,
+      "min": 2.171046351393064,
+      "n": 21,
+      "p50": 3.380340099334717,
+      "p50_ci95": [
+        null,
+        null
+      ],
+      "p95": 8.159965991973877,
+      "p95_ci95": [
+        null,
+        null
+      ],
+      "p99": 12.683046340942383,
+      "p99_estimable": false,
+      "sd": 2.5
+    },
+    "load_end_utc": "2026-11-26T15:59:52.284Z",
+    "load_start_utc": "2026-11-26T15:39:48.368Z",
+    "max_desired": 1,
+    "max_running": 1,
+    "notes": [
+      "CPU Average never reached the target during or after load",
+      "no scale-out observed (desiredCount never reached 2)"
+    ],
+    "scale_in_after_cpu_below_s": null,
+    "scale_in_desired_after_load_s": null,
+    "scale_in_running_after_load_s": null,
+    "scale_out_decision_s": null,
+    "scale_out_delay_s": null,
+    "scaled_out_during_baseline": false,
+    "t_cpu_below": "2026-11-26T15:59:00+00:00",
+    "t_cross": null,
+    "t_desired_1": null,
+    "t_desired_2": null,
+    "t_running_1": null,
+    "t_running_2": null
+  },
+  "experiment_id": "d2-scaling-observation-dev",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "inputs": [
+    {
+      "path": "20261126T152945Z-43d081/SHA256SUMS",
+      "sha256": "d78d8d035c27809a8ee6f6412e7900a685565448a1bcc5a365ad84952f6fa4c1"
+    },
+    {
+      "path": "20261126T152945Z-43d081/cloudwatch.json",
+      "sha256": "543a629bc52340f496209601532b0d91d337a8adda46d7167b86c5add5bbdd66"
+    },
+    {
+      "path": "20261126T152945Z-43d081/ecs.jsonl",
+      "sha256": "32cfaaf914869d0292752a3e3742bf1b17c70988e4e574a9ba99597de45154d8"
+    },
+    {
+      "path": "20261126T152945Z-43d081/outcome.json",
+      "sha256": "173b9be335367f1eade7899481dcf848e85505dba7636abd8f28d34cf816230c"
+    },
+    {
+      "path": "20261126T152945Z-43d081/phases.json",
+      "sha256": "e03cc2f28675c496150188911082c8ac5716aa641e7478376e8ab47eb1461da4"
+    },
+    {
+      "path": "20261126T152945Z-43d081/preflight.json",
+      "sha256": "7bb975670379e41acde3da367ac92b3b3cbe2f69d92f42aa4144b9fc1aa02b94"
+    },
+    {
+      "path": "20261126T152945Z-43d081/redaction-manifest.json",
+      "sha256": "3d8672240159f294b7e42a02f0a8bc1c7d3daa9d4876f41adfb56f3c502be83e"
+    },
+    {
+      "path": "20261126T152945Z-43d081/requests.jsonl",
+      "sha256": "8996c74b812d62bfb34429c46a8dee201cd1c709c01a4956adcf48a337a54922"
+    },
+    {
+      "path": "20261126T152945Z-43d081/run-meta.json",
+      "sha256": "3d2f46fbc1a9e8d544cb524a8f57e9e0e095d88fb5f9923b857195e8c10d7c24"
+    },
+    {
+      "path": "20261126T152945Z-43d081/scaling-activities.json",
+      "sha256": "1e550aaf3d958bc15885a2c89540ef522438ab94c8f954db66f78a9594b22917"
+    }
+  ],
+  "raw_dir": "d2-scaling-observation-dev/20261126T152945Z-43d081 (repository experiments/results/raw)",
+  "routes": [
+    {
+      "ok_200": 5999,
+      "ok_rps": 5.0,
+      "p50_ms": 141.7,
+      "p95_ms": 191.6,
+      "p99_ms": 242.1,
+      "route": "graph_neighbors",
+      "sent": 6000,
+      "statuses": "{\"200\": 5999, \"transport\": 1}",
+      "throttled_429": 0
+    },
+    {
+      "ok_200": 6000,
+      "ok_rps": 5.001,
+      "p50_ms": 126.4,
+      "p95_ms": 165.7,
+      "p99_ms": 203.2,
+      "route": "graph_node",
+      "sent": 6000,
+      "statuses": "{\"200\": 6000}",
+      "throttled_429": 0
+    },
+    {
+      "ok_200": 6000,
+      "ok_rps": 5.001,
+      "p50_ms": 104.0,
+      "p95_ms": 137.8,
+      "p99_ms": 167.8,
+      "route": "healthz",
+      "sent": 6000,
+      "statuses": "{\"200\": 6000}",
+      "throttled_429": 0
+    },
+    {
+      "ok_200": 6000,
+      "ok_rps": 5.001,
+      "p50_ms": 104.1,
+      "p95_ms": 138.8,
+      "p99_ms": 168.8,
+      "route": "readyz",
+      "sent": 6000,
+      "statuses": "{\"200\": 6000}",
+      "throttled_429": 0
+    }
+  ],
+  "run_outcome": {
+    "ended_utc": "2026-11-26T16:14:16.489Z",
+    "outcome": "completed",
+    "paid_queries": 0,
+    "post_load_end_reason": "no scale-out observed",
+    "scale_out_observed": false,
+    "still_scaled_out_at_end": false
+  },
+  "scaling_activities": [],
+  "schema": "scholarchain-derived-scaling.v1"
+}

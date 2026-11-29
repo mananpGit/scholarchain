@@ -1,0 +1,30 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "outputs": [
+    {
+      "path": "counters.csv",
+      "sha256": "81dbfdcc532dcaec75ea3c6e1b4f701038171adaadf76050ff92dedb03b68dec"
+    },
+    {
+      "path": "jobs.csv",
+      "sha256": "2bee08f2ad3b7690601e915f6683d9fb6a051d1a2457a3dddd2db41cf7344775"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "403618de1a3823522ce96f539046faad0e72ae0c0a8ab03110e63323ca7c4b04"
+    },
+    {
+      "path": "tables.md",
+      "sha256": "dd7f4cc2b89865e57bc88cd130cc6ec149aebc3e05688d8a6b1a04a56c465322"
+    }
+  ],
+  "raw_run": "h-hadoop-local-export/20261125T140351Z-e8e736 (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/analysis/derive_hadoop_local.py"
+}

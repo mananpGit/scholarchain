@@ -1,0 +1,38 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "outputs": [
+    {
+      "path": "capacity.csv",
+      "sha256": "77cc7d879731c2b131ee369410a21ffe1934ad491a05cb1adc951968ac003641"
+    },
+    {
+      "path": "capacity.png.skipped",
+      "sha256": "df6b9f40fe4f19ae72c130cc79a2289e758f215f680c5536841518eeaefa2910"
+    },
+    {
+      "path": "rounds.csv",
+      "sha256": "f1eec214c392ed9ee8c629bb48af8df8544b60e4e5612de9234ffe3a7c1a7ddb"
+    },
+    {
+      "path": "scaling-events.json",
+      "sha256": "55ce09540e7cb0b4b0d249a99af8a8849239d7d7f4ed152d8a01f34365d5f5cf"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "c65a0204534ac54a71fc3d3726373dfac8da555451b89decfbbf9b7936f0af78"
+    },
+    {
+      "path": "tables.md",
+      "sha256": "edf50ff6649b814cbac43aaa446a37a1c12fb10418232c278da30697f23631a1"
+    }
+  ],
+  "raw_run": "a-emr-spark-min-capacity-dev/20261125T133705Z-9a3987 (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/analysis/derive_emr_run.py"
+}

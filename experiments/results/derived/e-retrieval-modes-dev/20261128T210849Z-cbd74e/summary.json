@@ -1,0 +1,573 @@
+{
+  "by_group": {
+    "collaborator": {
+      "fused_rrf": {
+        "coverage": null,
+        "hit_at_1": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "mrr": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "n_questions": 0,
+        "ndcg_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        }
+      },
+      "graph_only": {
+        "coverage": null,
+        "hit_at_1": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "mrr": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "n_questions": 0,
+        "ndcg_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        }
+      },
+      "vector_only": {
+        "coverage": null,
+        "hit_at_1": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "mrr": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "n_questions": 0,
+        "ndcg_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        }
+      }
+    },
+    "non_collaborator": {
+      "fused_rrf": {
+        "coverage": null,
+        "hit_at_1": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "mrr": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "n_questions": 0,
+        "ndcg_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        }
+      },
+      "graph_only": {
+        "coverage": null,
+        "hit_at_1": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "mrr": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "n_questions": 0,
+        "ndcg_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        }
+      },
+      "vector_only": {
+        "coverage": null,
+        "hit_at_1": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "mrr": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "n_questions": 0,
+        "ndcg_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "ndcg_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_10": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_25": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        },
+        "recall_at_5": {
+          "ci95": null,
+          "mean": null,
+          "n": 0
+        }
+      }
+    }
+  },
+  "community_index": {
+    "chosen": "researcher-profile-v1",
+    "reason": "0 of 5 collaboration-community-v1 probe hits carry metadata.researcherId (5 carry a res:-shaped entityId, which is a community ID, not a member); fallback researcher-profile-v1"
+  },
+  "errors": {
+    "fused_rrf": {},
+    "graph_only": {},
+    "vector_only": {}
+  },
+  "excluded": {
+    "fused_rrf": {
+      "no input": 23
+    },
+    "graph_only": {
+      "missing": 23
+    },
+    "vector_only": {
+      "missing": 23
+    }
+  },
+  "fused_inputs": {
+    "C01": [],
+    "C02": [],
+    "C03": [],
+    "C04": [],
+    "C05": [],
+    "C06": [],
+    "C07": [],
+    "C08": [],
+    "C09": [],
+    "C10": [],
+    "C11": [],
+    "C12": [],
+    "C13": [],
+    "C14": [],
+    "I01": [],
+    "I02": [],
+    "I03": [],
+    "M01": [],
+    "M02": [],
+    "T01": [],
+    "T02": [],
+    "T03": [],
+    "T04": []
+  },
+  "fusion": {
+    "k": 60,
+    "method": "rrf",
+    "tie_break": "ID ascending"
+  },
+  "inputs": [
+    {
+      "path": "20261128T210849Z-cbd74e/SHA256SUMS",
+      "sha256": "fce02bda628187cfcfeddb21c04fedc949d26693ae0e0a60efebaa50bb19299c"
+    },
+    {
+      "path": "20261128T210849Z-cbd74e/cloudwatch.json",
+      "sha256": "ccffda92f5970d0b26b7124d61b71d09cf4d719965c75c74b80053267e191d89"
+    },
+    {
+      "path": "20261128T210849Z-cbd74e/e-preflight.json",
+      "sha256": "0ab4698eead865ac2c1006af45746c5faf88a2146a6f186c2c01f153e84bacf5"
+    },
+    {
+      "path": "20261128T210849Z-cbd74e/outcome.json",
+      "sha256": "2c502b79ba2a9fc8f24805bbe78f3afb0b8ff8d1f744d643c7b5a69f17fa5b98"
+    },
+    {
+      "path": "20261128T210849Z-cbd74e/preflight.json",
+      "sha256": "5ebe5a896ac00d6cd6b318e285165b7bf3bc8436e508d64f64fcc3466c130863"
+    },
+    {
+      "path": "20261128T210849Z-cbd74e/probe.json",
+      "sha256": "25a2c280ef11d05c08f2782a989df497a1cdccdaa1de31ad4af7017bcf19d355"
+    },
+    {
+      "path": "20261128T210849Z-cbd74e/redaction-manifest.json",
+      "sha256": "a734cf669cee7bb89c71d23b3e453435af33e62f23b3858fea3151bf502300fb"
+    },
+    {
+      "path": "20261128T210849Z-cbd74e/run-meta.json",
+      "sha256": "addbd53f69b1a6695218d62565c022a8199d653a8e645139471358b9b9798032"
+    }
+  ],
+  "label_chain": {
+    "manifest": "experiments/manifests/e-retrieval-modes-dev.json",
+    "manifest_matches_run_meta": true,
+    "manifest_source": "repository working tree",
+    "question_set": "experiments/retrieval-modes/benchmark-v1.json",
+    "question_set_matches_manifest": true,
+    "question_set_source": "repository working tree"
+  },
+  "latency": {
+    "graph_http_ms": {
+      "n": 0
+    },
+    "note": "graph: HTTP round trip through API Gateway; Voyage: HTTP round trip; S3 Vectors: aws CLI wall time including process start (not comparable to in-service latency)",
+    "s3vectors_cli_wall_ms": {
+      "n": 0
+    },
+    "voyage_http_ms": {
+      "n": 0
+    }
+  },
+  "metric_k": [
+    5,
+    10,
+    25
+  ],
+  "mode": "probe_only",
+  "modes": {
+    "fused_rrf": {
+      "coverage": null,
+      "hit_at_1": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "mrr": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "n_questions": 0,
+      "ndcg_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "ndcg_at_25": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "ndcg_at_5": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_25": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_5": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      }
+    },
+    "graph_only": {
+      "coverage": null,
+      "hit_at_1": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "mrr": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "n_questions": 0,
+      "ndcg_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "ndcg_at_25": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "ndcg_at_5": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_25": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_5": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      }
+    },
+    "vector_only": {
+      "coverage": null,
+      "hit_at_1": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "mrr": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "n_questions": 0,
+      "ndcg_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "ndcg_at_25": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "ndcg_at_5": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_25": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_5": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      }
+    }
+  },
+  "notes": [
+    "Collaborator labels are the COAUTHORED_WITH neighbours the graph route ranks: graph_only on collaborator questions is a correctness check, not comparative evidence (benchmark threat 1).",
+    "Topic and institution seeds are not traversable researcher nodes: no graph list, so fused_rrf equals vector_only order there (fused_inputs).",
+    "precision@K is reported only for questions whose labels_complete is true.",
+    "A mode row with status error counts as an empty list (0); not_run and not_applicable rows are excluded and counted under excluded."
+  ],
+  "outcome": "probe_only_ok",
+  "overlap_top10_jaccard": {
+    "mean": {
+      "ci95": null,
+      "mean": null,
+      "n": 0
+    },
+    "per_question": {}
+  },
+  "paired": {
+    "fused_rrf_minus_graph_only": {
+      "ndcg_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      }
+    },
+    "fused_rrf_minus_vector_only": {
+      "ndcg_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      },
+      "recall_at_10": {
+        "ci95": null,
+        "mean": null,
+        "n": 0
+      }
+    }
+  },
+  "probe_mapping": {
+    "first_unmapped": null,
+    "graph_route_failures": 0,
+    "ids_checked": 2,
+    "ids_mapped": 2,
+    "ids_total": 2,
+    "unmapped_by_kind": {},
+    "work_ids_not_checkable": 5
+  },
+  "probe_stop": null,
+  "raw_run": "e-retrieval-modes-dev/20261128T210849Z-cbd74e (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-retrieval-modes.v1",
+  "voyage_tokens": {
+    "requests": 0,
+    "total": 0
+  }
+}

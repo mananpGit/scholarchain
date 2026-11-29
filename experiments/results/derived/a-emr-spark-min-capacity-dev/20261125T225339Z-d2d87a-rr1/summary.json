@@ -1,0 +1,675 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "available_metrics": [
+    "AppsCompleted",
+    "AppsFailed",
+    "AppsKilled",
+    "AppsPending",
+    "AppsRunning",
+    "AppsSubmitted",
+    "AutoTerminationIsClusterIdle",
+    "CapacityRemainingGB",
+    "ContainerAllocated",
+    "ContainerPending",
+    "ContainerPendingRatio",
+    "ContainerReserved",
+    "CoreNodesPending",
+    "CoreNodesRunning",
+    "CorruptBlocks",
+    "HDFSBytesRead",
+    "HDFSBytesWritten",
+    "HDFSUtilization",
+    "IsIdle",
+    "LiveDataNodes",
+    "MRActiveNodes",
+    "MRDecommissionedNodes",
+    "MRLostNodes",
+    "MRRebootedNodes",
+    "MRTotalNodes",
+    "MRUnhealthyNodes",
+    "MemoryAllocatedMB",
+    "MemoryAvailableMB",
+    "MemoryReservedMB",
+    "MemoryTotalMB",
+    "MissingBlocks",
+    "OnClusterUIRequests",
+    "PendingDeletionBlocks",
+    "S3BytesRead",
+    "S3BytesWritten",
+    "TotalLoad",
+    "TotalNotebookKernels",
+    "UnderReplicatedBlocks",
+    "YARNMemoryAvailablePercentage",
+    "YarnContainersTotalMemoryGBSeconds",
+    "YarnContainersTotalVCPUSeconds",
+    "YarnContainersUsedMemoryGBSeconds",
+    "YarnContainersUsedVCPUSeconds",
+    "YarnNodesTotalMemoryGBSeconds",
+    "YarnNodesTotalVCPUSeconds",
+    "YarnNodesUsedMemoryGBSeconds",
+    "YarnNodesUsedVCPUSeconds",
+    "dfs.FSNamesystem.PendingReplicationBlocks"
+  ],
+  "collector_outcome": {
+    "cluster_id": "j-01056751X1DAIQGTP9KP",
+    "ended_utc": "2026-11-26T00:43:41.016Z",
+    "finalize": {
+      "cloudwatch": "ok (48 metric names available)",
+      "evidence": "ok (11/11 manifests/metrics, 0/39 event-log objects, 30/30 step logs; all redacted copies)",
+      "final_snapshots": "ok"
+    },
+    "last_cluster_state": "TERMINATED",
+    "outcome": "collected",
+    "samples": 205,
+    "stop_reason": "cluster TERMINATED"
+  },
+  "cost_estimate": {
+    "ceiling_usd": 4.0,
+    "ebs_usd": 0.048,
+    "instances": [
+      {
+        "hours": 1.697,
+        "id": "ci-01788772TYNFP0AFC7FL",
+        "type": "m5.2xlarge",
+        "usd_estimate": 0.814
+      },
+      {
+        "hours": 1.697,
+        "id": "ci-07992202QS8PHP648NCD",
+        "type": "m5.2xlarge",
+        "usd_estimate": 0.814
+      },
+      {
+        "hours": 1.687,
+        "id": "ci-0789928349L5ESW5CGDF",
+        "type": "m5.xlarge",
+        "usd_estimate": 0.405
+      }
+    ],
+    "instances_usd": 2.034,
+    "label": "ESTIMATE from assumed list prices, not a bill",
+    "nat_note": "NAT keeps running for the dev service (human decision); counted here as the share during the cluster's life",
+    "nat_usd": 0.076,
+    "prices_used": {
+      "ebs_usd_per_gb_hour": 0.00011,
+      "ebs_worker_gb": 128,
+      "instance": {
+        "m5.2xlarge": 0.48,
+        "m5.xlarge": 0.24
+      },
+      "instance_note": "EC2 On-Demand plus EMR uplift: m5.xlarge 0.192 + 0.048; m5.2xlarge 0.384 + 0.096",
+      "label": "ESTIMATES, assumed us-east-2 On-Demand list prices recalled, not looked up or billed",
+      "nat_usd_per_hour": 0.045,
+      "primary_type": "m5.xlarge",
+      "vpce_assumed_extra_hours_after_end": 0.5,
+      "vpce_note": "EMR-created service VPC endpoint (emr-service-cell): about 0.01 USD/h per AZ x 2 AZs, estimate; billed from cluster creation until the human deletes it",
+      "vpce_usd_per_hour": 0.02
+    },
+    "total_usd": 2.202,
+    "unpriced_instance_types": [],
+    "vpce_hours_assumed": 2.197,
+    "vpce_usd": 0.044,
+    "within_ceiling": true
+  },
+  "experiment_id": "a-emr-spark-min-capacity-dev",
+  "gaps": {
+    "by_kind": {
+      "call_failed": 1,
+      "eventlogs_not_fetched": 1
+    },
+    "count": 2
+  },
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "inputs": [
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/PUBLISH-HEX-ACCEPTED.txt",
+      "sha256": "b47494df520375a61fbe79c583bd260f9147dcb352125054e773def3f8a97808"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/REREDACTION.json",
+      "sha256": "02fab0b6081eac54d227fb9744ebe47181819ba8fa5aa24a4aae45202d1cb5a1"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/SHA256SUMS",
+      "sha256": "0edd209767a5c002a61dc422075ffc73b1ed8d39ab0dd2ea5d4ffe57ba06e0bf"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/available-metrics.json",
+      "sha256": "1706c09d73acb4ae6799c13ccb195b79cb2161f4115cece09ae5b566fd4d4594"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/bootstrap-actions.json",
+      "sha256": "b159c29f1084a6da7fb07b2cfed93ea127ce0c13a3bf128697615626ebb1a78d"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/cloudwatch-emr.json",
+      "sha256": "03d2c6fb56cbe91d3e744d23e4f2593604090b3f22d3475cd4463848f47099d0"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-1/run-manifest.json",
+      "sha256": "0f411b4aac18049dfce0726802637a4b7327191120f61ef989fa8fd10aed90cf"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-1/stage-metrics.tsv",
+      "sha256": "862b12218651acd828becc70fb91c3e7ebf19821a97ce66ef7e1f8fcf1ae129f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-2/run-manifest.json",
+      "sha256": "01551798cc184f7697fe7190a0a4e530879ae8d93ae9eeab8edcb761177c0459"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-2/stage-metrics.tsv",
+      "sha256": "db45695ac5a6039119e7069bbea2bbab291b318f8fb581ee4f93986d7da68dab"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-2-flagged/run-manifest.json",
+      "sha256": "c0232c7734522ee9f78a3c083b1d5cfd0ac5be65b768e55f38ff65d3231b9e80"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-2-flagged/stage-metrics.tsv",
+      "sha256": "2d7346dce33cea44859160a294d581f26151962b9e4c246666f2909d5fbfb915"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-3/run-manifest.json",
+      "sha256": "42a0857e19486629b9be657d184d29dda3b610cc65a3c4a8c184e4c0ba592fb6"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-3/stage-metrics.tsv",
+      "sha256": "7707f1db7c609b41aa2b1ab1d07e8691320ab72a8fc63e937b5ecfe2199a3870"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-4/export/export-manifest.json",
+      "sha256": "5307d76283f31c59705db54bc8474d99ca6f01c5ed59852c2ffcc0bf248e12b9"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-4/run-manifest.json",
+      "sha256": "8f644d9391678c19c88c942a5282edb6b5328158df69c95a6aa079678e0dd5e7"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/evidence/a01/round-4/stage-metrics.tsv",
+      "sha256": "1449f97963b9a2c8ca04887f6de6c221fef32b1bc433578615501f5ecf3b7a51"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/final-cluster.json",
+      "sha256": "ccc53e62c705e71b9403d77f3f70d788461d2e75fd8c65f4b10b9d5176e2aeb4"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/final-fleets.json",
+      "sha256": "4645c15be049f154992eb9f647263b80a56a44a5f70df230e9fc7ea623dcc476"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/final-instances.json",
+      "sha256": "50af8cab419aca9e5c6e749f5f6c83384867a46a39322263b252235f9a42a70b"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/final-steps.json",
+      "sha256": "035729b6a834dd3a9b548ccc0942031fd33e72e6ad836bbb374e55a9f2faa442"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/gaps.jsonl",
+      "sha256": "2aa4dd3aa37f302cdeb0adfd6bab17a69a16070fe0a5a8faa69a7c00243e6779"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/outcome.json",
+      "sha256": "02cdb7ea9285b6dd54a7c9325be4d12d2620834631ca092228a84eba80301167"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/redaction-manifest.json",
+      "sha256": "9df255559d3615fa343d25838ab07f3424302ed65baaa8a0f65d9d5a627c82ea"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/renderer-deviation.diff",
+      "sha256": "e4dc75fab4369dec09bf1dd705a72933e0a14a2de34e425be464a64885c100a5"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/run-meta.json",
+      "sha256": "c7f8ea65540fefe917dc0ddad88de8f303c4d732797d8bc1bc92a3a3f537f355"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/s3-listing.json",
+      "sha256": "3b8741b60e26f6a5a9c020c13d0272290ddab01c5320f45adf86c54e0f2af81d"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/samples.jsonl",
+      "sha256": "e7042ee5c9e8490cd4edae235a8b30bb99ba19ee7a85889dbb82ee729a615711"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-03351253ITDY4PKBCT3P/controller.gz",
+      "sha256": "6d4e0e54512232e50735419d799e14c3cface0ced5fb0693087df01fb742b3ac"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-03351253ITDY4PKBCT3P/stderr.gz",
+      "sha256": "7ce8410f6a55b35ebdab797e36d0eb2a4d74b9dcfd981a97f2c7af54bfd9503e"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-03351253ITDY4PKBCT3P/stdout.gz",
+      "sha256": "8107817a3a8e42d6048af40ef717cab8a59ee536ecc53613a6a96b5f9a307673"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-05969281939Q1999ZKY0/controller.gz",
+      "sha256": "4e04904356424b46817eebc7b80c6c472c13f8b6be2b85adc51e3abe0f29ed9f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-05969281939Q1999ZKY0/stderr.gz",
+      "sha256": "51e510520aaf25ad5cf6b5eb0f8bf379c2ee6d3730a8c29b165263a321e6794d"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-05969281939Q1999ZKY0/stdout.gz",
+      "sha256": "4e88c9114d8c81b8043ff1cb0eae303af2ad128ae1dc5d7585af1cf926a1e073"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07940031ZSOFQVZP17PG/controller.gz",
+      "sha256": "5710b81f8aae16ad7f063936bfbb88471732b8e0ff5883bd29b6b3c0cb95ac41"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07940031ZSOFQVZP17PG/stderr.gz",
+      "sha256": "8eeb3fb92ae51037c61e5588d80c27bcb89951e347d6e454146a8b33c6eba20f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07940031ZSOFQVZP17PG/stdout.gz",
+      "sha256": "d887b9e19ef8587c965e1b43cd5b89a7558ca2eb6aba19fec7535c3a330baa0e"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07942201AA6G2E7A3ELY/controller.gz",
+      "sha256": "e3b449f9b63d11326d6304ed7b7d8b345d15a64b3cf622d0e1cfa67418f5fb45"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07942201AA6G2E7A3ELY/stderr.gz",
+      "sha256": "8eeb3fb92ae51037c61e5588d80c27bcb89951e347d6e454146a8b33c6eba20f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07942201AA6G2E7A3ELY/stdout.gz",
+      "sha256": "3491c039aa8c7f580b0a5fb5ce1b4a44e83c867d47461fc403d9e6564316da09"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07942211RR1E4JRKGZ4M/controller.gz",
+      "sha256": "98232b9ee6a261ec63bd4e451ed61fd1b06fbcd878574f7ecf053963505df166"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07942211RR1E4JRKGZ4M/stderr.gz",
+      "sha256": "8eeb3fb92ae51037c61e5588d80c27bcb89951e347d6e454146a8b33c6eba20f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-07942211RR1E4JRKGZ4M/stdout.gz",
+      "sha256": "ae13bfba08715103241a66ede1b1c9b52a676e658f5eb2c7979fd298b0ae9c37"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-0794222DE55SPIU8DB3/controller.gz",
+      "sha256": "e80448816a21a6f6fe0db6ca0141685f3ab1fc1882c8179ac5d63224f443769b"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-0794222DE55SPIU8DB3/stderr.gz",
+      "sha256": "8eeb3fb92ae51037c61e5588d80c27bcb89951e347d6e454146a8b33c6eba20f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-0794222DE55SPIU8DB3/stdout.gz",
+      "sha256": "0074eecd0b4414d53f8596434718aa7665a07dbd69b4b7c0942a94a6963ff369"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-079422334X2OJ657MXEA/controller.gz",
+      "sha256": "f855eb44d5ffbf2bce8356126688d7f312594a7848843b628bccef5249ec41c4"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-079422334X2OJ657MXEA/stderr.gz",
+      "sha256": "8eeb3fb92ae51037c61e5588d80c27bcb89951e347d6e454146a8b33c6eba20f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-079422334X2OJ657MXEA/stdout.gz",
+      "sha256": "e9b842a65f13911c9fae3758958140e096742e80ce7d3f88d7c3a515b64ef00a"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-09740553ANNCL8KBW90C/controller.gz",
+      "sha256": "7d232aa1b6b710c3b9fe29b727b82a91486b5214311a2637ff2694bbda052c9a"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-09740553ANNCL8KBW90C/stderr.gz",
+      "sha256": "e61f5598c6cbdd5e889561891dd21e1463bdafa1b5d9c2f89ce4b557fea33ebd"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-09740553ANNCL8KBW90C/stdout.gz",
+      "sha256": "b3d39a1d83797a6c78470256e7513da560c9bcf91773eae88e79d1be3c284ab9"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-09899793FX8HSI1POR7E/controller.gz",
+      "sha256": "c27ceadd1916d5cd891f5b5a758998ed5f2502bc80327aa9157a293b19f7ac2f"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-09899793FX8HSI1POR7E/stderr.gz",
+      "sha256": "6cdb2d4bd040980c841e3a7d78f8a30f065c6d4a1d19819b4fb080e374ac2d38"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-09899793FX8HSI1POR7E/stdout.gz",
+      "sha256": "57dcebcfe4363bfd005244c10d14bc701ce819c2c372726c656f2ef5b4e8a8e2"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-0990158D3Z1NV8BGXD1/controller.gz",
+      "sha256": "a8f14b957e6cd92c557c3ba44baf2616959971b92afad48f87a86adc36f31661"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-0990158D3Z1NV8BGXD1/stderr.gz",
+      "sha256": "841c000e650c1bac7596d22b993775a43b5cc44235d0a4f73253308bdc0c0594"
+    },
+    {
+      "path": "20261125T225339Z-d2d87a-rr1/step-logs/s-0990158D3Z1NV8BGXD1/stdout.gz",
+      "sha256": "cd6d8220f734404486af3fe852ed250c924f45776da5a39446f98bf0677feae1"
+    }
+  ],
+  "raw_dir": "a-emr-spark-min-capacity-dev/20261125T225339Z-d2d87a-rr1 (repository experiments/results/raw)",
+  "requested_metrics_not_available": [
+    "TaskNodesRunning",
+    "TotalNodesRequested",
+    "TotalNodesRunning",
+    "TotalUnitsRequested",
+    "TotalUnitsRunning"
+  ],
+  "rounds": [
+    {
+      "attempt": "a01",
+      "config_hash": "sha256:f1e919df68958d340b742eaa6634f9e1b10014f8e278bddc08723ebb5b3c6da5",
+      "config_hash_equals_phase6": true,
+      "disk_spill_bytes": 0,
+      "failed_stages": 0,
+      "input_records_decoded_sum": 14801474.0,
+      "input_records_recount": 14801474.0,
+      "longest_stage_ms": 84039.0,
+      "memory_spill_bytes": 0,
+      "num_executors": 4,
+      "output_records_export": null,
+      "output_records_tables": 22226316.0,
+      "output_tables": 21,
+      "round": "round-1",
+      "run_id": "run:hmac-a9daa17b5a3d11f25f8249f58a9dd7f5",
+      "runtime_s": 772.3,
+      "runtime_s_ratio_vs_phase6": 0.961,
+      "shuffle_read_bytes": 17868179866.0,
+      "shuffle_read_bytes_ratio_vs_phase6": 1.0,
+      "shuffle_write_bytes": 17395039076.0,
+      "shuffle_write_bytes_ratio_vs_phase6": 1.0,
+      "stage_reattempts": 0,
+      "stage_shuffle_read_bytes": 17868179866,
+      "stage_shuffle_write_bytes": 17395039076,
+      "stages": 826,
+      "status": "COMPLETE",
+      "step_duration_s": 798.1,
+      "step_state": "COMPLETED",
+      "task_failure_source": "step log lines (Lost task / ExecutorLostFailure / Container killed)",
+      "task_failures": 0,
+      "task_reattempts": null,
+      "tasks": 6041
+    },
+    {
+      "attempt": "a01",
+      "config_hash": "hmac-sha256:f5747666e5f40de4a9badc65d2331c873b1f04efdd54f1d3e28aea6564c87b50",
+      "disk_spill_bytes": 0,
+      "failed_stages": 0,
+      "input_records_decoded_sum": null,
+      "input_records_recount": 13524941.0,
+      "longest_stage_ms": 5350.0,
+      "memory_spill_bytes": 0,
+      "num_executors": 4,
+      "output_records_export": null,
+      "output_records_tables": 7844806.0,
+      "output_tables": 6,
+      "round": "round-2",
+      "run_id": "run:hmac-fbc30b6fec4b1fc5b698c244d9935a83",
+      "runtime_s": 642.6,
+      "runtime_s_ratio_vs_phase6": 0.949,
+      "shuffle_read_bytes": 42302556235.0,
+      "shuffle_read_bytes_ratio_vs_phase6": 0.964,
+      "shuffle_write_bytes": 41962537402.0,
+      "shuffle_write_bytes_ratio_vs_phase6": 0.964,
+      "stage_reattempts": 0,
+      "stage_shuffle_read_bytes": 42302556235,
+      "stage_shuffle_write_bytes": 41962537402,
+      "stages": 4156,
+      "status": "COMPLETE",
+      "step_duration_s": 664.1,
+      "step_state": "COMPLETED",
+      "task_failure_source": "step log lines (Lost task / ExecutorLostFailure / Container killed)",
+      "task_failures": 0,
+      "task_reattempts": null,
+      "tasks": 37498
+    },
+    {
+      "attempt": "a01",
+      "config_hash": "hmac-sha256:f5747666e5f40de4a9badc65d2331c873b1f04efdd54f1d3e28aea6564c87b50",
+      "disk_spill_bytes": 0,
+      "failed_stages": 0,
+      "input_records_decoded_sum": null,
+      "input_records_recount": 21369747.0,
+      "longest_stage_ms": 7245.0,
+      "memory_spill_bytes": 0,
+      "num_executors": 4,
+      "output_records_export": null,
+      "output_records_tables": 7844806.0,
+      "output_tables": 6,
+      "round": "round-2-flagged",
+      "run_id": "run:hmac-ebf594281dd77f6866104f3953ca7d74",
+      "runtime_s": 667.8,
+      "runtime_s_ratio_vs_phase6": 0.961,
+      "shuffle_read_bytes": 42363889390.0,
+      "shuffle_read_bytes_ratio_vs_phase6": 0.958,
+      "shuffle_write_bytes": 42015528537.0,
+      "shuffle_write_bytes_ratio_vs_phase6": 0.957,
+      "stage_reattempts": 0,
+      "stage_shuffle_read_bytes": 42363889390,
+      "stage_shuffle_write_bytes": 42015528537,
+      "stages": 4236,
+      "status": "COMPLETE",
+      "step_duration_s": 690.1,
+      "step_state": "COMPLETED",
+      "task_failure_source": "step log lines (Lost task / ExecutorLostFailure / Container killed)",
+      "task_failures": 0,
+      "task_reattempts": null,
+      "tasks": 37789
+    },
+    {
+      "attempt": "a01",
+      "config_hash": "hmac-sha256:02a5c78ce1f099742731e6b80c813839aa5e91f410dbe5f9562692c76a76f1e0",
+      "disk_spill_bytes": 0,
+      "failed_stages": 0,
+      "input_records_decoded_sum": null,
+      "input_records_recount": 12140191.0,
+      "longest_stage_ms": 4182.0,
+      "memory_spill_bytes": 0,
+      "num_executors": 4,
+      "output_records_export": null,
+      "output_records_tables": 5137777.0,
+      "output_tables": 7,
+      "round": "round-3",
+      "run_id": "run:hmac-871d097820d0a8313c0f1e281c38adfe",
+      "runtime_s": 614.2,
+      "runtime_s_ratio_vs_phase6": 0.964,
+      "shuffle_read_bytes": 58972444265.0,
+      "shuffle_read_bytes_ratio_vs_phase6": 1.0,
+      "shuffle_write_bytes": 58977172367.0,
+      "shuffle_write_bytes_ratio_vs_phase6": 1.0,
+      "stage_reattempts": 0,
+      "stage_shuffle_read_bytes": 58972444265,
+      "stage_shuffle_write_bytes": 58977172367,
+      "stages": 2475,
+      "status": "COMPLETE",
+      "step_duration_s": 634.1,
+      "step_state": "COMPLETED",
+      "task_failure_source": "step log lines (Lost task / ExecutorLostFailure / Container killed)",
+      "task_failures": 0,
+      "task_reattempts": null,
+      "tasks": 39745
+    },
+    {
+      "attempt": "a01",
+      "config_hash": "hmac-sha256:1d8176836240d12cb13868a88039338c5e0ad8759e9d86466d156ae3592489e9",
+      "disk_spill_bytes": 0,
+      "failed_stages": 0,
+      "input_records_decoded_sum": null,
+      "input_records_recount": 26571861.0,
+      "longest_stage_ms": 131197.0,
+      "memory_spill_bytes": 0,
+      "num_executors": 4,
+      "output_records_export": 28246666.0,
+      "output_records_tables": 2811391.0,
+      "output_tables": 9,
+      "round": "round-4",
+      "run_id": "run:hmac-c3a3610ad3ee1a3b8cfec21bcf328ab4",
+      "runtime_s": 797.3,
+      "runtime_s_ratio_vs_phase6": 0.954,
+      "shuffle_read_bytes": 22114704109.0,
+      "shuffle_read_bytes_ratio_vs_phase6": 0.999,
+      "shuffle_write_bytes": 21973649378.0,
+      "shuffle_write_bytes_ratio_vs_phase6": 0.999,
+      "stage_reattempts": 0,
+      "stage_shuffle_read_bytes": 22114704109,
+      "stage_shuffle_write_bytes": 21973649378,
+      "stages": 2271,
+      "status": "COMPLETE",
+      "step_duration_s": 820.2,
+      "step_state": "COMPLETED",
+      "task_failure_source": "step log lines (Lost task / ExecutorLostFailure / Container killed)",
+      "task_failures": 0,
+      "task_reattempts": null,
+      "tasks": 11994
+    }
+  ],
+  "scaling": {
+    "first_container_pending_utc": null,
+    "holding_step": null,
+    "notes": [
+      "TASK requested capacity never rose above 0: no scale-out observed"
+    ],
+    "scale_in_release_s": null,
+    "scale_in_request_s": null,
+    "scale_out_observed": false,
+    "scale_out_ready_s": null,
+    "scale_out_request_s": null,
+    "task_instances": [],
+    "task_start_mode": "starts_at_0",
+    "transitions": []
+  },
+  "schema": "scholarchain-derived-emr-run.v1",
+  "steps": [
+    {
+      "duration_s": 4.1,
+      "ended": "2026-11-25T17:04:46.293000-06:00",
+      "failure": null,
+      "id": "s-07940031ZSOFQVZP17PG",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-inspect-yarn",
+      "started": "2026-11-25T17:04:42.205000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 2.1,
+      "ended": "2026-11-25T17:04:41.697000-06:00",
+      "failure": null,
+      "id": "s-07942201AA6G2E7A3ELY",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-inspect-defaults",
+      "started": "2026-11-25T17:04:39.632000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 2.1,
+      "ended": "2026-11-25T17:04:39.118000-06:00",
+      "failure": null,
+      "id": "s-07942211RR1E4JRKGZ4M",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-check-jar",
+      "started": "2026-11-25T17:04:36.973000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 2.2,
+      "ended": "2026-11-25T17:04:36.446000-06:00",
+      "failure": null,
+      "id": "s-0794222DE55SPIU8DB3",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-fetch-jar",
+      "started": "2026-11-25T17:04:34.293000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 2.2,
+      "ended": "2026-11-25T17:04:33.777000-06:00",
+      "failure": null,
+      "id": "s-079422334X2OJ657MXEA",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-check-lifetime-timer",
+      "started": "2026-11-25T17:04:31.559000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 798.1,
+      "ended": "2026-11-25T17:23:54.523000-06:00",
+      "failure": null,
+      "id": "s-09740553ANNCL8KBW90C",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-round-1",
+      "started": "2026-11-25T17:10:36.417000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 664.1,
+      "ended": "2026-11-25T17:36:04.723000-06:00",
+      "failure": null,
+      "id": "s-09899793FX8HSI1POR7E",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-round-2",
+      "started": "2026-11-25T17:25:00.619000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 690.1,
+      "ended": "2026-11-25T17:53:22.857000-06:00",
+      "failure": null,
+      "id": "s-03351253ITDY4PKBCT3P",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-round-2-flagged",
+      "started": "2026-11-25T17:41:52.727000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 634.1,
+      "ended": "2026-11-25T18:05:09.549000-06:00",
+      "failure": null,
+      "id": "s-0990158D3Z1NV8BGXD1",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-round-3",
+      "started": "2026-11-25T17:54:35.460000-06:00",
+      "state": "COMPLETED"
+    },
+    {
+      "duration_s": 820.2,
+      "ended": "2026-11-25T18:19:24.771000-06:00",
+      "failure": null,
+      "id": "s-05969281939Q1999ZKY0",
+      "name": "a-emr-spark-min-capacity-dev-20261125T225339Z-d2d87a-a01-round-4",
+      "started": "2026-11-25T18:05:44.602000-06:00",
+      "state": "COMPLETED"
+    }
+  ],
+  "totals": {
+    "attempts": [
+      "a01"
+    ],
+    "cluster_wall_s": 6120.6,
+    "failed_steps": [],
+    "num_executors_by_round": [
+      4
+    ],
+    "num_executors_changed_mid_run": false,
+    "rounds_complete": 5,
+    "rounds_expected": [
+      "round-1",
+      "round-2",
+      "round-2-flagged",
+      "round-3",
+      "round-4"
+    ],
+    "rounds_missing_or_incomplete": {
+      "a01": []
+    },
+    "rounds_seen": 5,
+    "runtime_s_sum": 3494.2,
+    "shuffle_read_bytes_sum": 183621773865.0,
+    "shuffle_write_bytes_sum": 182323926760.0,
+    "step_duration_s_sum": 3606.6
+  },
+  "unreadable_raw_files": []
+}

@@ -1,0 +1,26 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "outputs": [
+    {
+      "path": "reps.csv",
+      "sha256": "280dbb243533beb0f38c659b97bc18a716d67e07f36a5bec848a954ad7f8923a"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "719b2bbd9f4063a2dbe7022ee8f03d3fb058fb3f8f24e8f38915ab61c1e402bb"
+    },
+    {
+      "path": "tables.md",
+      "sha256": "947371c0b78c76de7d68baa2005910bc18b03b705c539e482c3a7846cedaba8a"
+    }
+  ],
+  "raw_run": "f-task-recovery-dev/20261126T143417Z-5e4f7b (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/analysis/derive_task_recovery.py"
+}

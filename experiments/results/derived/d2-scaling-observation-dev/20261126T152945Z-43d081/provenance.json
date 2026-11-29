@@ -1,0 +1,34 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "outputs": [
+    {
+      "path": "routes.csv",
+      "sha256": "f81c701720e74975dd7ea3443cdb0c13873f9b355aadd2642f12a77f48a8431d"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "877a78a73343639edb3fd3c7b052f9b2308c7748cf7e4352eb1cff2805def3d2"
+    },
+    {
+      "path": "tables.md",
+      "sha256": "e347310961ba6514bb5e1dd78aecc60ee69d29a888bd7daf2992ae79c98058ed"
+    },
+    {
+      "path": "timeline.csv",
+      "sha256": "8551f117cbfc52c410b962a95a260e2451760c95094701c50303e169ffd7ceba"
+    },
+    {
+      "path": "timeline.png.skipped",
+      "sha256": "df6b9f40fe4f19ae72c130cc79a2289e758f215f680c5536841518eeaefa2910"
+    }
+  ],
+  "raw_run": "d2-scaling-observation-dev/20261126T152945Z-43d081 (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/analysis/derive_scaling.py"
+}

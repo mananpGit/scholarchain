@@ -1,0 +1,111 @@
+{
+  "a": {
+    "path": "20261128T211227Z-abd8b1/summary.json",
+    "sha256": "e6b13e468c70e743697916dc9552632ffb690c315c7d14da5c7a218dd78ddeb4"
+  },
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "b": {
+    "path": "20261128T212103Z-0f868b/summary.json",
+    "sha256": "0b60b724ee1e22838f8cb978789dc828e1bfb7a162f239c86b604e7f4a5c6735"
+  },
+  "comparisons": [
+    {
+      "a": 0.884211,
+      "absolute_diff": 0.0,
+      "b": 0.884211,
+      "path": "modes.graph_only.recall_at_10.mean",
+      "tolerance": {
+        "absolute": 0
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 0.978636,
+      "absolute_diff": 0.0,
+      "b": 0.978636,
+      "path": "modes.graph_only.ndcg_at_10.mean",
+      "tolerance": {
+        "absolute": 0
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 0.229848,
+      "absolute_diff": 0.0,
+      "b": 0.229848,
+      "path": "modes.vector_only.recall_at_10.mean",
+      "tolerance": {
+        "absolute": 0.05
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 0.206104,
+      "absolute_diff": 0.0,
+      "b": 0.206104,
+      "path": "modes.vector_only.ndcg_at_10.mean",
+      "tolerance": {
+        "absolute": 0.05
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 0.590998,
+      "absolute_diff": 0.0,
+      "b": 0.590998,
+      "path": "modes.fused_rrf.recall_at_10.mean",
+      "tolerance": {
+        "absolute": 0.05
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 0.649792,
+      "absolute_diff": 0.0,
+      "b": 0.649792,
+      "path": "modes.fused_rrf.ndcg_at_10.mean",
+      "tolerance": {
+        "absolute": 0.05
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 1.0,
+      "absolute_diff": 0.0,
+      "b": 1.0,
+      "path": "modes.fused_rrf.coverage",
+      "tolerance": {
+        "absolute": 0
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 1.0,
+      "absolute_diff": 0.0,
+      "b": 1.0,
+      "path": "modes.graph_only.coverage",
+      "tolerance": {
+        "absolute": 0
+      },
+      "verdict": "WITHIN"
+    },
+    {
+      "a": 1.0,
+      "absolute_diff": 0.0,
+      "b": 1.0,
+      "path": "modes.vector_only.coverage",
+      "tolerance": {
+        "absolute": 0
+      },
+      "verdict": "WITHIN"
+    }
+  ],
+  "manifest": "experiments/manifests/e-retrieval-modes-dev.json",
+  "verdict": "REPRODUCIBLE"
+}

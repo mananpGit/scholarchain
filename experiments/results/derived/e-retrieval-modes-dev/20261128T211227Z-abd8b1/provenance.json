@@ -1,0 +1,26 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "17550ca84e63e8f2d69b6df3e18205804204f5e2",
+    "note": null
+  },
+  "outputs": [
+    {
+      "path": "per-question.csv",
+      "sha256": "6b1fe42700fbd7a83eaefc110d865ac55aac0608bc447548682284e05ae67751"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "e6b13e468c70e743697916dc9552632ffb690c315c7d14da5c7a218dd78ddeb4"
+    },
+    {
+      "path": "tables.md",
+      "sha256": "878e193e5fa0ec99a76a6200120ae1ab1a18cb94b067aa9653f6cf32567309f2"
+    }
+  ],
+  "raw_run": "e-retrieval-modes-dev/20261128T211227Z-abd8b1 (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/analysis/derive_retrieval_modes.py"
+}
