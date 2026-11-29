@@ -1,0 +1,29 @@
+{
+  "budget_caps": {
+    "embedding": 30,
+    "graph": 30,
+    "tokens": 3000,
+    "vector_query": 30
+  },
+  "budget_used": {
+    "embedding": 1,
+    "graph": 3,
+    "tokens": 15,
+    "vector_query": 6
+  },
+  "community_index": {
+    "chosen": "researcher-profile-v1",
+    "reason": "0 of 5 collaboration-community-v1 probe hits carry metadata.researcherId (5 carry a res:-shaped entityId, which is a community ID, not a member); fallback researcher-profile-v1"
+  },
+  "ended_utc": "2026-11-28T21:09:04.294Z",
+  "ids_checked": 2,
+  "ids_mapped": 2,
+  "ids_total": 2,
+  "mode": "probe_only",
+  "note": "Probe only: preflight, permission check, citable-ID probe and mapping check passed; no per-question call was made.",
+  "outcome": "probe_only_ok",
+  "paid_queries": 0,
+  "questions_run": 0,
+  "reason": "probe mapping check: 2 IDs checked, 2 mapped",
+  "work_ids_not_checkable": 5
+}

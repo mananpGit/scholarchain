@@ -1,0 +1,227 @@
+{
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "cloud",
+  "experiment_id": "e-retrieval-modes-dev",
+  "git_commit_under_test": "77d33763eb9982d3ad972d59fb4a02738989756b",
+  "manifest": "experiments/manifests/e-retrieval-modes-dev.json",
+  "manifest_sha256": "b4cd2b6f25380e1f8f50823e335fee9d82f872ff295b9179f5475e67140b08ea",
+  "mode": "full",
+  "parameters": {
+    "abort_after_consecutive_failures": 3,
+    "abort_rule": "After 3 consecutive failures in one mode (graph or vector), that mode stops; its remaining questions are recorded as not_run with the reason, and the other mode continues.",
+    "aws_cli_timeout_seconds": 60,
+    "cloudwatch_period_seconds": 60,
+    "cloudwatch_settle_seconds": 180,
+    "env": "dev",
+    "exclude_seed_from_results": true,
+    "expect_autoscaling": {
+      "cpu_target_percent": null,
+      "max_capacity": 1
+    },
+    "fusion": {
+      "computed_in": "experiments/analysis/derive_retrieval_modes.py",
+      "inputs": [
+        "graph_only",
+        "vector_only"
+      ],
+      "k": 60,
+      "method": "rrf",
+      "single_input_note": "Where only vector_only exists (topic, institution), fused_rrf equals the vector order; summary.json records fused_inputs per question.",
+      "tie_break": "ID ascending"
+    },
+    "graph": {
+      "cursor": "never",
+      "depth": 1,
+      "edge_type": "COAUTHORED_WITH",
+      "limit": 25,
+      "precheck_window": "1000-2027",
+      "request_rate_rps": 1,
+      "route": "/v1/graph/nodes/{seed}/neighbors",
+      "window_from_question": true,
+      "window_when_null": "omitted"
+    },
+    "graph_collection_rule": "graph is collected for an in-scope question whose seed is a res: ID and whose modes include graph or fused (C01-C14 for graph-only and fused, M01-M02 as the fused input). Topic and institution seeds (topic:, inst:) are not traversable researcher nodes: a not_applicable row is written and no request is sent. A failed request (transport error, non-200, malformed body) is a results row with status error, never a crash.",
+    "http_timeout_seconds": 15,
+    "in_scope_types": [
+      "collaborator",
+      "community",
+      "topic",
+      "institution"
+    ],
+    "index_by_type": {
+      "collaborator": "researcher-profile-v1",
+      "community": {
+        "expected_from_code": "fallback. modules/rag/src/main/scala/scholarchain/rag/render/Templates.scala:285-291 builds collaboration-community documents with researcherId = None and communityId = Some(communityId); modules/core/src/main/scala/scholarchain/core/model/StoreRecords.scala:28 requires entityId = communityId for this type. Members appear only in the text. The probe decides at run time; this expectation is recorded, not assumed.",
+        "fallback": "researcher-profile-v1",
+        "preferred": "collaboration-community-v1",
+        "rule": "collaboration-community-v1 only if every probe hit (at least one) carries metadata.researcherId of the form res:<32 hex>; otherwise researcher-profile-v1. The decision and its reason are written to probe.json and to every community row of vectors.jsonl."
+      },
+      "institution": "researcher-profile-v1",
+      "topic": "paper-abstract-v1"
+    },
+    "max_question_chars": 500,
+    "metric_k": [
+      5,
+      10,
+      25
+    ],
+    "modes_collected": [
+      "graph_only",
+      "vector_only"
+    ],
+    "notes_rule": "Never put host names, IP addresses, account IDs, bucket names or other identifiers in notes written during a run.",
+    "out_of_scope_types": [
+      "path",
+      "metric",
+      "abstention"
+    ],
+    "precheck_node_id": "res:fa538e035c343c75ca6998db03dd2589",
+    "precheck_note": "sc_exp.preflight reads this node (GET /v1/graph/nodes/{id}); run.py then calls the neighbors route on it with the exact benchmark parameters (edgeType COAUTHORED_WITH, depth 1, limit 25, window 1000-2027) and requires 200, schemaVersion scholarchain-graph-neighbors.v1 and the four parameters echoed. The parameterised form has not run live before (D2 run 1 ran only the bare form). A failure stops the run with exit 3 before any paid call.",
+    "probe": {
+      "mapping_check": "Step 3, after step 2 passes, in the probe-only run and in every full run: for each distinct citable res: ID in the step-2 probe hits (reused; no extra QueryVectors or embedding; at most probe_top_k per res:-bearing probe index, so at most 10 for benchmark-v1: 5 researcher-profile-v1 + 5 collaboration-community-v1), one GET /v1/graph/nodes/{id}, one attempt (run.py has no retry policy for graph requests; sc_exp.Api makes one request). 200 means mapped. Each result (id, http_status, mapped, kind, graph_route_failure) is written to probe.json mapping_check. work: IDs (paper-abstract-v1 hits) are NOT requested and are recorded as not_checkable: the v1 node route reads researcher nodes only and answers a work: ID with 422 GRAPH_QUERY_UNSUPPORTED (modules/services GraphService.parseResearcher), so requesting them would stop every run that has a topic question; whether work: hits resolve in the graph is therefore not checked live.",
+      "mapping_stop_rule": "STOP the run (outcome stopped_probe_unmapped_ids, exit 6) if any checked res: ID is not mapped: 404, any other non-200, a 5xx or transport failure of the graph route (recorded with graph_route_failure true, same exit code, because either way the run cannot show that its hits resolve), or an ID left not_run by the graph cap or by 3 consecutive graph-route failures. One-line message: '<n> IDs checked, <m> mapped, first unmapped <id> (<detail>)'. No per-question call is made after a stop. Reported as a negative result.",
+      "permission_check": "Step 1, FIRST, before any embedding, per-question call or citable-ID check: per needed index, GetIndex (dimension 1024, cosine) and one QueryVectors with returnMetadata and returnDistance (top_k 1, a fixed unit vector, no paid call). A 403 / AccessDeniedException on any of them, for any index including collaboration-community-v1, STOPS the run with outcome stopped_permission_denied and exit 5, a one-line message naming the failing operation and the three required permissions, and the redacted error in probe.json and outcome.json. No retry, no request without returnMetadata, and a 403 is never a community-index fallback. Window rule (human): on any 403 the operator STOPS, keeps the run as evidence and goes to teardown; IAM is never changed live during the window, only after it. A non-403 GetIndex failure or a wrong dimension or metric is recorded and never skips that index's QueryVectors permission check or the later indexes; after all indexes are checked, on a required index it is precondition_failed (exit 3). The same 403 rule holds everywhere: a 403 / AccessDenied from S3 Vectors in probe step 2 (any index, including the community probe) or on any per-question QueryVectors also ends the run at once with stopped_permission_denied and exit 5 (outcome.json where = probe step 1, probe step 2 or question <id>): no further call, never exit 4, never a community-index fallback, never an error row; outcome.json, probe.json and SHA256SUMS are written.",
+      "probe_only": "run.py --manifest experiments/manifests/e-retrieval-modes-dev.json --probe-only: the same validation and refusal gates as a full run, and the same approval gates (run.py approval_gates, applied to every network run), then the same preflight including the parameterised neighbors precheck (exit 3), the permission check (exit 5), the citable-ID probe (exit 4) and the mapping check (exit 6). On success: exit 0, outcome probe_only_ok, no per-question call; the raw run directory (run-meta.json mode probe_only, preflight.json, e-preflight.json, probe.json, cloudwatch.json, outcome.json, redaction-manifest.json, SHA256SUMS) is kept as evidence and published with the full runs.",
+      "stop_rule": "STOP the run (outcome stopped_probe_no_citable_id, exit 4) if researcher-profile-v1, or paper-abstract-v1 when a topic question is in scope, returns no hit with a citable res:/work: result ID; STOP (stopped_probe_failed, exit 4) if the probe embedding fails. No per-question call is made after a stop. The stop is reported as a negative result.",
+      "what": "Step 2: one Voyage embedding of the first in-scope question and one QueryVectors (probe_top_k) on every index the run needs (researcher-profile-v1, paper-abstract-v1, collaboration-community-v1)."
+    },
+    "question_set_note": "The human fills question_set_sha256 with the sha256 of the committed benchmark-v1.json (after filling its review block) in the content commit; run.py refuses null or a mismatch, and refuses a benchmark whose review.reviewed_by, reviewed_on or method is null. run-meta.json does not repeat this value (a plain 64-hex value outside the hex allowlist); manifest_sha256 pins it.",
+    "question_set_path": "experiments/retrieval-modes/benchmark-v1.json",
+    "question_set_schema": "scholarchain-retrieval-benchmark.v1",
+    "question_set_sha256": "verified equal to the manifest value; not repeated here (see manifest_sha256)",
+    "require_neptune": true,
+    "require_single_task_at_start": true,
+    "required_iam_permissions": [
+      "s3vectors:GetIndex",
+      "s3vectors:QueryVectors",
+      "s3vectors:GetVectors"
+    ],
+    "required_iam_permissions_note": "On the dev vector bucket and its three indexes. GetVectors because QueryVectors is sent with returnMetadata; without it the request fails with 403 (human requirement).",
+    "reredaction_route": "As in d2-scaling-observation-dev: python3 -I experiments/collectors/reredact.py --run-dir <raw run dir in the data root> --reason '<why, without the leaked value>' [--redact-literal <value>]; never edit originals, redacted copies or SHA256SUMS.",
+    "vector": {
+      "api_key_env": "SCHOLARCHAIN_EXPERIMENT_VOYAGE_API_KEY",
+      "dedupe": "by result ID, best rank kept (in derive_retrieval_modes.py)",
+      "embedding_model": "voyage-4-lite",
+      "embedding_provider": "voyage",
+      "embedding_record": "HMAC-SHA256 of the canonical vector JSON under the data-root redaction key, written as hmac-sha256:<64 hex>; the vector itself and any plain hash of it are never written",
+      "endpoint": "https://api.voyageai.com/v1/embeddings",
+      "filter": "none",
+      "input_type": "query",
+      "metadata_allowlist": [
+        "schemaVersion",
+        "documentType",
+        "entityId",
+        "chunkOrdinal",
+        "researcherId",
+        "windowStart",
+        "windowEnd",
+        "communityId",
+        "embeddingModelVersion",
+        "topicIds",
+        "institutionIds"
+      ],
+      "metadata_dropped": "textUri (holds the bucket), textSha256 (a plain hash), runId, sourceDataset and any other key",
+      "output_dimension": 1024,
+      "output_dtype": "float",
+      "probe_top_k": 5,
+      "result_key": {
+        "collaboration-community-v1": "metadata.researcherId (res:); entityId and communityId are community IDs, not members, and never count",
+        "paper-abstract-v1": "metadata.entityId (work:)",
+        "researcher-profile-v1": "metadata.researcherId (res:)"
+      },
+      "return_distance": true,
+      "return_metadata": true,
+      "top_k": 30,
+      "top_k_rule": "top_k and probe_top_k must be integers in [1, 30]; run.py refuses a larger value in validation and again in its QueryVectors wrapper",
+      "truncation": false,
+      "wrapper": "run.py's own aws s3vectors wrapper runs query-vectors only and refuses every other operation; get-index goes through sc_exp.aws (read-only verbs); no put, delete or create call exists in the code"
+    },
+    "wall_margin_note": "run.py starts no new per-question call after max_wall_seconds - wall_margin_seconds = 1800 - 600 = 1200 s from its start. The margin covers what can still run after the last passing check: one in-flight question (Voyage http_timeout_seconds 15 + QueryVectors aws_cli_timeout_seconds 60 = 75 s), cloudwatch_settle_seconds 180, the CloudWatch collection (12 fixed get-metric-statistics calls: 2 ECS, 5 Neptune, 5 API Gateway, plus 4 per DynamoDB table in the task definition; budgeted 300 s, about 12 s per call for 24 calls; typical call time assumed, not measured), and 45 s for outcome.json, SHA256SUMS and process exit: 75 + 180 + 300 + 45 = 600. It does not cover the pathological case where every CloudWatch call runs to its 60 s timeout (at least 12 x 60 = 720 s); then the runner's 1800 s kill records the run as interrupted. The 1200 s left for preflight, probe and the 23 questions is well above the planned request count at 1 rps.",
+    "wall_margin_seconds": 600
+  },
+  "plan": {
+    "embedding_requests": 24,
+    "graph_requests": 27,
+    "mapping_checks_max": 10,
+    "note": "graph_requests = 1 neighbors precheck + at most mapping_checks_max node GETs (probe_top_k per res:-bearing probe index) + one neighbors request per graph question; sc_exp.preflight's /readyz and single node read of precheck_node_id are outside the budget; Voyage input tokens are bounded by max_embedding_input_tokens only",
+    "probe_indexes": [
+      "researcher-profile-v1",
+      "paper-abstract-v1",
+      "collaboration-community-v1"
+    ],
+    "probe_only": {
+      "embedding_requests": 1,
+      "graph_requests": 11,
+      "mapping_checks_max": 10,
+      "vector_queries": 6
+    },
+    "vector_queries": 29
+  },
+  "question_set": {
+    "in_scope": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "M01",
+      "M02",
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "I01",
+      "I02",
+      "I03"
+    ],
+    "out_of_scope": [
+      "P01",
+      "P02",
+      "P03",
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06"
+    ],
+    "path": "experiments/retrieval-modes/benchmark-v1.json",
+    "questions": 37,
+    "schema": "scholarchain-retrieval-benchmark.v1",
+    "sha256_matches_manifest": true,
+    "version": "0.1.0-draft"
+  },
+  "raw_dir": "e-retrieval-modes-dev/20261128T212103Z-0f868b",
+  "region": "us-east-2",
+  "resource_limits": {
+    "cost_note": "Planned per full run for benchmark-v1 (37 questions, 23 in scope): at most 27 graph requests (1 neighbors precheck + at most 10 mapping-check node GETs + 14 collaborator + 2 community), 24 Voyage embeddings (1 probe + 23), 29 QueryVectors (3 permission-check + 3 probe + 23). Planned per probe-only run: at most 11 graph requests (1 precheck + at most 10 node GETs), 1 Voyage embedding, 6 QueryVectors (3 permission-check + 3 probe). Both under max_embedding_input_tokens 3000. sc_exp.preflight's GET /readyz and one node read of precheck_node_id are extra free requests outside the budget, in both modes. max_graph_requests was raised from 25 to 30 for the mapping check: it adds at most 10 node GETs (probe_top_k 5 x 2 res:-bearing probe indexes), so the full plan goes from 17 to 27, and the cap leaves a margin of 3 (30 - 27; it was 25 - 17 = 8 before), so the full plan still fits; QueryVectors are unchanged at 29 of 30 because the check reuses the probe hits; caps above. The USD estimates are null until the human fills them from the Voyage and AWS price lists before the content commit (run.py refuses null). No LLM call is made. Neptune hours of the window dominate AWS cost and are planned with the window.",
+    "est_aws_cost_cap_usd": 0.05,
+    "est_embedding_cost_cap_usd": 0.01,
+    "est_model_cost_cap_usd": 0,
+    "max_ecs_tasks": 1,
+    "max_embedding_input_tokens": 3000,
+    "max_embedding_requests": 30,
+    "max_graph_requests": 30,
+    "max_paid_queries": 0,
+    "max_questions": 60,
+    "max_request_rate_rps": 1,
+    "max_vector_queries": 30,
+    "max_wall_seconds": 1800
+  },
+  "seed": 4421,
+  "started_utc": "2026-11-28T21:21:03.911Z"
+}

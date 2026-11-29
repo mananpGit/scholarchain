@@ -1,0 +1,544 @@
+{
+  "community_index": {
+    "chosen": "researcher-profile-v1",
+    "reason": "0 of 5 collaboration-community-v1 probe hits carry metadata.researcherId (5 carry a res:-shaped entityId, which is a community ID, not a member); fallback researcher-profile-v1"
+  },
+  "embedding": {
+    "dimension": 1024,
+    "embedding_hmac": "hmac-sha256:53f56f70357a57ba7c43663b0d1614934e98da78fbf340c56f39ee5e9548185d",
+    "http_status": 200,
+    "l2_norm": 1.0,
+    "ms": 217.2,
+    "ok": true,
+    "t_send_utc": "2026-11-28T21:21:13.223Z",
+    "tokens": 15
+  },
+  "indexes": {
+    "collaboration-community-v1": {
+      "distance_metric": "cosine",
+      "hits": [
+        {
+          "distance": 0.502563,
+          "key": "vec:379d173c2734d2dad5cab6061934609a",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:16222e4edd659b2b10ed61a050784b0d",
+            "documentType": "collaboration-community",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:16222e4edd659b2b10ed61a050784b0d",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 1,
+          "result_id": null
+        },
+        {
+          "distance": 0.503626,
+          "key": "vec:d93b97ddd9dcf898a4e5e952c53b675a",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:16222e4edd659b2b10ed61a050784b0d",
+            "documentType": "collaboration-community",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:16222e4edd659b2b10ed61a050784b0d",
+            "schemaVersion": 1,
+            "windowEnd": 2015,
+            "windowStart": 2011
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 2,
+          "result_id": null
+        },
+        {
+          "distance": 0.503755,
+          "key": "vec:df54efb5adfee9749fd87b1a4ed5b1a2",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:0254dffa31efd4d923ee2717ea96eb85",
+            "documentType": "collaboration-community",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:0254dffa31efd4d923ee2717ea96eb85",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 3,
+          "result_id": null
+        },
+        {
+          "distance": 0.512584,
+          "key": "vec:08cc00f5d78b942427a18e240203fe6c",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:72efcad686184cb9731a035b64f45aa3",
+            "documentType": "collaboration-community",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:72efcad686184cb9731a035b64f45aa3",
+            "schemaVersion": 1,
+            "windowEnd": 2015,
+            "windowStart": 2011
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 4,
+          "result_id": null
+        },
+        {
+          "distance": 0.512875,
+          "key": "vec:8f80e9aa25a7996ba7346bd0c8fd9190",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:18963d207245d254c8d4654ebc45d2db",
+            "documentType": "collaboration-community",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:18963d207245d254c8d4654ebc45d2db",
+            "institutionIds": [
+              "inst:8b38007b259252f9e3d4811355c8b89f"
+            ],
+            "schemaVersion": 1,
+            "windowEnd": 2025,
+            "windowStart": 2021
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 5,
+          "result_id": null
+        }
+      ],
+      "index": "collaboration-community-v1",
+      "ms": 590.9,
+      "n_citable": 0,
+      "n_hits": 5,
+      "ok": true,
+      "top_k": 5
+    },
+    "paper-abstract-v1": {
+      "distance_metric": "cosine",
+      "hits": [
+        {
+          "distance": 0.584362,
+          "key": "vec:5b540065b1f3891f5f0670c436b7168b",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "documentType": "paper-abstract",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "work:7652ed9ee91206ff9f7fc46c2957612b",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 1,
+          "result_id": "work:7652ed9ee91206ff9f7fc46c2957612b"
+        },
+        {
+          "distance": 0.594721,
+          "key": "vec:1dfdc5af88293fab0c27697ac048672c",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "documentType": "paper-abstract",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "work:5b118bd42cd7b754c8a54dd72a01bca8",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 2,
+          "result_id": "work:5b118bd42cd7b754c8a54dd72a01bca8"
+        },
+        {
+          "distance": 0.604964,
+          "key": "vec:73bc91238d8bf3dbd8230b5389376cd8",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "documentType": "paper-abstract",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "work:0bbb63749c1bfc9e8c32f8a85a8ad2a5",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 3,
+          "result_id": "work:0bbb63749c1bfc9e8c32f8a85a8ad2a5"
+        },
+        {
+          "distance": 0.605031,
+          "key": "vec:e1febcacacef80d5acd21989a693eab8",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "documentType": "paper-abstract",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "work:da96d5c142a450f6e7133a15967c1f53",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 4,
+          "result_id": "work:da96d5c142a450f6e7133a15967c1f53"
+        },
+        {
+          "distance": 0.606266,
+          "key": "vec:87c90f8c3608a3b165de107358b942b2",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "documentType": "paper-abstract",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "work:05848c635b90d6fb7f9207c975b7ea85",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 5,
+          "result_id": "work:05848c635b90d6fb7f9207c975b7ea85"
+        }
+      ],
+      "index": "paper-abstract-v1",
+      "ms": 705.3,
+      "n_citable": 5,
+      "n_hits": 5,
+      "ok": true,
+      "top_k": 5
+    },
+    "researcher-profile-v1": {
+      "distance_metric": "cosine",
+      "hits": [
+        {
+          "distance": 0.305591,
+          "key": "vec:7ce66f65043b92a7533f287252b7f612",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:1b6895c8788620b7580579094f6c0a43",
+            "documentType": "researcher-profile",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "researcherId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "schemaVersion": 1,
+            "windowEnd": 2025,
+            "windowStart": 2021
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 1,
+          "result_id": "res:2df02aa6706df6d6e840fe05dba9e7e3"
+        },
+        {
+          "distance": 0.310691,
+          "key": "vec:488cb8a1f32f0600dd667817f67540e2",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:1b6895c8788620b7580579094f6c0a43",
+            "documentType": "researcher-profile",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "researcherId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "schemaVersion": 1,
+            "windowEnd": 2020,
+            "windowStart": 2016
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 2,
+          "result_id": "res:2df02aa6706df6d6e840fe05dba9e7e3"
+        },
+        {
+          "distance": 0.349627,
+          "key": "vec:b3ef7a61c869e511b43c381a763499bb",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:1b6895c8788620b7580579094f6c0a43",
+            "documentType": "researcher-profile",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "researcherId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "schemaVersion": 1,
+            "topicIds": [
+              "topic:850cf237ed236dd6dcc30d40a726d6ae",
+              "topic:dabca91873b1fbbedaac963c6a630251",
+              "topic:fac0617f9bde4f4138d27bbf5484d33f"
+            ],
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 3,
+          "result_id": "res:2df02aa6706df6d6e840fe05dba9e7e3"
+        },
+        {
+          "distance": 0.352342,
+          "key": "vec:a42939c3c1b4dc3f2c0690ec4ce91bc0",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:1b6895c8788620b7580579094f6c0a43",
+            "documentType": "researcher-profile",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "researcherId": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+            "schemaVersion": 1,
+            "topicIds": [
+              "topic:850cf237ed236dd6dcc30d40a726d6ae",
+              "topic:dabca91873b1fbbedaac963c6a630251",
+              "topic:fac0617f9bde4f4138d27bbf5484d33f"
+            ],
+            "windowEnd": 2015,
+            "windowStart": 2011
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 4,
+          "result_id": "res:2df02aa6706df6d6e840fe05dba9e7e3"
+        },
+        {
+          "distance": 0.378399,
+          "key": "vec:abe7941f782c3ceaa6eb3f6455bc7dd4",
+          "key_dropped": false,
+          "metadata": {
+            "chunkOrdinal": 0,
+            "communityId": "res:14b0d95ba872ea6f1bed888722f9f130",
+            "documentType": "researcher-profile",
+            "embeddingModelVersion": "voyage:voyage-4-lite:1024",
+            "entityId": "res:6fb0cb33f17060afcfd55ae52466d791",
+            "researcherId": "res:6fb0cb33f17060afcfd55ae52466d791",
+            "schemaVersion": 1,
+            "windowEnd": 2027,
+            "windowStart": 1000
+          },
+          "metadata_keys_dropped": [
+            "runId",
+            "sourceDataset",
+            "textSha256",
+            "textUri"
+          ],
+          "rank": 5,
+          "result_id": "res:6fb0cb33f17060afcfd55ae52466d791"
+        }
+      ],
+      "index": "researcher-profile-v1",
+      "ms": 757.6,
+      "n_citable": 5,
+      "n_hits": 5,
+      "ok": true,
+      "top_k": 5
+    }
+  },
+  "mapping_check": {
+    "checked": 2,
+    "checks": [
+      {
+        "http_status": 200,
+        "id": "res:2df02aa6706df6d6e840fe05dba9e7e3",
+        "kind": "ok",
+        "mapped": true,
+        "ms": 222.5,
+        "node_id_echoed": true,
+        "schema_version": "scholarchain-graph-node.v1",
+        "t_send_utc": "2026-11-28T21:21:17.219Z"
+      },
+      {
+        "http_status": 200,
+        "id": "res:6fb0cb33f17060afcfd55ae52466d791",
+        "kind": "ok",
+        "mapped": true,
+        "ms": 191.8,
+        "node_id_echoed": true,
+        "schema_version": "scholarchain-graph-node.v1",
+        "t_send_utc": "2026-11-28T21:21:18.223Z"
+      }
+    ],
+    "first_unmapped": null,
+    "graph_route_failures": 0,
+    "ids": 2,
+    "mapped": 2,
+    "not_checkable": [
+      {
+        "id": "work:7652ed9ee91206ff9f7fc46c2957612b",
+        "reason": "not requested: the v1 node route reads researcher nodes only and answers a work: ID with 422 GRAPH_QUERY_UNSUPPORTED (modules/services GraphService.parseResearcher); recorded, never a stop"
+      },
+      {
+        "id": "work:5b118bd42cd7b754c8a54dd72a01bca8",
+        "reason": "not requested: the v1 node route reads researcher nodes only and answers a work: ID with 422 GRAPH_QUERY_UNSUPPORTED (modules/services GraphService.parseResearcher); recorded, never a stop"
+      },
+      {
+        "id": "work:0bbb63749c1bfc9e8c32f8a85a8ad2a5",
+        "reason": "not requested: the v1 node route reads researcher nodes only and answers a work: ID with 422 GRAPH_QUERY_UNSUPPORTED (modules/services GraphService.parseResearcher); recorded, never a stop"
+      },
+      {
+        "id": "work:da96d5c142a450f6e7133a15967c1f53",
+        "reason": "not requested: the v1 node route reads researcher nodes only and answers a work: ID with 422 GRAPH_QUERY_UNSUPPORTED (modules/services GraphService.parseResearcher); recorded, never a stop"
+      },
+      {
+        "id": "work:05848c635b90d6fb7f9207c975b7ea85",
+        "reason": "not requested: the v1 node route reads researcher nodes only and answers a work: ID with 422 GRAPH_QUERY_UNSUPPORTED (modules/services GraphService.parseResearcher); recorded, never a stop"
+      }
+    ],
+    "retry_policy": "one attempt per ID (no retry, as for every graph request in run.py)",
+    "route": "/v1/graph/nodes/{id}",
+    "rule": "probe step 3, after the citable-ID rule: one GET /v1/graph/nodes/{id} per distinct citable res: ID in the probe hits (one attempt, no retry); any ID that is not 200 (404, other non-200, 5xx or transport failure, or not run) stops the run (outcome stopped_probe_unmapped_ids, exit 6); work: IDs are not checkable by the v1 node route and are recorded only",
+    "unmapped_by_kind": {}
+  },
+  "mode": "full",
+  "permission_check": {
+    "checks": [
+      {
+        "index": "researcher-profile-v1",
+        "observed": {
+          "data_type": "float32",
+          "dimension": 1024,
+          "distance_metric": "cosine"
+        },
+        "ok": true,
+        "operation": "s3vectors:GetIndex",
+        "required": true
+      },
+      {
+        "denied": false,
+        "error": null,
+        "index": "researcher-profile-v1",
+        "ms": 564.7,
+        "n_hits": 1,
+        "ok": true,
+        "operation": "s3vectors:QueryVectors (returnMetadata, returnDistance)",
+        "required": true
+      },
+      {
+        "index": "paper-abstract-v1",
+        "observed": {
+          "data_type": "float32",
+          "dimension": 1024,
+          "distance_metric": "cosine"
+        },
+        "ok": true,
+        "operation": "s3vectors:GetIndex",
+        "required": true
+      },
+      {
+        "denied": false,
+        "error": null,
+        "index": "paper-abstract-v1",
+        "ms": 574.0,
+        "n_hits": 1,
+        "ok": true,
+        "operation": "s3vectors:QueryVectors (returnMetadata, returnDistance)",
+        "required": true
+      },
+      {
+        "index": "collaboration-community-v1",
+        "observed": {
+          "data_type": "float32",
+          "dimension": 1024,
+          "distance_metric": "cosine"
+        },
+        "ok": true,
+        "operation": "s3vectors:GetIndex",
+        "required": false
+      },
+      {
+        "denied": false,
+        "error": null,
+        "index": "collaboration-community-v1",
+        "ms": 561.3,
+        "n_hits": 1,
+        "ok": true,
+        "operation": "s3vectors:QueryVectors (returnMetadata, returnDistance)",
+        "required": false
+      }
+    ],
+    "denied": null,
+    "note": "QueryVectors is sent with returnMetadata, which needs s3vectors:GetVectors as well; the query vector is a fixed unit vector",
+    "precondition_failed": null,
+    "required_permissions": [
+      "s3vectors:GetIndex",
+      "s3vectors:QueryVectors",
+      "s3vectors:GetVectors"
+    ]
+  },
+  "question_id": "C01",
+  "stop": null,
+  "stop_rule": "stop the run if researcher-profile-v1 or (when needed) paper-abstract-v1 returns no hit with a citable res:/work: ID, or the probe embedding fails (exit 4); then probe step 3, after the citable-ID rule: one GET /v1/graph/nodes/{id} per distinct citable res: ID in the probe hits (one attempt, no retry); any ID that is not 200 (404, other non-200, 5xx or transport failure, or not run) stops the run (outcome stopped_probe_unmapped_ids, exit 6); work: IDs are not checkable by the v1 node route and are recorded only",
+  "top_k": 5
+}

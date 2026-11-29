@@ -1,0 +1,212 @@
+{
+  "at_utc": "2026-11-28T21:08:53.654Z",
+  "checks": [
+    {
+      "check": "env is dev or staging",
+      "observed": "dev",
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "SCHOLARCHAIN_EXPERIMENT_API_KEY is set (value never recorded)",
+      "observed": true,
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "terraform environment matches",
+      "observed": "dev",
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "terraform region matches manifest region",
+      "observed": "us-east-2",
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "terraform image_tag is a commit whose modules/, project/, build.sbt and packaging/ equal git_commit_under_test's",
+      "observed": {
+        "detail": "modules/, project/, build.sbt and packaging/ identical",
+        "image_tag": "75f4e35edab4dce7e355d84ef039ef4483d73520"
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "cost gate service on",
+      "observed": true,
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "cost gate ingress on",
+      "observed": true,
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "cost gate neptune on",
+      "observed": true,
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "service_url is https",
+      "observed": {
+        "hmac_sha256": "cfd8a15f374bbf312ca0a4df38b0d43c63f32cecad3732bc6dbe153a2c7d7d78"
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "ECS service ACTIVE",
+      "observed": {
+        "desired": 1,
+        "running": 1,
+        "status": "ACTIVE"
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "running task definition image tag is a commit with the same modules/, project/, build.sbt and packaging/ as git_commit_under_test",
+      "observed": {
+        "detail": "modules/, project/, build.sbt and packaging/ identical",
+        "image_tag": "75f4e35edab4dce7e355d84ef039ef4483d73520",
+        "paths_compared": [
+          "modules",
+          "project",
+          "build.sbt",
+          "packaging"
+        ]
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "terraform image_tag equals the running task definition's image tag",
+      "observed": {
+        "running": "75f4e35edab4dce7e355d84ef039ef4483d73520",
+        "terraform": "75f4e35edab4dce7e355d84ef039ef4483d73520"
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "ECS autoscaling as deployed (recorded)",
+      "observed": {
+        "policies": [
+          {
+            "metric": "ECSServiceAverageCPUUtilization",
+            "target": 60.0,
+            "type": "TargetTrackingScaling"
+          }
+        ],
+        "scalable_targets": [
+          {
+            "max": 1,
+            "min": 1
+          }
+        ]
+      },
+      "ok": true,
+      "required": false
+    },
+    {
+      "check": "deployed autoscaling max capacity equals expect_autoscaling.max_capacity",
+      "observed": {
+        "got": 1,
+        "want": 1
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "service runs exactly one task at start (desired = running = 1)",
+      "observed": {
+        "desired": 1,
+        "running": 1
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "GET /readyz is 200",
+      "observed": {
+        "state": "ready",
+        "status": 200
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "graph read of precheck_node_id is 200 (Neptune reachable and loaded)",
+      "observed": {
+        "code": null,
+        "status": 200
+      },
+      "ok": true,
+      "required": true
+    }
+  ],
+  "context": {
+    "autoscaling_outputs": {
+      "ecs_autoscaling_cpu_target_percent": 60,
+      "ecs_autoscaling_max_capacity": 1,
+      "ecs_autoscaling_min_capacity": 1
+    },
+    "base_url_hmac_sha256": "cfd8a15f374bbf312ca0a4df38b0d43c63f32cecad3732bc6dbe153a2c7d7d78",
+    "cluster": "scholarchain-dev-runtime",
+    "cost_gates": {
+      "dashboard": true,
+      "emr": false,
+      "ingress": true,
+      "interface_endpoints": false,
+      "nat": true,
+      "neptune": true,
+      "pipeline": false,
+      "service": true
+    },
+    "cpu_target_percent": null,
+    "deployed_image_tag": "75f4e35edab4dce7e355d84ef039ef4483d73520",
+    "deployed_image_tag_terraform": "75f4e35edab4dce7e355d84ef039ef4483d73520",
+    "dynamodb_tables": [
+      "scholarchain-dev-artifact-registry",
+      "scholarchain-dev-entity-link-cache",
+      "scholarchain-dev-evidence-bundle",
+      "scholarchain-dev-query-audit",
+      "scholarchain-dev-query-session",
+      "scholarchain-dev-researcher-metric-cache",
+      "scholarchain-dev-run-ledger"
+    ],
+    "ecs_autoscaling_deployed": {
+      "policies": [
+        {
+          "metric": "ECSServiceAverageCPUUtilization",
+          "target": 60.0,
+          "type": "TargetTrackingScaling"
+        }
+      ],
+      "scalable_targets": [
+        {
+          "max": 1,
+          "min": 1
+        }
+      ]
+    },
+    "env": "dev",
+    "neptune_cluster_identifier": "scholarchain-dev-rt-neptune",
+    "production_paths_compared": [
+      "modules",
+      "project",
+      "build.sbt",
+      "packaging"
+    ],
+    "region": "us-east-2",
+    "service": "scholarchain-dev-services",
+    "task_definition_revision": 24
+  },
+  "passed": true
+}

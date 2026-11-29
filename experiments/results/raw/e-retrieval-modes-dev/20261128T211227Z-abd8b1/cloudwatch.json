@@ -1,0 +1,790 @@
+{
+  "metrics": [
+    {
+      "datapoints": [
+        {
+          "Average": 0.4072302555044492,
+          "Maximum": 1.0077019929885864,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.633534441391627,
+          "Maximum": 1.146226406097412,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.11115465313196182,
+          "Maximum": 0.11769913136959076,
+          "Timestamp": "2026-11-28T15:14:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 0.10452565054098766,
+          "Maximum": 0.10904158651828767,
+          "Timestamp": "2026-11-28T15:15:00-06:00",
+          "Unit": "Percent"
+        }
+      ],
+      "label": "ecs.CPUUtilization",
+      "metric": "CPUUtilization",
+      "namespace": "AWS/ECS",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 19.930013020833332,
+          "Maximum": 20.1416015625,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 20.304361979166668,
+          "Maximum": 20.361328125,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 20.361328125,
+          "Maximum": 20.361328125,
+          "Timestamp": "2026-11-28T15:14:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 20.361328125,
+          "Maximum": 20.361328125,
+          "Timestamp": "2026-11-28T15:15:00-06:00",
+          "Unit": "Percent"
+        }
+      ],
+      "label": "ecs.MemoryUtilization",
+      "metric": "MemoryUtilization",
+      "namespace": "AWS/ECS",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-artifact-registry.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-entity-link-cache.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-evidence-bundle.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-audit.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-audit.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-audit.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-audit.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-session.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-query-session.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-session.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-query-session.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-researcher-metric-cache.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-run-ledger.ConsumedReadCapacityUnits",
+      "metric": "ConsumedReadCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "dynamodb.scholarchain-dev-run-ledger.ConsumedWriteCapacityUnits",
+      "metric": "ConsumedWriteCapacityUnits",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-run-ledger.ReadThrottleEvents",
+      "metric": "ReadThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [],
+      "label": "dynamodb.scholarchain-dev-run-ledger.WriteThrottleEvents",
+      "metric": "WriteThrottleEvents",
+      "namespace": "AWS/DynamoDB",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 13.395908704423068,
+          "Maximum": 13.395908704423068,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 13.93678879058996,
+          "Maximum": 13.93678879058996,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.286467369544908,
+          "Maximum": 12.286467369544908,
+          "Timestamp": "2026-11-28T15:14:00-06:00",
+          "Unit": "Percent"
+        },
+        {
+          "Average": 12.778860732077106,
+          "Maximum": 12.778860732077106,
+          "Timestamp": "2026-11-28T15:15:00-06:00",
+          "Unit": "Percent"
+        }
+      ],
+      "label": "neptune.CPUUtilization",
+      "metric": "CPUUtilization",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.3333888981496916,
+          "Maximum": 0.3333888981496916,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:14:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Average": 0.0,
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:15:00-06:00",
+          "Unit": "Count/Second"
+        }
+      ],
+      "label": "neptune.TotalRequestsPerSec",
+      "metric": "TotalRequestsPerSec",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:14:00-06:00",
+          "Unit": "Count"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:15:00-06:00",
+          "Unit": "Count"
+        }
+      ],
+      "label": "neptune.MainRequestQueuePendingRequests",
+      "metric": "MainRequestQueuePendingRequests",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:14:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:15:00-06:00",
+          "Unit": "Count/Second"
+        }
+      ],
+      "label": "neptune.TotalClientErrorsPerSec",
+      "metric": "TotalClientErrorsPerSec",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:14:00-06:00",
+          "Unit": "Count/Second"
+        },
+        {
+          "Maximum": 0.0,
+          "Timestamp": "2026-11-28T15:15:00-06:00",
+          "Unit": "Count/Second"
+        }
+      ],
+      "label": "neptune.TotalServerErrorsPerSec",
+      "metric": "TotalServerErrorsPerSec",
+      "namespace": "AWS/Neptune",
+      "period": 60,
+      "stats": [
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 11.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 10.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "None"
+        }
+      ],
+      "label": "apigateway.Count",
+      "metric": "Count",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "None"
+        }
+      ],
+      "label": "apigateway.4xx",
+      "metric": "4xx",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "None"
+        },
+        {
+          "Sum": 0.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "None"
+        }
+      ],
+      "label": "apigateway.5xx",
+      "metric": "5xx",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Sum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 184.54545454545453,
+          "Maximum": 434.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 153.0,
+          "Maximum": 235.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Milliseconds"
+        }
+      ],
+      "label": "apigateway.Latency",
+      "metric": "Latency",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    },
+    {
+      "datapoints": [
+        {
+          "Average": 148.45454545454547,
+          "Maximum": 390.0,
+          "Timestamp": "2026-11-28T15:12:00-06:00",
+          "Unit": "Milliseconds"
+        },
+        {
+          "Average": 128.6,
+          "Maximum": 193.0,
+          "Timestamp": "2026-11-28T15:13:00-06:00",
+          "Unit": "Milliseconds"
+        }
+      ],
+      "label": "apigateway.IntegrationLatency",
+      "metric": "IntegrationLatency",
+      "namespace": "AWS/ApiGateway",
+      "period": 60,
+      "stats": [
+        "Average",
+        "Maximum"
+      ]
+    }
+  ],
+  "window": {
+    "end_utc": "2026-11-28T21:16:44.603Z",
+    "start_utc": "2026-11-28T21:12:32.914Z"
+  }
+}

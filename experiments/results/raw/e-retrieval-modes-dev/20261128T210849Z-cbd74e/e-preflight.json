@@ -1,0 +1,99 @@
+{
+  "at_utc": "2026-11-28T21:08:55.284Z",
+  "checks": [
+    {
+      "check": "SCHOLARCHAIN_EXPERIMENT_VOYAGE_API_KEY is set (value never recorded)",
+      "observed": true,
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "neighbors precheck (exact benchmark parameters) is 200 with schema scholarchain-graph-neighbors.v1 and the parameters echoed",
+      "observed": {
+        "code": null,
+        "count": 25,
+        "echo": {
+          "depth": 1,
+          "edgeType": "COAUTHORED_WITH",
+          "limit": 25,
+          "window": "1000-2027"
+        },
+        "error": null,
+        "ms": 462.2,
+        "schema_version": "scholarchain-graph-neighbors.v1",
+        "status": 200
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "neighbors precheck returned at least one item (recorded; 0 is a warning)",
+      "observed": 25,
+      "ok": true,
+      "required": false
+    },
+    {
+      "check": "task definition sets SCHOLARCHAIN_S3_VECTORS_BUCKET (not CHANGE_ME; recorded only as an HMAC)",
+      "observed": {
+        "bucket_hmac": "hmac-sha256:616d96f755b7b30369d6b24ec4c270fd4f9927b0ccb6b682ef26e4bc3c9912e6"
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "task definition SCHOLARCHAIN_S3_VECTORS_INDEX_RESEARCHER_PROFILE is absent or researcher-profile-v1",
+      "observed": {
+        "equal": true,
+        "set": true
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "task definition SCHOLARCHAIN_S3_VECTORS_INDEX_PAPER_ABSTRACT is absent or paper-abstract-v1",
+      "observed": {
+        "equal": true,
+        "set": true
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "task definition SCHOLARCHAIN_S3_VECTORS_INDEX_COLLABORATION_COMMUNITY is absent or collaboration-community-v1",
+      "observed": {
+        "equal": true,
+        "set": true
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "task definition SCHOLARCHAIN_EMBEDDING_MODEL_ID is absent or voyage-4-lite",
+      "observed": {
+        "equal": null,
+        "set": false
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "task definition SCHOLARCHAIN_EMBEDDING_DIMENSION is absent or 1024",
+      "observed": {
+        "equal": null,
+        "set": false
+      },
+      "ok": true,
+      "required": true
+    },
+    {
+      "check": "task definition SCHOLARCHAIN_S3_VECTORS_DIMENSION is absent or 1024",
+      "observed": {
+        "equal": null,
+        "set": false
+      },
+      "ok": true,
+      "required": true
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,42 @@
+{
+  "budget_caps": {
+    "embedding": 30,
+    "graph": 30,
+    "tokens": 3000,
+    "vector_query": 30
+  },
+  "budget_used": {
+    "embedding": 24,
+    "graph": 19,
+    "tokens": 352,
+    "vector_query": 29
+  },
+  "community_index": {
+    "chosen": "researcher-profile-v1",
+    "reason": "0 of 5 collaboration-community-v1 probe hits carry metadata.researcherId (5 carry a res:-shaped entityId, which is a community ID, not a member); fallback researcher-profile-v1"
+  },
+  "ended_utc": "2026-11-28T21:13:44.597Z",
+  "mapping_check": {
+    "ids_checked": 2,
+    "ids_mapped": 2,
+    "work_ids_not_checkable": 5
+  },
+  "mode": "full",
+  "modes_stopped": {
+    "graph": null,
+    "vector": null
+  },
+  "note": "Failures inside the run are results rows (status error or not_run), never dropped. ended_utc is the end of the questions; cloudwatch.json is collected after this file, following cloudwatch_settle_seconds.",
+  "outcome": "completed",
+  "paid_queries": 0,
+  "questions_in_scope": 23,
+  "rows": {
+    "graph": {
+      "not_applicable": 7,
+      "ok": 16
+    },
+    "vector": {
+      "ok": 23
+    }
+  }
+}
