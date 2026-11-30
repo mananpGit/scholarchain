@@ -1,0 +1,16 @@
+title = "scholarchain gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public DBLP sample data and record keys, the Phase 5 review queue (record identifiers), and test or smoke-test placeholder values. No live credentials."
+paths = [
+  '''datasets/samples/.*''',
+  '''docs/agent-runs/phase-05/phase-05-evidence/.*''',
+  '''tests/src/test/.*''',
+  '''modules/.*/src/test/.*''',
+  '''experiments/retrieval-modes/selftest\.py''',
+  '''infra/scripts/smoke/smoke-test\.sh''',
+  '''docs/agent-runs/phase-11/aws-integration-runbook\.md''',
+]
