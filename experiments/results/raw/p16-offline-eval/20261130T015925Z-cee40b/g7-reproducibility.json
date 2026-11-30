@@ -1,0 +1,760 @@
+{
+  "bounded_pipeline_replay": {
+    "tag": "not measurable now",
+    "why": "stack torn down after the Saturday window and EMR submit is human-only; partial evidence: Phase 14 records and the S7 drift check (docs/agent-runs/phase-15/human-gate.md)"
+  },
+  "clean_checkout_build": {
+    "build_passed": true,
+    "exit_code": 0,
+    "note": "sbt check run once on git archive HEAD (g7_repro.py clean-build)",
+    "per_module": {
+      "core": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 640,
+        "suites": 22,
+        "total": 640
+      },
+      "entity-resolution": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 153,
+        "suites": 11,
+        "total": 153
+      },
+      "hadoop": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 361,
+        "suites": 11,
+        "total": 361
+      },
+      "rag": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 465,
+        "suites": 31,
+        "total": 465
+      },
+      "services": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 137,
+        "suites": 15,
+        "total": 137
+      },
+      "spark": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 71,
+        "suites": 12,
+        "total": 71
+      },
+      "storage": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 428,
+        "suites": 39,
+        "total": 428
+      },
+      "tests": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 239,
+        "suites": 17,
+        "total": 239
+      }
+    },
+    "sbt_totals_lines": [
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 153,
+        "skipped": 0,
+        "total": 153
+      },
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 640,
+        "skipped": 0,
+        "total": 640
+      },
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 360,
+        "skipped": 1,
+        "total": 361
+      },
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 428,
+        "skipped": 0,
+        "total": 428
+      },
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 465,
+        "skipped": 0,
+        "total": 465
+      },
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 71,
+        "skipped": 0,
+        "total": 71
+      },
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 137,
+        "skipped": 0,
+        "total": 137
+      },
+      {
+        "errors": 0,
+        "failed": 0,
+        "kind": "Passed",
+        "passed": 239,
+        "skipped": 0,
+        "total": 239
+      }
+    ],
+    "source": "<outside>/sbt-summary.json",
+    "suites_started_not_finished": [],
+    "tag": "measured",
+    "tests_failed": 0,
+    "tests_total": 2494
+  },
+  "deployment_from_approved_plan": {
+    "tag": "not measurable now",
+    "why": "stack torn down; a human runs every plan and apply; partial evidence: Phase 14 records and the S7 clean drift check (docs/agent-runs/phase-15/human-gate.md Overview)"
+  },
+  "determinism": "two stage runs compared byte-for-byte by compare_run_dirs.py (run-meta.json excluded); the report is frozen next to the results as determinism.json",
+  "h_local_rerun": {
+    "tag": "not measurable now",
+    "why": "wrapper cut under the Phase 16 time box; experiments/hadoop-local/run.py is human-run only (data-loss guard) and the published H checksums are keyed HMACs that need the data-root key"
+  },
+  "regeneration": {
+    "e_reproduction": {
+      "byte_identical": false,
+      "committed_verdict": "REPRODUCIBLE",
+      "exit_code": 0,
+      "identical_after_masking": true,
+      "regenerated_verdict": "REPRODUCIBLE"
+    },
+    "older_manifests_mode_check": "older manifests (A, H, D1, D2, F) refuse scripts/run-experiment.sh --mode check at HEAD after later collector changes (Phase 15 open item 4); reported as is, not run here (a human runs the runner)",
+    "plots": "plots are .png.skipped placeholders in the committed derived folders: not regenerable (no plotting library was used)",
+    "publish_raw_check_derived": {
+      "exit_code": 0,
+      "passed": true
+    },
+    "runs": [
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "a-emr-spark-min-capacity-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "capacity.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "capacity.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "rounds.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "scaling-events.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "capacity.png.skipped"
+        ],
+        "run": "20261125T133705Z-9a3987",
+        "script": "experiments/analysis/derive_emr_run.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "a-emr-spark-min-capacity-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "capacity.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "capacity.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "rounds.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "scaling-events.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "capacity.png.skipped"
+        ],
+        "run": "20261125T154432Z-5ba77d",
+        "script": "experiments/analysis/derive_emr_run.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "a-emr-spark-min-capacity-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "capacity.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "capacity.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "rounds.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "scaling-events.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "capacity.png.skipped"
+        ],
+        "run": "20261125T225339Z-d2d87a-rr1",
+        "script": "experiments/analysis/derive_emr_run.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "b-emr-spark-scaleout-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "capacity.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "capacity.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "rounds.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "scaling-events.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "capacity.png.skipped"
+        ],
+        "run": "20261125T221413Z-8fc3d7",
+        "script": "experiments/analysis/derive_emr_run.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "d1-query-load-1task-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "latency.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "levels.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "stages.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "latency.png.skipped"
+        ],
+        "run": "20261126T135950Z-749c1c",
+        "script": "experiments/analysis/derive_query_load.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "d1-query-load-1task-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "latency.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "levels.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "stages.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "latency.png.skipped"
+        ],
+        "run": "20261126T141634Z-da4249",
+        "script": "experiments/analysis/derive_query_load.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "d2-scaling-observation-dev",
+        "files": [
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "routes.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "timeline.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "timeline.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "timeline.png.skipped"
+        ],
+        "run": "20261126T152945Z-43d081",
+        "script": "experiments/analysis/derive_scaling.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "d2-scaling-observation-dev",
+        "files": [
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "routes.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "timeline.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "timeline.png.skipped",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [
+          "timeline.png.skipped"
+        ],
+        "run": "20261126T164855Z-0c9747",
+        "script": "experiments/analysis/derive_scaling.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "e-retrieval-modes-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "per-question.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 2,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [],
+        "run": "20261128T210849Z-cbd74e",
+        "script": "experiments/analysis/derive_retrieval_modes.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "e-retrieval-modes-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "per-question.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 2,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [],
+        "run": "20261128T211227Z-abd8b1",
+        "script": "experiments/analysis/derive_retrieval_modes.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "e-retrieval-modes-dev",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "per-question.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 2,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "file": "reproduction-20261128T211227Z-abd8b1-20261128T212103Z-0f868b.json",
+            "note": "made by experiments/analysis/compare_runs.py, regenerated separately below",
+            "present": "committed only"
+          },
+          {
+            "byte_identical": true,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [],
+        "run": "20261128T212103Z-0f868b",
+        "script": "experiments/analysis/derive_retrieval_modes.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "f-task-recovery-dev",
+        "files": [
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "reps.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [],
+        "run": "20261126T143417Z-5e4f7b",
+        "script": "experiments/analysis/derive_task_recovery.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "f-task-recovery-dev",
+        "files": [
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": true,
+            "file": "reps.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [],
+        "run": "20261126T150123Z-04700a",
+        "script": "experiments/analysis/derive_task_recovery.py",
+        "status": "compared"
+      },
+      {
+        "byte_identical": false,
+        "exit_code": 0,
+        "experiment": "h-hadoop-local-export",
+        "files": [
+          {
+            "byte_identical": true,
+            "file": "counters.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": true,
+            "file": "jobs.csv",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "differing_lines": 4,
+            "file": "provenance.json",
+            "identical_after_masking_analysis_provenance": false
+          },
+          {
+            "byte_identical": false,
+            "file": "summary.json",
+            "identical_after_masking_analysis_provenance": true
+          },
+          {
+            "byte_identical": false,
+            "file": "tables.md",
+            "identical_after_masking_analysis_provenance": true
+          }
+        ],
+        "identical_after_masking": false,
+        "plots": [],
+        "run": "20261125T140351Z-e8e736",
+        "script": "experiments/analysis/derive_hadoop_local.py",
+        "status": "compared"
+      }
+    ],
+    "schema": "scholarchain-p16-g7-regen.v1"
+  },
+  "regeneration_source": {
+    "source": "<outside>/regen.json",
+    "tag": "measured"
+  },
+  "schema": "scholarchain-p16-g7-reproducibility.v1"
+}

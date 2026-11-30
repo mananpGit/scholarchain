@@ -1,0 +1,785 @@
+{
+  "blocking_recall_quoted": [
+    {
+      "metric": "silver-pairs",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "744068",
+      "where": "metric=silver-pairs"
+    },
+    {
+      "metric": "silver-same-record-members-excluded",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "18",
+      "where": "metric=silver-same-record-members-excluded"
+    },
+    {
+      "metric": "silver-pairs-with-candidate",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "541051",
+      "where": "metric=silver-pairs-with-candidate"
+    },
+    {
+      "metric": "silver-pairs-missed",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "203017",
+      "where": "metric=silver-pairs-missed"
+    },
+    {
+      "metric": "fuzzy-path-silver-recall",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "0.7272",
+      "where": "metric=fuzzy-path-silver-recall"
+    },
+    {
+      "metric": "orcid-groups-with-2-or-more-mentions",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "34990",
+      "where": "metric=orcid-groups-with-2-or-more-mentions"
+    },
+    {
+      "metric": "orcid-group-mentions",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "151764",
+      "where": "metric=orcid-group-mentions"
+    },
+    {
+      "metric": "orcid-groups-connected-through-candidates",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "33588",
+      "where": "metric=orcid-groups-connected-through-candidates"
+    },
+    {
+      "metric": "person-level-connectivity",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "0.9599",
+      "where": "metric=person-level-connectivity"
+    },
+    {
+      "metric": "mentions-in-largest-candidate-component-of-their-group",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "149303",
+      "where": "metric=mentions-in-largest-candidate-component-of-their-group"
+    },
+    {
+      "metric": "mention-level-connectivity",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "0.9838",
+      "where": "metric=mention-level-connectivity"
+    },
+    {
+      "metric": "missed-no-shared-blocking-key",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "10235",
+      "where": "metric=missed-no-shared-blocking-key"
+    },
+    {
+      "metric": "missed-lost-to-oversize-block",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "192782",
+      "where": "metric=missed-lost-to-oversize-block"
+    },
+    {
+      "metric": "missed-shared-expanded-key-without-candidate",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "0",
+      "where": "metric=missed-shared-expanded-key-without-candidate"
+    },
+    {
+      "metric": "primary-oversize-blocks",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "3623",
+      "where": "metric=primary-oversize-blocks"
+    },
+    {
+      "metric": "primary-oversize-member-slots",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "519694",
+      "where": "metric=primary-oversize-member-slots"
+    },
+    {
+      "metric": "primary-oversize-distinct-members",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "264886",
+      "where": "metric=primary-oversize-distinct-members"
+    },
+    {
+      "metric": "primary-oversize-members-without-any-candidate",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "1801",
+      "where": "metric=primary-oversize-members-without-any-candidate"
+    },
+    {
+      "metric": "fallback-oversize-blocks-not-expanded",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "1732",
+      "where": "metric=fallback-oversize-blocks-not-expanded"
+    },
+    {
+      "metric": "fallback-oversize-member-slots",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "189149",
+      "where": "metric=fallback-oversize-member-slots"
+    },
+    {
+      "metric": "fallback-oversize-distinct-members",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "108124",
+      "where": "metric=fallback-oversize-distinct-members"
+    },
+    {
+      "metric": "fallback-oversize-members-without-any-candidate",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "632",
+      "where": "metric=fallback-oversize-members-without-any-candidate"
+    },
+    {
+      "metric": "total-block-members",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "1242570",
+      "where": "metric=total-block-members"
+    },
+    {
+      "metric": "share-of-members-in-not-expanded-blocks",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "0.0870",
+      "where": "metric=share-of-members-in-not-expanded-blocks"
+    },
+    {
+      "metric": "share-of-members-orphaned-by-oversize",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "0.000509",
+      "where": "metric=share-of-members-orphaned-by-oversize"
+    },
+    {
+      "metric": "keyed-pairs-not-expanded-upper-bound",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "24224465",
+      "where": "metric=keyed-pairs-not-expanded-upper-bound"
+    },
+    {
+      "metric": "largest-not-expanded-block",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "2144",
+      "where": "metric=largest-not-expanded-block"
+    },
+    {
+      "metric": "block-key-decode-failures",
+      "source": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "tag": "measured",
+      "value": "0",
+      "where": "metric=block-key-decode-failures"
+    }
+  ],
+  "cross_check_evaluation_report": {
+    "checked": 48,
+    "matched": 48,
+    "mismatches": [],
+    "policy": "mismatches are reported, not reconciled"
+  },
+  "held_out_results": {
+    "researcher-identity": {
+      "by_match_path": {
+        "deterministic-bibliographic": {
+          "ci_note": "not quoted: identifier-shared labels make the interval degenerate on this path",
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 12,
+              "UNRESOLVED": 0
+            },
+            "same": {
+              "ACCEPTED": 27,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            }
+          },
+          "coverage": 1.0,
+          "decided_recall": 1.0,
+          "f1": 1.0,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 0,
+          "fp": 0,
+          "labelled": 39,
+          "precision": 1.0,
+          "precision_wilson95": null,
+          "recall": 1.0,
+          "recall_wilson95": null,
+          "tp": 27
+        },
+        "exact-id": {
+          "ci_note": "not quoted: identifier-shared labels make the interval degenerate on this path",
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 3,
+              "REJECTED": 7,
+              "UNRESOLVED": 0
+            },
+            "same": {
+              "ACCEPTED": 7,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            }
+          },
+          "coverage": 0.823529,
+          "decided_recall": 1.0,
+          "f1": 1.0,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 0,
+          "fp": 0,
+          "labelled": 17,
+          "precision": 1.0,
+          "precision_wilson95": null,
+          "recall": 1.0,
+          "recall_wilson95": null,
+          "tp": 7
+        },
+        "llm-adjudicated": {
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 7
+            },
+            "same": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 3
+            }
+          },
+          "coverage": 0.0,
+          "decided_recall": null,
+          "f1": null,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 3,
+          "fp": 0,
+          "labelled": 10,
+          "note": "fake deterministic adjudicator; not a real LLM result",
+          "precision": null,
+          "precision_wilson95": null,
+          "recall": 0.0,
+          "recall_wilson95": [
+            0.0,
+            0.561497
+          ],
+          "tp": 0
+        },
+        "probabilistic": {
+          "confusion": {
+            "different": {
+              "ACCEPTED": 4,
+              "CONFLICT": 0,
+              "REJECTED": 14,
+              "UNRESOLVED": 11
+            },
+            "same": {
+              "ACCEPTED": 6,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 3
+            }
+          },
+          "coverage": 0.631579,
+          "decided_recall": 1.0,
+          "f1": 0.631579,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 3,
+          "fp": 4,
+          "labelled": 38,
+          "note": "small n: 38 labelled held-out rows",
+          "precision": 0.6,
+          "precision_wilson95": [
+            0.312674,
+            0.83182
+          ],
+          "recall": 0.666667,
+          "recall_wilson95": [
+            0.354202,
+            0.879416
+          ],
+          "tp": 6
+        }
+      },
+      "confusion": {
+        "different": {
+          "ACCEPTED": 4,
+          "CONFLICT": 3,
+          "REJECTED": 33,
+          "UNRESOLVED": 18
+        },
+        "same": {
+          "ACCEPTED": 40,
+          "CONFLICT": 0,
+          "REJECTED": 0,
+          "UNRESOLVED": 6
+        }
+      },
+      "held_out_rows": 123,
+      "inputs": [
+        "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-labeled.tsv",
+        "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-decisions.tsv"
+      ],
+      "labelled_rows": 104,
+      "method": "independent join on row_id; held-out split only; calibration rows excluded; unsure rows excluded; Wilson 95%",
+      "overall": {
+        "coverage": 0.740385,
+        "decided_recall": 1.0,
+        "f1": 0.888889,
+        "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+        "fn": 6,
+        "fp": 4,
+        "labelled": 104,
+        "precision": 0.909091,
+        "precision_wilson95": [
+          0.788408,
+          0.964078
+        ],
+        "recall": 0.869565,
+        "recall_wilson95": [
+          0.743341,
+          0.938822
+        ],
+        "tp": 40
+      },
+      "tag": "computed offline",
+      "unsure_rows": 19
+    },
+    "work": {
+      "by_match_path": {
+        "deterministic-bibliographic": {
+          "ci_note": "not quoted: identifier-shared labels make the interval degenerate on this path",
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 7,
+              "UNRESOLVED": 1
+            },
+            "same": {
+              "ACCEPTED": 8,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            }
+          },
+          "coverage": 0.9375,
+          "decided_recall": 1.0,
+          "f1": 1.0,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 0,
+          "fp": 0,
+          "labelled": 16,
+          "precision": 1.0,
+          "precision_wilson95": null,
+          "recall": 1.0,
+          "recall_wilson95": null,
+          "tp": 8
+        },
+        "exact-id": {
+          "ci_note": "not quoted: identifier-shared labels make the interval degenerate on this path",
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 1,
+              "REJECTED": 5,
+              "UNRESOLVED": 0
+            },
+            "same": {
+              "ACCEPTED": 4,
+              "CONFLICT": 8,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            }
+          },
+          "coverage": 0.5,
+          "decided_recall": 1.0,
+          "f1": 0.5,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 8,
+          "fp": 0,
+          "labelled": 18,
+          "precision": 1.0,
+          "precision_wilson95": null,
+          "recall": 0.333333,
+          "recall_wilson95": null,
+          "tp": 4
+        },
+        "llm-adjudicated": {
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            },
+            "same": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            }
+          },
+          "coverage": null,
+          "decided_recall": null,
+          "f1": null,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 0,
+          "fp": 0,
+          "labelled": 0,
+          "note": "fake deterministic adjudicator; not a real LLM result",
+          "precision": null,
+          "precision_wilson95": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "tp": 0
+        },
+        "probabilistic": {
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 7,
+              "UNRESOLVED": 0
+            },
+            "same": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            }
+          },
+          "coverage": 1.0,
+          "decided_recall": null,
+          "f1": null,
+          "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+          "fn": 0,
+          "fp": 0,
+          "labelled": 7,
+          "note": "small n: 7 labelled held-out rows",
+          "precision": null,
+          "precision_wilson95": null,
+          "recall": null,
+          "recall_wilson95": null,
+          "tp": 0
+        }
+      },
+      "confusion": {
+        "different": {
+          "ACCEPTED": 0,
+          "CONFLICT": 1,
+          "REJECTED": 19,
+          "UNRESOLVED": 1
+        },
+        "same": {
+          "ACCEPTED": 12,
+          "CONFLICT": 8,
+          "REJECTED": 0,
+          "UNRESOLVED": 0
+        }
+      },
+      "held_out_rows": 43,
+      "inputs": [
+        "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-labeled.tsv",
+        "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-decisions.tsv"
+      ],
+      "labelled_rows": 41,
+      "method": "independent join on row_id; held-out split only; calibration rows excluded; unsure rows excluded; Wilson 95%",
+      "overall": {
+        "coverage": 0.756098,
+        "decided_recall": 1.0,
+        "f1": 0.75,
+        "f1_ci_note": "no closed-form interval for F1; report precision and recall intervals",
+        "fn": 8,
+        "fp": 0,
+        "labelled": 41,
+        "precision": 1.0,
+        "precision_wilson95": [
+          0.757506,
+          1.0
+        ],
+        "recall": 0.6,
+        "recall_wilson95": [
+          0.386582,
+          0.781193
+        ],
+        "tp": 12
+      },
+      "tag": "computed offline",
+      "unsure_rows": 2
+    }
+  },
+  "inputs": [
+    {
+      "bytes": 199270,
+      "exists": true,
+      "path": "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-labeled.tsv",
+      "sha256": "ec278e75cebf3564a9d4183d385acd8f8d5d5de7ec441d9c79722349a1a35e44"
+    },
+    {
+      "bytes": 173298,
+      "exists": true,
+      "path": "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-decisions.tsv",
+      "sha256": "efbca51e87dc51cc10501a595f338d5eeb51328a58e575eb911fc68dfd4248fe"
+    },
+    {
+      "bytes": 2750,
+      "exists": true,
+      "path": "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-strata.tsv",
+      "sha256": "1621930846b39b30e0a7e4827af73db624e55d29d868f67f56e7edebcf963773"
+    },
+    {
+      "bytes": 48992,
+      "exists": true,
+      "path": "docs/agent-runs/phase-05/phase-05-evidence/evaluation-report.json",
+      "sha256": "e6d465da0193169af9f1e6bbff95301936cbedd1e4d8bf73f54a27961b446a67"
+    },
+    {
+      "bytes": 12019,
+      "exists": true,
+      "path": "docs/agent-runs/phase-05/phase-05-evidence/run-report.json",
+      "sha256": "1248f3b27ebe5238482b149d0539dac237ed31182c6b674aeb6a7c7e303e7ac5"
+    },
+    {
+      "bytes": 496,
+      "exists": true,
+      "path": "docs/agent-runs/phase-05/phase-05-evidence/match-path-metrics.tsv",
+      "sha256": "67a19a0a8b54138806d5d0a6429767050e4e0eb41cda84b0d0629b29ab0421fe"
+    },
+    {
+      "bytes": 1415,
+      "exists": true,
+      "path": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv",
+      "sha256": "fcb52fe14321e35e0d7177a0f67f1d9aba51210173f29b69b9ef3931665472f0"
+    }
+  ],
+  "join": {
+    "decision_rows": 235,
+    "kind_mismatches": [],
+    "labeled_rows": 235,
+    "record_id_mismatches": [],
+    "rows_only_in_decisions": [],
+    "rows_only_in_labels": []
+  },
+  "limits": [
+    "Single labeler: every label comes from one human reviewer; no inter-rater agreement is measurable.",
+    "Identifier-shared labels: on the exact-id and deterministic-bibliographic paths the labeler saw the shared identifier, so labels and decisions are not independent; intervals on those paths are degenerate and are not quoted.",
+    "Probabilistic path: small n (about 10 held-out labelled rows per kind); its intervals are wide.",
+    "LLM-adjudicated path: the adjudicator was a fake deterministic client (llmModelVersion fake-deterministic-llm-v1, llmClientTrusted false); no real LLM adjudication was run (Phase 15 open item 5).",
+    "Recall is over candidate pairs that blocking produced; pairs never produced by blocking are covered only by the silver blocking-recall figures.",
+    "Unweighted (row) metrics only; the stratum-weighted figures in evaluation-report.json are not recomputed here."
+  ],
+  "population_decision_counts": {
+    "all_kinds_unresolved_rate": 0.055691,
+    "inputs": [
+      "docs/agent-runs/phase-05/phase-05-evidence/run-report.json",
+      "docs/agent-runs/phase-05/phase-05-evidence/match-path-metrics.tsv"
+    ],
+    "match_path_metrics_tsv_vs_run_report": [
+      {
+        "match": true,
+        "where": "researcher-identity.exact-id"
+      },
+      {
+        "match": true,
+        "where": "researcher-identity.deterministic-bibliographic"
+      },
+      {
+        "match": true,
+        "where": "researcher-identity.probabilistic"
+      },
+      {
+        "match": true,
+        "where": "researcher-identity.llm-adjudicated"
+      },
+      {
+        "match": true,
+        "where": "work.exact-id"
+      },
+      {
+        "match": true,
+        "where": "work.deterministic-bibliographic"
+      },
+      {
+        "match": true,
+        "where": "work.probabilistic"
+      },
+      {
+        "match": true,
+        "where": "work.llm-adjudicated"
+      }
+    ],
+    "method": "coverage = (ACCEPTED + REJECTED) / total; unresolved rate = UNRESOLVED / total, from decision counts",
+    "researcher-identity": {
+      "all_paths": {
+        "conflict_rate": 0.000331,
+        "counts": {
+          "ACCEPTED": 2797621,
+          "CONFLICT": 3071,
+          "REJECTED": 5945069,
+          "UNRESOLVED": 523885
+        },
+        "coverage": 0.943153,
+        "total": 9269646,
+        "unresolved_rate": 0.056516
+      },
+      "deterministic-bibliographic": {
+        "conflict_rate": 0.0,
+        "counts": {
+          "ACCEPTED": 2157464,
+          "CONFLICT": 0,
+          "REJECTED": 427086,
+          "UNRESOLVED": 0
+        },
+        "coverage": 1.0,
+        "total": 2584550,
+        "unresolved_rate": 0.0
+      },
+      "exact-id": {
+        "conflict_rate": 0.003608,
+        "counts": {
+          "ACCEPTED": 570453,
+          "CONFLICT": 3071,
+          "REJECTED": 277710,
+          "UNRESOLVED": 0
+        },
+        "coverage": 0.996392,
+        "total": 851234,
+        "unresolved_rate": 0.0
+      },
+      "llm-adjudicated": {
+        "conflict_rate": 0.0,
+        "counts": {
+          "ACCEPTED": 0,
+          "CONFLICT": 0,
+          "REJECTED": 0,
+          "UNRESOLVED": 2000
+        },
+        "coverage": 0.0,
+        "total": 2000,
+        "unresolved_rate": 1.0
+      },
+      "probabilistic": {
+        "conflict_rate": 0.0,
+        "counts": {
+          "ACCEPTED": 69704,
+          "CONFLICT": 0,
+          "REJECTED": 5240273,
+          "UNRESOLVED": 521885
+        },
+        "coverage": 0.910511,
+        "total": 5831862,
+        "unresolved_rate": 0.089489
+      }
+    },
+    "run_report_unresolvedRate": 0.055691,
+    "tag": "computed offline",
+    "unresolved_rate_matches_run_report": true,
+    "work": {
+      "all_paths": {
+        "conflict_rate": 0.000335,
+        "counts": {
+          "ACCEPTED": 148,
+          "CONFLICT": 46,
+          "REJECTED": 137132,
+          "UNRESOLVED": 1
+        },
+        "coverage": 0.999658,
+        "total": 137327,
+        "unresolved_rate": 7e-06
+      },
+      "deterministic-bibliographic": {
+        "conflict_rate": 0.0,
+        "counts": {
+          "ACCEPTED": 124,
+          "CONFLICT": 0,
+          "REJECTED": 9624,
+          "UNRESOLVED": 1
+        },
+        "coverage": 0.999897,
+        "total": 9749,
+        "unresolved_rate": 0.000103
+      },
+      "exact-id": {
+        "conflict_rate": 0.000361,
+        "counts": {
+          "ACCEPTED": 24,
+          "CONFLICT": 46,
+          "REJECTED": 127497,
+          "UNRESOLVED": 0
+        },
+        "coverage": 0.999639,
+        "total": 127567,
+        "unresolved_rate": 0.0
+      },
+      "llm-adjudicated": {
+        "conflict_rate": null,
+        "counts": {
+          "ACCEPTED": 0,
+          "CONFLICT": 0,
+          "REJECTED": 0,
+          "UNRESOLVED": 0
+        },
+        "coverage": null,
+        "total": 0,
+        "unresolved_rate": null
+      },
+      "probabilistic": {
+        "conflict_rate": 0.0,
+        "counts": {
+          "ACCEPTED": 0,
+          "CONFLICT": 0,
+          "REJECTED": 11,
+          "UNRESOLVED": 0
+        },
+        "coverage": 1.0,
+        "total": 11,
+        "unresolved_rate": 0.0
+      }
+    }
+  },
+  "schema": "scholarchain-p16-g1-entity-resolution.v1",
+  "split_label_counts": {
+    "calibration": {
+      "different": 36,
+      "same": 27,
+      "unsure": 6
+    },
+    "held-out": {
+      "different": 79,
+      "same": 66,
+      "unsure": 21
+    }
+  }
+}

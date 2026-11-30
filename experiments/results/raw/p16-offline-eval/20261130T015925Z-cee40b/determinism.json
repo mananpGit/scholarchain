@@ -1,0 +1,12 @@
+{
+  "differ": [],
+  "excluded": [
+    "run-meta.json"
+  ],
+  "files_compared": 11,
+  "identical": 11,
+  "only_in_a": [],
+  "only_in_b": [],
+  "schema": "scholarchain-p16-determinism.v1",
+  "verdict": "BYTE-IDENTICAL"
+}

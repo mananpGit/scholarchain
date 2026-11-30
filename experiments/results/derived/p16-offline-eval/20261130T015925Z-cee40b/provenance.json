@@ -1,0 +1,74 @@
+{
+  "analysis_code": {
+    "analysis_last_commit": "100f0b846c85b34e64a5d3f5c218bb56c397af8e",
+    "dirty": false,
+    "dirty_files": [],
+    "head_commit": "0b2ad67397ff7515e8656a7c5e8cc96ea8663541",
+    "note": null
+  },
+  "raw_files": [
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/SHA256SUMS",
+      "sha256": "45e532dc114c429b506ea31ebc2154d9e4c9a81f3af04fcfa6ca59a31de73e45"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/determinism.json",
+      "sha256": "89cd2628c37e09f526d43879a71960117b514ad6b5d6c2e23f6c578a235366f6"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g1-entity-resolution.json",
+      "sha256": "fbdc65e2ce1e608db61edd538be88154a0d3ac055e2967e19ed3963a5e4a7853"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g1-per-row.csv",
+      "sha256": "cbae25e83b6ac35f0529a9977bd6f50f2d9100984cdc591bd1b141eb7b9c8166"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g2-graph.json",
+      "sha256": "cf8cdacdacb0247a7115dafc3f9638939e787ce236bfeee570513722ee08f5d5"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g3-retrieval.json",
+      "sha256": "3a21cb8483c8f736ee8cb7d87077ecb6cb457f95179547d690831392d7f8ea45"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g4-answers.json",
+      "sha256": "297e83b952cb1b8ac9707c3d863714e193ca87192511fb6536416c13e05ecb58"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g5-measured.csv",
+      "sha256": "5319c1c338edf4dc5b347608b210f8423b61d346d9445fdb6f7bf5a12f67c092"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g5-performance.json",
+      "sha256": "02d21a1e79e1906627be956cd09bef3e8ed5e20f7518891b9ad48e2cc86df568"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g6-factory.json",
+      "sha256": "e08e28beb7211e63bacc0794295b924d99076788a53e923f51d484cf1e4d251e"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g6-hand-check-sample.csv",
+      "sha256": "623ca5368158b724f7f4471f4a5eb8dfad6d7cc282ade999ce7e0e94ad369843"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/g7-reproducibility.json",
+      "sha256": "7d842a3f2e83d45a519dbbe153a4b4845a8f435263a82d40a1aeac5b7a9ef554"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/index.json",
+      "sha256": "1566bcbe16aa37377bdefcab093eec767c25c332e0c7f832d902352129e375f8"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/run-meta.json",
+      "sha256": "2f2ec2b41aa69f808b262c354f6180a671a7ce11d6f372fd7ac49c14d6e41caa"
+    },
+    {
+      "path": "experiments/results/raw/p16-offline-eval/20261130T015925Z-cee40b/scan.json",
+      "sha256": "f7b6f094ca0595c4f19f49d427cfb69e6ab2e60f187257aab0873b626f831a28"
+    }
+  ],
+  "raw_run": "p16-offline-eval/20261130T015925Z-cee40b (repository experiments/results/raw)",
+  "schema": "scholarchain-derived-provenance.v1",
+  "script": "experiments/evaluation/p16/run.py"
+}

@@ -1,0 +1,236 @@
+{
+  "input_held": "input held outside the repo (the load CSVs)",
+  "inputs": [
+    {
+      "bytes": 512005,
+      "exists": true,
+      "path": "experiments/results/raw/d1-query-load-1task-dev/20261126T135950Z-749c1c/results.jsonl",
+      "sha256": "e2cb5e4e9bdac63456e9c2bbbd0cf4ce9e0328e3492960194e76970a06056880"
+    },
+    {
+      "bytes": 91155,
+      "exists": true,
+      "path": "experiments/results/raw/d1-query-load-1task-dev/20261126T135950Z-749c1c/requests.jsonl",
+      "sha256": "068c9faa4609897b6ff56cbe94b8f0d67e6871d06f6af84b1fb56689271ef835"
+    },
+    {
+      "bytes": 524203,
+      "exists": true,
+      "path": "experiments/results/raw/d1-query-load-1task-dev/20261126T141634Z-da4249/results.jsonl",
+      "sha256": "0871dbd53032b17d87fd13609a5275fb45e94bdb73caa0ef205f1e81f191c3d9"
+    },
+    {
+      "bytes": 91308,
+      "exists": true,
+      "path": "experiments/results/raw/d1-query-load-1task-dev/20261126T141634Z-da4249/requests.jsonl",
+      "sha256": "1707046fe137b31841e350d018f5002b12a3550d34f50339f575fbe34a628ed9"
+    },
+    {
+      "bytes": 9780,
+      "exists": true,
+      "held": "input held outside the repo",
+      "path": "<prep-dir>/nodes/institution.csv"
+    },
+    {
+      "bytes": 940836,
+      "exists": true,
+      "held": "input held outside the repo",
+      "path": "<prep-dir>/nodes/researcher.csv"
+    },
+    {
+      "bytes": 24453,
+      "exists": true,
+      "held": "input held outside the repo",
+      "path": "<prep-dir>/nodes/topic.csv"
+    },
+    {
+      "bytes": 242217,
+      "exists": true,
+      "held": "input held outside the repo",
+      "path": "<prep-dir>/nodes/venue.csv"
+    },
+    {
+      "bytes": 3096042,
+      "exists": true,
+      "held": "input held outside the repo",
+      "path": "<prep-dir>/nodes/work.csv"
+    },
+    {
+      "bytes": 3337174,
+      "exists": true,
+      "held": "input held outside the repo",
+      "path": "<prep-dir>/edges/authored.csv"
+    },
+    {
+      "bytes": 8985106,
+      "exists": true,
+      "held": "input held outside the repo",
+      "path": "<prep-dir>/edges/coauthored_with.csv"
+    }
+  ],
+  "limits": [
+    "D1 asked one question repeatedly (the smoke-test default question); answer-quality rates describe that one question only.",
+    "The verifier statuses are the system's own; claim support rate measures agreement with its verifier, not with an independent judge.",
+    "The D1 runs queried the Neptune graph loaded from <prep-dir>; node properties there describe the full Phase 6 graph."
+  ],
+  "live_answer_window": {
+    "estimate": {
+      "anthropic_usd": "under 1 USD Anthropic",
+      "aws_usd": "roughly 3-6 USD AWS",
+      "basis": "scaled from Phase 15 billing (docs/agent-runs/phase-15/human-gate.md, Results 4)",
+      "human_effort": "about 4-5 h human effort",
+      "label": "estimate",
+      "stack_time": "about 2-3 h of stack time"
+    },
+    "status": "not run: cost cap"
+  },
+  "not_measurable_now": {
+    "abstention_quality_vs_labels": {
+      "tag": "not measurable now",
+      "why": "no labels say which D1 questions should have been abstained on (D1 repeats one question)"
+    },
+    "contradiction_rate": {
+      "tag": "not measurable now",
+      "why": "no contradiction labels or contradiction detector output exist for the D1 answers; the verifier's CONFLICTING count is reported but is not a contradiction rate against ground truth"
+    },
+    "graph_path_validity_on_E_benchmark": {
+      "tag": "not measurable now",
+      "why": "no answer run was made over the E benchmark path questions; E measured retrieval only"
+    },
+    "human_ratings": {
+      "tag": "not measurable now",
+      "why": "the rating sheet is generated blank; no human has rated the answers yet"
+    }
+  },
+  "per_run": {
+    "20261126T135950Z-749c1c": {
+      "abstentions": 5,
+      "abstentions_by_reason": {
+        "NO_VERIFIED_CLAIMS": 2,
+        "PLAN_INVALID": 3
+      },
+      "answer_level_support": {
+        "answers_all_claims_verified": 37,
+        "answers_no_claim_verified": 20,
+        "answers_with_claims": 57,
+        "mean_per_answer_support_rate": 0.649123,
+        "unit": "answer (cluster); no per-claim interval, because claims within one answer are not independent"
+      },
+      "answers": 60,
+      "claim_status_counts": {
+        "CONFLICTING": 0,
+        "DATASET_EXCERPT_UNVERIFIED": 18,
+        "PARTIALLY_SUPPORTED": 0,
+        "UNSUPPORTED": 3,
+        "VERIFIED": 73
+      },
+      "claim_status_other": 0,
+      "claim_support_rate_pooled": 0.776596,
+      "claim_unsupported_rate": 0.031915,
+      "claim_withheld_rate": 0.191489,
+      "claims": 94,
+      "coauthor_edge_validity": {
+        "checkable_pairs": 0,
+        "pairs_with_edge": 0,
+        "rate": null
+      },
+      "distinct_claim_ids": 8,
+      "distinct_questions": 1,
+      "identifier_accuracy": {
+        "ids_checked": 94,
+        "ids_in_node_csvs": 94,
+        "missing_ids": [],
+        "rate": 1.0
+      },
+      "inputs": [
+        "experiments/results/raw/d1-query-load-1task-dev/20261126T135950Z-749c1c/results.jsonl",
+        "<prep-dir>/nodes/*.csv",
+        "<prep-dir>/edges/*.csv"
+      ],
+      "method": "claims and cited evidence parsed from results.jsonl; IDs and numbers checked against the load CSVs",
+      "numerical_accuracy": {
+        "checkable_numbers": 146,
+        "evidence_skipped_window_differs": 0,
+        "first_mismatches": [],
+        "matching_csv": 146,
+        "rate": 1.0
+      },
+      "request_final_states": {
+        "abandoned_throttled": 6,
+        "answered": 60
+      },
+      "requests": 66,
+      "supporting_publication_validity": {
+        "authored": 0,
+        "checkable_researcher_work_pairs": 0,
+        "rate": null
+      },
+      "tag": "computed offline"
+    },
+    "20261126T141634Z-da4249": {
+      "abstentions": 6,
+      "abstentions_by_reason": {
+        "NO_VERIFIED_CLAIMS": 2,
+        "PLAN_INVALID": 4
+      },
+      "answer_level_support": {
+        "answers_all_claims_verified": 32,
+        "answers_no_claim_verified": 24,
+        "answers_with_claims": 56,
+        "mean_per_answer_support_rate": 0.571429,
+        "unit": "answer (cluster); no per-claim interval, because claims within one answer are not independent"
+      },
+      "answers": 60,
+      "claim_status_counts": {
+        "CONFLICTING": 0,
+        "DATASET_EXCERPT_UNVERIFIED": 22,
+        "PARTIALLY_SUPPORTED": 0,
+        "UNSUPPORTED": 3,
+        "VERIFIED": 64
+      },
+      "claim_status_other": 0,
+      "claim_support_rate_pooled": 0.719101,
+      "claim_unsupported_rate": 0.033708,
+      "claim_withheld_rate": 0.247191,
+      "claims": 89,
+      "coauthor_edge_validity": {
+        "checkable_pairs": 0,
+        "pairs_with_edge": 0,
+        "rate": null
+      },
+      "distinct_claim_ids": 4,
+      "distinct_questions": 1,
+      "identifier_accuracy": {
+        "ids_checked": 89,
+        "ids_in_node_csvs": 89,
+        "missing_ids": [],
+        "rate": 1.0
+      },
+      "inputs": [
+        "experiments/results/raw/d1-query-load-1task-dev/20261126T141634Z-da4249/results.jsonl",
+        "<prep-dir>/nodes/*.csv",
+        "<prep-dir>/edges/*.csv"
+      ],
+      "method": "claims and cited evidence parsed from results.jsonl; IDs and numbers checked against the load CSVs",
+      "numerical_accuracy": {
+        "checkable_numbers": 128,
+        "evidence_skipped_window_differs": 0,
+        "first_mismatches": [],
+        "matching_csv": 128,
+        "rate": 1.0
+      },
+      "request_final_states": {
+        "abandoned_throttled": 10,
+        "answered": 60
+      },
+      "requests": 70,
+      "supporting_publication_validity": {
+        "authored": 0,
+        "checkable_researcher_work_pairs": 0,
+        "rate": null
+      },
+      "tag": "computed offline"
+    }
+  },
+  "schema": "scholarchain-p16-g4-answers.v1"
+}

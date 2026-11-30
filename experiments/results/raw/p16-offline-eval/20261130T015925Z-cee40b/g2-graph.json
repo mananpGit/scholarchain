@@ -1,0 +1,1193 @@
+{
+  "coauthor_edge_support": {
+    "coauthored_with_edges": 17763,
+    "inputs": [
+      "<prep-dir>/edges/coauthored_with.csv",
+      "<prep-dir>/edges/authored.csv"
+    ],
+    "method": "an edge is supported when its two endpoints share at least one work through AUTHORED edges",
+    "representative_work_ids_authored_by_both": 40065,
+    "representative_work_ids_authored_by_both_rate": 1.0,
+    "representative_work_ids_checked": 40065,
+    "shared_work_count_at_least_jointPublicationCount": 17763,
+    "shared_work_count_at_least_jointPublicationCount_rate": 1.0,
+    "subset_effect_note": "authored.csv holds only the AUTHORED edges of the loaded subset, while jointPublicationCount counts joint works in the full graph; a shared-work count below jointPublicationCount is expected for many edges and is not by itself an error. The >=1 support rate is the primary check.",
+    "support_rate": 1.0,
+    "support_rate_wilson95": [
+      0.999784,
+      1.0
+    ],
+    "supported_by_shared_authored_work": 17763,
+    "tag": "computed offline"
+  },
+  "counts_vs_load_report": {
+    "edges_match": true,
+    "edges_read": 53976,
+    "edges_written_counter_total": 53976,
+    "load_report_rejectedRecordCount": 0,
+    "nodes_match": true,
+    "nodes_read": 14464,
+    "nodes_written_counter_total": 14464,
+    "rejected_match": true,
+    "rejected_rows_in_files": 0
+  },
+  "csv_checksums_vs_load_report": {
+    "all_match": true,
+    "files": [
+      {
+        "file": "<prep-dir>/nodes/institution.csv",
+        "listed_in_load_report": true,
+        "rows": 59,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/nodes/researcher.csv",
+        "listed_in_load_report": true,
+        "rows": 1417,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/nodes/topic.csv",
+        "listed_in_load_report": true,
+        "rows": 129,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/nodes/venue.csv",
+        "listed_in_load_report": true,
+        "rows": 1056,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/nodes/work.csv",
+        "listed_in_load_report": true,
+        "rows": 11803,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/edges/affiliated_with.csv",
+        "listed_in_load_report": true,
+        "rows": 104,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/edges/authored.csv",
+        "listed_in_load_report": true,
+        "rows": 24003,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/edges/coauthored_with.csv",
+        "listed_in_load_report": true,
+        "rows": 17763,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/edges/has_topic.csv",
+        "listed_in_load_report": true,
+        "rows": 261,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      },
+      {
+        "file": "<prep-dir>/edges/published_in.csv",
+        "listed_in_load_report": true,
+        "rows": 11845,
+        "rows_match_load_report": true,
+        "sha256_matches_load_report": true
+      }
+    ],
+    "listed_in_report_but_missing": []
+  },
+  "duplicates": {
+    "coauthored_with_undirected_duplicates": 0,
+    "duplicate_edge_id_rate": 0.0,
+    "duplicate_edge_ids": 0,
+    "duplicate_node_id_rate": 0.0,
+    "duplicate_node_ids": 0,
+    "duplicate_start_end_type_window": 0,
+    "duplicate_start_end_type_window_rate": 0.0,
+    "inputs": [
+      "<prep-dir>/nodes/*.csv",
+      "<prep-dir>/edges/*.csv"
+    ],
+    "malformed_node_ids": 0,
+    "method": "full scan of the load CSVs",
+    "nodes": 14464,
+    "tag": "computed offline"
+  },
+  "input_held": "input held outside the repo",
+  "inputs": [
+    {
+      "bytes": 9780,
+      "held": "input held outside the repo",
+      "hmac_sha256": "0a3c4135098588787abe789d535e868d2ea9985e53030d94aad43fef42b76222",
+      "path": "<prep-dir>/nodes/institution.csv"
+    },
+    {
+      "bytes": 940836,
+      "held": "input held outside the repo",
+      "hmac_sha256": "f1d2b747e8839f2340a901b476c4b0d8842d7a3a8129913fa79d26bab97e7179",
+      "path": "<prep-dir>/nodes/researcher.csv"
+    },
+    {
+      "bytes": 24453,
+      "held": "input held outside the repo",
+      "hmac_sha256": "7a2d723f8b3611975126e8ef754670cad4f8d2d8d35aaba98395cc53fe96e916",
+      "path": "<prep-dir>/nodes/topic.csv"
+    },
+    {
+      "bytes": 242217,
+      "held": "input held outside the repo",
+      "hmac_sha256": "0c61993bf84cf55193d4695db9ea67df0f2d4555a712d612f658e06db631e709",
+      "path": "<prep-dir>/nodes/venue.csv"
+    },
+    {
+      "bytes": 3096042,
+      "held": "input held outside the repo",
+      "hmac_sha256": "c3c06c30c6c30c8dbc51a59781f1efd9e4986d07f77a334250e23bfda48df7ed",
+      "path": "<prep-dir>/nodes/work.csv"
+    },
+    {
+      "bytes": 14502,
+      "held": "input held outside the repo",
+      "hmac_sha256": "bdf01fa91efafbbf4f300d2d6aba54faa72638d927a201615864c86cfea4628c",
+      "path": "<prep-dir>/edges/affiliated_with.csv"
+    },
+    {
+      "bytes": 3337174,
+      "held": "input held outside the repo",
+      "hmac_sha256": "10f8cdcbba9ab1ed31a951a10594e968d3d8c7106934ce8df07e75e292a5d52b",
+      "path": "<prep-dir>/edges/authored.csv"
+    },
+    {
+      "bytes": 8985106,
+      "held": "input held outside the repo",
+      "hmac_sha256": "be39cf0d296a96606587c839ed91514b4b213735d2c551f3859361195ee29d8e",
+      "path": "<prep-dir>/edges/coauthored_with.csv"
+    },
+    {
+      "bytes": 34741,
+      "held": "input held outside the repo",
+      "hmac_sha256": "a63aa367553536d98e8adc74486208ac77c3cc13debf2b5da81f760d0d8a76c1",
+      "path": "<prep-dir>/edges/has_topic.csv"
+    },
+    {
+      "bytes": 1587258,
+      "held": "input held outside the repo",
+      "hmac_sha256": "bdd0e55462941ed3a0f6bb0ad4aa1bea41d80aa4b0441214150d71e0b60de6d7",
+      "path": "<prep-dir>/edges/published_in.csv"
+    },
+    {
+      "bytes": 852432,
+      "held": "input held outside the repo",
+      "hmac_sha256": "88e27531ccea0cd167c68487d139a8ba0741e9c6438eb1e1e22b33330c8ae624",
+      "path": "<prep-dir>/provenance/maximum-team-works-uri-mapping.jsonl"
+    },
+    {
+      "bytes": 10391355,
+      "held": "input held outside the repo",
+      "hmac_sha256": "b463eb0e58bfc61847c690cb40bace3341bddfb4522c13301aaff2d7b37efb60",
+      "path": "<prep-dir>/provenance/supporting-works-uri-mapping.jsonl"
+    },
+    {
+      "bytes": 0,
+      "held": "input held outside the repo",
+      "hmac_sha256": "9df7a2a3c8d8baf1f11dedb336d692c0824283c0e1301eafca31b206d1e78463",
+      "path": "<prep-dir>/rejected/rejected-records.jsonl"
+    },
+    {
+      "bytes": 18399,
+      "held": "input held outside the repo",
+      "hmac_sha256": "11bb6ac441f7cc4ff0f2c703a03829216d4246a7d5fb590293bef2b5c43fb274",
+      "path": "<prep-dir>/load-report.json"
+    }
+  ],
+  "not_recomputed": {
+    "tag": "not measurable now",
+    "why": "degree, component, coreness and community properties describe the full Phase 6 graph, not this subset; recomputing them on the subset would not test them"
+  },
+  "orphan_note": "an orphan is a node with no edge in the loaded edge files; the subset is hop-limited, so orphans can be subset artefacts",
+  "orphans_by_label": {
+    "INSTITUTION": {
+      "nodes": 59,
+      "orphan_rate": 0.0,
+      "orphans": 0
+    },
+    "RESEARCHER": {
+      "nodes": 1417,
+      "orphan_rate": 0.0,
+      "orphans": 0
+    },
+    "TOPIC": {
+      "nodes": 129,
+      "orphan_rate": 0.0,
+      "orphans": 0
+    },
+    "VENUE": {
+      "nodes": 1056,
+      "orphan_rate": 0.0,
+      "orphans": 0
+    },
+    "WORK": {
+      "nodes": 11803,
+      "orphan_rate": 0.0,
+      "orphans": 0
+    }
+  },
+  "provenance_audit": {
+    "all_nodes_source_run_id_equals_load_report_export_run_id": true,
+    "coauthor_edges_mapping_checks_pass": 30,
+    "coauthor_edges_sampled": 30,
+    "edges": [
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:07b2f655fe19dfc98bbe86a35cd7cf3f",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:0ff2970b25c0b544ff8bdfcd2125704c",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:132313c93ed33e9a15efe456715616c4",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:1627d14c824bd60314e81a8ecfb64b2a",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:1ebbebfc88afec1eb52e5e705589761d",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:2e710b3f19495da3638484caa63a6733",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:37f101ec0e75d69d98a58d1a324ad6e3",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:50cd5193a32efcdbddfb9aced9d33a25",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:58f201b797e980ceac7810a81802379d",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:5cd5fe5f7513e5947368e8285e23a600",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:693ca2ef6805581ae999fa42b4d7a831",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:6cc7098031bbbe99438021262c4eed12",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:74abe1441ae7ca112f672c9f607624d1",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:86eb6dbb349e4a134be6e56601dd1cbd",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:86edea5011ce6581e76b38afcca91c6c",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:946a7c76f5205e07a6bd656fefa4d2b7",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:9a479cc7f9c0b49eebff460bdeff51a6",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:a49289aca944020bc053f6ba90f35fe2",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:a6910c266f08ca9930470414776482c8",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:a7fd136c9d99736d9b147eee9c59cc8b",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:ad11f7ffa8bbe0e7d40f587489af25d7",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:b8c02def448832e12c654f088d0e849f",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:ce4b84ceb6d6d67d0ecd4642701426bc",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:d861e3e3e6f64e9d042679bd78928d54",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:e77704742fab507b4cf225ae9a0e9bd1",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:e8f1896b9592a0699f912e540bda2b55",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:eda6bf495f89d1ea7730197f23214d7f",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:f4d39f5cecb40d7ee2cdb46354389e4d",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:fa7a5d7fd5373a027c34fdd1d64fcb33",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "endpoints_exist": true,
+        "file_counted_in_load_report": true,
+        "id": "edge:fef42701c52807bb60e4d9d42ca725ad",
+        "id_well_formed": true,
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "type": "COAUTHORED_WITH",
+        "window_matches": true
+      }
+    ],
+    "format_only": {
+      "other_edges": 36213,
+      "other_edges_endpoints_exist": 36213,
+      "other_edges_id_well_formed": 36213,
+      "other_nodes": 13047,
+      "other_nodes_id_well_formed": 13047
+    },
+    "inputs": [
+      "<prep-dir>/provenance/*.jsonl",
+      "<prep-dir>/load-report.json"
+    ],
+    "mapping_rows": {
+      "maximum_team_works": 1416,
+      "supporting_works": 17763
+    },
+    "method": "seeded random.sample, stratified: RESEARCHER node IDs and COAUTHORED_WITH edge rows (each sorted first); URIs and run IDs compared for equality only, never copied",
+    "nodes": [
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:14a93c7d2f221db252e70cb482a78e04",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:15c797df35f2de814ed7b2498c5483c0",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:1635ec7fcf6a5de1d3050184a2c9b588",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:1d893d23ce4e7c6e9eac3ceb51fbc4cf",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:1f58e94cc12ddff0403bc85acdb64c06",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:2f51c3ef4d3541cf7a10ca79379277bc",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:31b670722ca30c0ba922e9325a73f661",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:429bba6c7eed903f8b1e54162367ecdc",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:55a7f0e3f2a391b2d2bb72366a47ba23",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:5e86ac064d07b3078532f032df54212d",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:6ed9147410286b70ce724887fa4fd7c9",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:7109438f53a492eb7f2b12fba7904e1b",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:74dfafa463af64582d9627296d0017a9",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:778867bd040a7b86691dc379b8f6390f",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:77d0dda477bbbdab34f731b237dc461c",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:86955adbbc4f8e70489deb19f728c649",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:90cc33c6459ecadae5ce982c0a687551",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:a12aaf74b7b8e58286dbf3fd5289b23c",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:a405617aa17cdf053d1380a8bde19151",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:a6677b378d13fd3ba5a3a216aaccaf80",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:a811f8b7f67f1b9fab0f4ef57abc6e99",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:c921b59065e4abf0a7c51106fa8c4839",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:cb243835a96af3c8bb6f7b0c1df3b0a3",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:cfdd89ea7643eec038f57fa2dff9a9cf",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:d3aa8747decf8db05ba47bba72999893",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:eb73e64a7a91c3a6add1be230638d77c",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:f7ed15db2d042535529a18aba14e1fd4",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:f9e42e9007076cea3fb3fb15e7c56937",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:ff8e5aaadffbb2e70c5f0bff633a0733",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      },
+      {
+        "csv_uri_equals_mapping_input_uri_only": false,
+        "csv_uri_equals_mapping_output_uri": true,
+        "file_counted_in_load_report": true,
+        "id": "res:ffe32d1f20f4badcee5a48c0a1e4d3f5",
+        "id_well_formed": true,
+        "label": "RESEARCHER",
+        "mapping_backed_checks_pass": true,
+        "mapping_uri_names_this_id": true,
+        "provenance_mapping_present": true,
+        "source_run_id_equals_load_report_export_run_id": true,
+        "source_run_id_well_formed": true,
+        "window_matches": true
+      }
+    ],
+    "researcher_nodes_mapping_checks_pass": 30,
+    "researcher_nodes_sampled": 30,
+    "seed": 1618,
+    "tag": "computed offline",
+    "what_is_checked": "RESEARCHER nodes and COAUTHORED_WITH edges: the CSV URI equals the provenance mapping's OUTPUT URI, the mapping names this ID and window, the ID is well formed, the file is counted in load-report.json. Other labels and types have no per-row mapping: they get format-only checks (well-formed ID, endpoints exist) over the full population. This is not a trace back to source records."
+  },
+  "referential_integrity": {
+    "dangling_end": 0,
+    "dangling_start": 0,
+    "edges": 53976,
+    "edges_with_dangling_endpoint_by_type": {},
+    "inputs": [
+      "<prep-dir>/nodes/*.csv",
+      "<prep-dir>/edges/*.csv"
+    ],
+    "integrity_rate": 1.0,
+    "method": "full scan of the load CSVs",
+    "tag": "computed offline"
+  },
+  "schema": "scholarchain-p16-g2-graph.v1",
+  "small_graph_algorithm_tests": {
+    "by_metric": {
+      "bridge": {
+        "failed": 0,
+        "names": [
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: bridges by hand: x joins two K4s; participation and cross-community degree",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: bridges end to end: on the barbell the bridge node ranks first"
+        ],
+        "passed": 2,
+        "result": "pass",
+        "tests": 2
+      },
+      "community": {
+        "failed": 0,
+        "names": [
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: bridges by hand: x joins two K4s; participation and cross-community degree",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: communities: a heavy edge does not make two nodes swap labels forever",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: communities: ties go to the smallest label, and reruns are identical",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: communities: two K4s joined by one edge give two communities; a singleton is its own"
+        ],
+        "passed": 4,
+        "result": "pass",
+        "tests": 4
+      },
+      "component": {
+        "failed": 0,
+        "names": [
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: component IDs are deterministic: reversed edges, shuffled nodes, other partitioning",
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: components: two disjoint pairs, a singleton, and a 5-node chain",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: shortest path: a cross-component pair is never reached"
+        ],
+        "passed": 3,
+        "result": "pass",
+        "tests": 3
+      },
+      "degree": {
+        "failed": 0,
+        "names": [
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness vs a naive degree threshold: K4 plus a node x tied to two K4 members",
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness: a star; the centre's degree 5 would wrongly put it in a 5-core",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: bridges by hand: x joins two K4s; participation and cross-community degree"
+        ],
+        "passed": 3,
+        "result": "pass",
+        "tests": 3
+      },
+      "k-core": {
+        "failed": 0,
+        "names": [
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness vs a naive degree threshold: K4 plus a node x tied to two K4 members",
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness: K4",
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness: a path and an isolated node",
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness: a star; the centre's degree 5 would wrongly put it in a 5-core",
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness: triangle with a tail",
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: the k-core check rejects a wrong assignment"
+        ],
+        "passed": 6,
+        "result": "pass",
+        "tests": 6
+      },
+      "path": {
+        "failed": 0,
+        "names": [
+          "scholarchain.spark.phase6.GraphAlgorithmsSuite: coreness: a path and an isolated node",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: path-length estimate: mean, standard error, interpolated 90th percentile",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: shortest path: a cross-component pair is never reached",
+          "scholarchain.spark.phase6.Round3AlgorithmsSuite: shortest path: known length, equal-length alternatives resolved to the smallest predecessor"
+        ],
+        "passed": 4,
+        "result": "pass",
+        "tests": 4
+      }
+    },
+    "inputs": [
+      "sbt check on git archive HEAD (scratch, not committed)"
+    ],
+    "method": "keyword mapping of munit test names in the spark graph suites (k-core|coreness, bridge, communit, shortest|path, component, degree)",
+    "source": "sbt check on git archive HEAD (scratch, not committed)",
+    "spark_suite_tests": 26,
+    "tag": "computed offline",
+    "unmapped_tests": [
+      "scholarchain.spark.phase6.CoauthorGraphSuite: AUTHORED aggregates mentions per (researcher, canonical work) and quarantines missing nodes",
+      "scholarchain.spark.phase6.CoauthorGraphSuite: edge IDs and capped representative works match core",
+      "scholarchain.spark.phase6.CoauthorGraphSuite: pair order is canonical and duplicate source pairs of one canonical work aggregate to one row",
+      "scholarchain.spark.phase6.CoauthorGraphSuite: self-pairs created by identity resolution are dropped and counted; unmapped pairs are quarantined",
+      "scholarchain.spark.phase6.CoauthorGraphSuite: supporting-work rows list every work of every windowed edge",
+      "scholarchain.spark.phase6.CoauthorGraphSuite: window boundaries are inclusive, undated works are in no window, weights are joint counts",
+      "scholarchain.spark.phase6.GraphAlgorithmsSuite: an unconverged run is reported as such",
+      "scholarchain.spark.phase6.GraphAlgorithmsSuite: hIndex",
+      "scholarchain.spark.phase6.Round3AlgorithmsSuite: a possible-same pair used as an edge is detected as a hop that is not a coauthor edge",
+      "scholarchain.spark.phase6.Round3AlgorithmsSuite: iterations with repeated self-joins do not overflow Spark's size estimate"
+    ]
+  }
+}

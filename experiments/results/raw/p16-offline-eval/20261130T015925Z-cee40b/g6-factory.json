@@ -1,0 +1,295 @@
+{
+  "commits_by_phase_label": {
+    "by_label": {
+      "phase-00": 1,
+      "phase-01": 1,
+      "phase-02": 1,
+      "phase-03": 1,
+      "phase-04": 2,
+      "phase-04b": 2,
+      "phase-04c": 2,
+      "phase-05": 4,
+      "phase-06": 2,
+      "phase-07": 2,
+      "phase-08": 2,
+      "phase-09": 1,
+      "phase-10": 1,
+      "phase-11": 1,
+      "phase-12": 2,
+      "phase-13": 3,
+      "phase-14": 4,
+      "phase-15": 11,
+      "phase-16": 5
+    },
+    "commits": 48,
+    "note": "commit subjects only; the human makes every commit; labels can be wrong (the Phase 15 gate notes E commits labelled phase 16)"
+  },
+  "cut": {
+    "first_pass_acceptance": "CUT: the first review verdict cannot be found reliably by keyword (final verdicts precede round tables; '## Verdict' headings put the value on the next line)",
+    "refusal_counts": "CUT: quoted refusal strings are rare; most refusals are described in prose ('refused by the fence'), so exact-string counts would understate them",
+    "reviewer_findings_by_severity": "CUT: severity vocabularies differ by phase (MAJOR/MINOR, MAJOR-R1, high/medium/low/trivial, blocker/should-fix/nit) and rounds repeat labels"
+  },
+  "hand_check_sample": {
+    "hits_total": 67,
+    "sample": [
+      {
+        "file": "docs/agent-runs/phase-04/repair-01.md",
+        "kind": "repair_file",
+        "line": 1
+      },
+      {
+        "file": "docs/agent-runs/phase-05/phase-05-evidence/repair-01.md",
+        "kind": "repair_file",
+        "line": 1
+      },
+      {
+        "file": "docs/agent-runs/phase-05/phase-05-evidence/repair-09.md",
+        "kind": "repair_file",
+        "line": 1
+      },
+      {
+        "file": "docs/agent-runs/phase-05/phase-05-evidence/repair-10.md",
+        "kind": "repair_file",
+        "line": 1
+      },
+      {
+        "file": "docs/agent-runs/phase-08/storage-engineer-report.md",
+        "kind": "blocked_on",
+        "line": 1
+      },
+      {
+        "file": "docs/agent-runs/phase-11/code-reviewer-report.md",
+        "kind": "manual_actions",
+        "line": 23
+      },
+      {
+        "file": "docs/agent-runs/phase-11/rag-engineer-report.md",
+        "kind": "manual_actions",
+        "line": 59
+      },
+      {
+        "file": "docs/agent-runs/phase-13/final-report.md",
+        "kind": "manual_actions",
+        "line": 18
+      },
+      {
+        "file": "docs/agent-runs/phase-13/infra-engineer-repair-report.md",
+        "kind": "manual_actions",
+        "line": 27
+      },
+      {
+        "file": "docs/agent-runs/phase-14/fix-01-temperature/code-reviewer-report-round1-addendum.md",
+        "kind": "manual_actions",
+        "line": 11
+      }
+    ],
+    "seed": 1622,
+    "size": 10
+  },
+  "inputs": [
+    "docs/agent-runs/**"
+  ],
+  "label": "approximate",
+  "limits": [
+    "Approximate: self-reported text, keyword counting; a line quoted twice counts twice, a manual action phrased differently is missed.",
+    "Unrecoverable reports: several subagent reports were not recovered (Phase 15 open item 3: E-1, E-3, E-4, E-5, E-6 and several earlier ones), so counts are lower bounds.",
+    "Per-agent attribution uses the file name or the OWNER: line; files without either are 'unattributed'.",
+    "Only git-tracked files are read (git ls-files)."
+  ],
+  "method": "approximate keyword counting over git-tracked text files",
+  "per_agent": {
+    "build-engineer": {
+      "blocked_on": 0,
+      "files": 4,
+      "manual_actions": 3
+    },
+    "code-reviewer": {
+      "blocked_on": 0,
+      "files": 13,
+      "manual_actions": 12
+    },
+    "dataset-engineer": {
+      "blocked_on": 1,
+      "files": 1,
+      "manual_actions": 1
+    },
+    "deploy-engineer": {
+      "blocked_on": 0,
+      "files": 1,
+      "manual_actions": 1
+    },
+    "domain-engineer": {
+      "blocked_on": 0,
+      "files": 3,
+      "manual_actions": 3
+    },
+    "factory-engineer": {
+      "blocked_on": 0,
+      "files": 1,
+      "manual_actions": 1
+    },
+    "infra-engineer": {
+      "blocked_on": 1,
+      "files": 4,
+      "manual_actions": 2
+    },
+    "rag-engineer": {
+      "blocked_on": 1,
+      "files": 7,
+      "manual_actions": 5
+    },
+    "service-engineer": {
+      "blocked_on": 0,
+      "files": 2,
+      "manual_actions": 2
+    },
+    "spark-engineer": {
+      "blocked_on": 1,
+      "files": 10,
+      "manual_actions": 0
+    },
+    "storage-engineer": {
+      "blocked_on": 2,
+      "files": 5,
+      "manual_actions": 2
+    },
+    "test-engineer": {
+      "blocked_on": 0,
+      "files": 1,
+      "manual_actions": 1
+    },
+    "unattributed": {
+      "blocked_on": 2,
+      "files": 124,
+      "manual_actions": 8
+    }
+  },
+  "per_phase": {
+    "(root)": {
+      "blocked_on": 0,
+      "files": 1,
+      "manual_actions": 0,
+      "repair_files": 0
+    },
+    "phase-00": {
+      "blocked_on": 0,
+      "files": 3,
+      "manual_actions": 0,
+      "repair_files": 0
+    },
+    "phase-01": {
+      "blocked_on": 0,
+      "files": 4,
+      "manual_actions": 0,
+      "repair_files": 0
+    },
+    "phase-02": {
+      "blocked_on": 0,
+      "files": 4,
+      "manual_actions": 1,
+      "repair_files": 0
+    },
+    "phase-03": {
+      "blocked_on": 0,
+      "files": 11,
+      "manual_actions": 5,
+      "repair_files": 0
+    },
+    "phase-04": {
+      "blocked_on": 0,
+      "files": 11,
+      "manual_actions": 1,
+      "repair_files": 1
+    },
+    "phase-04b": {
+      "blocked_on": 1,
+      "files": 5,
+      "manual_actions": 1,
+      "repair_files": 0
+    },
+    "phase-04c": {
+      "blocked_on": 0,
+      "files": 12,
+      "manual_actions": 0,
+      "repair_files": 0
+    },
+    "phase-05": {
+      "blocked_on": 0,
+      "files": 27,
+      "manual_actions": 0,
+      "repair_files": 11
+    },
+    "phase-06": {
+      "blocked_on": 1,
+      "files": 14,
+      "manual_actions": 0,
+      "repair_files": 0
+    },
+    "phase-07": {
+      "blocked_on": 3,
+      "files": 9,
+      "manual_actions": 0,
+      "repair_files": 1
+    },
+    "phase-08": {
+      "blocked_on": 3,
+      "files": 9,
+      "manual_actions": 3,
+      "repair_files": 1
+    },
+    "phase-09": {
+      "blocked_on": 0,
+      "files": 10,
+      "manual_actions": 2,
+      "repair_files": 1
+    },
+    "phase-10": {
+      "blocked_on": 0,
+      "files": 9,
+      "manual_actions": 5,
+      "repair_files": 1
+    },
+    "phase-11": {
+      "blocked_on": 0,
+      "files": 15,
+      "manual_actions": 6,
+      "repair_files": 2
+    },
+    "phase-12": {
+      "blocked_on": 0,
+      "files": 9,
+      "manual_actions": 3,
+      "repair_files": 0
+    },
+    "phase-13": {
+      "blocked_on": 0,
+      "files": 9,
+      "manual_actions": 6,
+      "repair_files": 0
+    },
+    "phase-14": {
+      "blocked_on": 0,
+      "files": 10,
+      "manual_actions": 6,
+      "repair_files": 0
+    },
+    "phase-15": {
+      "blocked_on": 0,
+      "files": 4,
+      "manual_actions": 2,
+      "repair_files": 0
+    }
+  },
+  "schema": "scholarchain-p16-g6-factory.v2",
+  "substantial_human_rewrite": {
+    "human_gate_passages_mentioning_rewrite": [],
+    "tag": "not measurable now",
+    "why": "the human makes all commits, so authorship cannot separate agent text from human rewrites"
+  },
+  "tag": "computed offline",
+  "totals": {
+    "blocked_on": 8,
+    "manual_actions": 41,
+    "repair_files": 18
+  }
+}

@@ -1,0 +1,11 @@
+kind,file,line
+repair_file,docs/agent-runs/phase-04/repair-01.md,1
+repair_file,docs/agent-runs/phase-05/phase-05-evidence/repair-01.md,1
+repair_file,docs/agent-runs/phase-05/phase-05-evidence/repair-09.md,1
+repair_file,docs/agent-runs/phase-05/phase-05-evidence/repair-10.md,1
+blocked_on,docs/agent-runs/phase-08/storage-engineer-report.md,1
+manual_actions,docs/agent-runs/phase-11/code-reviewer-report.md,23
+manual_actions,docs/agent-runs/phase-11/rag-engineer-report.md,59
+manual_actions,docs/agent-runs/phase-13/final-report.md,18
+manual_actions,docs/agent-runs/phase-13/infra-engineer-repair-report.md,27
+manual_actions,docs/agent-runs/phase-14/fix-01-temperature/code-reviewer-report-round1-addendum.md,11

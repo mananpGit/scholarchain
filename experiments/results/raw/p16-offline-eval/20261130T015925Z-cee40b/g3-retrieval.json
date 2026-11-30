@@ -1,0 +1,1794 @@
+{
+  "benchmark": {
+    "schema": "scholarchain-retrieval-benchmark.v1",
+    "source": "experiments/retrieval-modes/benchmark-v1.json",
+    "status": "DRAFT - labels pending independent human review (course-spec.md:2136)",
+    "tag": "measured",
+    "version": "0.1.0-draft",
+    "where": "version, status"
+  },
+  "cross_check_summary_json": {
+    "checked": 24,
+    "mismatches": [],
+    "not_compared": 0
+  },
+  "excluded_runs": [
+    {
+      "run": "20261128T210849Z-cbd74e",
+      "why": "probe run; excluded from the headline by the manifest"
+    }
+  ],
+  "headline_runs": [
+    "20261128T211227Z-abd8b1",
+    "20261128T212103Z-0f868b"
+  ],
+  "inputs": [
+    {
+      "bytes": 60838,
+      "exists": true,
+      "path": "experiments/retrieval-modes/benchmark-v1.json",
+      "sha256": "79b0e72940e2fd87b6b96f0bb5f9013d3eb2f58c7a59198647dedc73b24fb963"
+    },
+    {
+      "bytes": 8801,
+      "exists": true,
+      "path": "experiments/results/derived/e-retrieval-modes-dev/20261128T211227Z-abd8b1/per-question.csv",
+      "sha256": "6b1fe42700fbd7a83eaefc110d865ac55aac0608bc447548682284e05ae67751"
+    },
+    {
+      "bytes": 21522,
+      "exists": true,
+      "path": "experiments/results/derived/e-retrieval-modes-dev/20261128T211227Z-abd8b1/summary.json",
+      "sha256": "e6b13e468c70e743697916dc9552632ffb690c315c7d14da5c7a218dd78ddeb4"
+    },
+    {
+      "bytes": 8801,
+      "exists": true,
+      "path": "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/per-question.csv",
+      "sha256": "6b1fe42700fbd7a83eaefc110d865ac55aac0608bc447548682284e05ae67751"
+    },
+    {
+      "bytes": 21517,
+      "exists": true,
+      "path": "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/summary.json",
+      "sha256": "0b60b724ee1e22838f8cb978789dc828e1bfb7a162f239c86b604e7f4a5c6735"
+    },
+    {
+      "bytes": 2502,
+      "exists": true,
+      "path": "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/reproduction-20261128T211227Z-abd8b1-20261128T212103Z-0f868b.json",
+      "sha256": "4b4e475a0042b3fe0716052bf841c2cd587a5a33bef76f8a01c87d4265cb4f07"
+    }
+  ],
+  "limits": [
+    "E limits: harness reciprocal-rank fusion, oracle graph seeds, circular collaborator labels, community index fell back to researcher-profile-v1."
+  ],
+  "limits_note": "graph_only on collaborator questions is a correctness check, not comparative evidence (labels are the graph's own neighbours).",
+  "limits_source": "docs/agent-runs/phase-15/human-gate.md (Open items, item 10)",
+  "opensearch": {
+    "tag": "not measurable now",
+    "why": "OpenSearch is optional and was not deployed; no OpenSearch retrieval mode was run"
+  },
+  "per_question_csv_byte_identical_across_runs": true,
+  "per_question_identity": {
+    "mrr": {
+      "identical": 62,
+      "question_mode_pairs": 62
+    },
+    "ndcg_at_10": {
+      "identical": 62,
+      "question_mode_pairs": 62
+    },
+    "only_in_run1": 0,
+    "only_in_run2": 0,
+    "precision_at_10": {
+      "identical": 62,
+      "question_mode_pairs": 62
+    },
+    "recall_at_10": {
+      "identical": 62,
+      "question_mode_pairs": 62
+    }
+  },
+  "per_question_note": "when the two per-question.csv files are byte-identical, every run-2 minus run-1 delta is 0 by construction; the summaries can still differ in latency and other fields",
+  "per_run": {
+    "20261128T211227Z-abd8b1": {
+      "by_group": {
+        "all": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.688406,
+                0.942029
+              ],
+              "mean": 0.82337,
+              "n": 23
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.532238,
+                0.754053
+              ],
+              "mean": 0.649792,
+              "n": 23
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.521429,
+                0.585714
+              ],
+              "mean": 0.55,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.465298,
+                0.707584
+              ],
+              "mean": 0.590998,
+              "n": 23
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 16
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.935909,
+                1.0
+              ],
+              "mean": 0.978636,
+              "n": 16
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.742857,
+                0.885714
+              ],
+              "mean": 0.814286,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.768235,
+                0.989583
+              ],
+              "mean": 0.884211,
+              "n": 16
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.1436,
+                0.43913
+              ],
+              "mean": 0.282563,
+              "n": 23
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.081483,
+                0.350575
+              ],
+              "mean": 0.206104,
+              "n": 23
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.035714,
+                0.128571
+              ],
+              "mean": 0.078571,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.10364,
+                0.370204
+              ],
+              "mean": 0.229848,
+              "n": 23
+            }
+          }
+        },
+        "collaborator": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.785714,
+                1.0
+              ],
+              "mean": 0.892857,
+              "n": 14
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.660589,
+                0.783622
+              ],
+              "mean": 0.72197,
+              "n": 14
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.521429,
+                0.585714
+              ],
+              "mean": 0.55,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.578949,
+                0.751814
+              ],
+              "mean": 0.669279,
+              "n": 14
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 14
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 14
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.742857,
+                0.885714
+              ],
+              "mean": 0.814286,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.874687,
+                1.0
+              ],
+              "mean": 0.954261,
+              "n": 14
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.060204,
+                0.235714
+              ],
+              "mean": 0.141752,
+              "n": 14
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.030405,
+                0.108397
+              ],
+              "mean": 0.067418,
+              "n": 14
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.035714,
+                0.128571
+              ],
+              "mean": 0.078571,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.043622,
+                0.187273
+              ],
+              "mean": 0.1072,
+              "n": 14
+            }
+          }
+        },
+        "non_collaborator": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.430556,
+                1.0
+              ],
+              "mean": 0.715278,
+              "n": 9
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.296985,
+                0.798672
+              ],
+              "mean": 0.537515,
+              "n": 9
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.225957,
+                0.747006
+              ],
+              "mean": 0.469228,
+              "n": 9
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.658181,
+                1.0
+              ],
+              "mean": 0.829091,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.352941,
+                0.434783
+              ],
+              "mean": 0.393862,
+              "n": 2
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.215278,
+                0.791667
+              ],
+              "mean": 0.501603,
+              "n": 9
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.148584,
+                0.726746
+              ],
+              "mean": 0.421837,
+              "n": 9
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.142857,
+                0.722222
+              ],
+              "mean": 0.420635,
+              "n": 9
+            }
+          }
+        },
+        "type:community": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.393758,
+                0.647336
+              ],
+              "mean": 0.520547,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.176471,
+                0.26087
+              ],
+              "mean": 0.21867,
+              "n": 2
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.658181,
+                1.0
+              ],
+              "mean": 0.829091,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.352941,
+                0.434783
+              ],
+              "mean": 0.393862,
+              "n": 2
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.0,
+                0.076923
+              ],
+              "mean": 0.038462,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "mean": 0.0,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "mean": 0.0,
+              "n": 2
+            }
+          }
+        },
+        "type:institution": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "ndcg_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            }
+          }
+        },
+        "type:topic": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.052083,
+                0.765625
+              ],
+              "mean": 0.359375,
+              "n": 4
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.0,
+                0.405537
+              ],
+              "mean": 0.199134,
+              "n": 4
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.0,
+                0.392857
+              ],
+              "mean": 0.196429,
+              "n": 4
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "ndcg_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.052083,
+                0.765625
+              ],
+              "mean": 0.359375,
+              "n": 4
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.0,
+                0.405537
+              ],
+              "mean": 0.199134,
+              "n": 4
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.0,
+                0.392857
+              ],
+              "mean": 0.196429,
+              "n": 4
+            }
+          }
+        }
+      },
+      "community_index": {
+        "chosen": "researcher-profile-v1",
+        "reason": "0 of 5 collaboration-community-v1 probe hits carry metadata.researcherId (5 carry a res:-shaped entityId, which is a community ID, not a member); fallback researcher-profile-v1"
+      },
+      "inputs": [
+        "experiments/results/derived/e-retrieval-modes-dev/20261128T211227Z-abd8b1/per-question.csv"
+      ],
+      "method": "mean over questions of the per-question metric; seeded bootstrap 95% CI resampling questions",
+      "outcome": "completed",
+      "questions": 23,
+      "rows": 62,
+      "tag": "computed offline"
+    },
+    "20261128T212103Z-0f868b": {
+      "by_group": {
+        "all": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.691123,
+                0.9375
+              ],
+              "mean": 0.82337,
+              "n": 23
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.538991,
+                0.752427
+              ],
+              "mean": 0.649792,
+              "n": 23
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.521429,
+                0.585714
+              ],
+              "mean": 0.55,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.46708,
+                0.711939
+              ],
+              "mean": 0.590998,
+              "n": 23
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 16
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.935909,
+                1.0
+              ],
+              "mean": 0.978636,
+              "n": 16
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.742857,
+                0.885714
+              ],
+              "mean": 0.814286,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.773117,
+                0.979167
+              ],
+              "mean": 0.884211,
+              "n": 16
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.146052,
+                0.440994
+              ],
+              "mean": 0.282563,
+              "n": 23
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.083906,
+                0.355575
+              ],
+              "mean": 0.206104,
+              "n": 23
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.035714,
+                0.128571
+              ],
+              "mean": 0.078571,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.105159,
+                0.378882
+              ],
+              "mean": 0.229848,
+              "n": 23
+            }
+          }
+        },
+        "collaborator": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.785714,
+                1.0
+              ],
+              "mean": 0.892857,
+              "n": 14
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.659777,
+                0.783051
+              ],
+              "mean": 0.72197,
+              "n": 14
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.521429,
+                0.585714
+              ],
+              "mean": 0.55,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.571631,
+                0.752693
+              ],
+              "mean": 0.669279,
+              "n": 14
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 14
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 14
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.742857,
+                0.885714
+              ],
+              "mean": 0.814286,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.874687,
+                1.0
+              ],
+              "mean": 0.954261,
+              "n": 14
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.058929,
+                0.237585
+              ],
+              "mean": 0.141752,
+              "n": 14
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.031144,
+                0.106841
+              ],
+              "mean": 0.067418,
+              "n": 14
+            },
+            "precision_at_10": {
+              "ci95": [
+                0.035714,
+                0.128571
+              ],
+              "mean": 0.078571,
+              "n": 14,
+              "note": "labels_complete rows only"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.044416,
+                0.184977
+              ],
+              "mean": 0.1072,
+              "n": 14
+            }
+          }
+        },
+        "non_collaborator": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.428241,
+                0.925926
+              ],
+              "mean": 0.715278,
+              "n": 9
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.288119,
+                0.783595
+              ],
+              "mean": 0.537515,
+              "n": 9
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.223197,
+                0.74183
+              ],
+              "mean": 0.469228,
+              "n": 9
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.658181,
+                1.0
+              ],
+              "mean": 0.829091,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.352941,
+                0.434783
+              ],
+              "mean": 0.393862,
+              "n": 2
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.211538,
+                0.794872
+              ],
+              "mean": 0.501603,
+              "n": 9
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.139536,
+                0.726746
+              ],
+              "mean": 0.421837,
+              "n": 9
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.142857,
+                0.722222
+              ],
+              "mean": 0.420635,
+              "n": 9
+            }
+          }
+        },
+        "type:community": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.393758,
+                0.647336
+              ],
+              "mean": 0.520547,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.176471,
+                0.26087
+              ],
+              "mean": 0.21867,
+              "n": 2
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.658181,
+                1.0
+              ],
+              "mean": 0.829091,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.352941,
+                0.434783
+              ],
+              "mean": 0.393862,
+              "n": 2
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.0,
+                0.076923
+              ],
+              "mean": 0.038462,
+              "n": 2
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "mean": 0.0,
+              "n": 2
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "mean": 0.0,
+              "n": 2
+            }
+          }
+        },
+        "type:institution": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "ndcg_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "mean": 1.0,
+              "n": 3
+            }
+          }
+        },
+        "type:topic": {
+          "fused_rrf": {
+            "mrr": {
+              "ci95": [
+                0.052083,
+                0.765625
+              ],
+              "mean": 0.359375,
+              "n": 4
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.0,
+                0.405537
+              ],
+              "mean": 0.199134,
+              "n": 4
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.0,
+                0.392857
+              ],
+              "mean": 0.196429,
+              "n": 4
+            }
+          },
+          "graph_only": {
+            "mrr": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "ndcg_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            }
+          },
+          "vector_only": {
+            "mrr": {
+              "ci95": [
+                0.052083,
+                0.765625
+              ],
+              "mean": 0.359375,
+              "n": 4
+            },
+            "ndcg_at_10": {
+              "ci95": [
+                0.0,
+                0.405537
+              ],
+              "mean": 0.199134,
+              "n": 4
+            },
+            "precision_at_10": {
+              "ci95": null,
+              "mean": null,
+              "n": 0,
+              "note": "labels_complete rows only",
+              "tag": "not measurable now",
+              "why": "no question in this group and mode has a value (precision: no labels_complete row)"
+            },
+            "recall_at_10": {
+              "ci95": [
+                0.0,
+                0.392857
+              ],
+              "mean": 0.196429,
+              "n": 4
+            }
+          }
+        }
+      },
+      "community_index": {
+        "chosen": "researcher-profile-v1",
+        "reason": "0 of 5 collaboration-community-v1 probe hits carry metadata.researcherId (5 carry a res:-shaped entityId, which is a community ID, not a member); fallback researcher-profile-v1"
+      },
+      "inputs": [
+        "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/per-question.csv"
+      ],
+      "method": "mean over questions of the per-question metric; seeded bootstrap 95% CI resampling questions",
+      "outcome": "completed",
+      "questions": 23,
+      "rows": 62,
+      "tag": "computed offline"
+    }
+  },
+  "reproduction_file": {
+    "comparisons": 9,
+    "source": "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/reproduction-20261128T211227Z-abd8b1-20261128T212103Z-0f868b.json",
+    "tag": "measured",
+    "verdict": "REPRODUCIBLE",
+    "where": "verdict"
+  },
+  "run2_minus_run1": {
+    "all": {
+      "fused_rrf": {
+        "mrr": {
+          "run1": 0.82337,
+          "run2": 0.82337,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.649792,
+          "run2": 0.649792,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": 0.55,
+          "run2": 0.55,
+          "run2_minus_run1": 0.0
+        },
+        "recall_at_10": {
+          "run1": 0.590998,
+          "run2": 0.590998,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "graph_only": {
+        "mrr": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.978636,
+          "run2": 0.978636,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": 0.814286,
+          "run2": 0.814286,
+          "run2_minus_run1": 0.0
+        },
+        "recall_at_10": {
+          "run1": 0.884211,
+          "run2": 0.884211,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "vector_only": {
+        "mrr": {
+          "run1": 0.282563,
+          "run2": 0.282563,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.206104,
+          "run2": 0.206104,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": 0.078571,
+          "run2": 0.078571,
+          "run2_minus_run1": 0.0
+        },
+        "recall_at_10": {
+          "run1": 0.229848,
+          "run2": 0.229848,
+          "run2_minus_run1": 0.0
+        }
+      }
+    },
+    "collaborator": {
+      "fused_rrf": {
+        "mrr": {
+          "run1": 0.892857,
+          "run2": 0.892857,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.72197,
+          "run2": 0.72197,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": 0.55,
+          "run2": 0.55,
+          "run2_minus_run1": 0.0
+        },
+        "recall_at_10": {
+          "run1": 0.669279,
+          "run2": 0.669279,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "graph_only": {
+        "mrr": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": 0.814286,
+          "run2": 0.814286,
+          "run2_minus_run1": 0.0
+        },
+        "recall_at_10": {
+          "run1": 0.954261,
+          "run2": 0.954261,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "vector_only": {
+        "mrr": {
+          "run1": 0.141752,
+          "run2": 0.141752,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.067418,
+          "run2": 0.067418,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": 0.078571,
+          "run2": 0.078571,
+          "run2_minus_run1": 0.0
+        },
+        "recall_at_10": {
+          "run1": 0.1072,
+          "run2": 0.1072,
+          "run2_minus_run1": 0.0
+        }
+      }
+    },
+    "non_collaborator": {
+      "fused_rrf": {
+        "mrr": {
+          "run1": 0.715278,
+          "run2": 0.715278,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.537515,
+          "run2": 0.537515,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.469228,
+          "run2": 0.469228,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "graph_only": {
+        "mrr": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.829091,
+          "run2": 0.829091,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.393862,
+          "run2": 0.393862,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "vector_only": {
+        "mrr": {
+          "run1": 0.501603,
+          "run2": 0.501603,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.421837,
+          "run2": 0.421837,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.420635,
+          "run2": 0.420635,
+          "run2_minus_run1": 0.0
+        }
+      }
+    },
+    "type:community": {
+      "fused_rrf": {
+        "mrr": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.520547,
+          "run2": 0.520547,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.21867,
+          "run2": 0.21867,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "graph_only": {
+        "mrr": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.829091,
+          "run2": 0.829091,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.393862,
+          "run2": 0.393862,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "vector_only": {
+        "mrr": {
+          "run1": 0.038462,
+          "run2": 0.038462,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.0,
+          "run2": 0.0,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.0,
+          "run2": 0.0,
+          "run2_minus_run1": 0.0
+        }
+      }
+    },
+    "type:institution": {
+      "fused_rrf": {
+        "mrr": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "graph_only": {
+        "mrr": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "ndcg_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        }
+      },
+      "vector_only": {
+        "mrr": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 1.0,
+          "run2": 1.0,
+          "run2_minus_run1": 0.0
+        }
+      }
+    },
+    "type:topic": {
+      "fused_rrf": {
+        "mrr": {
+          "run1": 0.359375,
+          "run2": 0.359375,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.199134,
+          "run2": 0.199134,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.196429,
+          "run2": 0.196429,
+          "run2_minus_run1": 0.0
+        }
+      },
+      "graph_only": {
+        "mrr": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "ndcg_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        }
+      },
+      "vector_only": {
+        "mrr": {
+          "run1": 0.359375,
+          "run2": 0.359375,
+          "run2_minus_run1": 0.0
+        },
+        "ndcg_at_10": {
+          "run1": 0.199134,
+          "run2": 0.199134,
+          "run2_minus_run1": 0.0
+        },
+        "precision_at_10": {
+          "run1": null,
+          "run2": null,
+          "run2_minus_run1": null
+        },
+        "recall_at_10": {
+          "run1": 0.196429,
+          "run2": 0.196429,
+          "run2_minus_run1": 0.0
+        }
+      }
+    }
+  },
+  "schema": "scholarchain-p16-g3-retrieval.v1"
+}

@@ -1,0 +1,16 @@
+{
+  "group_seconds": {
+    "g1": 0.01,
+    "g2": 0.569,
+    "g3": 0.549,
+    "g4": 0.177,
+    "g5": 0.105,
+    "g6": 0.136,
+    "g7": 0.001
+  },
+  "note": "excluded from the determinism comparison",
+  "python": "3.13.5",
+  "schema": "scholarchain-p16-run-meta.v1",
+  "started_unix": 1796004243.858,
+  "wall_seconds": 1.575
+}

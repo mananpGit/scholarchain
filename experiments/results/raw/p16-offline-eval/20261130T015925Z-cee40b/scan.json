@@ -1,0 +1,45 @@
+{
+  "a": {
+    "clean": true,
+    "extra_literals_supplied": 1,
+    "files_scanned": 12,
+    "findings": 0,
+    "rules": [
+      "account-in-name",
+      "arn",
+      "aws-account-id",
+      "aws-host",
+      "bucket-like",
+      "extra-literal",
+      "home-path",
+      "ipv4",
+      "private-host",
+      "repo-path",
+      "s3-uri",
+      "user-literal"
+    ],
+    "schema": "scholarchain-p16-scan.v1"
+  },
+  "b": {
+    "clean": true,
+    "extra_literals_supplied": 1,
+    "files_scanned": 12,
+    "findings": 0,
+    "rules": [
+      "account-in-name",
+      "arn",
+      "aws-account-id",
+      "aws-host",
+      "bucket-like",
+      "extra-literal",
+      "home-path",
+      "ipv4",
+      "private-host",
+      "repo-path",
+      "s3-uri",
+      "user-literal"
+    ],
+    "schema": "scholarchain-p16-scan.v1"
+  },
+  "literal_source": "bucket hosts from <prep-dir> (count only)"
+}
