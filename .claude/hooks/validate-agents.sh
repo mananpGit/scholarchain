@@ -425,6 +425,7 @@ load-tests/k6/example.js=experiment-engineer
 README.md=documentation-engineer
 docs/architecture.md=documentation-engineer
 docs/report/final-report.md=documentation-engineer
+reports/final-report.md=documentation-engineer
 docs/diagrams/pipeline.mmd=documentation-engineer
 docs/demo/demo-script.md=documentation-engineer
 docs/incidents/example.md=incident-responder
@@ -1246,6 +1247,8 @@ write_probe deny "$H" Write modules/hadoop/.git/config
 write_probe deny "$H" Write modules/hadoop/.GIT/hooks/x
 write_probe deny "$H" Write modules/core/x.scala
 write_probe allow documentation-engineer Write docs/guide.md
+write_probe allow documentation-engineer Write reports/final-report.md
+write_probe deny experiment-engineer Write reports/final-report.md
 write_probe allow experiment-engineer Write experiments/results/raw/new-probe.json
 write_probe allow "$H" Write modules/hadoop/x.scala
 ok "write probes evaluated: $NWRITE"

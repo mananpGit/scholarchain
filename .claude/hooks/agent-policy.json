@@ -121,7 +121,7 @@
       "bash_allow": ["sbt", "experiments/", "load-tests/", "python3 experiments/", "python3 -I experiments/", "python3 load-tests/", "python3 -I load-tests/", "k6 run", "k6 inspect"]
     },
     "documentation-engineer": {
-      "write_allow": ["README.md", "docs/*"],
+      "write_allow": ["README.md", "docs/*", "reports/*"],
       "write_deny": ["docs/agents.md", "docs/agent-runs/*", "docs/incidents/*"],
       "bash_allow": ["sbt", "lychee", "markdown-link-check", "mmdc"]
     },

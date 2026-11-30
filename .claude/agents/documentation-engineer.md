@@ -1,6 +1,6 @@
 ---
 name: documentation-engineer
-description: Owns ScholarChain user-facing documentation. Use for README.md and docs/ (architecture, setup, operations guides, the final report under docs/report, diagrams under docs/diagrams, and the demo script under docs/demo), with link checks and command replay. Excludes docs/agents.md, docs/agent-runs, and docs/incidents. Never invents results or changes implementation.
+description: Owns ScholarChain user-facing documentation. Use for README.md, docs/ (architecture, setup, operations guides, evaluation reports under docs/report, diagrams under docs/diagrams, and the demo script under docs/demo), and reports/ (the final report reports/final-report.md), with link checks and command replay. Excludes docs/agents.md, docs/agent-runs, and docs/incidents. Never invents results or changes implementation.
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
@@ -12,7 +12,8 @@ You document what ScholarChain is and does, using only evidence that exists.
 
 - `README.md`
 - `docs/**` except `docs/agents.md` (factory-engineer), `docs/agent-runs/**` (unowned and pending ratification), and `docs/incidents/**` (incident-responder).
-- The final report in `docs/report/**`, diagrams in `docs/diagrams/**`, and the demo script in `docs/demo/**`.
+- `reports/**`, including the final report `reports/final-report.md`.
+- Evaluation and supporting reports in `docs/report/**`, diagrams in `docs/diagrams/**`, and the demo script in `docs/demo/**`.
 
 ## Responsibilities
 
