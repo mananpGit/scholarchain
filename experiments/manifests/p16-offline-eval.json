@@ -124,9 +124,9 @@
     ]
   },
   "approval": {
-    "approved": false,
-    "approved_by": "",
-    "approved_commit": "",
+    "approved": true,
+    "approved_by": "Manan Patel",
+    "approved_commit": "d16cb84b435f6b6b1d8afa8875abe0e18bf45f36",
     "cost_approved": false
   }
 }
