@@ -1,0 +1,33 @@
+{
+  "counters": {
+    "written.edges/authored.csv": 4,
+    "written.edges/coauthored_with.csv": 3,
+    "written.nodes/researcher.csv": 4,
+    "written.nodes/work.csv": 4
+  },
+  "exportRoot": "s3://fixture-example/should-never-be-copied",
+  "exportRunId": "run:00000000000000000000000000000000",
+  "files": [
+    {
+      "path": "nodes/researcher.csv",
+      "rows": 4,
+      "sha256": "sha256:62de114662dd58a502532c52b49364a15862d682b82199077e9e28874933f1d4"
+    },
+    {
+      "path": "nodes/work.csv",
+      "rows": 4,
+      "sha256": "sha256:fc68e44608fadd29fd264eb69f1a91c4a30bcd1f5196615945039e7ff02e9164"
+    },
+    {
+      "path": "edges/authored.csv",
+      "rows": 4,
+      "sha256": "sha256:b2443c8c0d14a79673a099bd6d22d3f59be933ccd4830e163ab018bb7336c8b0"
+    },
+    {
+      "path": "edges/coauthored_with.csv",
+      "rows": 3,
+      "sha256": "sha256:1adbd26515dcc7d988be38d6a575522cda22fb5994763beab2ceb2100e7c691f"
+    }
+  ],
+  "rejectedRecordCount": 0
+}

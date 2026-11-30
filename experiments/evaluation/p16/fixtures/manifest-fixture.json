@@ -1,0 +1,51 @@
+{
+  "id": "p16-offline-eval",
+  "parameters": {
+    "g1_evidence_dir": "experiments/evaluation/p16/fixtures/phase05",
+    "g2_sample_edges": 3,
+    "g2_sample_nodes": 3,
+    "g3_benchmark": "experiments/evaluation/p16/fixtures/repo/benchmark.json",
+    "g3_derived_root": "experiments/evaluation/p16/fixtures/repo/derived/e-retrieval-modes-dev",
+    "g3_excluded_runs": [
+      "20261128T210849Z-cbd74e"
+    ],
+    "g3_headline_runs": [
+      "20261128T211227Z-abd8b1",
+      "20261128T212103Z-0f868b"
+    ],
+    "g4_raw_root": "experiments/evaluation/p16/fixtures/repo/rawruns/d1-query-load-1task-dev",
+    "g4_runs": [
+      "20261126T135950Z-749c1c",
+      "20261126T141634Z-da4249"
+    ],
+    "g5_derived_root": "derived",
+    "g5_raw_root": "rawruns",
+    "g5_repo_root": "experiments/evaluation/p16/fixtures/repo",
+    "g5_sets": {
+      "D1": {
+        "experiment": "d1-query-load-1task-dev",
+        "runs": [
+          "20261126T135950Z-749c1c",
+          "20261126T141634Z-da4249"
+        ]
+      }
+    },
+    "g6_git": false,
+    "g6_hand_check_sample": 3,
+    "g6_runs_root": "experiments/evaluation/p16/fixtures/repo/docs/agent-runs",
+    "group_seed_offsets": {
+      "g1": 1,
+      "g2": 2,
+      "g3": 3,
+      "g4": 4,
+      "g5": 5,
+      "g6": 6,
+      "g7": 7,
+      "rating": 40
+    },
+    "prep_dir": "experiments/evaluation/p16/fixtures/prep",
+    "rating_sheet_items": 3
+  },
+  "schema": "scholarchain-experiment-manifest.v1",
+  "seed": 7
+}

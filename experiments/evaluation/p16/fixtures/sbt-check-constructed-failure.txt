@@ -1,0 +1,2 @@
+Test run scholarchain.spark.phase6.Round3AlgorithmsSuite started
+Test run scholarchain.spark.phase6.Round3AlgorithmsSuite finished: 1 failed, 0 ignored, 3 total 0.2s

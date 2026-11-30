@@ -1,0 +1,5 @@
+{"e2e_ms_from_admit": 1000.0, "final": "answered", "level": 1, "question_index": 0, "req": "L1-V0-1"}
+{"e2e_ms_from_admit": 2000.0, "final": "answered", "level": 1, "question_index": 0, "req": "L1-V0-2"}
+{"e2e_ms_from_admit": 3000.0, "final": "answered", "level": 4, "question_index": 0, "req": "L4-V0-1"}
+{"e2e_ms_from_admit": 4000.0, "final": "answered", "level": 4, "question_index": 0, "req": "L4-V1-1"}
+{"req": "L4-V2-1", "level": 4, "final": "abandoned_throttled", "question_index": 0, "e2e_ms_from_admit": null}

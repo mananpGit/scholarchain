@@ -1,0 +1,34 @@
+Test run [36mscholarchain.core.MatchDecisionSuite[0m started
+[32mscholarchain.core.MatchDecisionSuite[0m: finished [90m0.065s[0m
+Test run [36mscholarchain.core.MatchDecisionSuite[0m finished: 0 failed, 0 ignored, 17 total [90m0.07s[0m
+Test run [36mscholarchain.core.CoauthorEdgeSuite[0m started
+[32mscholarchain.core.CoauthorEdgeSuite[0m: finished [90m0.036s[0m
+Test run [36mscholarchain.core.CoauthorEdgeSuite[0m finished: 0 failed, 0 ignored, 22 total [90m0.036s[0m
+Test run [36mscholarchain.core.ResearcherMetricsSuite[0m started
+[32mscholarchain.core.ResearcherMetricsSuite[0m: finished [90m0.032s[0m
+Test run [36mscholarchain.core.ResearcherMetricsSuite[0m finished: 0 failed, 0 ignored, 16 total [90m0.032s[0m
+Test run [36mscholarchain.core.WireContractSuite[0m started
+[32mscholarchain.core.WireContractSuite[0m: finished [90m0.047s[0m
+Test run [36mscholarchain.core.WireContractSuite[0m finished: 0 failed, 0 ignored, 81 total [90m0.047s[0m
+Test run [36mscholarchain.core.ValidationSuite[0m started
+[32mscholarchain.core.ValidationSuite[0m: finished [90m0.028s[0m
+Test run [36mscholarchain.core.ValidationSuite[0m finished: 0 failed, 0 ignored, 46 total [90m0.028s[0m
+Test run [36mscholarchain.core.StableIdSuite[0m started
+Test run [36mscholarchain.er.ExactIdResolutionSuite[0m started
+[32mscholarchain.er.ExactIdResolutionSuite[0m: finished [90m0.016s[0m
+Test run [36mscholarchain.er.ExactIdResolutionSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.016s[0m
+Test run [36mscholarchain.er.PolicyConfigSuite[0m started
+[32mscholarchain.er.PolicyConfigSuite[0m: finished [90m0.007s[0m
+Test run [36mscholarchain.er.PolicyConfigSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.007s[0m
+Test run [36mscholarchain.er.StringSimilaritySuite[0m started
+[32mscholarchain.er.StringSimilaritySuite[0m: finished [90m0.002s[0m
+Test run [36mscholarchain.er.StringSimilaritySuite[0m finished: 0 failed, 0 ignored, 3 total [90m0.002s[0m
+Test run [36mscholarchain.er.FeatureExtractorSuite[0m started
+[32mscholarchain.er.FeatureExtractorSuite[0m: finished [90m0.009s[0m
+Test run [36mscholarchain.er.FeatureExtractorSuite[0m finished: 0 failed, 0 ignored, 21 total [90m0.009s[0m
+Test run [36mscholarchain.er.ConstrainedClusteringSuite[0m started
+[32mscholarchain.er.ConstrainedClusteringSuite[0m: finished [90m0.004s[0m
+Test run [36mscholarchain.er.ConstrainedClusteringSuite[0m finished: 0 failed, 0 ignored, 8 total [90m0.004s[0m
+Test run [36mscholarchain.er.EvaluationSuite[0m started
+[32mscholarchain.er.EvaluationSuite[0m: finished [90m0.072s[0m
+Test run [36mscholarchain.er.EvaluationSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.072s[0m

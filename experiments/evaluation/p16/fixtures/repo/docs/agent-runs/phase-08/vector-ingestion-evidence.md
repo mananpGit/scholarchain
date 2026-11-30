@@ -1,0 +1,2 @@
+- elapsedSeconds 36.89, documentsPerSecond 5.42.
+- Dry run, LOCAL/FIXTURE: elapsedSeconds 2.88

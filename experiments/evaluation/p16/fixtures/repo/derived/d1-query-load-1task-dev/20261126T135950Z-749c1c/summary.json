@@ -1,0 +1,23 @@
+{
+  "cluster_note": "j-FIXTURE strings are never harvested",
+  "cost_estimate": {
+    "prices_used": {
+      "nat_usd_per_hour": 0.045
+    },
+    "total_usd": 0.25
+  },
+  "levels": {
+    "1": {
+      "admitted_rps": 0.1,
+      "error_rate": 0.0,
+      "latency_from_admit_ms": {
+        "p50": 1000.0,
+        "p95": 2000.0
+      }
+    },
+    "4": {
+      "admitted_rps": 0.4,
+      "error_rate": 0.0
+    }
+  }
+}

@@ -1,0 +1,5 @@
+:ID,:LABEL,displayName:String,maximumTeamWorksUri:String,metricsWindowStart:Int,metricsWindowEnd:Int,publicationCount:Long,distinctCoauthorCount:Long,sourceRunId:String
+"res:91e7e433e34c3b8843334c1467001cb7","RESEARCHER","Person 1","s3://fixture-example/team#researcherId=res:91e7e433e34c3b8843334c1467001cb7",1000,2027,3,5,"run:00000000000000000000000000000000"
+"res:3528579414912ea7816656ea7b96b29e","RESEARCHER","Person 2","s3://fixture-example/team#researcherId=res:3528579414912ea7816656ea7b96b29e",1000,2027,3,6,"run:00000000000000000000000000000000"
+"res:9c000ba84bc291ae7fd19d68e192be11","RESEARCHER","Person 3","s3://fixture-example/team#researcherId=res:9c000ba84bc291ae7fd19d68e192be11",1000,2027,3,7,"run:00000000000000000000000000000000"
+"res:dd65bc62be67e90c8e43a891e7a08c51","RESEARCHER","Person 4","s3://fixture-example/team#researcherId=res:dd65bc62be67e90c8e43a891e7a08c51",1000,2027,3,8,"run:00000000000000000000000000000000"

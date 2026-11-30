@@ -1,0 +1,12 @@
+row_id	stratum	resolution_kind	match_path	outcome	left_record_id	right_record_id
+rq-01	s-exact-id	researcher-identity	exact-id	ACCEPTED	mnt:lrq-01	mnt:rrq-01
+rq-02	s-exact-id	researcher-identity	exact-id	REJECTED	mnt:lrq-02	mnt:rrq-02
+rq-03	s-probabilistic	researcher-identity	probabilistic	ACCEPTED	mnt:lrq-03	mnt:rrq-03
+rq-04	s-probabilistic	researcher-identity	probabilistic	ACCEPTED	mnt:lrq-04	mnt:rrq-04
+rq-05	s-probabilistic	researcher-identity	probabilistic	UNRESOLVED	mnt:lrq-05	mnt:rrq-05
+rq-06	s-exact-id	researcher-identity	exact-id	CONFLICT	mnt:lrq-06	mnt:rrq-06
+rq-07	s-probabilistic	researcher-identity	probabilistic	REJECTED	mnt:lrq-07	mnt:rrq-07
+rq-08	s-deterministic-bibliographic	researcher-identity	deterministic-bibliographic	REJECTED	mnt:lrq-08	mnt:rrq-08
+rq-09	s-probabilistic	researcher-identity	probabilistic	ACCEPTED	mnt:lrq-09	mnt:rrq-09
+rq-10	s-deterministic-bibliographic	work	deterministic-bibliographic	ACCEPTED	mnt:lrq-10	mnt:rrq-10
+rq-11	s-exact-id	work	exact-id	REJECTED	mnt:lrq-11	mnt:rrq-11

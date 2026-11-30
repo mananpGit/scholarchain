@@ -1,0 +1,60 @@
+{
+  "heldOutResults": {
+    "researcher-identity": {
+      "overall": {
+        "unweighted": {
+          "confusion": {
+            "different": {
+              "ACCEPTED": 1,
+              "CONFLICT": 1,
+              "REJECTED": 1,
+              "UNRESOLVED": 0
+            },
+            "same": {
+              "ACCEPTED": 2,
+              "CONFLICT": 0,
+              "REJECTED": 1,
+              "UNRESOLVED": 1
+            }
+          },
+          "coverage": 0.7142857142857143,
+          "decidedRecall": 0.6666666666666666,
+          "f1": 0.5714285714285714,
+          "labelled": 7,
+          "precision": 0.6666666666666666,
+          "recall": 0.5
+        }
+      }
+    },
+    "work": {
+      "overall": {
+        "unweighted": {
+          "confusion": {
+            "different": {
+              "ACCEPTED": 0,
+              "CONFLICT": 0,
+              "REJECTED": 1,
+              "UNRESOLVED": 0
+            },
+            "same": {
+              "ACCEPTED": 1,
+              "CONFLICT": 0,
+              "REJECTED": 0,
+              "UNRESOLVED": 0
+            }
+          },
+          "coverage": 1,
+          "decidedRecall": 1,
+          "f1": 1,
+          "labelled": 2,
+          "precision": 0.5,
+          "recall": 1
+        }
+      }
+    }
+  },
+  "splits": {
+    "calibration": 1,
+    "held-out": 10
+  }
+}

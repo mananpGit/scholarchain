@@ -1,0 +1,12 @@
+row_id	split	resolution_kind	left_record_id	right_record_id	label	label_notes
+rq-01	held-out	researcher-identity	mnt:lrq-01	mnt:rrq-01	same	
+rq-02	held-out	researcher-identity	mnt:lrq-02	mnt:rrq-02	different	
+rq-03	held-out	researcher-identity	mnt:lrq-03	mnt:rrq-03	same	
+rq-04	held-out	researcher-identity	mnt:lrq-04	mnt:rrq-04	different	
+rq-05	held-out	researcher-identity	mnt:lrq-05	mnt:rrq-05	same	
+rq-06	held-out	researcher-identity	mnt:lrq-06	mnt:rrq-06	different	
+rq-07	held-out	researcher-identity	mnt:lrq-07	mnt:rrq-07	unsure	
+rq-08	held-out	researcher-identity	mnt:lrq-08	mnt:rrq-08	same	
+rq-09	calibration	researcher-identity	mnt:lrq-09	mnt:rrq-09	different	
+rq-10	held-out	work	mnt:lrq-10	mnt:rrq-10	same	
+rq-11	held-out	work	mnt:lrq-11	mnt:rrq-11	different	

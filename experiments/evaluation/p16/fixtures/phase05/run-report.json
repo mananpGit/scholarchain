@@ -1,0 +1,57 @@
+{
+  "decisionsByKindPathOutcome": {
+    "researcher-identity": {
+      "deterministic-bibliographic": {
+        "ACCEPTED": 4,
+        "CONFLICT": 0,
+        "REJECTED": 1,
+        "UNRESOLVED": 0
+      },
+      "exact-id": {
+        "ACCEPTED": 5,
+        "CONFLICT": 2,
+        "REJECTED": 3,
+        "UNRESOLVED": 0
+      },
+      "llm-adjudicated": {
+        "ACCEPTED": 0,
+        "CONFLICT": 0,
+        "REJECTED": 0,
+        "UNRESOLVED": 1
+      },
+      "probabilistic": {
+        "ACCEPTED": 1,
+        "CONFLICT": 0,
+        "REJECTED": 10,
+        "UNRESOLVED": 4
+      }
+    },
+    "work": {
+      "deterministic-bibliographic": {
+        "ACCEPTED": 2,
+        "CONFLICT": 0,
+        "REJECTED": 0,
+        "UNRESOLVED": 0
+      },
+      "exact-id": {
+        "ACCEPTED": 1,
+        "CONFLICT": 0,
+        "REJECTED": 6,
+        "UNRESOLVED": 0
+      },
+      "llm-adjudicated": {
+        "ACCEPTED": 0,
+        "CONFLICT": 0,
+        "REJECTED": 0,
+        "UNRESOLVED": 0
+      },
+      "probabilistic": {
+        "ACCEPTED": 0,
+        "CONFLICT": 0,
+        "REJECTED": 0,
+        "UNRESOLVED": 0
+      }
+    }
+  },
+  "unresolvedRate": 0.125
+}

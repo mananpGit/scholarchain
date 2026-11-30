@@ -1,0 +1,132 @@
+{
+  "schema": "scholarchain-experiment-manifest.v1",
+  "id": "p16-offline-eval",
+  "hypothesis": "The Phase 16 evaluation groups 1-7 can be computed offline, deterministically, from evidence already frozen in the repository (Phase 5 review queue, published E, D1, D2, F, A, B version 1 and H runs, docs/agent-runs) plus one read-only input held outside the repo (<prep-dir> = ~/scholarchain-data/neptune-prep-20261119/), with every metric tagged measured, computed offline, or not measurable now, and with no identifier (account ID, bucket, host) in any output. Two stage runs over the same inputs give byte-identical result files (run-meta.json excluded). Recomputed entity-resolution metrics are expected to match evaluation-report.json; any mismatch is reported, not reconciled. Any result, including a negative or null one, is reported as found.",
+  "git_commit_under_test": "f3d028a0d98abfaccd709f35f66848407e56ce10",
+  "git_commit_note": "HEAD when this manifest was written. The evaluation scripts under experiments/evaluation/p16/ are not in that commit; they are committed by the human after review, and the run records the HEAD it ran at in index.json (git_head) and the analysis code in the derived provenance.json.",
+  "dataset_manifest_version": "2026-11-06.2",
+  "environment": "local",
+  "region": "",
+  "command": [
+    "experiments/evaluation/p16/run.py",
+    "all",
+    "--manifest",
+    "experiments/manifests/p16-offline-eval.json",
+    "--run-id",
+    "RUN_ID_SET_AT_RUN_TIME",
+    "--scratch",
+    "SCRATCH_DIR_OUTSIDE_REPO",
+    "--sbt-summary",
+    "SCRATCH_DIR_OUTSIDE_REPO/sbt-summary.json",
+    "--regen",
+    "SCRATCH_DIR_OUTSIDE_REPO/regen.json"
+  ],
+  "command_note": "The run step executes the commands in run_steps in order; the last one is this command with the run ID and scratch directory filled in, and it is human-run (see run_steps_who). The scratch directory is outside the repository. Known limit: none for the E run IDs; g7_repro.py regen reads them from parameters.g3_headline_runs.",
+  "parameters": {
+    "mode": "local",
+    "network": "none",
+    "prep_dir": "~/scholarchain-data/neptune-prep-20261119/",
+    "prep_dir_access": "read-only; only nodes/*.csv, edges/*.csv, provenance/*.jsonl, rejected/*, load-report.json; labelled 'input held outside the repo' in every output",
+    "prep_dir_checksums": "verified at run time: sha256 of each CSV against load-report.json files[] (booleans emitted; the report's values are not copied)",
+    "g1_evidence_dir": "docs/agent-runs/phase-05/phase-05-evidence",
+    "g2_sample_nodes": 30,
+    "g2_sample_edges": 30,
+    "g3_derived_root": "experiments/results/derived/e-retrieval-modes-dev",
+    "g3_benchmark": "experiments/retrieval-modes/benchmark-v1.json",
+    "g3_headline_runs": ["20261128T211227Z-abd8b1", "20261128T212103Z-0f868b"],
+    "g3_excluded_runs": ["20261128T210849Z-cbd74e"],
+    "g4_raw_root": "experiments/results/raw/d1-query-load-1task-dev",
+    "g4_runs": ["20261126T135950Z-749c1c", "20261126T141634Z-da4249"],
+    "g5_derived_root": "experiments/results/derived",
+    "g5_raw_root": "experiments/results/raw",
+    "g5_sets": {
+      "D1": {"experiment": "d1-query-load-1task-dev", "runs": ["20261126T135950Z-749c1c", "20261126T141634Z-da4249"]},
+      "D2": {"experiment": "d2-scaling-observation-dev", "runs": ["20261126T152945Z-43d081", "20261126T164855Z-0c9747"]},
+      "F": {"experiment": "f-task-recovery-dev", "runs": ["20261126T143417Z-5e4f7b", "20261126T150123Z-04700a"]},
+      "A": {"experiment": "a-emr-spark-min-capacity-dev", "runs": ["20261125T133705Z-9a3987", "20261125T154432Z-5ba77d", "20261125T225339Z-d2d87a-rr1"]},
+      "B_v1": {"experiment": "b-emr-spark-scaleout-dev", "runs": ["20261125T221413Z-8fc3d7"]},
+      "H": {"experiment": "h-hadoop-local-export", "runs": ["20261125T140351Z-e8e736"]}
+    },
+    "prep_pinning": "HMAC-SHA256 of each prep file under the data-root redaction key (experiments/collectors/redact.py load_key and hmac_file); the key file is named by SCHOLARCHAIN_REDACTION_KEY_FILE at run time, is never printed or written, and no key-backup file is opened; the run refuses to freeze without it",
+    "scan_literals": "the bucket host of every s3:// value in <prep-dir>/load-report.json and provenance/*.jsonl, collected in memory and passed to scan_outputs.py; never printed or written; the run refuses to freeze if the set is empty",
+    "e_per_question_note": "the two E headline runs have byte-identical per-question.csv files (sha256 6b1fe427... for both, see inputs), so every per-question run-2 minus run-1 delta is 0 by construction",
+    "rating_sheet_items": 20,
+    "g6_hand_check_sample": 10,
+    "bootstrap_replicates": 2000,
+    "group_seed_offsets": {"g1": 1, "g2": 2, "g3": 3, "g4": 4, "g5": 5, "g6": 6, "g7": 7, "rating": 40},
+    "groups": ["g1", "g2", "g3", "g4", "g5", "g6", "g7"],
+    "never_read": "~/scholarchain-data/experiments/b-emr-spark-scaleout-dev/, any originals/ folder, any *.tfvars*, key-backup, demo-*.json, anything credential-like under ~/scholarchain-data/",
+    "b_version_2": "cited only as quoted in docs/agent-runs/phase-15/human-gate.md, as evidence held outside the repo",
+    "live_answer_window": "not run: cost cap (estimate: about 2-3 h of stack time, roughly 3-6 USD AWS and under 1 USD Anthropic, about 4-5 h human effort, scaled from Phase 15 billing)"
+  },
+  "inputs": [
+    {"path": "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-labeled.tsv", "sha256": "ec278e75cebf3564a9d4183d385acd8f8d5d5de7ec441d9c79722349a1a35e44"},
+    {"path": "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-decisions.tsv", "sha256": "efbca51e87dc51cc10501a595f338d5eeb51328a58e575eb911fc68dfd4248fe"},
+    {"path": "docs/agent-runs/phase-05/phase-05-evidence/review-queue-v1-strata.tsv", "sha256": "1621930846b39b30e0a7e4827af73db624e55d29d868f67f56e7edebcf963773"},
+    {"path": "docs/agent-runs/phase-05/phase-05-evidence/evaluation-report.json", "sha256": "e6d465da0193169af9f1e6bbff95301936cbedd1e4d8bf73f54a27961b446a67"},
+    {"path": "docs/agent-runs/phase-05/phase-05-evidence/run-report.json", "sha256": "1248f3b27ebe5238482b149d0539dac237ed31182c6b674aeb6a7c7e303e7ac5"},
+    {"path": "docs/agent-runs/phase-05/phase-05-evidence/match-path-metrics.tsv", "sha256": "67a19a0a8b54138806d5d0a6429767050e4e0eb41cda84b0d0629b29ab0421fe"},
+    {"path": "docs/agent-runs/phase-05/phase-05-evidence/blocking-recall.tsv", "sha256": "fcb52fe14321e35e0d7177a0f67f1d9aba51210173f29b69b9ef3931665472f0"},
+    {"path": "experiments/results/derived/e-retrieval-modes-dev/20261128T211227Z-abd8b1/per-question.csv", "sha256": "6b1fe42700fbd7a83eaefc110d865ac55aac0608bc447548682284e05ae67751"},
+    {"path": "experiments/results/derived/e-retrieval-modes-dev/20261128T211227Z-abd8b1/summary.json", "sha256": "e6b13e468c70e743697916dc9552632ffb690c315c7d14da5c7a218dd78ddeb4"},
+    {"path": "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/per-question.csv", "sha256": "6b1fe42700fbd7a83eaefc110d865ac55aac0608bc447548682284e05ae67751"},
+    {"path": "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/summary.json", "sha256": "0b60b724ee1e22838f8cb978789dc828e1bfb7a162f239c86b604e7f4a5c6735"},
+    {"path": "experiments/results/derived/e-retrieval-modes-dev/20261128T212103Z-0f868b/reproduction-20261128T211227Z-abd8b1-20261128T212103Z-0f868b.json", "sha256": "4b4e475a0042b3fe0716052bf841c2cd587a5a33bef76f8a01c87d4265cb4f07"},
+    {"path": "experiments/retrieval-modes/benchmark-v1.json", "sha256": "79b0e72940e2fd87b6b96f0bb5f9013d3eb2f58c7a59198647dedc73b24fb963"},
+    {"path": "experiments/results/raw/d1-query-load-1task-dev/20261126T135950Z-749c1c/results.jsonl", "sha256": "e2cb5e4e9bdac63456e9c2bbbd0cf4ce9e0328e3492960194e76970a06056880"},
+    {"path": "experiments/results/raw/d1-query-load-1task-dev/20261126T135950Z-749c1c/requests.jsonl", "sha256": "068c9faa4609897b6ff56cbe94b8f0d67e6871d06f6af84b1fb56689271ef835"},
+    {"path": "experiments/results/raw/d1-query-load-1task-dev/20261126T141634Z-da4249/results.jsonl", "sha256": "0871dbd53032b17d87fd13609a5275fb45e94bdb73caa0ef205f1e81f191c3d9"},
+    {"path": "experiments/results/raw/d1-query-load-1task-dev/20261126T141634Z-da4249/requests.jsonl", "sha256": "1707046fe137b31841e350d018f5002b12a3550d34f50339f575fbe34a628ed9"},
+    {"path": "docs/agent-runs/phase-15/human-gate.md", "sha256": "2bd185553605610fbfb38a182b2b76034a7ed49ebd09d3508c1df60f150f18a8"},
+    {"path": "docs/agent-runs/phase-08/vector-ingestion-evidence.md", "sha256": "ae228b9b8dc7d68ad62d8e6a105112546413c2e626c8650661518471d1218e30"},
+    {"path": "experiments/results/derived/{d1,d2,f,a,b,h}-*/<run>/summary.json", "sha256": "recorded per file in the derived provenance.json files; not repeated here"},
+    {"path": "docs/agent-runs/** and git log subjects", "sha256": "not hashed (tree of many files); the HEAD commit is recorded in index.json"},
+    {"path": "<prep-dir>/{nodes,edges}/*.csv, provenance/*.jsonl, rejected/*, load-report.json", "sha256": "input held outside the repo; CSVs checked against load-report.json at run time, values not copied"}
+  ],
+  "seed": 1616,
+  "metrics": [
+    "G1 entity resolution (held-out split; calibration excluded): confusion matrix, precision, recall, F1 with Wilson 95% intervals, decided recall, coverage, per kind and per matching path; coverage, unresolved and conflict rates from decision counts; cross-check against evaluation-report.json (mismatches listed); silver blocking recall quoted",
+    "G2 graph correctness: CSV sha256 vs load-report.json (booleans); referential integrity; duplicate node ID rate and duplicate (start,end,type,window) rate; orphan nodes by label; coauthor-edge support rate (>=1 shared AUTHORED work) and the share with shared works >= jointPublicationCount (subset effect); stratified mapping-backed provenance checks on 30 RESEARCHER nodes and 30 COAUTHORED_WITH edges (CSV URI must equal the mapping OUTPUT URI; sourceRunId vs exportRunId boolean) plus format-only checks for other rows; prep files pinned by HMAC; spark small-graph tests (JUnit XML of the scratch build) mapped to degree, component, path, community, bridge, k-core with pass/fail",
+    "G3 retrieval: recall@10, precision@10 (labels_complete only), MRR, nDCG@10 per mode and group, seeded bootstrap 95% CI resampling questions, run-2 minus run-1, per-question identity; OpenSearch not measurable now",
+    "G4 answer quality per D1 run (the answer is the unit; no per-claim interval): answers with claims, answers with all claims verified, mean per-answer support rate, claims and distinct claim IDs, pooled withheld and unsupported rates, abstentions by reason, identifier accuracy, coauthor-edge and supporting-publication validity with checkable counts, numerical accuracy with checkable counts; contradiction rate, abstention quality, E graph-path validity and human ratings not measurable now; live window not run: cost cap",
+    "G5 performance and elasticity: throughput, p50, p95, error rate, throttling, recovery (F), cost estimates harvested from derived summaries; D1 nearest-rank p50 and p95 per run per concurrency level over answered requests only, with the run-to-run spread as the uncertainty (resampling by question is impossible: all 136 requests asked question_index 0; no bootstrap); any all-levels pooled figure is labelled as mixing levels; p99 not estimable below n=100; quotes from the Phase 15 gate and Phase 8 evidence verified verbatim",
+    "G6 agentic factory (approximate; git-tracked files only): per phase and agent BLOCKED-ON lines, repair-file counts, non-none MANUAL ACTION REQUIRED lines, seeded 10-item hand-check sample; CUT (not reliable by keyword): first-pass acceptance, reviewer severity counts, refusal counts; substantial human rewrite not measurable now",
+    "G7 reproducibility: clean-checkout sbt check pass/fail per module; regeneration of every committed derived folder byte-for-byte (and after masking analysis provenance); publish_raw.py --check-derived; pipeline replay and deployment not measurable now",
+    "Determinism: two stage runs, in separate processes each with its own independent random hash seed (python3 -I implies -E, so PYTHONHASHSEED is not used), byte-identical (run-meta.json excluded); a stage without index.json refuses the freeze; identifier scan clean before freeze"
+  ],
+  "metric_locations": [
+    "experiments/results/raw/p16-offline-eval/<run-id>/ (create-only): g1-entity-resolution.json, g1-per-row.csv, g2-graph.json, g3-retrieval.json, g4-answers.json, g5-performance.json, g5-measured.csv, g6-factory.json, g6-hand-check-sample.csv, g7-reproducibility.json, index.json, run-meta.json, determinism.json, scan.json, SHA256SUMS",
+    "experiments/results/derived/p16-offline-eval/<run-id>/ (create-only): tables.md and provenance.json (raw files by path and sha256)",
+    "experiments/evaluation/p16/human-rating-sheet.csv and human-rating-rubric.md (blank ratings)",
+    "scratch directory outside the repository: stage a, stage b, sbt-check.txt, sbt-check.exit, sbt-summary.json, regen.json and the regenerated derived folders (not committed)"
+  ],
+  "run_steps": [
+    "python3 -I experiments/evaluation/p16/selftest.py",
+    "python3 -I experiments/collectors/validate_manifest.py experiments/manifests/p16-offline-eval.json   (before the approval commit only; it requires approval.approved = false)",
+    "python3 -I experiments/evaluation/p16/g7_repro.py clean-build --scratch <SCRATCH>/build",
+    "python3 -I experiments/evaluation/p16/g7_repro.py parse-sbt --log <SCRATCH>/build/sbt-check.txt --exit-file <SCRATCH>/build/sbt-check.exit --junit-root <SCRATCH>/build/src --source 'sbt check on git archive HEAD (scratch, not committed)' --out <SCRATCH>/sbt-summary.json",
+    "python3 -I experiments/evaluation/p16/g7_repro.py regen --scratch <SCRATCH>/regen --out <SCRATCH>/regen.json",
+    "HUMAN-RUN ONLY: SCHOLARCHAIN_REDACTION_KEY_FILE=<KEY_FILE> python3 -I experiments/evaluation/p16/run.py all --manifest experiments/manifests/p16-offline-eval.json --run-id <RUN_ID> --scratch <SCRATCH>/stage --sbt-summary <SCRATCH>/sbt-summary.json --regen <SCRATCH>/regen.json"
+  ],
+  "run_steps_who": "run_steps[0] to run_steps[4] are agent-runnable (experiment-engineer; run_steps[1] only before the approval commit). run_steps[5] (run.py all) is run by the HUMAN in their own terminal from the repository root, because it reads the data-root redaction key to pin the prep files: the floor guard refuses the command for agents and CLAUDE.md forbids agents reading key material. <SCRATCH> must be the same directory, outside the repository, that run_steps[2] to run_steps[4] used.",
+  "stopping_rule": "Run every group once per stage; no retries inside a stage and no parameter change between the two stages. A group that raises is recorded as <group>-error.json and reported; it does not stop the other groups. Freeze only when the two stages are byte-identical (run-meta.json excluded) and the identifier scan of both is clean; otherwise freeze nothing, exit 1, and report the failure as it is. The clean-checkout sbt check runs once; its failure is a recorded result, not a reason to rerun. Stop at max_wall_seconds.",
+  "resource_limits": {
+    "max_wall_seconds": 10800,
+    "cloud_cost_usd": 0,
+    "paid_model_queries": 0,
+    "network": "none (offline; sbt runs with COURSIER_MODE=offline against the local dependency cache)"
+  },
+  "reproduction": {
+    "plan": "The driver itself runs the evaluation twice (stage a and stage b) and requires byte-identical result files; a later rerun of the manifest at the same commit over the same inputs must also be byte-identical.",
+    "tolerances": [
+      {"metric": "every result file except run-meta.json", "rule": "byte-identical"},
+      {"metric": "sbt check timings", "rule": "not compared (durations are dropped by the parser)"}
+    ]
+  },
+  "approval": {
+    "approved": false,
+    "approved_by": "",
+    "approved_commit": "",
+    "cost_approved": false
+  }
+}

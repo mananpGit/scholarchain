@@ -1,0 +1,21 @@
+{
+  "community_index": "fixture",
+  "modes": {
+    "fused_rrf": {
+      "recall_at_10": {
+        "mean": 0.5
+      }
+    },
+    "graph_only": {
+      "recall_at_10": {
+        "mean": 1.0
+      }
+    },
+    "vector_only": {
+      "recall_at_10": {
+        "mean": 0.35
+      }
+    }
+  },
+  "outcome": "completed"
+}

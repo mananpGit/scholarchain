@@ -1,0 +1,4 @@
+:ID,:START_ID,:END_ID,:TYPE,jointPublicationCount:Long,windowStart:Int,windowEnd:Int,representativeWorkIds:String,supportingWorksUri:String
+"edge:a3b0b14c9db1e6210e2a971d7120793d","res:91e7e433e34c3b8843334c1467001cb7","res:3528579414912ea7816656ea7b96b29e","COAUTHORED_WITH",2,1000,2027,"work:11bd512aff19f9b23d48166646dae191","s3://fixture-example/supp#edgeId=edge:a3b0b14c9db1e6210e2a971d7120793d"
+"edge:a83ddc45ea9abbcd800ae554ed781949","res:91e7e433e34c3b8843334c1467001cb7","res:9c000ba84bc291ae7fd19d68e192be11","COAUTHORED_WITH",1,1000,2027,"work:11bd512aff19f9b23d48166646dae191","s3://fixture-example/in#edgeId=edge:a83ddc45ea9abbcd800ae554ed781949"
+"edge:3352e9c648fda54689e20275a0500bb7","res:91e7e433e34c3b8843334c1467001cb7","res:3528579414912ea7816656ea7b96b29e","COAUTHORED_WITH",1,1000,2027,"work:11bd512aff19f9b23d48166646dae191","s3://fixture-example/supp#edgeId=edge:3352e9c648fda54689e20275a0500bb7"
