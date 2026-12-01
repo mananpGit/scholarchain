@@ -53,7 +53,7 @@ This checklist covers [docs/course/course-spec.md](course/course-spec.md) lines 
 | Version record (Claude Code client, model configuration, JVM, sbt, Scala, Terraform, AWS CLI, other tools) | [docs/version-record.md](version-record.md) | partial. The Claude Code client (2.1.332), `java -version` (17.0.20, Temurin), Terraform binary (v1.16.6), and AWS CLI (2.38.3) versions are recorded, human-run on 2026-11-30. Docker, uv/uvx, jq, python3, and shellcheck are still "not recorded: pending human-run command". The model is not recorded for phases 00-16. |
 | README agent catalog, one row per subagent | [README.md, "Agent catalog"](../README.md#agent-catalog) | Phase 17 (this batch), 18 rows |
 | README subsection `Reproducing the agentic workflow`, 11 steps, plus a bounded reproduction exercise | [README.md](../README.md#reproducing-the-agentic-workflow) | Phase 17 (this batch). Not replayed. |
-| Link to the demonstration video | none | not recorded |
+| Link to the demonstration video | none | https://youtu.be/QeE0qAaYfmY |
 | Link to the deployed application when still available | none | The stack was torn down after Phase 15 ([phase-15 human-gate.md](agent-runs/phase-15/human-gate.md) line 11). |
 | Link to the final report | [reports/final-report.md](../reports/final-report.md) | present |
 | Link to archived experiment results | [experiments/results/raw/](../experiments/results/raw/), [experiments/results/derived/](../experiments/results/derived/) | present, 14 published runs plus the p16 offline evaluation. B version 2 raw is not published (Phase 15 gate open item 1). |
@@ -158,7 +158,7 @@ Source: [docs/course/course-spec.md](course/course-spec.md) lines 2759-2784.
 | D16 | Evaluation package | [docs/report/evaluation/phase-16-evaluation.md](report/evaluation/phase-16-evaluation.md), [docs/evaluation.md](evaluation.md) | present, with the gaps in the [Phase 16 gate](agent-runs/phase-16/human-gate.md) open items |
 | D17 | Documentation package | README and section 1 | Phase 17 (in progress) |
 | D18 | Final report | [reports/final-report.md](../reports/final-report.md) | present (am-5, [docs/agents.md](agents.md) section 2.1, commit `d68c7db`) |
-| D19 | Demonstration video | none | not recorded; script [docs/demo-script.md](demo-script.md) |
+| D19 | Demonstration video | none | https://youtu.be/QeE0qAaYfmY; script [docs/demo-script.md](demo-script.md) |
 | D20 | Cleanup evidence | [scripts/cleanup.sh](../scripts/cleanup.sh), [infra/scripts/cleanup/](../infra/scripts/cleanup/) checklists | partial. No before-and-after inventory file is in the repository. |
 
 ## 6. Course-spec layout versus actual paths

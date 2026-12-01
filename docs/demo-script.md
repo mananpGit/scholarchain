@@ -5,7 +5,7 @@ Owner: documentation-engineer. This script describes the repository at commit `1
 - **Offline segments** use only files committed in the repository, or a recorded result. They can be shown today.
 - **Live segments** need the deployed AWS stack. Each is marked **not replayed: needs the live stack**. The stack was torn down after Phase 15 ([docs/agent-runs/phase-15/human-gate.md](agent-runs/phase-15/human-gate.md) line 11), and Phase 16 did not reopen it. Source for Phase 16: the human gate, "Scope": "Offline evaluation over archived evidence. No AWS, no credentials, no paid model queries, no new live window (stack torn down; cost cap)" ([docs/agent-runs/phase-16/human-gate.md](agent-runs/phase-16/human-gate.md)). The Phase 15 gate records the teardown itself: "The cloud stack was torn down after the Saturday window (S7, clean drift check)" ([docs/agent-runs/phase-15/human-gate.md](agent-runs/phase-15/human-gate.md), "Overview").
 
-Whether and when a live window is reopened for the recording is a human decision. It needs a human-run plan and apply (see [docs/runbook.md](runbook.md)). Video link: not recorded.
+Whether and when a live window is reopened for the recording is a human decision. It needs a human-run plan and apply (see [docs/runbook.md](runbook.md)). Video link: https://youtu.be/QeE0qAaYfmY.
 
 **Recording rules.** Show no account IDs, ARNs, bucket names, host names, API keys, or the service URL. Show no raw data rows (no CSV or JSONL rows from the raw folders) and no answer texts from raw files. Use `<api-host>` on screen in place of the host, and keep the API key in an environment variable that is never echoed.
 

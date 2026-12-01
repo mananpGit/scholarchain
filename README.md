@@ -493,10 +493,10 @@ The slash commands (`/deploy`, `/rollback`, `/incident`, `/run-pipeline`, `/expe
 
 None of these steps was replayed by the documentation-engineer. They describe the procedure, and every command is human-run.
 
-1. **Clone and check out.** Clone the private repository and check out the submitted tag. The tag name is not recorded at this commit; the commit described here is `1782097130f48f2e62c8cb276963dd446c3c1564`.
+1. **Clone and check out.** Clone the repository and check out the submitted tag, final-submission.
    ```sh
-   git clone <private-repo-url> scholarchain
-   git -C scholarchain checkout <submitted-tag>
+   git clone https://github.com/mananpGit/scholarchain.git scholarchain
+   git -C scholarchain checkout final-submission
    ```
 2. **Install the tools.** Install the Claude Code client version recorded in [docs/version-record.md](docs/version-record.md). A human ran `claude --version` on 2026-11-30 and saw `2.1.332 (Claude Code)`. Also install the local toolchain in [Prerequisites](#prerequisites): JDK 17+, sbt 1.12.15, Docker, Terraform >= 1.9.0, AWS CLI v2, jq, python3, shellcheck, uv/uvx.
    - Check each one with `java -version`, `sbt --version`, `docker --version`, `terraform version`, `aws --version`, `uvx --version`, and `claude --version`.
@@ -554,7 +554,7 @@ The hooks at that commit are the Phase 1 versions, not today's.
 - **Version record:** [docs/version-record.md](docs/version-record.md).
 - **Final report:** [reports/final-report.md](reports/final-report.md).
 - **Release manifest:** [docs/release-manifest.md](docs/release-manifest.md) (commit, image digests, plan checksum, dataset checksums, run IDs, prompt and model versions, test counts, artifact checksums, toolchain).
-- **Demonstration video:** not recorded. The demo script is [docs/demo-script.md](docs/demo-script.md).
+- **Demonstration video:** https://youtu.be/QeE0qAaYfmY (unlisted YouTube; the live API part is footage from the 2026-11-28 window). The demo script is [docs/demo-script.md](docs/demo-script.md).
 - **Deployed application:** none. The stack was torn down after Phase 15.
 - **Archived experiment results:** [experiments/results/raw/](experiments/results/raw/), [experiments/results/derived/](experiments/results/derived/).
 - **Phase 17 record:** `docs/agent-runs/phase-17/` is the human's record. Agents do not write it.

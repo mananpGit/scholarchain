@@ -192,7 +192,7 @@ Command: `shasum -a 256 <file>`.
 | [records/deployments/phase14-dev-77d3376.md](../records/deployments/phase14-dev-77d3376.md) | `0f00167c371de650b47c6bae456103e286699ccb7dc6e10128d4a48a50c43e78` |
 | [records/dependency-updates/2026-10-26-ledger-bootstrap.md](../records/dependency-updates/2026-10-26-ledger-bootstrap.md) | `a536fd04709427e6d643698adc99b2ff6d3c5e8e7cefac62f492051c567577be` |
 | [records/dependency-updates/2026-11-17-phase07-storage-libs.md](../records/dependency-updates/2026-11-17-phase07-storage-libs.md) | `f34563638784e0c68ed9e76d775025abb3361615ba577d0276354e539c75d3e6` |
-| [reports/final-report.md](../reports/final-report.md) | `e03a186706a91bacd8d6313b344695a7395ccf9dc97605f8696bcca5cf31128a` |
+| [reports/final-report.md](../reports/final-report.md) | `ff86b18867ef8526648269a19070fa393071199a876a3383637312d02cf5cfa2` |
 
 The other five experiment manifests: not recorded (today's checksum was not computed; the run-time values are in section 5).
 
